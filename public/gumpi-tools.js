@@ -29,8 +29,15 @@ function panel(parent,id,title,desc,list,verify=false){
 panel('bid-fields','funding','City Deal funding','The published contributions total $41m. Confirm the amount still available. Opening this form does not assign funds to a proposed design.',m.fundingFields,true);
 function fundingDefault(){sections.funding.commitment.value='41000000';sections.funding.source.value='SEQ City Deal implementation plan · item 10 · $10m + $30m + $1m. Reconcile remaining funds with the owners.'}
 fundingDefault();
+const sources={"design":["gumpi-terminal#layout",[[1,"Terminal footprint"],[10,"Foreshore and heritage"],[11,"One Mile households and Country"]]],"access":["gumpi-terminal#sequence",[[19,"Construction continuity"],[4,"One Mile access"]]],"marine":["gumpi-terminal#layout",[[1,"Terminal footprint"],[3,"Regional comparison"],[5,"Two landings"]]],"hall":["gumpi-terminal#layout",[[1,"Terminal footprint"],[20,"Adaptation and refits"],[24,"Waiting hall and shops"],[25,"Station entrance"]]],"kits":["gumpi-terminal#kit",[[14,"Quick-fit production"],[20,"Adaptation and refits"]]],"paths":["gumpi-access#parking",[[8,"Long-stay vehicles"],[9,"Legal parking supply"],[18,"Shared transport"],[22,"Park and ride sites"],[23,"One Mile parking and walking time"]]],"services":["gumpi-terminal#power",[[16,"Sandworm route"],[15,"Local delivery capacity"]]],"power":["gumpi-terminal#power",[[17,"Energy and recovery"]]],"shore":["gumpi-terminal#coast",[[10,"Foreshore and heritage"],[12,"Changing shoreline"],[20,"Adaptation and refits"]]],"workshop":["gumpi-industry#works",[[14,"Quick-fit production"],[15,"Local delivery capacity"]]],"digital":["gumpi-industry#jobs",[[13,"Local work and ownership"],[15,"Local delivery capacity"],[21,"Local ownership and automation"]]],"delivery":["gumpi-industry#orders",[[2,"Construction cost"],[19,"Construction continuity"],[21,"Local ownership and automation"]]]};
 m.packages.forEach((p,i)=>{let d=panel('bid-fields',p.id,(i+1)+'. '+p.name+' · '+p.unit,p.basis,m.fields,true);
- add(d,'p','Skills · '+p.skill+'  /  Handover · '+p.asset,'source');add(d,'p',null,'source').id='note-'+p.id});
+ add(d,'p','Skills · '+p.skill+'  /  Handover · '+p.asset,'source');add(d,'p',null,'source').id='note-'+p.id;
+ const links=add(d,'div',null,'order-links');
+ const a=(text,url)=>{let elem=add(links,'a',text);elem.href=url};
+ const [design,records]=sources[p.id];
+ a('Design brief',design);
+ for(const [id,title] of records)a(title,'gumpi-evidence.html#item-'+id);
+});
 for(const g of ['Manufacture','Opening','Refit']){
  panel('part-fields',g,({Manufacture:'1. Make a batch',Opening:'2. Open a bay',Refit:'3. Change its use'})[g],'Record a source and the same production basis for each comparison.',m.componentFields.filter(f=>f.group===g))
 }
@@ -86,5 +93,5 @@ $('load').onclick=()=>$('upload').click();
 $('upload').onchange=async e=>{const f=e.target.files[0];if(!f)return;e.target.value='';try{if(f.size>2000000)throw Error();let d=JSON.parse(await f.text());if(dirty&&!confirm('Replace unsaved entries with this file?'))return;apply(d);msg('Working file opened. Review the imported source notes and checks before using the figures.')}catch{msg('Could not open this file. Choose a saved Gumpi JSON file.')}};
 $('reset').onclick=()=>{if(!confirm('Clear all entries, crew records and notes on this page?'))return;for(const group of Object.values(sections))for(const f of Object.values(group))f.value='';Object.values(checks).forEach(x=>x.checked=false);fundingDefault();window.crewRestore({});update();dirty=false;msg('Entries cleared. The published commitment is shown.')};
 $('print').onclick=()=>window.print();
-const reveal=()=>{let x=$(location.hash.slice(1));if(x?.tagName==='DETAILS')x.open=true};window.addEventListener('hashchange',reveal);reveal();update()
+const reveal=()=>{let x=$(location.hash.slice(1));if(x?.tagName==='DETAILS'){x.open=true;requestAnimationFrame(()=>x.scrollIntoView({block:'start',behavior:'instant'}))}};window.addEventListener('hashchange',reveal);reveal();update()
 })();

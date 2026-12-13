@@ -136,7 +136,7 @@
     const id=++request;scene=scenes[key];picker.value=key;
     picture.style.visibility='hidden';image=null;reset();
     notice('Loading the 360° view…');
-    caption.textContent='Open Data Lab · Photo '+scene[2]+' · 7 June 2026, '+scene[3];
+    caption.textContent='Luke Hayes · Open Data Lab · Photo '+scene[2]+' · 7 June 2026, '+scene[3];
     frame.setAttribute('aria-label',scene[1]+' in 360 degrees. Arrow keys look around, plus and minus zoom, Home resets.');
     const img=new Image();
     img.onload=()=>{if(id!==request)return;if(img.naturalWidth!==img.naturalHeight*2){failed();return}display(img)};
