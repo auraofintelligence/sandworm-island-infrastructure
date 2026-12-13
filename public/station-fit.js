@@ -1,4 +1,5 @@
-import {sweptFit,trialDiameter} from './station-sweep.js';
+import {junner} from './junner-path.js';
+import {highCube,sweptFit,trialDiameter} from './station-sweep.js';
 import {profile} from './station-profile.js';
 
 // Dimensions in metres, measured inside the lining. Before running margins,
@@ -6,7 +7,7 @@ import {profile} from './station-profile.js';
 const sizes={
   shuttle:[profile.trainWidth,profile.trainHeight,'Passenger shuttle'],
   standard:[2.438,2.591,'Standard container'],
-  high:[2.438,2.896,'High cube']
+  high:[highCube.width,highCube.body,'High cube']
 };
 export function tunnelFit(vehicle='shuttle',diameter=profile.diameter,skate=profile.carrier){
   const [width,body,name]=sizes[vehicle];
@@ -48,14 +49,14 @@ function diagram(canvas,fit,train){
   for(let x=0;x<960;x+=25)line(x,0,x,540,'#132d39',1);
   for(let y=0;y<540;y+=25)line(0,y,960,y,'#132d39',1);
   // At larger test diameters, separate the outlines without changing scale.
-  const left=train?270:244,right=left+Math.max(profile.spacing*100,r+pr+24);
+  const left=train?270:244,right=left+Math.max((fit.spacing??profile.spacing)*100,r+pr+24);
   c.save();
   if(!train){
     const scale=Math.min(1,222/r);
     c.translate(left,270);c.scale(scale,scale);c.translate(-left,-270)
   }
   tunnel(left,r);if(train)tunnel(right,pr);
-  c.save();c.translate(left,270+(train?0:fit.railDrop*100-h/2));
+  c.save();c.translate(left,270+(fit.railDrop*100-h/2));
   if(train){
     c.save();c.scale(w/280,h/320);
     const metal=c.createLinearGradient(0,-148,0,130);
@@ -193,7 +194,15 @@ function mount(trigger){
   const bore=get('#tf-bore'),vehicle=get('#tf-vehicle'),height=get('#tf-height'),canvas=get('canvas');
   const turn=get('#tf-turn'),span=get('#tf-span'),rail=get('#tf-rail');
   // The shuttle floor is above the rail by the same amount as the carrier.
-  const stationDrop=profile.trainHeight/2;
+  const atJunner=()=>new URLSearchParams(location.search).get('site')==='junner';
+  const diameter=()=>atJunner()?junner.diameter:profile.diameter;
+  function stationSettings(){
+    bore.value=diameter();rail.value='station';
+    if(atJunner()){
+      vehicle.value='high';turn.value=junner.radius;
+      span.value=junner.pivots;height.value=profile.carrier*1000;
+    }
+  }
   const fmt=v=>v.toFixed(3)+' m';
   const describe=gap=>Math.abs(gap)<.0005?'under 1 mm from contact':
     Math.round(Math.abs(gap)*1000)+' mm '+(gap<0?'overlap':'gap');
@@ -203,6 +212,13 @@ function mount(trigger){
   function load(){return tunnelFit(vehicle.value,bore.valueAsNumber,height.valueAsNumber/1000)}
   function update(){
     const base=load(),train=vehicle.value==='shuttle';
+    const stationDrop=atJunner()?junner.railDrop:profile.trainHeight/2;
+    if(train){
+      base.railDrop=stationDrop;
+      base.spacing=atJunner()?junner.spacing:profile.spacing;
+      base.diagonal=2*Math.hypot(base.width/2,Math.max(stationDrop,base.height-stationDrop));
+      base.delta=base.radius*2-base.diagonal
+    }
     const fit=train?base:sweptFit(base,turn.valueAsNumber,span.valueAsNumber,rail.value==='station'?stationDrop:base.height/2);
     const {width,height:total}=fit;
     get('#tf-title').textContent=train?'Shuttle and platform':'Container clearance on a bend';
@@ -218,22 +234,28 @@ function mount(trigger){
     get('#tf-deck').textContent=train?profile.platformWidth.toFixed(2)+' m wide':'Pivots '+span.valueAsNumber.toFixed(1)+' m apart';
     const gap=train?fit.delta/2:fit.gap;
     get('.tf-result').classList.toggle('tf-short',gap<0);
-    get('.tf-result').innerHTML='<strong>'+describe(gap)+(train?' at each corner':' on the bend')+'</strong><span>'+
+    get('.tf-result').innerHTML='<strong>'+describe(gap)+(train?' at tightest corner':' on the bend')+'</strong><span>'+
       (train?'':describe(fit.straightGap)+' straight · ')+fmt(Math.ceil((train?fit.diagonal:fit.required)*1000)/1000)+' minimum bore</span>';
     canvas.setAttribute('aria-label',train?'Shuttle beside the platform with a 2.4 m ceiling.':
       'Swept envelope. Centre moves in '+(fit.inner*1000).toFixed(1)+' mm. Ends move out '+(fit.outer*1000).toFixed(1)+' mm.');
-    get('.tf-explain').textContent=train?'The shuttle includes the wheels. This straight section centres the shuttle in the test bore.':
+    get('.tf-explain').textContent=train?'This straight section includes the wheels and uses the station rail height.':
       'The dashed outline covers a '+fmt(fit.length)+' × '+fmt(width)+' box and carrier, '+fmt(total)+' tall. '+
       (rail.value==='station'?'Rail height matches the station.':'The test shifts the rails to centre the loaded carrier.')+
-      ' The 3D station keeps its 4 m bore.';
+      (atJunner()?' The Junner model uses a '+diameter().toFixed(2)+' m bore and '+junner.radius+' m bends. Slider changes only test alternatives.':' The 3D station keeps its 4 m bore.');
+    get('#tf-current').textContent=atJunner()?'Reset to Junner route':'Test station bore';
     get('.tf-note').innerHTML=train?'The platform tunnel stays fixed. Allow for track, movement and emergency access.':
       'Static geometry on a level circular curve. The 100 mm radial gap is a trial allowance. Motion, track tolerances, transitions and platform edges still need checks. <a href="https://unece.org/sites/default/files/2025-12/ECE-TRANS-WP.24-CTU-2025-Inf01e_.pdf#page=73" target="_blank" rel="noopener noreferrer">Container sizes ↗</a>';
   }
-  get('#tf-current').onclick=()=>{bore.value=profile.diameter;rail.value='station';update()};
+  get('#tf-current').onclick=()=>{stationSettings();update()};
   get('#tf-size').onclick=()=>{rail.value='centre';bore.value=trialDiameter(load(),turn.valueAsNumber,span.valueAsNumber);update()};
-  vehicle.onchange=()=>{bore.max=vehicle.value==='shuttle'?'5':'5.5';bore.value=vehicle.value==='shuttle'?profile.diameter:4.3;rail.value='centre';update()};
+  vehicle.onchange=()=>{bore.max=vehicle.value==='shuttle'?'5':'5.5';bore.value=vehicle.value==='shuttle'||atJunner()?diameter():4.3;rail.value=atJunner()?'station':'centre';update()};
   rail.onchange=turn.oninput=span.oninput=height.oninput=bore.oninput=update;
-  trigger.onclick=()=>{update();dialog.showModal()};
+  let previous;
+  trigger.onclick=()=>{
+    if(atJunner())stationSettings();
+    else if(previous){bore.value=vehicle.value==='shuttle'?profile.diameter:4.3;rail.value='centre'}
+    previous=atJunner();update();dialog.showModal()
+  };
   if(new URLSearchParams(location.search).get('fit')==='high')trigger.click();
   get('.tf-bar button').onclick=()=>dialog.close();
   dialog.addEventListener('keydown',event=>event.stopPropagation());

@@ -6,7 +6,7 @@ const source = name => fs.readFileSync(path.join(__dirname, '..', 'public', name
 const query = '?studio=1&length=3328.648371&diameter=4.5&yield=50';
 
 // The receiver listens to the same bubbling input events as the existing calculators.
-function open(page, search = query) {
+function open(page, search = query, caseLinks = []) {
   const elements = {}, buttons = [], links = [];
   function node(tag) {
     const item = Object.assign(new EventTarget(), {
@@ -38,7 +38,8 @@ function open(page, search = query) {
     }
   }
   const document = {
-    createElement: node, getElementById: id => elements[id], querySelectorAll: () => [],
+    createElement: node, getElementById: id => elements[id],
+    querySelectorAll: selector => selector === '.case-nav a' ? caseLinks : [],
     querySelector: selector => selector === '[data-build]' ? elements.build : null
   };
   const context = {document, URLSearchParams, location: {search}, Event};
@@ -85,6 +86,23 @@ test('Bad links leave the form untouched and cannot supply unrelated assumptions
     assert.equal(links.length, 0);
   }
   assert.equal(open('spoil', query + '&process=11').elements.process.value, '');
+});
+
+test('Case navigation keeps only valid studio inputs on links to other calculators', () => {
+  const targets = ['gumpi-access.html?lot=north#capacity', 'spoil.html#material-form',
+    'gumpi-access.html', 'gumpi-evidence.html', '#parts', 'gumpi-stations.html?site=junner&view=route'];
+  const links = targets.map(href => Object.assign(new URL(href, 'https://example.org/gumpi-costs.html'),
+    {getAttribute: () => href}));
+  const initial = links.map(link => link.href);
+  open('gumpi-costs', query + '&yield=60', links);
+  assert.deepEqual(links.map(link => link.href), initial);
+  open('gumpi-costs', query + '&income=123', links);
+  assert.equal(links[0].search, '?lot=north&' + query.slice(1));
+  assert.equal(links[0].hash, '#capacity');
+  assert.equal(links[1].search, query);
+  assert.equal(links[1].hash, '#material-form');
+  assert.equal(links[2].search, query);
+  assert.deepEqual(links.slice(3).map(link => link.href), initial.slice(3));
 });
 
 test('Station volumes and service length are opt-in and never overwrite user entries', () => {

@@ -5,3 +5,114 @@
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&d.open){d.open=false;d.querySelector('summary').focus()}});
 document.addEventListener('click',e=>{if(!d.contains(e.target)||e.target.closest('nav a'))d.open=false});
 })();
+
+// Keep the six original links usable without JavaScript. Only the Gumpi case has this bar.
+(() => {
+  const nav = document.querySelector('.case-nav');
+  if (!nav) return;
+  const pages = [...nav.querySelectorAll('a')];
+  const current = nav.querySelector('a[aria-current="page"]');
+  if (!current) return;
+  const page = current.getAttribute('href');
+  const sections = {
+    'gumpi.html': {view:'360° photographs', offer:'Two ferry landings', 'town-loop':'Town tunnel loop',
+      'field-record':'Station site', scope:'Contract scope', 'growth-path':'Funding',
+      'community-context':'One Mile decisions', 'ferry-songs':'Songs and open data'},
+    'gumpi-access.html': {sites:'Route map', loop:'Park and ride', capacity:'Parking capacity',
+      stations:'Station gallery', journey:'Compare journeys', 'build-station':'Station construction',
+      'station-prices':'Station costs', parking:'Parking limits', view:'360° photographs', evening:'Evening demand'},
+    'gumpi-terminal.html': {hall:'Passenger hall', layout:'Terminal layout', kit:'Shops',
+      power:'Refitting the hall', coast:'Flooding', view:'360° photographs', sequence:'Construction stages'},
+    'gumpi-industry.html': {works:'Local contracts', jobs:'Paid shifts', orders:'Workshop orders', future:'Future technology'},
+    'gumpi-costs.html': {packages:'Work packages', parts:'Robotic fit-out', workforce:'Jobs and income', lifecycle:'Operating costs'},
+    'gumpi-evidence.html': {register:'Evidence register', cliff:'Bayly Street cliff', agreement:'Community agreement'}
+  };
+
+  function menu(label, name) {
+    const box = document.createElement('details');
+    const title = document.createElement('summary');
+    const list = document.createElement('div');
+    box.className = name;
+    title.textContent = label;
+    box.append(title, list);
+    nav.append(box);
+    return list;
+  }
+  function link(list, href, text) {
+    const a = document.createElement('a');
+    a.href = href;
+    a.textContent = text;
+    list.append(a);
+    return a;
+  }
+  if (!sections[page]) return;
+  const chapters = menu('Gumpi ' + (pages.indexOf(current) + 1) + '/' + pages.length, 'case-pages');
+  const contents = menu('Sections', 'case-contents');
+  for (const [id, label] of Object.entries(sections[page])) {
+    const target = document.getElementById(id);
+    if (!target) continue;
+    const item = link(contents, '#' + id, label);
+    if (target.matches('details')) item.addEventListener('click', () => { target.open = true; });
+  }
+  const tools = menu('3D & tools', 'case-tools');
+  const model = link(tools, 'gumpi-stations.html?site=one', '3D stations · One Mile');
+  link(tools, 'gumpi-stations.html?site=junner&view=route', 'Junner Street rail route');
+  link(tools, 'tunnel-studio.html', 'Tunnel studio');
+  const parking = link(tools, 'gumpi-access.html#capacity', 'Parking capacity');
+  link(tools, 'gumpi-access.html#station-prices', 'Compare station costs');
+  link(tools, 'spoil.html#material-form', 'Excavation and materials');
+  link(tools, 'gumpi-costs.html#panel-services', 'Service access costs');
+  // Use fragments on this page so jumping between calculators keeps unsubmitted edits.
+  for (const a of tools.children) {
+    if (a.getAttribute('href').startsWith(page + '#')) a.href = a.hash;
+  }
+  current.href = '#top';
+  function selectStation(site, label) {
+    model.href = 'gumpi-stations.html?site=' + site;
+    model.textContent = '3D stations · ' + label;
+  }
+  const lots = {mallon:'Mallon south', north:'Mallon north'};
+  const lot = new URLSearchParams(location.search).get('lot');
+  if (Object.hasOwn(lots, lot)) {
+    selectStation(lot, lots[lot]);
+    if (page !== 'gumpi-access.html') parking.search = '?lot=' + lot;
+  } else if (lot === 'junner' || page === 'gumpi-terminal.html') {
+    selectStation('junner', 'Junner Street');
+  }
+  nav.classList.add('case-bar');
+  const small = matchMedia('(max-width: 63.99em)');
+  function layout() {
+    chapters.parentElement.hidden = !small.matches;
+    chapters.parentElement.open = false;
+    if (small.matches) chapters.append(...pages);
+    else nav.prepend(...pages);
+  }
+  layout();
+  small.addEventListener('change', layout);
+  function closeExcept(keep) {
+    for (const box of nav.querySelectorAll('details[open]')) {
+      if (box !== keep) box.open = false;
+    }
+  }
+  for (const button of document.querySelectorAll('[data-lot]')) {
+    const site = button.dataset.lot;
+    button.addEventListener('click', () => selectStation(site, lots[site]));
+  }
+  for (const button of document.querySelectorAll('.station-gallery [data-choice]')) {
+    const anchor = document.querySelector('.station-gallery [data-panel="' + button.dataset.choice + '"] a.go');
+    if (!anchor) continue;
+    const site = new URL(anchor.href).searchParams.get('site');
+    button.addEventListener('click', () => selectStation(site, button.textContent));
+  }
+  document.addEventListener('click', event => {
+    closeExcept(event.target.closest('a') ? null : event.target.closest('details'));
+  });
+  document.addEventListener('focusin', event => closeExcept(event.target.closest('details')));
+  nav.addEventListener('keydown', event => {
+    const open = nav.querySelector('details[open]');
+    if (event.key === 'Escape' && open) {
+      open.open = false;
+      open.querySelector('summary').focus();
+    }
+  });
+})();

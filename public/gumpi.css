@@ -74,3 +74,20 @@ a.island-tile:hover{border-color:var(--aqua);background:#1a3437}
 .field-record img{width:100%;display:block;object-fit:cover;object-position:50% 46%;height:clamp(200px,23vw,300px);margin-bottom:.6rem;border-radius:9px}
 .field-record a:last-child img{object-fit:contain;background:#0e171a}
 @media(max-width:660px){.field-record{grid-template-columns:1fr}.case h1{overflow-wrap:break-word}}
+
+/* Sticky case navigation sits above maps and below the global Explore menu. */
+.case .case-nav.case-bar{position:sticky;top:0;z-index:8;display:flex;justify-content:space-between;gap:.25rem;padding:.35rem 0;line-height:1.3;background:var(--bg);box-shadow:0 .4rem 1rem #101a1e44}
+.case .case-bar summary,.case .case-bar>a{padding:.75rem .45rem;border-radius:6px;font-size:.9rem;font-weight:650}
+.case-bar summary{cursor:pointer;color:var(--aqua)}
+.case-bar summary:focus-visible{outline:3px solid var(--gold);outline-offset:-2px}
+.case-bar details[open] summary,.case-bar summary:hover{color:var(--gold);background:var(--panel)}
+.case-bar details>div{position:absolute;right:0;top:100%;background:var(--panel);border:1px solid var(--line);border-radius:0 0 .7rem .7rem;padding:.45rem;width:min(19rem,100%);max-height:60vh;max-height:60dvh;overflow:auto;overscroll-behavior:contain;box-shadow:0 .7rem 1.6rem #0006}
+.case-bar .case-pages>div{left:0}
+.case-bar .case-contents>div{right:6.5rem}
+.case .case-nav.case-bar details a{display:block;color:var(--ink);font-size:.93rem;padding:.75rem;text-align:left}
+.case .case-bar details a:is([aria-current],:hover){color:var(--aqua);background:#254447}
+.case-bar .case-tools a:nth-child(4){border-top:1px solid #496165;border-radius:0}
+@media(max-width:63.99em){
+  .case-bar .case-contents>div{inset-inline:0;margin-inline:auto}
+  .case .case-bar summary{font-size:clamp(.76rem,3.65vw,.92rem);padding:.85rem .3rem}
+}

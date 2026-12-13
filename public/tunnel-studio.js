@@ -1,3 +1,4 @@
+import {alignment,toGeo,junner} from './junner-path.js';
 import {local,lonLat,limits,example,projection,trace,nearest} from './tunnel-plan.js';
 import {basemap} from './tunnel-ground.js';
 import {trackView} from './tunnel-track.js';
@@ -18,6 +19,24 @@ let {lines,active,title,dig}=projectData,plan=lines[active],traces=[],allPoints=
 let selected=plan.points.length?0:-1,tool='move',sat=true,w,h,scale=.4,cx=0,cz=0,yaw=0,pitch=43*rad,exag=6;
 let route,cam,points,run=!matchMedia('(prefers-reduced-motion:reduce)').matches,speed=1,at=0,dir=1,frame,old=0,dirty=true,geometry=true,timer;
 const undo=[],redo=[],drawMap=basemap(window.GumpiGeography,()=>refresh());
+// The reference is a surface projection only. It never enters the draft or takeoff.
+const guide=new URLSearchParams(location.search).get('guide')==='junner'
+ ?alignment.map(([a,b])=>local(toGeo(a,b))):null;
+let showGuide=!!guide;
+function frameGuide(){
+ const xs=guide.map(p=>p[0]),zs=guide.map(p=>p[1]);
+ const west=Math.min(...xs),north=Math.min(...zs),east=Math.max(...xs),south=Math.max(...zs);
+ angle(0,0);frameArea((west+east)/2,(north+south)/2,east-west+45,south-north+50);
+ hint('Gold dashes show the Junner '+junner.radius+' m curves for reference. Your line stays editable.')
+}
+if(guide){
+ $('guide').parentElement.hidden=false;
+ document.querySelector('header a').href=document.querySelector('.junner-guide a').href;
+ $('guide').onclick=()=>{
+   showGuide=!showGuide;$('guide').setAttribute('aria-pressed',showGuide);
+   if(showGuide)frameGuide();else refresh()
+ }
+}
 const distance=n=>n<1000?Math.round(n)+' m':(n/1000).toFixed(2)+' km';
 const modeQuery=matchMedia('(max-width:760px)');
 function hint(msg,stay=false){
@@ -320,6 +339,19 @@ $('profile').onclick=e=>{
 };
 function backdrop(){
  cam=project();drawMap(map,w,h,scale,cam,sat,allPoints);
+ if(showGuide){
+   const proposed=guide.map(p=>cam.screen(...p));
+   line(map,proposed,dark,7);line(map,proposed,gold,3.6,[10,6]);
+   const [x,y]=proposed[(proposed.length-1)/2];
+   dot(map,x,y,6,gold,dark,2);
+   if(scale>.40){
+     map.save();map.font='600 12px "Segoe UI", sans-serif';
+     map.textAlign='center';map.textBaseline='middle';
+     const label='Junner · '+junner.radius+' m bends',width=map.measureText(label).width+18;
+     map.fillStyle=dark;map.beginPath();map.roundRect(x-width/2,y+12,width,24,8);map.fill();
+     map.fillStyle=gold;map.fillText(label,x,y+24);map.restore()
+   }
+ }
  for(const t of traces){
    if(t===route)continue;
    const path=t.path.map(p=>cam.screen(p.x,p.z,p.d));
@@ -496,5 +528,6 @@ window.addEventListener('hashchange',()=>{
  else if(temporary)$('returnDraft').click()
 });
 resize();startConcept(projectData,temporary);
+if(guide&&!temporary)frameGuide();
 if(badLink)hint('This link is incomplete or invalid. Your draft is unchanged.',true);
 new ResizeObserver(resize).observe(view);

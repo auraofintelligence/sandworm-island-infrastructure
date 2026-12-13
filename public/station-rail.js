@@ -1,4 +1,5 @@
 import {profile} from './station-profile.js';
+import {junner} from './junner-path.js';
 // The rail, lift and platform are modelled in metres in the station's local frame.
 export function railway(T, group, site, addPerson, entrance=group) {
   const crossTown=site==='junner';
@@ -90,16 +91,18 @@ export function railway(T, group, site, addPerson, entrance=group) {
   });
   tile.wrapS=tile.wrapT=T.RepeatWrapping;tile.repeat.set(21,3);
   const deck=mat(0xf8ecdc,.044,.1,.51);deck.map=tile;deck.emissiveMap=tile;
-  const {floorDrop,ceiling,platformWidth,spacing,trainHeight,carrier,diameter,trainWidth}=profile;
-  const r=diameter/2, span=platformWidth/2, pz=z-spacing, trackY=y+trainHeight/2-carrier, footY=y+floorDrop;
-  const halfStop=26.5, edge=z-trainWidth/2-.055, landing=crossTown?-24:0;
+  const {floorDrop,ceiling,platformWidth,trainHeight,carrier,diameter,trainWidth}=profile;
+  const spacing=crossTown?junner.spacing:profile.spacing;
+  const r=(crossTown?junner.diameter:diameter)/2, span=platformWidth/2, pz=z-spacing;
+  const trackY=y+(crossTown?junner.railDrop:trainHeight/2)-carrier, footY=y+floorDrop;
+  const halfStop=26.5, edge=z-(crossTown?junner.edge:trainWidth/2+.055), landing=crossTown?-24:0;
   const porcelain=mat(0xdce3dd,.5),concrete=mat(0x899698,.3),seal=mat(0x182c34,.29),azure=mat(0x0c4953,.55);
   const openings=[-15.41,-4.27,4.27,15.41];
   // The two tubes join only at the boarding doors. Each face uses real metres,
   // so the end-on cut, the vehicle, the platform and the size check agree.
   const cut=new T.Group(),frontShell=new T.Group();
   group.add(cut,frontShell);group.userData.cut=cut;group.userData.frontShell=frontShell;
-  function sweep(x0,x1,Y,Z,a,b,m,parent=group,radius=r){
+  function sweep(x0,x1,Y,Z,a,b,m,parent=group,radius=Z===pz?diameter/2:r){
     const count=Math.max(3,Math.ceil((b-a)*10)),arr=[],uv=[];
     for(let i=0;i<count;i++){
       for(const [j,x] of [[i,x0],[i,x1],[i+1,x1],[i,x0],[i+1,x1],[i+1,x0]]){
@@ -184,7 +187,13 @@ export function railway(T, group, site, addPerson, entrance=group) {
     }
     start=end+2.25
   }
+  // Keep the fixed edge outside the load. Only bridge it for a stopped shuttle.
+  const plates=[];
   for(const x of openings){
+    if(crossTown){
+      const plate=box(x,y-.025,edge-.11,2.2,.044,.22,nickel);
+      plate.userData.dynamic=true;plates.push(plate)
+    }
     const mid=(front+edge)/2,d=edge-front;
     box(x,y-.12,mid,2.27,.24,d+.045,slab);
     box(x,y+.01,edge-.2,2.25,.02,.27,line);
@@ -219,7 +228,8 @@ export function railway(T, group, site, addPerson, entrance=group) {
   }
   box(face+.02,y-.58,z,.049,.42,2.2,steel,cut);
   for(let i=-3;i<=3;i++)box(face+.046,y-.58,z+.282*i,.01,.25,.095,matte,cut);
-  for(const [Z,Y] of [[pz,footY],[z,trackY]]){
+  for(const [Z,Y,rad] of [[pz,footY,diameter/2],[z,trackY,r]]){
+    const r=rad;
     const hole=new T.Path();hole.absarc(-Z,Y,r,0,2*pi,true);S.holes.push(hole);
     for(const [a,b,m] of [[r,r+.123,stone],[r+.123,r+.145,ink],[r-.006,r+.033,nickel]]){
       const ring=mesh(new T.RingGeometry(a,b,96),m,face+.06,Y,Z,cut);ring.rotation.y=pi/2;
@@ -423,6 +433,7 @@ export function railway(T, group, site, addPerson, entrance=group) {
     train.position.x=dock+off;
     group.userData.trainX=train.position.x;
     const door=.867*(ease((t-.5)/1.15)-ease((t-5.1)/1.3));
+    for(const plate of plates)plate.position.z=edge-.11+(junner.edge-trainWidth/2-.055)*door/.867;
     port.position.x=-door;stbd.position.x=door;
     car.position.y=y+(-y-2.7)*(ease((t-1)/8.5)-ease((t-12.5)/8.5));
   }

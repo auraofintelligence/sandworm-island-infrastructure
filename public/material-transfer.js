@@ -25,6 +25,17 @@
     return;
   }
 
+  // Only carry the validated route inputs to other calculators. Keep local jumps on this page.
+  const scenario = new URLSearchParams({studio: '1', length, diameter, yield: share});
+  for (const link of document.querySelectorAll('.case-nav a')) {
+    const href = link.getAttribute('href');
+    if (/^(?:gumpi-access|gumpi-costs|spoil)\.html(?:[?#]|$)/.test(href)) {
+      const params = new URLSearchParams(link.search);
+      for (const [key, value] of scenario) params.set(key, value);
+      link.search = params;
+    }
+  }
+
   const format = n => n.toLocaleString('en-AU', {maximumFractionDigits: 2});
   const refresh = field => field.dispatchEvent(new Event('input', {bubbles: true}));
   const volume = (l, d) => Math.PI * d * d / 4 * l;

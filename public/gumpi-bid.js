@@ -20,31 +20,6 @@
  }
 })();
 (()=>{
- const time=document.querySelector('.time-demo');
- if(!time)return;
- const hours=document.getElementById('trip-hours'), minutes=document.getElementById('trip-mins'), summary=document.getElementById('park-duration');
- const note=document.getElementById('trip-example'),example=note.textContent;
- const examples={'745':example,'5040':'Leave a vehicle at 6 am on Friday and collect it at 6 pm on Monday. That is 84 hours, even with both ferries running to time.','10080':'A car left for seven days takes up the same space for 168 hours. That could be a trip away or an island car awaiting its owner.'};
- const choices=[...time.querySelectorAll('[data-stay]')];
- function duration(n){const h=Math.floor(n/60),m=n%60;return (h?h+' h':'')+(m?(h?' ':'')+m+' min':'')||'0 min'}
- function refresh(key){
-  for(const b of choices)b.setAttribute('aria-pressed',String(b.dataset.stay===key));
-  note.textContent=examples[key]||'Use the whole time from parking the car to driving it away, including both walks, boarding and any wait for the return service.';
-  const valid=[hours,minutes].every(e=>e.value!==''&&e.validity.valid);
-  const n=hours.valueAsNumber*60+minutes.valueAsNumber;
-  summary.textContent=valid?duration(n):'Check both times';
-  for(const row of time.querySelectorAll('[data-band]')){
-    const cap=Number(row.dataset.band)*60,extra=n-cap;
-    row.classList.toggle('over',valid&&extra>0);
-    row.querySelector('span').textContent=!valid?'':extra>0?duration(extra)+' over':extra===0?'At limit':duration(-extra)+' spare';
-    row.querySelector('i').style.width=(valid?Math.min(100,100*n/cap):0)+'%';
-  }
- }
- for(const button of choices)button.onclick=()=>{const n=Number(button.dataset.stay);hours.value=Math.floor(n/60);minutes.value=n%60;refresh(button.dataset.stay)};
- for(const field of [hours,minutes])field.oninput=()=>refresh(null);
- refresh('745');
-})();
-(()=>{
  const station=document.getElementById('stations');
  if(!station)return;
  const format=n=>n.toLocaleString('en-AU',{maximumFractionDigits:2});

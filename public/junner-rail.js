@@ -1,16 +1,13 @@
 import {profile} from './station-profile.js';
 // Coordinates are local metres. +X runs towards town on the Queensland sheet.
 // Track metres run across the forecourt, along -Z. The hall shaft stays put.
-const x=62,z=-34;
-export const platformSite={x,z,faceX:x+4.85,backX:x-profile.spacing-profile.platformWidth/2,westZ:z-45,eastZ:z+45};
-export const railPoint=(along,depth=profile.trackZ)=>[x+depth-profile.trackZ,z-along];
-export const walk=[[3.1,17.2],[3.1,21.9],[8,21.9],[10,18],[platformSite.backX,z+24],[x-profile.spacing,z+24]];
-// Bent approaches illustrate how both ends return inland. Endpoints are on the
-// island within this block. The surveyed alignment and curve radii remain open.
-export const alignment=[
- [185,1],[149,3],[120,12],[97,18],[83,18.4],[72,17],[64,15],[x,z+46],[x,z+45],[x,z+34],
- [x,z],[x,z-34],[x,z-45],[x,z-46],[65,-84],[71,-85],[81,-85.5],[95,-81],[116,-73],[144,-65],[185,-57]
-];
+import {junner,alignment,carrierAt,gapAt} from './junner-path.js';
+import {highCube,containerLength} from './station-sweep.js';
+export {alignment};
+const {x,z}=junner;
+export const platformSite={x,z,faceX:x+4.85,backX:x-junner.spacing-profile.platformWidth/2,westZ:z-45,eastZ:z+45};
+export const railPoint=(along,depth=profile.trackZ)=>[x+(depth-profile.trackZ),z-along];
+export const walk=[[3.1,17.2],[3.1,21.9],[8,21.9],[10,18],[platformSite.backX,z+24],[x-junner.spacing,z+24]];
 export const toRailCamera=([angle,tilt,a,y,d,height])=>{
  const [xx,zz]=railPoint(a,d);
  return [angle+Math.PI/2,tilt,xx,y,zz,height]
@@ -93,10 +90,9 @@ export function junnerLink(T,g,life){
 // Labels stay upright while the model rotates. The diagram follows camera zoom.
 export function routeOverlay(T,layer){
  const ctx=layer.getContext('2d');
- const path=new T.CatmullRomCurve3(alignment.map(([a,b])=>new T.Vector3(a,0,b)));
- const line=path.getPoints(224),walkway=walk.map(([a,b])=>new T.Vector3(a,0,b));
+ const line=alignment.map(([a,b])=>new T.Vector3(a,0,b)),walkway=walk.map(([a,b])=>new T.Vector3(a,0,b));
  const point=new T.Vector3();
- return function render(camera,train){
+ return function render(camera,stationing,following){
    const w=layer.clientWidth,h=layer.clientHeight,dpr=Math.min(2,window.devicePixelRatio);
    if(!w||!h)return;
    if(layer.width!==Math.round(w*dpr)||layer.height!==Math.round(h*dpr)){
@@ -131,16 +127,43 @@ export function routeOverlay(T,layer){
      ctx.fillStyle=colour;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(title,cx,cy-.3)
    }
    const track=line.map(project),foot=walkway.map(project);
-   stroke(track,dark,8);stroke(track,aqua,4);
+   if(following){
+     // These two edges show the full bore at its widest section in plan.
+     const offset=d=>alignment.map(([a,b],i)=>{
+       const [u,v]=alignment[Math.max(i-1,0)],[p,q]=alignment[Math.min(i+1,line.length-1)];
+       const k=d/Math.hypot(p-u,q-v);
+       return xy(a-(q-v)*k,b+(p-u)*k)
+     });
+     const side=offset(junner.diameter/2),other=offset(-junner.diameter/2);
+     ctx.beginPath();for(const p of [...side,...other.slice().reverse()])ctx.lineTo(...p);
+     ctx.closePath();ctx.fillStyle='#031b25db';ctx.fill();
+     for(const path of [side,other])stroke(path,aqua,2);
+     stroke(track,aqua,1.3,[6,6]);
+     const limit=Math.sqrt((junner.diameter/2)**2-junner.railDrop**2);
+     for(const d of [-limit,limit])stroke(offset(d),'#f9f5d3',1.15,[4,3])
+   }else{stroke(track,dark,9);stroke(track,aqua,4.5)}
    stroke(foot,dark,6.8);stroke(foot,yellow,3.4,[5,5]);
    const left=xy(...railPoint(34)),right=xy(...railPoint(-34));
-   stroke([left,right],dark,13);stroke([left,right],aqua,9);
-   const start=Math.max(-34,train-19.9),stop=Math.min(34,train+19.9);
-   if(stop>start)stroke([xy(...railPoint(start)),xy(...railPoint(stop))],dark,5.2);
-   tag(track.at(-1),'To One Mile',aqua,-73,18);
-   tag(track[0],'To Mallon St',aqua,77,18);
-   tag(foot[0],'Lift to hall',yellow,63,18);
-   tag(xy(x,z),'Junner Street',aqua,0,-29);
-   if(w>650&&h>495)tag(foot[4],'Walk to train',yellow,-118,53)
+   if(!following){
+     stroke([left,right],dark,13);stroke([left,right],aqua,9);
+     tag(track.at(-1),'Via Sandy Screen',aqua,86,8);
+     tag(track[0],'Via QUAMPI',aqua,-72,8);
+     tag(foot[0],'Lift to hall',yellow,63,18);
+     tag(xy(x,z),'Junner Street',aqua,0,-30);
+     if(w>650&&h>495)tag(foot[4],'Walk to train',yellow,-118,53)
+   }
+   const pose=carrierAt(stationing),l=containerLength/2,d=highCube.width/2;
+   const corner=(a,b)=>xy(...pose.at(a,b));
+   if(!following){
+     ctx.beginPath();ctx.arc(...corner(0,0),14*scale,0,2*Math.PI);
+     ctx.fillStyle='#ffd06a42';ctx.fill();ctx.strokeStyle=yellow;ctx.lineWidth=1.5;ctx.stroke()
+   }
+   const hull=[corner(-l,-d),corner(l,-d),corner(l,d),corner(-l,d),corner(-l,-d)];
+   stroke(hull,dark,following?3:2);ctx.fillStyle=yellow;ctx.fill();
+   if(following){
+     for(let j=-l+.32;j<l-.1;j+=.32)stroke([corner(j,-d+.18),corner(j,d-.18)],'#c48231',1.2);
+     for(const p of [pose.rear,pose.front])dot(xy(...p),4,'#fff');
+     return gapAt(stationing,pose)
+   }
  }
 }

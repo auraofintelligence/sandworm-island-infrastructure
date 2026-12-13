@@ -45,21 +45,6 @@
 .route-notes summary{cursor:pointer;color:var(--aqua)}
 .route-notes details[open]{flex-basis:100%}
 .case .route-notes p{max-width:100ch}
-.case .time-demo{display:grid;grid-template-columns:1.16fr 1fr;gap:2rem;padding:clamp(1.1rem,2.8vw,2.3rem);background:#172a30;border-radius:14px;margin-block:1.35rem}
-.time-demo h3{color:var(--ink);font-size:1.6rem}
-.time-demo .pressbar{margin:1rem 0}
-.time-fields{display:flex;gap:1rem}
-.time-fields input{width:100%;display:block;max-width:10rem;padding:.45rem .7rem;margin:.3rem 0;border-radius:.4rem;color:var(--ink);background:#091b20;border:1px solid #537478}
-.time-readout{border-left:1px solid #365156;padding-left:2rem}
-.time-readout output{font-size:clamp(1.8rem,4.7vw,2.8rem);letter-spacing:-.04em;font-variant-numeric:tabular-nums;font-weight:720;line-height:1.1}
-.time-readout [data-band]{--bar:var(--aqua);margin-block:1rem}
-.time-readout [data-band].over{--bar:#ffb485}
-.time-readout [data-band]>div:first-child{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.25rem;font-size:.94rem}
-.time-readout [data-band] span{color:var(--bar)}
-.time-track{height:7px;border-radius:4px;background:#3d5059;margin-top:.35rem;overflow:hidden}
-.time-track i{display:block;height:100%;background:var(--bar)}
-.case .time-readout small{margin-top:.3rem}
-.time-demo .source{margin-bottom:0}
 .funds{max-width:850px;margin-block:1rem}
 .fundline{display:grid;grid-template-columns:30fr 10fr 1fr;gap:3px;height:16px;border-radius:4px;overflow:hidden}
 .fundkey{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.4rem 1rem;margin-top:.65rem;font-size:.9rem}
@@ -72,12 +57,9 @@
 @media(max-width:925px){
 .case .route-book{grid-template-columns:1fr}
 .route-view{min-height:440px}
-.case .time-demo{gap:1.2rem}
-.time-readout{padding-left:1.2rem}
 }
 @media(max-width:760px){
-.case .spread,.case .time-demo{grid-template-columns:1fr}
-.time-readout{padding:1.2rem 0 0;border-top:1px solid #365156;border-left:0}
+.case .spread{grid-template-columns:1fr}
 .case .case-nav{gap:.3rem .5rem;justify-content:flex-start}
 .case .case-nav a{font-size:.89rem}
 .case .opening{padding-block:1.8rem}
@@ -93,7 +75,6 @@
 .case .case-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:.2rem}
 .case .case-nav a{font-size:clamp(.72rem,3.48vw,.88rem);padding:.45rem .1rem;text-align:center}
 .case .pressbar{display:grid;grid-template-columns:1fr 1fr}
-.case .time-demo .pressbar{grid-template-columns:repeat(3,1fr)}
 .case .pressbar button{padding:.45rem .2rem}
 }
 @media print{.case .choices [data-panel][hidden],.case .route-book [data-story][hidden]{display:block!important}.case .pressbar{display:none}.case .route-book{display:block}.route-view{height:460px}.case .spread{break-inside:avoid}}
@@ -135,7 +116,6 @@
 
 .station-form [data-result] output{grid-column:auto;padding:.3rem 0;min-width:0;background:none;border:none}
 .case #journey .station-form output{padding:.55rem}
-.case .time-readout output{grid-column:auto;background:none;border:none;padding:0}
 .case #town-loop .spread{margin-top:1.6rem}
 .case .map-anchor,.case .map-anchor>span{scroll-margin-top:6rem}
 .case .map-anchor>span{display:block}

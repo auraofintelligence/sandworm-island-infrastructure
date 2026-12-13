@@ -1,3 +1,4 @@
+import {junner,routeFit,railAt,extent,toGeo} from './junner-path.js';
 import {profile} from './station-profile.js';
 import {surface} from './station-surface.js';
 import {railway} from './station-rail.js';
@@ -7,7 +8,7 @@ const T=window.THREE, $=s=>document.querySelector(s),all=s=>[...document.querySe
 const canvas=$('canvas'), stage=$('main'), status=$('#info'), params=new URLSearchParams(location.search);
 let site=['mallon','north','junner'].includes(params.get('site'))?params.get('site'):'one', mode='block';
 const meta={
- junner:['Junner Street','Island train under the forecourt','Berths','The island train crosses under the car park. The curves show one way to take both ends inland. A level passage connects the platform to the lift and stairs in the passenger hall. Choose Rail route for the train line in green and the walk in gold.'],
+ junner:['Junner Street','Island train under the forecourt','Berths','The straight track crosses the forecourt. Both curves extend beyond the terminal, passing under local shallows before turning towards town. The gold dashes mark the walk from the lift. The moving box shows a separate 40 ft high-cube trial with two steering pivots. Follow load shows the tunnel walls in green. The dashed white lines show the narrower space available at the top corners of the box. The overlay is approximate. Seabed levels, tunnel cover and operating clearances are unverified.'],
  one:['One Mile','Yabby Street · Stradbroke Flyer Gold Cat','Jetty','The proposed station replaces the public toilet and adjoining grass on the inland side of Yabby Street. The crossing leads to the ferry gangway. The boat ramp and the club entrance sit side by side. The bank rises roughly 3 to 4 m towards the cemetery in this model. Heights, buildings and shorelines are estimates from aerial and street views.'],
  mallon:['Mallon Street','South · 300 spaces · 12,025 m² outline','Parking','The 300-space layout uses 12 rows of 26 positions. One strip per row stays clear for access. The driveways face Mallon Street. The site has very little room to spare.'],
  north:['Mallon Street','North · 492 spaces · 45,850 m² outline','Parking','The 492-space layout uses 12 rows of 42 positions. One strip per row stays clear for access. The wooded reserve extends towards Mitchell Crescent. The model tests a possible footprint and access from the west.']
@@ -25,7 +26,45 @@ function design(index){
 }
 for(let el of all('[data-design]'))el.onclick=()=>{design(options.indexOf(el.dataset.design));writeLink()};
 const routeLayer=$('#routeLayer');
-let drawRoute,platform,sectionCap,cutPlane;
+let drawRoute,platform,sectionCap,cutPlane,contextMap,following=false;
+const freightPosition=t=>(extent-8)*Math.sin(.033*t-.55);
+const routeTools=$('#routeTools');
+const routeCheck=$('#routeCheck');
+function displayGap(gap){
+ const reading=(following?'Here':'R '+junner.radius+' m')+' · '+Math.round(gap*1000)+' mm static gap';
+ if(routeCheck.textContent!==reading)routeCheck.textContent=reading
+}
+displayGap(routeFit.gap);
+$('#routeCheck').title='40 ft high cube · Check the bend in Tunnel fit';
+$('#routeCheck').onclick=()=>$('#fit').click();
+$('#follow').onclick=()=>{
+ following=!following;
+ $('#follow').textContent=following?'Full route':'Follow load';
+ $('#follow').setAttribute('aria-pressed',following);
+ chooseFollowView();dirty=true;start()
+};
+function chooseFollowView(){
+ // Recover the complete alignment even if the user zoomed or panned first.
+ Object.assign(goal,{a:-Math.PI/2,b:1.5707,x:131,y:0,z:junner.z,h:345});
+ state={...goal}
+}
+function routeContext(){
+ routeTools.hidden=$('#satSource').hidden=routeLayer.hidden;
+ if(!routeLayer.hidden&&!contextMap){
+   const plane=new T.PlaneGeometry(2000,2000);
+   plane.rotateX(-Math.PI/2);plane.translate(120,-.72,junner.z);
+   const {position,uv}=plane.attributes;
+   for(let i=0;i<position.count;i++){
+     const [lon,lat]=toGeo(position.getX(i),position.getZ(i));
+     uv.setXY(i,(lon-153.38)/.04,(lat+27.52)/.04)
+   }
+   const map=new T.TextureLoader().load('images/dunwich-qsat.webp',()=>{dirty=true;start()});
+   map.colorSpace=T.SRGBColorSpace;
+   contextMap=new T.Mesh(plane,new T.MeshBasicMaterial({map,color:0x627e92,toneMapped:false}));
+   world.add(contextMap)
+ }
+ if(contextMap)contextMap.visible=!routeLayer.hidden
+}
 let parkingData,solarOn=true;
 function roofVisibility(){
  if(!parkingData)return;
@@ -58,6 +97,7 @@ function setArt(art){
  showArt=art;routeLayer.hidden=art||mode!=='route'||site!=='junner';$('#roofs').hidden=site==='one'||site==='junner'||art;$('#still').hidden=!art;canvas.hidden=art;$('#tools').hidden=art;
  $('#render').textContent=art?'Explore 3D':'Concept still';$('#render').hidden=false;$('#render').setAttribute('aria-pressed',art);
  $('#hint').hidden=art;$('#more').hidden=art;$('#designs').hidden=art||site==='junner';$('#study').hidden=art||site!=='junner';
+ routeContext();
  if(!art){old=0;resize();dirty=true;start()}
 }
 function batch(root){
@@ -91,7 +131,7 @@ function release(){
  world.traverse(o=>{if(o.geometry)resources.add(o.geometry);if(o.isInstancedMesh)resources.add(o);
  for(let m of [].concat(o.material||[])){resources.add(m);for(let key in m)if(m[key]?.isTexture)resources.add(m[key])}});
  for(const res of resources)res.dispose();
- scene.remove(world)
+ scene.remove(world);contextMap=null
 }
 function build(){
  release();
@@ -151,7 +191,7 @@ function choose(key,immediate=false){
   train:toRailCamera(viewState.train),
   platform:toRailCamera(viewState.platform),
   bores:toRailCamera(viewState.bores),
-  route:[-Math.PI/2,1.569,93,0,-34,345],
+  route:[-Math.PI/2,1.5707,131,0,junner.z,345],
   cliff:[-1.97,.125,129,7,-6,34],
   bayly:[1.9,.32,163,5,-20,60],
   passage:[-1.035,-.011,24,-12.47,9.53,10.8]
@@ -169,6 +209,9 @@ function choose(key,immediate=false){
  renderer.clippingPlanes=section?[cutPlane]:bores?[endPlane]:[];
  stage.dataset.view=key;
  routeLayer.hidden=site!=='junner'||key!=='route'||showArt;
+ following=false;$('#follow').textContent='Follow load';$('#follow').setAttribute('aria-pressed',false);
+ routeContext();
+ $('#subtitle').textContent=key==='route'?'40 ft high cube · '+junner.diameter.toFixed(2)+' m bore':meta[site][1];
  if(!routeLayer.hidden&&!drawRoute)drawRoute=routeOverlay(T,routeLayer);
  const [a,b,x,y,z,h]=views[key]||viewState[key];
  goal={a,b,x,y,z,h,f:key==='platform'?68:key==='passage'?63:key==='cliff'?38:['ramp','bank','terrace'].includes(key)?43:23};
@@ -210,16 +253,20 @@ function pose(){
   if(Math.abs(delta)<.0006||movement)state[key]=goal[key];
   else{state[key]+=delta*.16;moving=true}
  }
- const {a,b,x,y,z,h}=state;
+ let {a,b,x,y,z,h}=state;
  const nearOne=site==='one'&&['street','bank','terrace','ramp'].includes(mode);
  const lens=nearOne?Math.min(97,Math.atan(Math.tan(state.f*Math.PI/360)*Math.max(1,1.31/camera.aspect))*360/Math.PI):state.f;
  if(camera.fov!==lens){camera.fov=lens;camera.updateProjectionMatrix()}
  const ratio=mode==='platform'||mode==='passage'?0:mode==='bores'?1.21:1.51;
  let viewH=nearOne?h*Math.tan(lens*Math.PI/360)/Math.tan(state.f*Math.PI/360):h*Math.max(1,ratio/camera.aspect)*(stage.clientHeight<=510&&mode==='block'?1.1:1);
  if(mode==='route'){
-   const upper=$('#study').getBoundingClientRect().bottom,lower=$('.cameras').getBoundingClientRect().top,H=stage.clientHeight,W=stage.clientWidth;
-   const usable=Math.max(90,lower-upper-54);
-   viewH=h*Math.max(.97,.55/camera.aspect,196*H/(345*usable));
+   routeTools.style.top=Math.ceil($('#study').getBoundingClientRect().bottom+6)+'px';
+   const upper=routeTools.getBoundingClientRect().bottom,lower=$('.cameras').getBoundingClientRect().top,H=stage.clientHeight,W=stage.clientWidth;
+   const usable=Math.max(80,lower-upper-38);
+   if(following){
+     [x,z]=railAt(freightPosition(clock));
+     viewH=h/345*Math.max(53/camera.aspect,46*H/usable)
+   }else viewH=h/345*Math.max(464/camera.aspect,306*H/usable);
    camera.setViewOffset(W,H,0,(H-upper-lower)/2,W,H)
  }else if(site==='one'&&(mode==='plan'||mode==='block'||nearOne)){
    const W=stage.clientWidth,H=stage.clientHeight,upper=$('#designs').getBoundingClientRect().bottom,lower=$('.cameras').getBoundingClientRect().top||H;
@@ -239,7 +286,7 @@ function draw(now){
  const dt=old?Math.min(.25,(now-old)/1000):0;old=now;
  if(!freeze){clock+=dt*speed;land(clock);rail(clock);actors.update(clock)}
  dirty=pose();renderer.render(scene,camera);
- if(!routeLayer.hidden)drawRoute(camera,platform.userData.trainX);
+ if(!routeLayer.hidden)displayGap(drawRoute(camera,freightPosition(clock),following)??routeFit.gap);
  if(!stage.classList.contains('ready')){stage.classList.add('ready');status.hidden=true;setTimeout(()=>$('#hint').classList.add('out'),4800)}
  if(dirty||!freeze)start()
 }
@@ -249,9 +296,9 @@ function toggleTime(v){
 function zoom(k){goal.h=clip(goal.h*k,4.1,660);dirty=true;start()}
 function orbit(dx,dy){goal.a-=dx*.008;goal.b=clip(goal.b+dy*.006,-.12,1.55);dirty=true;start()}
 function pan(dx,dy){
- const m=goal.h/Math.min(innerHeight,innerWidth/1.3),c=Math.cos(goal.a),s=Math.sin(goal.a);
- goal.x=clip(goal.x-m*(dx*c+dy*s*Math.sin(goal.b)),-124,210);
- goal.z=clip(goal.z+m*(dx*s-dy*c*Math.sin(goal.b)),-215,75);
+ const m=mode==='route'?camera.position.distanceTo(new T.Vector3(state.x,state.y,state.z))*2*Math.tan(state.f*Math.PI/360)/stage.clientHeight:goal.h/Math.min(innerHeight,innerWidth/1.3),c=Math.cos(goal.a),s=Math.sin(goal.a);
+ goal.x=clip(goal.x-m*(dx*c+dy*s*Math.sin(goal.b)),-124,mode==='route'?310:210);
+ goal.z=clip(goal.z+m*(dx*s-dy*c*Math.sin(goal.b)),mode==='route'?-285:-215,mode==='route'?212:75);
  goal.y=clip(goal.y+m*dy*Math.cos(goal.b),-14,12);dirty=true;start()
 }
 function fail(e){

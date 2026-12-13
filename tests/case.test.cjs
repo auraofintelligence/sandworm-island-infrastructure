@@ -52,6 +52,20 @@ test('The cutaway retains a shared railway and independently switchable surface 
  for(const [,path] of read('station-viewer.js').matchAll(/from '\.\/(.*?)'/g))assert.ok(fs.existsSync(require('node:path').join(root,path)));
 });
 
+test('Dunwich shows parking limits without a trip form and retains the count worksheet',()=>{
+ const page=pages['gumpi-access.html'];
+ const parking=page.match(/<section id="parking">([\s\S]*?)<\/section>/)[1];
+ assert.doesNotMatch(parking,/<(?:form|input)\b|ask about the trip/i);
+ assert.doesNotMatch(page+read('gumpi-bid.js'),/data-stay|trip-hours|trip-mins|park-duration|Test a return trip/i);
+ assert.match(parking,/Parking-in-Dunwich/);
+ for(const hours of [12,24,72])assert.ok(parking.includes(hours+' hours'));
+ for(const url of ['snn.readysetco-op.com/island#transport','readysetco-op.com/map.html']){
+   assert.ok(parking.includes('href="https://'+url+'"'));
+ }
+ assert.match(parking,/<details[^>]*id="counts"[\s\S]*id="parking-lab"/);
+ assert.ok(page.includes('src="gumpi-parking.js"'));
+});
+
 test('Mallon Street compares separate parking footprints and reserves a shared strip in each row',()=>{
  const panel=pages['gumpi-access.html'],views=pages['gumpi-stations.html'];
  const params=name=>Number(panel.match(new RegExp('name="'+name+'"[^>]*value="([0-9.]+)"'))[1]);
