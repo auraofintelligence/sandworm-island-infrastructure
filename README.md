@@ -2,7 +2,7 @@
 
 New independent site prepared for Cloudflare, preserving the original GitHub Pages edition on main. Island infrastructure revision 13 December 2026.
 
-17 chapters including the six-page Gumpi case, licence, cost and material scenario calculators, robotic aquaculture and off-world construction analogue research, selected existing raster concept artwork and a PNG favicon, responsive navigation, footer chapter links, previous/next and return to top. No accounts, backend, telemetry or dependencies. This is not an approved engineering design.
+17 chapters including the six-page Gumpi case, licence, cost and material scenario calculators, robotic aquaculture and off-world construction analogue research, selected existing raster concept artwork and a PNG favicon, responsive navigation, footer chapter links, previous/next and return to top. No accounts, backend or telemetry. The 3D viewer serves its own copy of Three.js. This is not an approved engineering design.
 
 ## Gumpi ferry terminal business case
 
@@ -13,6 +13,22 @@ The four field photographs are from the Gumpi Open Data Lab, captures 1, 13, 15 
 The $41 million figure is the published City Deal commitment. This project makes no fixed-price offer. Package inputs are deliberately blank until measured or assigned an explicit working basis. Saved JSON stays with the user. Keep personal or commercially restricted details out of public submissions.
 
 Run `node --test tests/*.cjs` to check the panorama rules, costing and staffing. When editing the register, update gumpi-evidence.html and gumpi-register.csv together. Check the Cloudflare production branch before changing deployment configuration.
+
+## Gumpi station viewer
+
+Open public/gumpi-stations.html on a local HTTP server. The site parameter accepts one, junner, mallon or north. Start at `gumpi-stations.html?site=junner&design=government` for the government surface layout and proposed underground connection. Choose Plan to compare the drawing, then Station cutaway for the hall and platform. One Mile and both Mallon Street models accept `design=shelter`, `design=verandah` and `design=market`. The camera, passengers, trains and lift keep their positions when the building changes. Use Plan and Lift solar roofs to inspect the car spaces. Use Lift for the stair section.
+
+The One Mile entrance illustration is an AI concept informed by Luke’s Yabby Street aerial and street views. The two parking images are renders from the interactive models. The aerials and the 13 December 2026 Google Maps measurements supplied by Luke inform the footprints. The land, vegetation, vehicle paths and station geometry in 3D are schematic. The site map keeps Luke’s outlines separate from the existing roads. The two parking footprints are alternatives. See evidence item 22 for the checks before pricing.
+
+Check station-parking.js alongside station-capacity.js and the input defaults on the access page when changing a proposed layout. The south model counts 12 rows of 26 positions, the north model 12 rows of 42. Each row includes a clear strip beside an access bay. The shared platform and vehicle animation use station-rail.js and station-life.js. Three.js r160 is distributed under public/three-LICENSE.txt.
+
+### Reusing a station and checking scale
+
+Keep each site in metres with the lift and stair opening in the same place for every variation. The three surface options share the railway, passengers and clock. Give each additional design a permanent URL key in station-viewer.js, a matching button in gumpi-stations.html and a group in the corresponding surface builder's options array. Compare the new group from the same cameras. Keep the original design accessible for side-by-side review.
+
+Junner Street uses the 2,048 × 1,448 Queensland concept sheet supplied by Luke. The at(u,v) transform in junner-site.js maps sheet pixels to local metres around (1161, 836), with +x up the sheet and +z to the right. The aerial shoreline match gives about 3.2 px/m. Two separate checks give 499/158.8 and 436/131.8 px/m. Replace that calibration with surveyed controls when available and recheck the shaft, kerbs and footprint against the updated sheet. The current drawing puts opposite corners of the hall and canopy at (1190,905) and (1246,760), or roughly 17.5 × 45.3 metres.
+
+Keep the government version intact. junner-berths.js contains the three ramps, public jetty and new passenger pontoon. junner-hall.js describes the proposed pavilion within the hall footprint. The roof treatment, illustrative vessels, landscaping detail and train station are visual proposals. Check the Plan view against the [Queensland plan](https://www.yoursay-projects.tmr.qld.gov.au/download_file/view/7051/1554#page=3) and refresh the corresponding 3D still when a layout changes. Test navigation from the station gallery, return link and mobile camera controls. Run `node --test tests/*.cjs` before deployment.
 
 ## Deploy
 

@@ -7,7 +7,8 @@
      for(const el of panels)el.hidden=el.dataset.panel!==value;
    }
    for(const el of buttons)el.addEventListener('click',()=>show(el.dataset.choice));
-   show('0');
+   const site=new URLSearchParams(location.search).get('lot');
+   show(group.classList.contains('station-gallery')?({mallon:'1',north:'2',junner:'3'}[site]||'0'):'0');
  }
 })();
 (()=>{
@@ -38,14 +39,6 @@
 (()=>{
  const station=document.getElementById('stations');
  if(!station)return;
- const section=station.querySelector('.station-section');
- const labels=[['mallon','Mallon Street · solar parking'],['one','One Mile · jetty approach'],['junner','Junner Street · waiting hall']];
- for(const b of station.querySelectorAll('[data-choice]'))b.addEventListener('click',()=>{
-   const [key,name]=labels[b.dataset.choice];
-   section.dataset.entry=key;
-   section.querySelector('#entry-name').textContent=name;
-   section.querySelector('title').textContent=name+' to the underground train';
- });
  const format=n=>n.toLocaleString('en-AU',{maximumFractionDigits:2});
  const value=input=>input.value!==''&&input.validity.valid&&Number.isFinite(input.valueAsNumber)?input.valueAsNumber:null;
  const complete=v=>v.every(Number.isFinite);

@@ -33,9 +33,53 @@ test('Each of the twelve terminal packages leads to its design and evidence',()=
 test('Station access, route and build comparison use the same underground network',()=>{
  const access=pages['gumpi-access.html'],register=read('gumpi-register.csv');
  for(const id of ['loop-map','sites','stations','journey','station-prices'])assert.ok(access.includes('id="'+id+'"'));
- for(const area of ['mallon','one','junner'])assert.ok(access.includes('class="sketch-'+area+'"'));
+ for(const area of ['mallon','north','one','junner']){
+   assert.ok(access.includes('images/gumpi-'+area+(area==='one'?'':'-site')+'.webp'));
+   assert.ok(access.includes('gumpi-stations.html?site='+area));
+ }
+ assert.doesNotMatch(access+pages['gumpi.html'],/class="sketch-/);
  assert.doesNotMatch(register+access,/surface option and an underground option|surface network|surface train/i);
  const records=pages['gumpi-evidence.html'].match(/class="record" data-status/g);
  assert.equal(register.trim().split(/\r?\n/).length-1,records.length);
  assert.ok(register.includes('Underground passenger stations'));
+});
+
+test('The cutaway retains a shared railway and independently switchable surface designs',()=>{
+ const html=pages['gumpi-stations.html'];
+ for(const id of ['pause','reset','speed','plus','minus'])assert.ok(html.includes('id="'+id+'"'));
+ for(const key of ['shelter','verandah','market'])assert.ok(html.includes('data-design="'+key+'"'));
+ for(const key of ['block','street','plan','lift','platform','train','local'])assert.ok(html.includes('data-cam="'+key+'"'));
+ for(const [,path] of read('station-viewer.js').matchAll(/from '\.\/(.*?)'/g))assert.ok(fs.existsSync(require('node:path').join(root,path)));
+});
+
+test('Mallon Street compares separate parking footprints and reserves a shared strip in each row',()=>{
+ const panel=pages['gumpi-access.html'],views=pages['gumpi-stations.html'];
+ const params=name=>Number(panel.match(new RegExp('name="'+name+'"[^>]*value="([0-9.]+)"'))[1]);
+ const width=6*(2*params('depth')+params('aisle'))+params('station');
+ const dimensions=read('station-capacity.js');
+ for(const [site,slots,target,area,space] of [['mallon',26,300,12025.17,11615.04],['north',42,492,45849.88,17156.16]]){
+   assert.match(dimensions,new RegExp(site+':\\{positions:'+slots+',.*?area:'+area+'\\}'));
+   assert.ok(views.includes('data-site="'+site+'"'));
+   assert.equal((slots-1)*12,target);
+   assert.ok(panel.includes('data-lot="'+site+'"')&&panel.includes(target+' spaces'));
+   const length=slots*params('pitch')+2*params('endLane')+params('crossing');
+   assert.equal(Math.round(width*length*100)/100,space);
+   assert.ok(space<area);
+ }
+ assert.ok(views.includes('id="roofs"'));
+});
+
+test('Junner Street matches the Queensland sheet scale and separates the passenger gangway from the three ramps',()=>{
+ const site=read('junner-site.js'),hall=read('junner-hall.js'),berths=read('junner-berths.js');
+ const scale=Number(site.match(/sheet = \{scale:([\d.]+)/)[1]);
+ const [,u,v,U,V]=hall.match(/A=at\((\d+),(\d+)\), B=at\((\d+),(\d+)\)/).map(Number);
+ assert.deepEqual([u,v,U,V],[1190,905,1246,760]);
+ assert.equal((U-u)/scale,17.5);
+ assert.equal((v-V)/scale,45.3125);
+ const ramps=[...berths.matchAll(/barge\(\[.*?\],\[.*?\],[\d.]+,\[(\d+),(\d+)\]/g)].map(([,x,y])=>[+x,+y]);
+ assert.deepEqual(ramps,[[760,814],[896,872],[950,885]]);
+ assert.match(berths,/pier\(\[1222,906\],\[1261,1068\]/);
+ assert.equal([...berths.matchAll(/passenger\(\[/g)].length,2);
+ for(const name of ['gumpi-access','gumpi','gumpi-terminal'])assert.ok(pages[name+'.html'].includes('gumpi-stations.html?site=junner'));
+ for(const key of ['hall','section'])assert.ok(pages['gumpi-stations.html'].includes('data-jump="'+key+'"'));
 });

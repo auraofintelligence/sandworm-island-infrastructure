@@ -1,0 +1,25 @@
+.case .park-study{background:#14292f;border:1px solid #365258;border-radius:14px;padding:clamp(1rem,2.5vw,2rem);margin:1.7rem 0;scroll-margin-top:6rem}
+.case .park-study h3{font-size:clamp(1.4rem,2.4vw,1.85rem);margin:0 0 .55rem;letter-spacing:-.025em}
+.park-study [hidden]{display:none!important}
+.park-study .lot-view{display:grid;grid-template-columns:1.12fr 1fr;align-items:center;gap:clamp(1rem,3.2vw,2.6rem);margin-top:1rem}
+.park-study figure{margin:0;min-width:0}
+.park-study canvas{display:block;width:100%;height:auto;background:#0a1c21;border-radius:10px}
+.park-study figcaption{display:flex;flex-wrap:wrap;font-size:.82rem;color:#cfdfdd;gap:.2rem .9rem;margin-top:.55rem}
+.park-study figcaption span:before{content:"";display:inline-block;width:.72rem;height:.72rem;border-radius:2px;margin-right:.34rem;background:#74d9cb}
+.park-study figcaption span:nth-child(2):before{background:#83bcff}
+.park-study figcaption span:nth-child(3):before{background:repeating-linear-gradient(45deg,#ffbc69 0 2px,#72513c 2px 4px)}
+.park-study figcaption span:nth-child(4):before{background:#eadfc4}
+.park-study .lot-figures{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.park-study .lot-figures [data-count]{font-size:clamp(2.55rem,5.3vw,4.2rem);color:var(--sea);letter-spacing:-.05em;line-height:1.05}
+.park-study .lot-figures p{font-size:.96rem;line-height:1.48;margin:.35rem 0 .9rem}
+.park-study [data-footprint]{font-size:1.35rem;letter-spacing:-.03em}
+.park-study [data-area],.park-study [data-sum]{color:var(--muted)}
+.park-study [data-fit],.park-study [data-demand]{color:var(--gold)}
+.park-study .lot-toolbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.8rem;border-top:1px solid #365258;padding:1.1rem 0 .2rem;margin-top:1.15rem}
+.park-study .lot-toolbar label{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}
+.park-study .lot-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(12rem,100%),1fr));gap:.7rem 1.35rem;align-items:end;margin:1.2rem 0}
+.park-study input{border:1px solid #59787a;border-radius:6px;background:#081c23;color:var(--cream);font-family:inherit;padding:.55rem .7rem;width:100%;display:block;margin-top:.35rem}
+.park-study .lot-toolbar input{margin:0;max-width:9rem}
+.park-study .reading-detail p{font-size:.95rem;margin:.8rem 0}
+@media(max-width:760px){.park-study .lot-view{grid-template-columns:1fr}.park-study .pressbar button{flex:auto}.park-study .lot-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}.park-study .lot-fields label{font-size:.87rem}}
+@media(max-width:360px){.park-study .lot-fields{grid-template-columns:1fr}}
