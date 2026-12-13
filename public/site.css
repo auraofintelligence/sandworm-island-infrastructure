@@ -45,3 +45,7 @@
 a{overflow-wrap:anywhere}
 @media(max-width:780px){.visual-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.featured{flex-direction:column;align-items:start}.topinner .jump{display:none}}
 @media(max-width:480px){.brand small{font-size:.58rem}.topinner{gap:.55rem}.brand{font-size:.81rem;line-height:1.45}.topbar summary{font-size:.85rem}.visual-tiles{gap:.65rem}.visual-tiles a{font-size:.89rem;padding:.8rem .45rem}.visual-tiles a small{font-size:.79rem}.isle{width:min(90px,90%)}}
+
+#throughput-out{white-space:pre-line}
+.calculator button.cta{background:transparent;font-family:inherit;cursor:pointer}
+.calculator button.cta[hidden]{display:none}

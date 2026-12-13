@@ -1,12 +1,20 @@
-import {local,lonLat,limits,example,valid,projection,trace,nearest} from './tunnel-plan.js';
+import {local,lonLat,limits,example,projection,trace,nearest} from './tunnel-plan.js';
 import {basemap} from './tunnel-ground.js';
 import {trackView} from './tunnel-track.js';
+import {initial,concept,loadDraft,encode,decode,colours,maxLines,maxHandles,fileLimit,takeoff} from './tunnel-concept.js';
 const T=window.THREE,$=id=>document.getElementById(id),view=$('view'),pad=$('markers');
 const map=$('ground').getContext('2d'),ctx=pad.getContext('2d'),chart=$('profile').getContext('2d');
-const scene=trackView(T,$('world')),key='sandworm.tunnel.v1',rad=Math.PI/180;
+const scene=trackView(T,$('world')),key='sandworm.tunnel.v2',rad=Math.PI/180;
 const [min,max]=limits,clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
-let plan=example(),stored=false;
-try{const value=JSON.parse(localStorage.getItem(key));if(valid(value)){plan=value;stored=true}}catch{}
+let stored=false,temporary=false,projectData=initial(),badLink=false;
+try{const draft=loadDraft(localStorage);if(draft){projectData=draft;stored=true}}catch{}
+function incoming(){
+ if(!location.hash.startsWith('#route='))return;
+ try{return decode(location.hash.slice(7))}catch{badLink=true}
+}
+const shared=incoming();
+if(shared){temporary=true;projectData=shared}
+let {lines,active,title,dig}=projectData,plan=lines[active],traces=[],allPoints=[],mint=plan.colour;
 let selected=plan.points.length?0:-1,tool='move',sat=true,w,h,scale=.4,cx=0,cz=0,yaw=0,pitch=43*rad,exag=6;
 let route,cam,points,run=!matchMedia('(prefers-reduced-motion:reduce)').matches,speed=1,at=0,dir=1,frame,old=0,dirty=true,geometry=true,timer;
 const undo=[],redo=[],drawMap=basemap(window.GumpiGeography,()=>refresh());
@@ -22,10 +30,15 @@ function panel(show){
 }
 modeQuery.onchange=()=>panel(false);
 $('open').onclick=()=>panel(true);$('hide').onclick=()=>panel(false);
-function save(){
- try{localStorage.setItem(key,JSON.stringify(plan));$('saved').textContent='Saved locally'}catch{$('saved').textContent='Session only'}
+function current(){
+ const view={sat,turn:+$('turn').value,pitch:+$('pitch').value,exag,speed};
+ return {version:2,title,active,lines,view,dig}
 }
-function snapshot(){return JSON.stringify({plan,selected})}
+function save(){
+ if(temporary){$('saved').textContent='Separate copy';return}
+ try{localStorage.setItem(key,JSON.stringify(current()));stored=true;$('saved').textContent='Saved locally'}catch{$('saved').textContent='Session only'}
+}
+function snapshot(){return JSON.stringify({lines,active,selected})}
 function remember(before){
  if(before!==snapshot()){undo.push(before);if(undo.length>70)undo.shift();redo.length=0;save()}
  controls()
@@ -34,15 +47,48 @@ function edit(action){
  const before=snapshot();action();retrace();remember(before)
 }
 function restore(from,to){
- if(!from.length)return;to.push(snapshot());({plan,selected}=JSON.parse(from.pop()));
+ if(!from.length)return;to.push(snapshot());({lines,active,selected}=JSON.parse(from.pop()));plan=lines[active];at=0;dir=1;
  retrace();save();controls();setTool('move')
 }
 $('undo').onclick=()=>restore(undo,redo);$('redo').onclick=()=>restore(redo,undo);
+let tabState='';
+function lineControls(){
+ $('title').textContent=title;
+ $('copyBox').hidden=!temporary;
+ $('clear').textContent=lines.length>1?'Delete line':'New route';
+ $('addLine').disabled=lines.length>=maxLines;
+ $('lineName').value=plan.name;$('colour').value=plan.colour;
+ document.body.style.setProperty('--line',plan.colour);
+ const state=JSON.stringify([active,...lines.map(l=>[l.name,l.colour])]);
+ if(state===tabState)return;
+ tabState=state;$('lineList').hidden=lines.length<2;
+ $('lineList').replaceChildren(...lines.map((l,i)=>{
+   const b=document.createElement('button');b.style.setProperty('--swatch',l.colour);
+   b.textContent=l.name;b.setAttribute('aria-pressed',i===active);
+   b.onclick=()=>chooseLine(i);return b
+ }))
+}
+function chooseLine(i){
+ active=i;plan=lines[i];selected=plan.points.length?0:-1;at=0;dir=1;
+ retrace();controls();save();setTool(plan.points.length?'move':'stop')
+}
+$('addLine').onclick=()=>{
+ if(lines.length>=maxLines)return;
+ edit(()=>{
+   const colour=colours.find(c=>!lines.some(l=>l.colour===c))||colours[lines.length%colours.length];
+   let number=lines.length+1;while(lines.some(l=>l.name==='Line '+number))number++;
+   plan={name:'Line '+number,colour,loop:false,points:[]};active=lines.push(plan)-1;selected=-1;at=0;dir=1
+ });
+ setTool('stop');panel(false);hint('Tap the map to start '+plan.name+'.',true)
+};
+$('lineName').onchange=()=>edit(()=>{plan.name=$('lineName').value.trim()||'Line '+(active+1)});
+$('colour').onchange=()=>edit(()=>{plan.colour=$('colour').value});
 function controls(){
+ lineControls();
  $('undo').disabled=!undo.length;$('redo').disabled=!redo.length;
  const p=plan.points[selected],n=plan.points.length;
  $('edit').hidden=!p;$('loop').checked=plan.loop;$('loop').disabled=n<3;
- $('fit').disabled=!n;$('play').disabled=!route.length;$('speed').disabled=!route.length;
+ $('fit').disabled=!allPoints.length;$('fit').textContent=lines.length>1?'Fit all':'Fit route';$('play').disabled=!route.length;$('speed').disabled=!route.length;
  $('length').textContent=distance(route.length);
  const count=plan.points.filter(v=>v.name).length;
  $('count').textContent=count+' station'+(count===1?'':'s');
@@ -58,7 +104,13 @@ function controls(){
  $('depth').value=p.depth;$('metres').textContent=p.depth+' m';
 }
 function retrace(){
- route=trace(T,plan);points=route.anchors.map((p,i)=>({...p,name:plan.points[i].name}));
+ mint=plan.colour;
+ traces=lines.map(l=>{
+   const r=trace(T,l);
+   return {...r,colour:l.colour,points:r.anchors.map((p,i)=>({...p,name:l.points[i].name}))}
+ });
+ route=traces[active];points=route.points;allPoints=traces.flatMap(t=>t.points);
+ updateTakeoff();
  at=clamp(at,0,route.length);refresh(true)
 }
 function refresh(mesh=false){dirty=true;geometry||=mesh;start()}
@@ -76,8 +128,8 @@ function frameArea(x,z,width,height){
  focus(x,z);refresh(true)
 }
 function fit(){
- if(!points.length)return;
- const xx=points.map(p=>p.x),zz=points.map(p=>p.z),depths=points.map(p=>p.d);
+ if(!allPoints.length)return;
+ const xx=allPoints.map(p=>p.x),zz=allPoints.map(p=>p.z),depths=allPoints.map(p=>p.d);
  const dx=Math.max(...xx)-Math.min(...xx),dz=Math.max(...zz)-Math.min(...zz);
  const a=Math.abs(Math.cos(yaw)),b=Math.abs(Math.sin(yaw)),c=Math.cos(pitch),s=Math.sin(pitch);
  const xx0=(Math.max(...xx)+Math.min(...xx))/2,zz0=(Math.max(...zz)+Math.min(...zz))/2;
@@ -89,7 +141,7 @@ function angle(turn,tilt){
  $('north').style.transform='rotate('+Math.atan2(Math.sin(yaw),Math.cos(yaw)*Math.cos(pitch))/rad+'deg)';refresh();controls()
 }
 function island(){angle(0,0);frameArea(...local([153.47,-27.565]),17700,40200)}
-function town(){angle(-22,43);frameArea(...local([153.4037,-27.499]),1040,1140)}
+function town(){angle(-22,43);frameArea(...local([153.40465,-27.4971]),1040,1180)}
 $('town').onclick=town;$('island').onclick=island;$('fit').onclick=()=>{fit();panel(false)};
 $('turn').oninput=$('pitch').oninput=()=>angle(+$('turn').value,+$('pitch').value);
 $('north').onclick=()=>angle(0,+$('pitch').value);
@@ -111,10 +163,17 @@ function setTool(name){
 }
 for(const b of document.querySelectorAll('[data-tool]'))b.onclick=()=>setTool(b.dataset.tool);
 $('clear').onclick=()=>{
- edit(()=>{plan={points:[],loop:false};selected=-1;at=0});
+ if(lines.length>1){
+   edit(()=>{lines.splice(active,1);active=Math.min(active,lines.length-1);plan=lines[active];selected=plan.points.length?0:-1;at=0;dir=1});
+   setTool('move');hint('Line removed. Undo restores it.');return
+ }
+ edit(()=>{plan.points=[];plan.loop=false;selected=-1;at=0;dir=1});
  setTool('stop');panel(false);hint('Tap the map to place your first station. Undo restores your route.',true)
 };
-$('demo').onclick=()=>{edit(()=>{plan=example();selected=0;at=0});town();setTool('move');panel(false)};
+$('demo').onclick=()=>{
+ if(allPoints.length-plan.points.length+example().points.length>maxHandles)return hint('Remove some points before loading the example.');
+ edit(()=>{Object.assign(plan,example());selected=0;at=0;dir=1});town();setTool('move');panel(false)
+};
 $('loop').onchange=()=>{edit(()=>plan.loop=$('loop').checked);setTool('move')};
 $('play').onclick=()=>{run=!run;old=0;controls();start();panel(false)};
 $('speed').onclick=()=>{speed=speed===1?3:speed===3?10:1;$('speed').textContent=speed+'×'};
@@ -137,7 +196,7 @@ function select(i,centre=false){
 $('prev').onclick=()=>select((selected-1+points.length)%points.length,true);
 $('next').onclick=()=>select((selected+1)%points.length,true);
 function add(x,y){
- if(plan.points.length>=250)return hint('This draft has reached 250 handles.');
+ if(plan.points.length>=250||allPoints.length>=maxHandles)return hint('Limit reached. Each line supports 250 points and each concept supports '+maxHandles+'.');
  const m=project(),surface=nearest(route.path,m.screen,x,y);
  const buried=pitch?nearest(route.path,m.screen,x,y,true):surface;
  const near=buried.distance<surface.distance?buried:surface;
@@ -210,10 +269,22 @@ function finish(e){
  if(d.i>=0){
    remember(d.before);
    if(!d.moved&&modeQuery.matches&&e.type==='pointerup')panel(true)
- }else if(!d.moved&&e.type==='pointerup'&&tool!=='move')add(d.x,d.y)
+ }else if(!d.moved&&e.type==='pointerup'){
+   if(tool!=='move')return add(d.x,d.y);
+   const m=project();let best=14,id=-1;
+   traces.forEach((t,i)=>{
+     for(const below of [false,true]){
+       const dist=nearest(t.path,m.screen,d.x,d.y,below).distance;
+       if(dist<best){best=dist;id=i}
+     }
+     if(t.points.some(p=>{const [x,y]=m.screen(p.x,p.z);return Math.hypot(x-d.x,y-d.y)<11}))id=i
+   });
+   if(id>=0&&id!==active)chooseLine(id)
+ }
 }
 pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=finish;
 window.onkeydown=e=>{
+ if($('sharing').open)return;
  if(e.key==='Escape'){panel(false);setTool('move');return}
  if(e.target.matches('input,button')||drag)return;
  if(e.key===' '){e.preventDefault();$('play').click()}
@@ -228,7 +299,7 @@ function dot(c,x,y,r,fill,stroke,width=2){
  c.beginPath();c.arc(x,y,r,0,2*Math.PI);c.fillStyle=fill;c.fill();
  if(stroke){c.lineWidth=width;c.strokeStyle=stroke;c.stroke()}
 }
-const mint='#8affe2',gold='#ffcf76',dark='#08202c';
+const gold='#ffcf76',dark='#08202c';
 let vertical,chartX;
 function profile(){
  chart.clearRect(0,0,540,142);
@@ -248,13 +319,24 @@ $('profile').onclick=e=>{
  select(i,true)
 };
 function backdrop(){
- cam=project();drawMap(map,w,h,scale,cam,sat,points);
+ cam=project();drawMap(map,w,h,scale,cam,sat,allPoints);
+ for(const t of traces){
+   if(t===route)continue;
+   const path=t.path.map(p=>cam.screen(p.x,p.z,p.d));
+   line(map,path,'#052931a8',Math.max(11,scale*5+3));
+   if(!scene)line(map,path,t.colour,6);
+   for(const p of t.points){
+     if(!p.name)continue;
+     const a=cam.screen(p.x,p.z),b=cam.screen(p.x,p.z,p.d);
+     line(map,[a,b],t.colour,2);dot(map,...a,7,dark,t.colour,3)
+   }
+ }
  const traceLine=route.path.map(p=>cam.screen(p.x,p.z));
  if(pitch)line(map,traceLine,'#ebf7eaad',1.7,[5,7]);
  const below=route.path.map(p=>cam.screen(p.x,p.z,p.d));
  line(map,below,'#052931a8',Math.max(11,scale*5+3));
  if(!scene)line(map,below,mint,6);
- scene?.setup(geometry?route:null,points,w,h,cx,cz,scale,yaw,pitch,exag);
+ scene?.setup(geometry?traces:null,w,h,cx,cz,scale,yaw,pitch,exag);
  geometry=false;
  const span=84/scale,base=10**Math.floor(Math.log10(span)),unit=base*(span/base>=5?5:span/base>=2?2:1);
  $('bar').style.width=unit*scale+'px';$('bar').textContent=distance(unit);
@@ -304,8 +386,115 @@ function draw(time){
  if(run&&p)frame=requestAnimationFrame(t=>{frame=0;if(t-old>30)draw(t);else start()})
 }
 document.onvisibilitychange=()=>{old=0;start()};
-resize();retrace();controls();setTool('move');panel(false);
-if(stored&&points.length){angle(-22,43);fit();$('saved').textContent='Saved locally'}else town();
-if(!points.length)setTool('stop');
-hint(!scene?'Using the map preview on this device.':!points.length?'Tap the map to place your first station.':stored?'Your last route is open':'Example loop · Drag a handle to begin');
+
+// Take the unexaggerated 3D lengths, in metres, from the same curves as playback.
+function totalLength(){return traces.reduce((n,t)=>n+t.length,0)}
+function updateTakeoff(){
+ const metres=dig.all?totalLength():route.length;
+ $('cutLength').textContent=metres.toLocaleString('en-AU',{maximumFractionDigits:1})+' m';
+ $('yieldText').textContent=dig.yield+'%';
+ const ready=metres>=1&&metres<=1000000&&dig.diameter!==null;
+ $('calcLinks').hidden=!ready;
+ if(!ready){
+   $('quantities').textContent=metres<1?'Draw a line first.':metres>1000000?'Select a shorter route for the calculator.':'Enter a cut diameter from 1 to 6 m in 0.1 m steps.';
+   return
+ }
+ const {gross,usable,rest}=takeoff(metres,dig);
+ const rows=[['Excavated',gross],['Potentially usable',usable],['Remaining',rest]];
+ $('quantities').replaceChildren(...rows.map(([label,value])=>{
+   const div=document.createElement('div');div.className='between';
+   const b=document.createElement('b');b.textContent=value.toLocaleString('en-AU',{maximumFractionDigits:1})+' m³';
+   div.append(label,b);return div
+ }));
+ const query='?'+new URLSearchParams({studio:1,length:metres,diameter:dig.diameter,yield:dig.yield});
+ $('spoil').href='spoil.html'+query+'#material-form';
+ $('stationCost').href='gumpi-access.html'+query+'#station-prices';
+ $('services').href='gumpi-costs.html'+query+'#panel-services'
+}
+$('materials').ontoggle=()=>{
+ if($('materials').open)$('materials').scrollIntoView({block:'nearest'})
+};
+$('cut').oninput=$('yield').oninput=$('scope').onchange=()=>{
+ const cut=$('cut');
+ dig={all:$('scope').value==='all',diameter:cut.value&&cut.validity.valid?cut.valueAsNumber:null,yield:+$('yield').value};
+ updateTakeoff();save()
+};
+$('cut').onchange=()=>{if(!$('calcLinks').hidden)$('calcLinks').scrollIntoView({block:'nearest'})};
+function startConcept(data,asCopy){
+ ({active,lines,title,dig}=data);temporary=asCopy;
+ plan=lines[active];selected=plan.points.length?0:-1;at=old=0;dir=1;
+ undo.length=redo.length=0;
+ const v=data.view;exag=v.exag;sat=v.sat;speed=v.speed;
+ $('speed').textContent=speed+'×';
+ $('cut').value=dig.diameter??'';$('scope').value=dig.all?'all':'one';$('yield').value=dig.yield;
+ $('saved').textContent=temporary?'Separate copy':stored?'Saved locally':'';
+ retrace();angle(v.turn,v.pitch);
+ if((temporary||stored)&&allPoints.length)fit();else town();
+ setTool(plan.points.length?'move':'stop');panel(false);
+ hint(temporary?title+' · Editing a separate copy':!scene?'Using the map preview on this device.':!points.length?'Tap the map to place your first station.':stored?'Your last route is open':'Example loop · Drag a handle to begin')
+}
+const dialog=$('sharing');
+$('share').onclick=()=>{
+ $('conceptName').value=title;
+ $('summary').textContent=lines.length+' line'+(lines.length===1?'':'s')+' · '+distance(totalLength())+' · '+allPoints.filter(p=>p.name).length+' station markers';
+ $('feedback').textContent='';$('link').hidden=true;dialog.showModal()
+};
+$('closeShare').onclick=()=>dialog.close();
+$('conceptName').oninput=()=>{$('feedback').textContent='';$('link').hidden=true};
+function nameProject(){
+ title=$('conceptName').value.trim()||'Tunnel concept';
+ $('title').textContent=title;save()
+}
+$('conceptName').onchange=nameProject;
+$('copy').onclick=async()=>{
+ nameProject();
+ const url=new URL(location.pathname,location.origin);
+ url.hash='route='+encode(current());
+ const field=$('link'),status=$('feedback');
+ if(url.href.length>8000){field.hidden=true;status.textContent='This concept is too large for a reliable link. Download the JSON file and send it instead.';return}
+ field.value=url.href;field.hidden=false;
+ try{
+   await navigator.clipboard.writeText(url.href);
+   status.textContent='Link copied. Paste it into a message.'
+ }catch{
+   field.focus();field.select();status.textContent='Copy the selected link and paste it into a message.'
+ }
+};
+$('link').onclick=()=>$('link').select();
+$('download').onclick=()=>{
+ nameProject();
+ const file=new Blob([JSON.stringify(concept(current()),null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(file);
+ a.download=(title.replace(/[^a-z0-9_-]+/gi,'-').replace(/^-+|-+$/g,'')||'Tunnel-concept')+'.json';
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+ $('feedback').textContent='Open the JSON file in Tunnel Studio to edit this version.'
+};
+$('import').onclick=()=>$('file').click();
+function resetURL(){history.replaceState(null,'',location.pathname+location.search)}
+$('file').onchange=async()=>{
+ const file=$('file').files[0];if(!file)return;$('file').value='';
+ try{
+   if(file.size>fileLimit)throw Error();
+   const data=concept(JSON.parse(await file.text()));
+   resetURL();startConcept(data,true)
+ }catch{panel(false);hint('Could not open that file. Choose a Tunnel Studio JSON file.',true)}
+};
+$('useCopy').onclick=()=>{
+ if(stored&&!confirm('Replace this browser’s saved draft with this copy? Download your existing draft first if you want to keep both.'))return;
+ try{localStorage.setItem(key,JSON.stringify(current()))}catch{panel(false);hint('Storage is unavailable. Download a JSON file instead.');return}
+ resetURL();temporary=false;save();controls()
+};
+$('returnDraft').onclick=()=>{
+ resetURL();let draft;
+ try{draft=loadDraft(localStorage)}catch{}
+ stored=!!draft;startConcept(draft||initial(),false)
+};
+window.addEventListener('hashchange',()=>{
+ badLink=false;const data=incoming();
+ if(data){dialog.close();startConcept(data,true)}
+ else if(badLink)hint('This link is incomplete or invalid. Your draft is unchanged.',true);
+ else if(temporary)$('returnDraft').click()
+});
+resize();startConcept(projectData,temporary);
+if(badLink)hint('This link is incomplete or invalid. Your draft is unchanged.',true);
 new ResizeObserver(resize).observe(view);

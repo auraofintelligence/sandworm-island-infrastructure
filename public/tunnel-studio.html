@@ -6,12 +6,17 @@
 <script defer src="three.min.js"></script><script defer src="gumpi-geography.js"></script><script type="module" src="tunnel-studio.js"></script>
 </head><body>
 <aside id="panel">
-<header><a href="gumpi-stations.html?site=junner">← Station models</a><h1>Tunnel studio</h1><p>Dunwich · Minjerribah</p><button id="hide" aria-label="Close controls">×</button></header>
+<header><a href="gumpi-stations.html?site=junner">← Station models</a><h1>Tunnel studio</h1><p id="title">Dunwich · Minjerribah</p><button id="hide" aria-label="Close controls">×</button></header>
 <section>
- <div class="between"><h2>Your route</h2><span id="saved"></span></div>
+ <div class="between"><h2>Active line</h2><span id="saved"></span></div>
+ <div id="lineList" aria-label="Choose a line" hidden></div>
+ <div class="lineBox"><input type="color" id="colour" aria-label="Line colour" title="Change line colour"><input type="text" id="lineName" aria-label="Line name" maxlength="32"><button id="addLine">+ Line</button></div>
  <div class="metrics"><strong id="length"></strong><span id="count"></span></div>
  <div class="row actions"><button id="undo" title="Undo">↶ Undo</button><button id="redo">↷ Redo</button><button id="clear">New route</button></div>
  <div class="between"><label class="ck"><input type="checkbox" id="loop"> Close loop</label><button class="text" id="demo">Load example</button></div>
+ <div class="row"><button id="share">Save &amp; share</button><button id="import">Open file</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+ <div class="copyBox" id="copyBox" hidden>Editing a separate copy. Save a file or copy a link to keep changes.
+ <div class="between"><button class="text" id="useCopy">Use as draft</button><button class="text" id="returnDraft">Back to draft</button></div></div>
 </section>
 <section id="edit">
  <div class="between"><h2 id="kind">Station</h2><button class="text" id="remove">Remove</button></div>
@@ -25,6 +30,18 @@
  <canvas id="profile" width="540" height="142" aria-label="Depth along the route. Select a point to locate it on the map."></canvas>
  <div class="row"><button id="play" class="go">Ⅱ Pause</button><button id="speed">1×</button><button id="fit">Fit route</button></div>
 </section>
+<details id="materials">
+ <summary>Excavation &amp; materials</summary>
+ <div class="takeoff">
+  <div class="between"><select id="scope" aria-label="Excavation scope"><option value="all">All lines</option><option value="one">Active line</option></select><strong id="cutLength"></strong></div>
+  <label>Cut diameter (m)<input id="cut" type="number" step="0.1" min="1" max="6" placeholder="1–6" inputmode="decimal"></label>
+  <div class="between"><label for="yield">Usable share</label><strong id="yieldText"></strong></div>
+  <input id="yield" type="range" min="0" max="100" step="5">
+  <div id="quantities" aria-live="polite"></div>
+  <p>One circular bore per line. Lengths add up even where lines overlap. Excludes station boxes and shafts. The usable share is an assumption.</p>
+  <div id="calcLinks" hidden><a id="spoil">Spoil, production &amp; value →</a><a id="stationCost">Station comparison →</a><a id="services">Service access costs →</a></div>
+ </div>
+</details>
 <footer>Drag a handle to reshape the tunnel. Drag the map to pan. Scroll or pinch to zoom.<p class="legend"><i></i> Tunnel <i></i> Surface trace</p>Depth is measured from a flat map. Terrain, seabed and clearances are unverified. The vehicle shows the path only.</footer>
 </aside>
 <main id="view" aria-label="Tunnel route editor" tabindex="0">
@@ -41,4 +58,14 @@
  <span id="bar"></span></div>
  <div class="credits"><span id="credit"><a href="qsat-credits.txt">QSat · 2017 · © Planet Labs</a> · </span><a href="gumpi-geography.md">© OpenStreetMap contributors · Protomaps</a></div>
 </main>
+<dialog id="sharing" aria-labelledby="shareHeading">
+ <div class="between"><h2 id="shareHeading">Save &amp; share</h2><button id="closeShare" aria-label="Close">×</button></div>
+ <p id="summary"></p>
+ <label for="conceptName">Concept name</label>
+ <input type="text" id="conceptName" maxlength="64" autocomplete="off">
+ <div class="row"><button id="copy" class="go">Copy link</button><button id="download">Download JSON</button></div>
+ <input type="text" readonly id="link" aria-label="Link to the editable concept" hidden>
+ <p role="status" id="feedback"></p>
+ <p>Paste the link into a message, or send the file and choose <b>Open file</b> in Tunnel Studio. Anyone with either can edit their own copy. Later changes need a new link or file.</p>
+</dialog>
 </body></html>
