@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en-AU"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tunnel studio · Dunwich and Minjerribah</title>
+<link rel="icon" href="sandworm-mark.png"><link rel="stylesheet" href="tunnel-studio.css">
+<script defer src="three.min.js"></script><script defer src="gumpi-geography.js"></script><script type="module" src="tunnel-studio.js"></script>
+</head><body>
+<aside id="panel">
+<header><a href="gumpi-stations.html?site=junner">← Station models</a><h1>Tunnel studio</h1><p>Dunwich · Minjerribah</p><button id="hide" aria-label="Close controls">×</button></header>
+<section>
+ <div class="between"><h2>Your route</h2><span id="saved"></span></div>
+ <div class="metrics"><strong id="length"></strong><span id="count"></span></div>
+ <div class="row actions"><button id="undo" title="Undo">↶ Undo</button><button id="redo">↷ Redo</button><button id="clear">New route</button></div>
+ <div class="between"><label class="ck"><input type="checkbox" id="loop"> Close loop</label><button class="text" id="demo">Load example</button></div>
+</section>
+<section id="edit">
+ <div class="between"><h2 id="kind">Station</h2><button class="text" id="remove">Remove</button></div>
+ <input autocomplete="off" id="name" type="text" maxlength="32" aria-label="Station name">
+ <div class="between"><label for="depth">Depth below map</label><strong id="metres"></strong></div>
+ <input id="depth" type="range" min="1" max="100" step="1">
+ <div class="between"><button id="prev" aria-label="Previous point">←</button><button id="convert"></button><button id="next" aria-label="Next point">→</button></div>
+</section>
+<section>
+ <div class="between"><h2>Depth profile</h2><span id="depthRange"></span></div>
+ <canvas id="profile" width="540" height="142" aria-label="Depth along the route. Select a point to locate it on the map."></canvas>
+ <div class="row"><button id="play" class="go">Ⅱ Pause</button><button id="speed">1×</button><button id="fit">Fit route</button></div>
+</section>
+<footer>Drag a handle to reshape the tunnel. Drag the map to pan. Scroll or pinch to zoom.<p class="legend"><i></i> Tunnel <i></i> Surface trace</p>Depth is measured from a flat map. Terrain, seabed and clearances are unverified. The vehicle shows the path only.</footer>
+</aside>
+<main id="view" aria-label="Tunnel route editor" tabindex="0">
+ <canvas id="ground"></canvas><canvas id="world"></canvas><canvas id="markers"></canvas>
+ <div class="toolbar"><div class="group"><button id="open">Controls</button><button data-tool="move">Move</button><button data-tool="stop">+ Station</button><button data-tool="bend">+ Bend</button></div>
+ <div class="group"><button id="sat">Satellite</button><button id="geo">Map</button><button id="tilt">3D</button></div></div>
+ <div class="places group"><button id="town">Dunwich</button><button id="island">Island</button></div>
+ <div class="zoom group"><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">−</button><button id="north" title="Reset north" aria-label="Reset north">↑<small>N</small></button></div>
+ <div id="hint" role="status"></div>
+ <div class="bottom">
+ <div class="group angles"><label>Rotate <input id="turn" type="range" min="-180" max="180" value="0" step="1"></label>
+ <label>Tilt <input id="pitch" type="range" min="0" max="70" value="43"></label>
+ <button id="scale" title="Change the vertical display scale">Depth ×6</button></div>
+ <span id="bar"></span></div>
+ <div class="credits"><span id="credit"><a href="qsat-credits.txt">QSat · 2017 · © Planet Labs</a> · </span><a href="gumpi-geography.md">© OpenStreetMap contributors · Protomaps</a></div>
+</main>
+</body></html>
