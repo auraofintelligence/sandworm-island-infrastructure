@@ -1,3 +1,4 @@
+import {at,landing,pontoonCentre} from './one-layout.js';
 // Metre-scale island ferries, floating berths and gangways. Local water level is -0.92 m.
 export function ferries(T,group,site,vehicle,addPerson) {
  if(site!=='one')return;
@@ -172,8 +173,9 @@ export function ferries(T,group,site,vehicle,addPerson) {
   for(const s of [-1,1])strut(a,cable,.027,s*6.7,.82,d*2.25,s*5.5,.83,3.04*d);
  }
  function timberJetty(){
-  // Open end to the shore. The eastern landing fits the gap between the bus shelters.
-  const a=local(group,0,.06,0),left=-31.6,right=-22.5,land=-4.97,end=-10.16,w=.77,r=.68;
+  // The public timber returns meet the diagonal shore on either side of the small berth.
+  const [x0,z0]=at(418,794);
+  const a=local(group,x0,.06,z0,.735),left=-13.23,right=0,land=0,end=-10.78,w=.83,r=.74;
   function planks(x,z,length,yaw) {
    const f=local(a,x,0,z,yaw),n=Math.ceil(length/.17),pitch=length/n;
    for(const side of [-1,1])box(f,wood[2],length/2,-.15,side*.59,length,.22,.22);
@@ -200,14 +202,14 @@ export function ferries(T,group,site,vehicle,addPerson) {
    for(let i=1;i<4;i++)pile(left+i*(right-left)/4,z);
   }
   safetyRing(a,right-1.24,.557,end+r+.095);
-  for(const z of [-6.72,-9.48]){
+  for(const z of [-2.35,-5.11]){
    const x=left-.885;
    post(a,dark,.094,x,z,-1.32,.235);
    post(a,steel,.119,x,z,.225,.278);
    strut(a,cable,.018,x,.179,z,x-.58,-.30,z-.032);
   }
   // Small open aluminium boat tied alongside. The two sides of the hull taper to the bow.
-  const skiff=local(a,left-1.96,-.92,-8.28,pi/2);
+  const skiff=local(a,left-1.96,-.92,-3.51,pi/2);
   loft(skiff,steel,0,[[-.28,-1.79,1.78,.49,.43],[.30,-1.96,2.09,.89,.39]]);
   loft(skiff,hull,0,[[.30,-1.96,2.09,.89,.39],[.43,-1.96,2.14,.91,.39]]);
   loft(skiff,ash,0,[[.43,-1.81,1.96,.78,.41],[.44,-1.81,1.96,.78,.41]]);
@@ -218,10 +220,11 @@ export function ferries(T,group,site,vehicle,addPerson) {
   addPerson(a,left+.46,.021,end,right-.55,end,180);
  }
  if(site==='one'){
-  const angle=Math.atan2(16.1,-18);
-  gangway(-7,-4.9,angle,19.32,.18);
-  pontoon(-27.48,-23.22,angle,true);
-  passenger(-32.34,-20.56,angle,gold);
+  const [x,z]=at(...landing),[u,v]=at(...pontoonCentre);
+  const angle=Math.atan2(z-v,u-x);
+  gangway(x,z,angle,Math.hypot(u-x,v-z)-8.16,.18);
+  pontoon(u,v,angle,true);
+  passenger(u-5.6*Math.sin(angle),v-5.6*Math.cos(angle),angle,gold);
   timberJetty();
  }
 }

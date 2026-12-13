@@ -8,7 +8,7 @@ const canvas=$('canvas'), stage=$('main'), status=$('#info'), params=new URLSear
 let site=['mallon','north','junner'].includes(params.get('site'))?params.get('site'):'one', mode='block';
 const meta={
  junner:['Junner Street','Island train under the forecourt','Berths','The island train crosses under the car park. The curves show one way to take both ends inland. A level passage connects the platform to the lift and stairs in the passenger hall. Choose Rail route for the train line in green and the walk in gold.'],
- one:['One Mile','Yabby Street · Stradbroke Flyer Gold Cat','Jetty','The proposed station replaces the public toilet and adjoining grass on the inland side of Yabby Street. The crossing leads to the gangway. The nearby bus shelters face Yabby Street.'],
+ one:['One Mile','Yabby Street · Stradbroke Flyer Gold Cat','Jetty','The proposed station replaces the public toilet and adjoining grass on the inland side of Yabby Street. The crossing leads to the ferry gangway. The boat ramp and the club entrance sit side by side. The bank rises roughly 3 to 4 m towards the cemetery in this model. Heights, buildings and shorelines are estimates from aerial and street views.'],
  mallon:['Mallon Street','South · 300 spaces · 12,025 m² outline','Parking','The 300-space layout uses 12 rows of 26 positions. One strip per row stays clear for access. The driveways face Mallon Street. The site has very little room to spare.'],
  north:['Mallon Street','North · 492 spaces · 45,850 m² outline','Parking','The 492-space layout uses 12 rows of 42 positions. One strip per row stays clear for access. The wooded reserve extends towards Mitchell Crescent. The model tests a possible footprint and access from the west.']
 };
@@ -47,7 +47,7 @@ function setScene(){
  $('#render').hidden=showArt&&!ready;
  $('#roofs').hidden=site==='one'||site==='junner'||showArt;
  $('#designs').hidden=site==='junner'||showArt;$('#study').hidden=site!=='junner'||showArt;
- $('#method').hidden=site!=='junner';
+ $('#method').hidden=site!=='junner';$('#oneViews').hidden=site!=='one';
  $('#capacity').hidden=site==='one'||site==='junner';$('#capacity').href='gumpi-access.html?lot='+site+'#capacity';
  const art=$('#photo');art.src='images/gumpi-'+site+'-site.webp';art.alt=name+' architectural cutaway concept';$('#original').href=art.src;$('#caption').textContent=site==='one'?'One Mile · 3D view':site==='junner'?'Junner Street · 3D view':site==='mallon'?'South · 300 spaces · 3D view':'North · 492 spaces · 3D view';
  for(let b of all('[data-site]'))b.setAttribute('aria-pressed',b.dataset.site===site);
@@ -96,10 +96,11 @@ function release(){
 function build(){
  release();
  const sun=scene.children.find(l=>l.isDirectionalLight&&l.castShadow);
- const big=site==='north',r=site==='junner'?223:big?171:site==='mallon'?102:63;
- const mid=site==='junner'?-70:big?-80:site==='mallon'?-20:0;
+ const big=site==='north',r=site==='junner'?223:big?171:site==='mallon'?102:105;
+ const mid=site==='junner'?-70:big?-80:site==='mallon'?-20:-13;
  const bias=r/63;
- sun.position.set(-35*bias,70*bias,mid+37*bias);sun.target.position.set(0,0,mid);
+ const lightX=site==='one'?27:0;
+ sun.position.set(lightX-35*bias,70*bias,mid+37*bias);sun.target.position.set(lightX,0,mid);
  Object.assign(sun.shadow.camera,{left:-r,right:r,bottom:-r,top:r,near:3,far:180*bias});
  sun.shadow.camera.updateProjectionMatrix();
  actors=life(T);world=new T.Group();
@@ -131,7 +132,16 @@ function build(){
 function choose(key,immediate=false){
  mode=key;
  const north=site==='north';
- const views=site==='one'?{}:site==='junner'?{
+ const views=site==='one'?{
+  block:[-.34,.54,27,-7.6,-12,148],
+  plan:[0,1.5707,27,0,-13,156],
+  street:[-2.95,.146,0,2.5,15,20],
+  local:[-.98,.61,-6,1,-10,49],
+  ramp:[.594,.252,11,.31,-10,18.2],
+  club:[-.64,.817,49,1,-31,82],
+  bank:[-2.46,.17,42,3.21,15,18.5],
+  terrace:[2.98,.18,53.7,2.26,-23.5,15.8]
+ }:site==='junner'?{
   block:[-.46,.53,30,-9,-71,319],
   street:[-.29,.18,0,2.8,17.9,35],
   local:[-1.37,.59,-50,1,-56,178],
@@ -161,7 +171,7 @@ function choose(key,immediate=false){
  routeLayer.hidden=site!=='junner'||key!=='route'||showArt;
  if(!routeLayer.hidden&&!drawRoute)drawRoute=routeOverlay(T,routeLayer);
  const [a,b,x,y,z,h]=views[key]||viewState[key];
- goal={a,b,x,y,z,h,f:key==='platform'?68:key==='passage'?63:key==='cliff'?38:23};
+ goal={a,b,x,y,z,h,f:key==='platform'?68:key==='passage'?63:key==='cliff'?38:['ramp','bank','terrace'].includes(key)?43:23};
  if(immediate||movement||bores||key==='train'||key==='platform'||key==='lift'||state.f>45||site==='junner'&&(section||key==='route'||key==='passage'))state={...goal};
  else state.a=a+Math.atan2(Math.sin(state.a-a),Math.cos(state.a-a));
  for(const b of all('[data-cam]'))b.setAttribute('aria-pressed',b.dataset.cam===key);
@@ -201,14 +211,21 @@ function pose(){
   else{state[key]+=delta*.16;moving=true}
  }
  const {a,b,x,y,z,h}=state;
- if(camera.fov!==state.f){camera.fov=state.f;camera.updateProjectionMatrix()}
+ const nearOne=site==='one'&&['street','bank','terrace','ramp'].includes(mode);
+ const lens=nearOne?Math.min(97,Math.atan(Math.tan(state.f*Math.PI/360)*Math.max(1,1.31/camera.aspect))*360/Math.PI):state.f;
+ if(camera.fov!==lens){camera.fov=lens;camera.updateProjectionMatrix()}
  const ratio=mode==='platform'||mode==='passage'?0:mode==='bores'?1.21:1.51;
- let viewH=h*Math.max(1,ratio/camera.aspect)*(stage.clientHeight<=510&&mode==='block'?1.1:1);
+ let viewH=nearOne?h*Math.tan(lens*Math.PI/360)/Math.tan(state.f*Math.PI/360):h*Math.max(1,ratio/camera.aspect)*(stage.clientHeight<=510&&mode==='block'?1.1:1);
  if(mode==='route'){
    const upper=$('#study').getBoundingClientRect().bottom,lower=$('.cameras').getBoundingClientRect().top,H=stage.clientHeight,W=stage.clientWidth;
    const usable=Math.max(90,lower-upper-54);
    viewH=h*Math.max(.97,.55/camera.aspect,196*H/(345*usable));
    camera.setViewOffset(W,H,0,(H-upper-lower)/2,W,H)
+ }else if(site==='one'&&(mode==='plan'||mode==='block'||nearOne)){
+   const W=stage.clientWidth,H=stage.clientHeight,upper=$('#designs').getBoundingClientRect().bottom,lower=$('.cameras').getBoundingClientRect().top||H;
+   const usable=Math.max(H*.46,lower-upper-18);
+   if(!nearOne)viewH=h*Math.max(1.29/camera.aspect,(mode==='block'? .747 : .793)*H/usable);
+   camera.setViewOffset(W,H,0,nearOne&&camera.aspect>1?0:(H-upper-lower)/2,W,H)
  }else if(camera.view?.enabled)camera.clearViewOffset();
  const dist=viewH/(2*Math.tan(camera.fov*Math.PI/360));
  camera.near=mode==='lift'?Math.max(.1,dist-4.67):Math.max(.065,dist*.012);camera.far=dist+520;camera.updateProjectionMatrix();
@@ -274,4 +291,4 @@ window.addEventListener('keydown',e=>{
 document.addEventListener('visibilitychange',()=>{old=0;start()});
 window.addEventListener('resize',resize);
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('Graphics context lost')});
-setScene();try{init();const initial=params.get('view');if(initial==='still')setArt(true);else if(all('[data-jump],[data-cam]').some(b=>(site==='junner'&&b.dataset.jump===initial)||b.dataset.cam===initial))choose(initial,true)}catch(e){fail(e)}
+setScene();try{init();const initial=params.get('view');if(initial==='still')setArt(true);else if(all('[data-jump],[data-cam]').some(b=>(b.dataset.jump===initial&&!b.closest('[hidden]'))||b.dataset.cam===initial))choose(initial,true)}catch(e){fail(e)}

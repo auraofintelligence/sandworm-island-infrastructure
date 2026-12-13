@@ -1,7 +1,7 @@
 import {junner} from './junner-site.js';
 import {parking} from './station-parking.js';
 import {garden} from './station-trees.js';
-import {ferries} from './station-ferries.js';
+import {oneMile} from './one-site.js';
 
 export function surface(T,g,site,life){
  const one=site==='one', north=site==='north', park=!one, PI=Math.PI;
@@ -93,63 +93,11 @@ export function surface(T,g,site,life){
  for(const x of [-46,45]){
    sand(x,x+1,-14.69,-10.45,13,25.4);sand(x,x+1,-14.69,-10.45,28.94,32)
  }
- const back=park?-32:-5;
- const bankX=one?-32:-46;
- sand(bankX,46,-3.3,-.15,back,14);
- sand(-46,-9,-3.3,-.15,14,32);sand(11,46,-3.3,-.15,14,32);
- sand(-9,11,-3.3,-.15,21,32);
- for(const a of [[bankX,46,back,14],[-46,-9,14,32],[11,46,14,32],[-9,11,21,32]])slab(paving,...a);
- if(one){sand(-6,46,-3.3,-.15,-32,-5);slab(lawn,-6,46,-32,-5)}
- let sea;
- if(!park){
-   const right=-6,w=right+46,d=back+32;
-   sand(-46,right,-3.3,-2.6,-32,back);sand(-46,-32,-3.3,-2.6,back,14);
-   // Taper the shore alongside the turning head. The public jetty meets land at the tip.
-   const bank=[[-46,12.2],[-43.8,10],[-40.6,6.7],[-39,4.1],[-37,1.85],[-34.4,-1.54],[-32.5,-5],[-32,-5]];
-   const section=(pts,mat,lo,hi,water=false)=>{
-    const shape=new T.Shape(pts.map(([x,z])=>new T.Vector2(x,-z)));
-    const geo=new T.ExtrudeGeometry(shape,{depth:hi-lo,bevelEnabled:false}),u=geo.attributes.uv,p=geo.attributes.position;
-    for(let j=0;j<p.count;j++){
-     const x=p.getX(j),z=-p.getY(j);
-     if(water)u.setXY(j,(x+46)/w,1-(z+32)/47);
-     else if(mat===earth)u.setXY(j,(x-z+56)/92,(lo+p.getZ(j)+18)/18);
-     else u.setXY(j,(x+46)/5,(z+32)/5)
-    }
-    mesh(geo,mat,0,lo,0).rotation.x=-PI/2
-   };
-   const land=[...bank,[-32,14],[-46,14]];
-   section(land,earth,-2.6,-.16);section(land,paving,-.16,0);
-   for(let j=1;j<bank.length;j++){
-     const [x,z]=bank[j-1],[u,v]=bank[j];
-     const theta=Math.atan2(z-v,u-x);
-     b(cloud,(x+u)/2,.38,(z+v)/2,Math.hypot(x-u,z-v),.068,.081,theta);
-     tube(steel,x,.25,z,.046,1.14);
-   }
-   const water=tex(1024,512,(c,W,H)=>{
-    const gr=c.createLinearGradient(0,0,0,H);['#06405c','#08617a','#098f99','#4badab','#8fc6a8'].forEach((v,i)=>gr.addColorStop(i/4,v));c.fillStyle=gr;c.fillRect(0,0,W,H);
-    for(let i=0;i<21500;i++){let x=rng()*W,y=rng()*H;c.fillStyle=i%3?'#011f390e':rng()>.97?'#eeffffb9':'#edffff28';c.fillRect(x,y,rng()*13,.5+rng()*1.45)}noise(c,W,H,15)
-   });
-   const ripple=tex(512,512,(c,W,H)=>{c.fillStyle='#777';c.fillRect(0,0,W,H);for(let i=0;i<8500;i++){let x=rng()*W,y=rng()*H;c.fillStyle=i%2?'#ffffffe1':'#060606c1';c.fillRect(x,y,rng()*23,rng()*3)}},3);
-   sea=ripple;
-   const ocean=M(0xffffff,{map:water,metalness:.27,roughness:.18,bumpMap:ripple,bumpScale:.075});
-   const wet=[[-46,-32],[right,-32],[right,back],...bank.slice().reverse()];
-   section(wet,M(0x0b4a5b,{roughness:.28}),-2.6,-.96);
-   section(wet,ocean,-.95,-.92,true);
-   const rock=new T.DodecahedronGeometry(1,0),rocks=[M(0x646057),M(0x746558),M(0x96857a),M(0x675e52)];
-   for(let j=0;j<2;j++)for(let x=-32.45;x<right-.4;x+=.45){
-    if(Math.abs(x+7)<2||Math.abs(x+22)<1.5||Math.abs(x+31.6)<1.25)continue;
-    let r=mesh(rock,rocks[Math.floor(rng()*4)],x,-.26-.41*j,back-.12-j*.62);r.scale.set(.44+rng()*.35,.38+rng()*.36,.47+rng()*.36);r.rotation.set(rng(),rng(),rng())
-   }
-   for(let n=1;n<bank.length;n++)for(let j=0;j<13;j++){
-     const [x,z]=bank[n-1],[a,c]=bank[n],t=rng();
-     const r=mesh(rock,rocks[Math.floor(rng()*4)],x+t*(a-x)-rng()*.8,-.34-rng()*.48,z+t*(c-z)-.32);
-     r.scale.set(.42+rng()*.51,.36+rng()*.28,.47+rng()*.55);r.rotation.set(.21,rng(),.33)
-   }
-   for(let i=0;i<4;i++)for(let z=-31.7;z<-7.55;z+=.47){
-     const r=mesh(rock,rocks[Math.floor(rng()*4)],-6.16-.54*i-.3*Math.cos(z*.36),-.16-i*.21,z);
-     r.scale.set(.64+rng()*.53,.42+rng()*.24,.71+rng()*.47);r.rotation.set(.21,rng(),.33)
-   }
-   ferries(T,g,site,life.vehicle,life.addPerson)
+ if(park){
+    sand(-46,46,-3.3,-.15,-32,14);
+    sand(-46,-9,-3.3,-.15,14,32);sand(11,46,-3.3,-.15,14,32);
+    sand(-9,11,-3.3,-.15,21,32);
+    for(const a of [[-46,46,-32,14],[-46,-9,14,32],[11,46,14,32],[-9,11,21,32]])slab(paving,...a);
  }
  const people=(x,z,u,v,n=1)=>{for(let i=0;i<n;i++){const dx=n>1?(rng()-.5)*1.5:0,dz=n>1?(rng()-.5)*1.5:0;life.addPerson(g,x+dx,.044,z+dz,u+dx,v+dz,++seed>>>0)}};
  function lamp(x,z){tube(steel,x,2.55,z,.072,5.1);tube(steel,x,.48,z,.13,.95);tube(dark,x,5.1,z,.56,.12);tube(glow,x,5.03,z,.39,.055)}
@@ -162,52 +110,8 @@ export function surface(T,g,site,life){
    let pot=tube(masonry,x,.03,z,1,.19);pot.scale.set(rx,.19,rz);
    bed(x,z,rx*.98,rz*.98,++seed)
  }
- let circulate;
- if(one){
- const road=2;
- slab(tar,one?-24:-46,46,road-4.2,road+4.2,.018);
- const crossing=one?-8:0;
- for(let i=-45;i<46;i+=4.6)if(Math.abs(i-crossing)>3.6&&(!one||i>-23))b(pale,i,.036,road,2.12,.014,.1);
- for(let j=-4;j<=4;j++)b(pale,crossing,.035,road+j*.91,3.5,.018,.47);
- for(let k of [-1,1]){b(gold,crossing,.042,road+k*4.62,3.5,.014,.48);for(const x of [-32,30]){
-   if(one&&x<0)continue;
-   b(cloud,x<0?(crossing-1.9-46)/2:(crossing+1.9+46)/2,.07,road+4.28*k,x<0?crossing+44.1:44.1-crossing,.13,.19)
- }}
- for(let x of [-12,16,37])lamp(x,road+5.25);
- if(one){
-    const capGeo=new T.CylinderGeometry(10.73,10.73,.038,96),uv=capGeo.attributes.uv;
-    for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*4.2,uv.getY(i)*4.2);
-    mesh(capGeo,tar,-29,.012,16);
-    mesh(capGeo,tar,-24,.006,3.39).scale.set(.62,1,.52);
-    slab(tar,-34,-21,4,16,.022);mesh(capGeo,tar,-27,.009,8.75).scale.set(.83,1,.83);
-    for(let j=0;j<20;j++){const a=j*.155+.09;b(cloud,-29+10.8*Math.cos(a),.065,16+10.8*Math.sin(a),.29,.13,1.8,-a)}
-    slab(paving,-6,46,-5,-2.2,.025);
-    for(let x=9;x<45;x+=4)tube(steel,x,.57,-3,.095,1.12)
-    b(pale,27,2.15,-19,20,4.3,11);b(glass,27,2,-13.42,18.8,3.6,.1);
-    b(pale,27,4.5,-18,22,.3,15);b(solar,27,4.71,-19,16,.14,8);
-    for(let x=18;x<38;x+=3)b(cloud,x,2.2,-11,.14,4.4,.14);
-    sign(27,3.75,-10.54,6,.76,'LITTLE SHIP CLUB');
-    people(4,-4,32,-4,3);people(-20,-3.6,-8,-3.6,2);
- }
-
- // Street furniture and the station approaches
- if(one){
-   gum(-14,-4,10,91);
-   for(const x of [-19,-26]){
-    b(steel,x,2.56,-3.6,5.2,.14,1.93);
-    for(let u of [-2.45,2.45])b(steel,x+u,1.27,-4.22,.115,2.54,.115);
-    for(let i=-15;i<=15;i++)b(i%6?steel:teal,x+.15*i,1.43,-4.2,.065,1.89,.063);
-    b(cloud,x,.49,-3.66,4.8,.115,.5);sign(x,2.19,-4.12,3.5,.53,'TRANSLink','#963b30','#ffffff')
-   }
-   slab(tar,-4,7,-7.8,-2.16,.041);
-   for(let i=0;i<4;i++){
-    let car=life.vehicle(g,i===3?'suv':'car',[8,12,23,4][i]);car.userData.dynamic=false;car.rotation.y=-PI/2;car.position.set(-2.67+i*2.78,.059,-5.03);
-    b(pale,-3.95+i*2.78,.06,-4.95,.075,.018,5.24)
-   }
- }
- }else{
-   circulate=parking({T,g,north,life,slab,b,link,mesh,sand,lawn,tar,paving,pale,solar,beam,oak,cloud,steel,teal,gold,earth,bed,gum,lamp,rng,people});
- }
+ const circulate=one?oneMile({T,g,life,b,link,mesh,lawn,tar,paving,pale,solar,beam,oak,cloud,steel,teal,gold,bed,gum,lamp,rng,sign,tex,noise,M,tube,people,slab,earth,sand}):
+ parking({T,g,north,life,slab,b,link,mesh,sand,lawn,tar,paving,pale,solar,beam,oak,cloud,steel,teal,gold,earth,bed,gum,lamp,rng,people});
  // Lift lantern and balustrades along the station void
  for(let x of [1.25,4.75])for(let z of [15.45,18.65])b(steel,x,1.97,z,.13,3.94,.13);
  b(glass,3,1.9,18.68,3.46,3.8,.055);b(glass,3,1.9,15.45,3.46,3.8,.055);b(steel,3,3.92,17,3.8,.21,3.55);
@@ -265,7 +169,7 @@ export function surface(T,g,site,life){
       for(let x of [-L+.84,-L/2,L/2,L-.84]){tube(teal,x,2,mid+k*(depth/2+2.5),.137,4);tube(stone,x,.4,mid+k*(depth/2+2.5),.2,.8)}
       b(beam,0,4.04,mid+k*(depth/2+2.94),2*L+.4,.32,.17)
     }
-    const stop=one?7:north?-88.5:-47.3,start=one?10.6:9.8,walk=one?-8:0;
+    const stop=one?7:north?-88.5:-47.3,start=one?10.6:9.8,walk=one?-5.4:0;
     b(solar,walk,3.6,(stop+start)/2,4.3,.2,start-stop+.4,0,-.061);
     for(let k of [-1,1])for(let z=stop+.35;z<start;z+=3.75)tube(teal,walk+k*1.82,1.78,z,.105,3.56);
     b(solar,0,5.36,mid,L*1.71,.14,depth*.65,0,.28/L);
@@ -296,62 +200,13 @@ export function surface(T,g,site,life){
   base.add(g)
  }
  g=base;g.userData.options=options;
- for(let k of [-1,1]){
-   bench(k*(10),26);
-   for(let j=0;j<3;j++){let x=(park?14:17)+9*j;
-    if(x>44||park)continue;
-    if(one&&k<0)continue;
-    gardenBed(k*x,28,3.85,2.26);gum(k*x,28,rng()*4+5,++seed)
-   }
-   if(one&&k>0)people(12,9.76,33,9.76,2);
- }
- if(one)for(const [x,z,h] of [[-43,15,7],[-42,26,10],[-36,29,7],[-19,27,9],[-15,14,10],[12,-11,9],[2,-12,11],[41,-6,10],[12,-26,14],[39,-26,11],[35,15,10],[26,19,7],[44,19,9],[41,9,7],[4,-26,8],[18,13,6],[42,-18,8]]){
-  gum(x,z,h,++seed);gardenBed(x,z,2.15,1.4)
- }
- if(one){
-   // An open sight line along the crossing and a dense belt of coastal planting behind the entrance.
-   slab(lawn,13,46,11.4,31.93,.021);
-   slab(lawn,-45.95,-40,14.08,31.95,.021);
-   slab(paving,13,45.95,22,24.4,.051);
-   slab(paving,21,23.5,11.4,24.4,.055);
-   for(const [x,z,rx,rz] of [[16.2,17,3.1,4],[27.8,16.6,3.8,4.4],[35.4,16.4,4.3,4.7],[42.9,16.8,2.9,5.1],[21.2,28.1,4.4,2.7],[30.5,28,4.3,2.9],[41,27.9,4.9,3.3],[-42.9,21,2.5,5.7],[12,-24,3.2,4.8],[39.9,-26,4.3,3.9],[-1,-22,4.3,6]]){
-    bed(x,z,rx,rz,++seed)
-   }
-   for(let [x,z,h] of [[18,19,9.4],[29,13.3,8],[31,18,12.2],[37,13,12],[40,20,7.7],[39,26,9],[23.4,28,7],[32,29,10.5],[-34,30,6],[9,-29,10],[.8,-24,8.6],[9,-16,6],[39,-12,9],[40,-21,9]])gum(x,z,h,++seed);
-   for(const x of [17,28,34,40])bench(x,21.48);
-   people(14,23.34,42,23.34,3);
-   lamp(15,24.9);lamp(32,24.9);
-   // Vertical fins, a veranda and tables on the club side of Yabby Street.
-   for(let x=18.9;x<36;x+=1.52)b(steel,x,2,-13.32,.068,3.86,.085);
-   for(let x=18;x<=36;x+=4.5){
-     tube(oak,x,.82,-11.85,.63,.11);tube(steel,x,.4,-11.85,.065,.8);
-     for(const u of [-1,1]){tube(steel,x+u*.96,.205,-11.85,.071,.41);tube(oak,x+u*.96,.46,-11.85,.24,.108)}
-   }
-   b(beam,27,4.27,-10.74,21.8,.26,.18);
-   for(let i=0;i<4;i++)b(cloud,28,.05+i*.035,-9.82-i*.26,6,.11,.27);
-   const points=[[-15,-5.45],[-29,-5.55]];
-   for(const [x,z] of points)for(let j=0;j<7;j++){
-     const o=mesh(new T.DodecahedronGeometry(.46+rng()*.4,0),cloud,x+rng()*.5,-.48,z+rng()*1.4);
-     o.rotation.set(rng(),rng(),rng())
-   }
- }
- for(let i=one?-4:-1;i<=(one?4:1);i++)gardenBed(9.5*i,30.62,4.45,1.07);
- people(-10.8,26.1,9.8,26.1,4);people(-9,28.3,7,28.3,2);people(-7.5,11,8,11,3);
+ for(const k of [-1,1])bench(k*10,26);
+ if(park)for(let i=-1;i<=1;i++)gardenBed(9.5*i,30.62,4.45,1.07);
+ people(-10.8,26.1,9.8,26.1,4);
+ if(park)people(-9,28.3,7,28.3,2);
+ people(-7.5,11,8,11,3);
  people(-6,25.7,-6,25.7,2);
- for(let k of [-1,1])for(let i=0;i<4;i++)tube(steel,k*(5.3+i*1.16),.5,29,.071,1);
+ if(park)for(let k of [-1,1])for(let i=0;i<4;i++)tube(steel,k*(5.3+i*1.16),.5,29,.071,1);
  finish();
- const traffic=[];
- if(one){
-   const pts=[[54,4],[0,4],[-15,4],[-22.5,7.3],[-23,15],[-24,19],[-29,22],[-34,20],[-35.6,15],[-33,9],[-29,4],[-22,.55],[-13,.06],[0,.06],[54,.06]];
-   const curve=new T.CatmullRomCurve3(pts.map(([x,z])=>new T.Vector3(x,.06,z)));
-   const len=curve.getLength();
-   for(const [type,offset] of [['bus',.148],['car',.363],['suv',.77]]){
-    const car=life.vehicle(g,type,++seed);
-    traffic.push(t=>{
-     let s=(t*4.25/len+offset)%1,p=curve.getPointAt(s),v=curve.getTangentAt(s);
-     car.position.copy(p);car.rotation.y=-Math.atan2(v.z,v.x);car.visible=Math.abs(p.x)<(type==='bus'?40:43.5)
-    })
-   }
- }else return circulate;
- return t=>{if(sea){sea.offset.x=t*.012;sea.offset.y=t*.019}for(let update of traffic)update(t)}
+ return circulate;
 }
