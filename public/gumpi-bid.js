@@ -1,4 +1,12 @@
 (()=>{
+ function revealReading(){
+   const target=document.getElementById(location.hash.slice(1));
+   if(!target?.matches('details.reading-detail'))return;
+   target.open=true;
+   requestAnimationFrame(()=>target.scrollIntoView({block:'start',behavior:'instant'}));
+ }
+ window.addEventListener('hashchange',revealReading);
+ revealReading();
  for(const group of document.querySelectorAll('[data-switch]')){
    const buttons=[...group.querySelectorAll('[data-choice]')];
    const panels=[...group.querySelectorAll('[data-panel]')];

@@ -5,6 +5,7 @@
   if (!host) return;
   // File, title, Lab capture number, local time, opening yaw and pitch, and visual horizon adjustment in degrees.
   const scenes = {
+    cliff: ['gumpi-bayly-cliff.webp','Cliff below Bayly Street',3,'1:50 pm',143,4,0],
     berth: ['gumpi-berth-360.webp','Ferry berth',13,'1:55 pm',-75,-5,-5.1],
     approach: ['gumpi-parking-approach.webp','Ferry approach',33,'2:07 pm',-32,-5,0],
     shore: ['gumpi-foreshore-360.webp','Junner Street foreshore',1,'1:49 pm',-122,-5,-2.2],
@@ -201,5 +202,6 @@
   picker.onchange=()=>load(picker.value);
   window.addEventListener('resize',refresh);
   if(window.ResizeObserver)new ResizeObserver(refresh).observe(frame);
-  load(host.dataset.initial);
+  const requested=new URLSearchParams(location.search).get('scene');
+  load(Object.hasOwn(scenes,requested)?requested:host.dataset.initial);
 })();

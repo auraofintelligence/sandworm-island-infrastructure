@@ -1,0 +1,55 @@
+#tunnel-fit{
+  width:min(760px,calc(100% - 24px));max-width:100%;max-height:94vh;max-height:94dvh;
+  padding:0;overscroll-behavior:contain;border:1px solid #405964;border-radius:22px;
+  color:#eef8f7;background:#102631;box-shadow:0 26px 110px #010a13a8;
+  font:500 15px/1.4 "Segoe UI",system-ui,sans-serif;--tf-space:clamp(13px,3vw,24px);
+}
+#tunnel-fit::backdrop{background:#010d18bf;backdrop-filter:blur(6px)}
+#tunnel-fit .tf-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:0;
+  background:#102631;z-index:1;padding:14px var(--tf-space) 12px
+}
+#tunnel-fit h2{font-size:clamp(18px,3.6vw,25px);line-height:1.16;letter-spacing:-.035em;margin:0}
+#tunnel-fit .tf-bar button{display:grid;place-items:center;min-width:38px;min-height:38px;padding:0;font-size:23px;font-weight:400}
+#tunnel-fit .tf-body{padding:0 var(--tf-space) var(--tf-space);display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+#tunnel-fit .tf-controls{display:grid;grid-template-columns:1fr auto 1fr;gap:18px;color:#bbd6da;font-size:13px}
+#tunnel-fit .tf-controls>*{min-width:0}
+#tunnel-fit button[aria-pressed=true]{background:#a3efd9;color:#061823}
+#tunnel-fit input,#tunnel-fit select{
+  display:block;width:100%;font:600 13px/1.3 "Segoe UI",system-ui,sans-serif;height:40px;
+  accent-color:#9bf0d7;margin:5px 0 0;cursor:pointer
+}
+#tunnel-fit select{background:#061823;color:#edf7f7;border:1px solid #42616a;border-radius:10px;padding-inline:9px}
+#tunnel-fit input:focus-visible,#tunnel-fit select:focus-visible{outline:2px solid #ffcd75;outline-offset:2px}
+#tunnel-fit output{float:right;color:#9df7d9;font-weight:600;font-variant-numeric:tabular-nums}
+#tunnel-fit .tf-disabled output{color:#a9c1c7}
+#tunnel-fit .tf-disabled input{opacity:.37;cursor:default}
+#tunnel-fit .tf-panel{overflow:hidden;background:#071721;border-radius:12px;border:1px solid #325060}
+#tunnel-fit canvas{display:block;position:static;width:100%;height:auto;max-height:38vh;max-height:38dvh;object-fit:contain;touch-action:auto;cursor:default}
+#tunnel-fit .tf-captions{display:grid;grid-template-columns:54% 46%;padding:6px 4px 12px;text-align:center}
+#tunnel-fit .tf-captions p{font-size:14px}
+#tunnel-fit .tf-captions p+p{border-left:1px solid #29424c}
+#tunnel-fit .tf-captions span{display:block;color:#b2ced3;font-variant-numeric:tabular-nums}
+#tunnel-fit .tf-result{display:flex;justify-content:space-between;gap:2px 10px;flex-wrap:wrap;color:#9df7d9}
+#tunnel-fit .tf-short{color:#ffab84}
+#tunnel-fit .tf-result span{color:#bfd4db;font-variant-numeric:tabular-nums}
+#tunnel-fit .tf-explain{font-size:14px}
+#tunnel-fit .tf-note{border-top:1px solid #304953;padding-top:10px;font-size:13px;color:#b5cbd1}
+#tunnel-fit .tf-note a{display:inline-block}
+@media(max-width:660px){
+  #tunnel-fit .tf-controls{grid-template-columns:1fr minmax(0,.9fr);gap:10px 12px}
+  #tunnel-fit .tf-controls #tf-skate{grid-column:1/-1}
+  #tunnel-fit .tf-controls #tf-skate.tf-disabled{display:none}
+  #tunnel-fit input{height:27px;margin:0}
+  #tunnel-fit select{padding-inline:5px;font-size:12px}
+  #tunnel-fit .tf-captions p{font-size:12px}
+  #tunnel-fit .tf-result span,#tunnel-fit .tf-explain{font-size:13px}
+  #tunnel-fit .tf-body{gap:10px}
+}
+@media(max-width:380px){
+  #tunnel-fit .tf-controls{grid-template-columns:1fr}
+  #tunnel-fit .tf-controls>label:has(select){display:grid;align-items:center;grid-template-columns:32% 68%}
+  #tunnel-fit select{margin-top:0}
+  #tunnel-fit .tf-captions p{font-size:11.5px}
+}
+@media(max-height:500px){#tunnel-fit canvas{max-height:70vh}}

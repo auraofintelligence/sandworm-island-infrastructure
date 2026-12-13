@@ -79,12 +79,20 @@ export function surface(T,g,site,life){
    uv.setXY(i,(ax+46)/92,(p.getY(i)+(y1+y2)/2+18)/18)}
    mesh(s,earth,(x1+x2)/2,(y1+y2)/2,(z1+z2)/2)
  }
+ // Fill the former tall cavern with soil. Only the stair and lift opening
+ // runs from the low platform to the surface.
+ function cover(x1,x2,z1,z2){
+    sand(x1,x2,-10.45,-3.3,z1,z2);
+    sand(x1,x2,-16,-14.69,z1,z2);
+ }
+ if(site==='junner')return junner({T,g,cover,life,slab,b,link,mesh,sand,lawn,tar,paving,pale,solar,beam,oak,cloud,steel,teal,gold,earth,bed,gum,lamp,rng,sign,tex,noise,finish,M,tube});
  sand(-46,46,-18,-16,-32,32);
  sand(-46,46,-16,-3.3,-32,13);
+ cover(-46,46,21,32);
+ cover(-46,-9,13,21);cover(5.3,46,13,21);
  for(const x of [-46,45]){
-   sand(x,x+1,-16,-3.3,13,24.8);sand(x,x+1,-16,-15,24.8,30);sand(x,x+1,-9,-3.3,24.8,30);sand(x,x+1,-16,-3.3,30,32)
+   sand(x,x+1,-14.69,-10.45,13,25.4);sand(x,x+1,-14.69,-10.45,28.94,32)
  }
- if(site==='junner')return junner({T,g,life,slab,b,link,mesh,sand,lawn,tar,paving,pale,solar,beam,oak,cloud,steel,teal,gold,earth,bed,gum,lamp,rng,sign,tex,noise,finish,M,tube});
  const back=park?-32:-5;
  const bankX=one?-32:-46;
  sand(bankX,46,-3.3,-.15,back,14);

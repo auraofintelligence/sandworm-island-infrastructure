@@ -1,11 +1,13 @@
+import {profile} from './station-profile.js';
 import {surface} from './station-surface.js';
 import {railway} from './station-rail.js';
+import {platformSite,toRailCamera,junnerLink,routeOverlay} from './junner-rail.js';
 import {life} from './station-life.js';
 const T=window.THREE, $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
 const canvas=$('canvas'), stage=$('main'), status=$('#info'), params=new URLSearchParams(location.search);
 let site=['mallon','north','junner'].includes(params.get('site'))?params.get('site'):'one', mode='block';
 const meta={
- junner:['Junner Street','Government layout · Proposed station below','Berths','The surface follows the Queensland concept drawing. Its barge lanes lead to the existing ramps. The public jetty stays beside them. The eastern hall connects to a new passenger pontoon. The curved roof and underground station are Luke Hayes’ design study.'],
+ junner:['Junner Street','Island train under the forecourt','Berths','The island train crosses under the car park. The curves show one way to take both ends inland. A level passage connects the platform to the lift and stairs in the passenger hall. Choose Rail route for the train line in green and the walk in gold.'],
  one:['One Mile','Yabby Street · Stradbroke Flyer Gold Cat','Jetty','The proposed station replaces the public toilet and adjoining grass on the inland side of Yabby Street. The crossing leads to the gangway. The nearby bus shelters face Yabby Street.'],
  mallon:['Mallon Street','South · 300 spaces · 12,025 m² outline','Parking','The 300-space layout uses 12 rows of 26 positions. One strip per row stays clear for access. The driveways face Mallon Street. The site has very little room to spare.'],
  north:['Mallon Street','North · 492 spaces · 45,850 m² outline','Parking','The 492-space layout uses 12 rows of 42 positions. One strip per row stays clear for access. The wooded reserve extends towards Mitchell Crescent. The model tests a possible footprint and access from the west.']
@@ -13,15 +15,17 @@ const meta={
 const options=['shelter','verandah','market'];
 const descriptions=['The entrance shelters the lift and stairs under one roof.','A covered path runs from the crossing to a deep verandah with seating.','A café and gift counter fit under twin solar roofs. The centre stays open for passengers.'];
 let choice=Math.max(0,options.indexOf(params.get('design'))),variants=[];
-function writeLink(){history.replaceState(null,'','?site='+site+'&design='+(site==='junner'?'government':options[choice])+(showArt?'&view=still':''))}
+function writeLink(){history.replaceState(null,'','?site='+site+'&design='+(site==='junner'?'government':options[choice])+(showArt?'&view=still':mode!=='block'?'&view='+mode:''))}
 function design(index){
  choice=index;
  variants.forEach((node,i)=>node.visible=i===index);
  all('[data-design]').forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===index)));
- $('#designInfo').textContent=site==='junner'?'The scale comes from matching the shoreline and ramps to the aerial. Read the dimensions as approximate until a survey is available.':descriptions[index];
+ $('#designInfo').textContent=site==='junner'?'The surface follows the Queensland concept. The roof, railway and bends are design proposals. The model keeps the vegetation on the cliff below Bayly Street. Any removal requires slope reinforcement under this bid. Heights and distances are estimates.':descriptions[index];
  renderer.shadowMap.needsUpdate=true;dirty=true;start()
 }
 for(let el of all('[data-design]'))el.onclick=()=>{design(options.indexOf(el.dataset.design));writeLink()};
+const routeLayer=$('#routeLayer');
+let drawRoute,platform,sectionCap,cutPlane;
 let parkingData,solarOn=true;
 function roofVisibility(){
  if(!parkingData)return;
@@ -33,7 +37,7 @@ function roofVisibility(){
 $('#roofs').onclick=()=>{solarOn=!solarOn;roofVisibility()};
 let scene,camera,renderer,world,clock=0,rail,land,actors,freeze=matchMedia('(prefers-reduced-motion: reduce)').matches,ready=false,showArt=false;
 let dirty=true, frame=0,old=0,goal={},state={},active=0,speed=1;
-const viewState={block:[-.29,.402,0,-3,1,92],street:[-.38,.13,0,2.28,18,20],lift:[0,.011,0,-4.5,17.7,32],train:[.22,.07,-5,-10.9,22,15],platform:[-1.86,-.062,1,-11.45,21.9,13],local:[-.83,.56,-19,.5,-9,38],plan:[0,1.565,0,0,0,84]};
+const viewState={block:[-.29,.402,0,-3,1,92],street:[-.38,.13,0,2.28,18,20],lift:[0,.011,0,-4.5,17.7,32],train:[.10,.009,-2,-12.44,26,9.5],platform:[-1.56,-.025,8,-12.33,22.92,9.8],bores:[Math.PI/2,.003,20,-12.77,profile.trackZ-profile.spacing/2,8.9],local:[-.83,.56,-19,.5,-9,38],plan:[0,1.565,0,0,0,84]};
 const movement=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clip=(v,a,b)=>Math.min(b,Math.max(a,v));
 function setScene(){
@@ -45,13 +49,13 @@ function setScene(){
  $('#designs').hidden=site==='junner'||showArt;$('#study').hidden=site!=='junner'||showArt;
  $('#method').hidden=site!=='junner';
  $('#capacity').hidden=site==='one'||site==='junner';$('#capacity').href='gumpi-access.html?lot='+site+'#capacity';
- const art=$('#photo');art.src='images/gumpi-'+(site==='one'?'one':site+'-site')+'.webp';art.alt=name+' architectural cutaway concept';$('#original').href=art.src;$('#caption').textContent=site==='one'?'One Mile · AI architectural concept':site==='junner'?'Junner Street · 3D view':site==='mallon'?'South · 300 spaces · 3D view':'North · 492 spaces · 3D view';
+ const art=$('#photo');art.src='images/gumpi-'+site+'-site.webp';art.alt=name+' architectural cutaway concept';$('#original').href=art.src;$('#caption').textContent=site==='one'?'One Mile · 3D view':site==='junner'?'Junner Street · 3D view':site==='mallon'?'South · 300 spaces · 3D view':'North · 492 spaces · 3D view';
  for(let b of all('[data-site]'))b.setAttribute('aria-pressed',b.dataset.site===site);
  document.title=name+' · Gumpi underground';
  canvas.setAttribute('aria-label','3D cutaway of '+name+' station. Drag to rotate, pinch or scroll to zoom. Use arrow keys to turn and tilt. Space pauses activity.');
 }
 function setArt(art){
- showArt=art;$('#roofs').hidden=site==='one'||site==='junner'||art;$('#still').hidden=!art;canvas.hidden=art;$('#tools').hidden=art;
+ showArt=art;routeLayer.hidden=art||mode!=='route'||site!=='junner';$('#roofs').hidden=site==='one'||site==='junner'||art;$('#still').hidden=!art;canvas.hidden=art;$('#tools').hidden=art;
  $('#render').textContent=art?'Explore 3D':'Concept still';$('#render').hidden=false;$('#render').setAttribute('aria-pressed',art);
  $('#hint').hidden=art;$('#more').hidden=art;$('#designs').hidden=art||site==='junner';$('#study').hidden=art||site!=='junner';
  if(!art){old=0;resize();dirty=true;start()}
@@ -100,13 +104,27 @@ function build(){
  sun.shadow.camera.updateProjectionMatrix();
  actors=life(T);world=new T.Group();
  const sky=new T.Group(),below=new T.Group();world.add(sky,below);scene.add(world);
- rail=railway(T,below,site==='north'?'mallon':site,actors.addPerson);land=surface(T,sky,site,actors);
+ platform=new T.Group();below.add(platform);
+ rail=railway(T,platform,site==='north'?'mallon':site,actors.addPerson,site==='junner'?below:platform);
+ if(site==='junner')junnerLink(T,below,actors);
+ land=surface(T,sky,site,actors);
+ sectionCap=sky.userData.section;cutPlane=new T.Plane(new T.Vector3(-1,0,0),platformSite.faceX);
  land(0);actors.update(0);
  parkingData=sky.userData.parking;
  if(parkingData){batch(parkingData.canopy);parkingData.canopy.userData.dynamic=true;roofVisibility()}
  variants=sky.userData.options;
  for(let part of variants){batch(part);part.userData.dynamic=true}
- batch(sky);batch(below);design(choice);
+ batch(sky);
+ // Bake the station and its moving parts in the same local axes, then turn
+ // that frame as a unit. The lift and passage stay in hall coordinates.
+ for(const part of [platform.userData.cut,platform.userData.frontShell]){batch(part);part.userData.dynamic=true}
+ batch(platform);platform.userData.dynamic=true;batch(below);
+ if(site==='junner'){
+   platform.position.set(platformSite.x-profile.trackZ,0,platformSite.z);
+   platform.rotation.y=Math.PI/2;
+   rail(0);
+ }
+ design(choice);
  clock=0;dirty=true;choose('block',true);
  renderer.shadowMap.needsUpdate=true;
 }
@@ -119,15 +137,32 @@ function choose(key,immediate=false){
   local:[-1.37,.59,-50,1,-56,178],
   plan:[-Math.PI/2,1.5707,42,0,-70,423],
   hall:[-.93,.56,-2,1,-1,89],
-  section:[-.15,.17,0,-5,13,66]
+  section:toRailCamera([-.08,.130,0,-5.1,20,76]),
+  train:toRailCamera(viewState.train),
+  platform:toRailCamera(viewState.platform),
+  bores:toRailCamera(viewState.bores),
+  route:[-Math.PI/2,1.569,93,0,-34,345],
+  cliff:[-1.97,.125,129,7,-6,34],
+  bayly:[1.9,.32,163,5,-20,60],
+  passage:[-1.035,-.011,24,-12.47,9.53,10.8]
  }:{
    local:[.38,.9,39,.5,north?-34:-13,57],
    block:north?[-.19,.53,5,-2,-60,212]:[-.27,.44,0,-3,-13,137],
    plan:north?[0,1.569,0,0,-82,316]:[0,1.569,0,0,-20,146]
  };
+ const section=site==='junner'&&(key==='section'||key==='train');
+ if(sectionCap)sectionCap.visible=section;
+ const bores=key==='bores';
+ platform.userData.cut.visible=bores;
+ platform.userData.frontShell.visible=bores||key==='platform';
+ const endPlane=site==='junner'?new T.Plane(new T.Vector3(0,0,1),21.32-platformSite.z):new T.Plane(new T.Vector3(-1,0,0),21.32);
+ renderer.clippingPlanes=section?[cutPlane]:bores?[endPlane]:[];
+ stage.dataset.view=key;
+ routeLayer.hidden=site!=='junner'||key!=='route'||showArt;
+ if(!routeLayer.hidden&&!drawRoute)drawRoute=routeOverlay(T,routeLayer);
  const [a,b,x,y,z,h]=views[key]||viewState[key];
- goal={a,b,x,y,z,h,f:key==='platform'?68:23};
- if(immediate||movement||key==='platform'||key==='lift'||state.f===68)state={...goal};
+ goal={a,b,x,y,z,h,f:key==='platform'?68:key==='passage'?63:key==='cliff'?38:23};
+ if(immediate||movement||bores||key==='train'||key==='platform'||key==='lift'||state.f>45||site==='junner'&&(section||key==='route'||key==='passage'))state={...goal};
  else state.a=a+Math.atan2(Math.sin(state.a-a),Math.cos(state.a-a));
  for(const b of all('[data-cam]'))b.setAttribute('aria-pressed',b.dataset.cam===key);
  for(const b of all('[data-jump]'))b.setAttribute('aria-pressed',b.dataset.jump===key);
@@ -167,7 +202,14 @@ function pose(){
  }
  const {a,b,x,y,z,h}=state;
  if(camera.fov!==state.f){camera.fov=state.f;camera.updateProjectionMatrix()}
- const viewH=h*(mode==='platform'?1:Math.max(1,1.51/camera.aspect))*(stage.clientHeight<=510&&mode==='block'?1.1:1);
+ const ratio=mode==='platform'||mode==='passage'?0:mode==='bores'?1.21:1.51;
+ let viewH=h*Math.max(1,ratio/camera.aspect)*(stage.clientHeight<=510&&mode==='block'?1.1:1);
+ if(mode==='route'){
+   const upper=$('#study').getBoundingClientRect().bottom,lower=$('.cameras').getBoundingClientRect().top,H=stage.clientHeight,W=stage.clientWidth;
+   const usable=Math.max(90,lower-upper-54);
+   viewH=h*Math.max(.97,.55/camera.aspect,196*H/(345*usable));
+   camera.setViewOffset(W,H,0,(H-upper-lower)/2,W,H)
+ }else if(camera.view?.enabled)camera.clearViewOffset();
  const dist=viewH/(2*Math.tan(camera.fov*Math.PI/360));
  camera.near=mode==='lift'?Math.max(.1,dist-4.67):Math.max(.065,dist*.012);camera.far=dist+520;camera.updateProjectionMatrix();
  camera.position.set(x+Math.sin(a)*Math.cos(b)*dist,y+Math.sin(b)*dist,z+Math.cos(a)*Math.cos(b)*dist);
@@ -180,6 +222,7 @@ function draw(now){
  const dt=old?Math.min(.25,(now-old)/1000):0;old=now;
  if(!freeze){clock+=dt*speed;land(clock);rail(clock);actors.update(clock)}
  dirty=pose();renderer.render(scene,camera);
+ if(!routeLayer.hidden)drawRoute(camera,platform.userData.trainX);
  if(!stage.classList.contains('ready')){stage.classList.add('ready');status.hidden=true;setTimeout(()=>$('#hint').classList.add('out'),4800)}
  if(dirty||!freeze)start()
 }
@@ -200,15 +243,15 @@ function fail(e){
 function changeSite(v){
  if(v===site)return;
  if(showArt&&ready)setArt(false);
- site=v;setScene();writeLink();
+ site=v;mode='block';setScene();writeLink();
  if(ready){try{build()}catch(e){fail(e)}}
 }
 for(const b of all('[data-site]'))b.onclick=()=>changeSite(b.dataset.site);
-for(const b of all('[data-cam]'))b.onclick=()=>choose(b.dataset.cam);
- for(const b of all('[data-jump]'))b.onclick=()=>choose(b.dataset.jump);
+for(const b of all('[data-cam]'))b.onclick=()=>{choose(b.dataset.cam);writeLink()};
+ for(const b of all('[data-jump]'))b.onclick=()=>{choose(b.dataset.jump);writeLink()};
 $('#pause').onclick=()=>toggleTime(!freeze);$('#minus').onclick=()=>zoom(1.22);$('#plus').onclick=()=>zoom(.82);
 $('#speed').onclick=()=>{speed=speed===1?.5:speed===.5?2:1;$('#speed').textContent=speed+'×'};
-$('#reset').onclick=()=>choose('block');$('#render').onclick=()=>{setArt(!showArt);writeLink()};
+$('#reset').onclick=()=>{choose('block');writeLink()};$('#render').onclick=()=>{setArt(!showArt);writeLink()};
 $('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await stage.requestFullscreen()}catch{status.textContent='Use the fullscreen option in your browser.';status.hidden=false}};
 if(!stage.requestFullscreen)$('#full').hidden=true;
 document.addEventListener('fullscreenchange',()=>{$('#full').textContent=document.fullscreenElement?'Exit full screen':'Full screen';resize()});
@@ -224,11 +267,11 @@ canvas.addEventListener('pointermove',e=>{
 canvas.oncontextmenu=e=>e.preventDefault();
 canvas.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(clip(e.deltaY*(e.deltaMode===1?.033:.0012),-.45,.45)))},{passive:false});
 window.addEventListener('keydown',e=>{
- if(e.target.closest('button,a,summary')||showArt||!ready)return;
+ if(e.target.closest('button,a,summary,dialog')||showArt||!ready)return;
  const keys={' ':()=>toggleTime(!freeze),'+':()=>zoom(.82),'=':()=>zoom(.82),'-':()=>zoom(1.22),'ArrowLeft':()=>orbit(-14,0),'ArrowRight':()=>orbit(14,0),'ArrowUp':()=>orbit(0,14),'ArrowDown':()=>orbit(0,-14),'Home':()=>choose('block')};
  if(keys[e.key]){e.preventDefault();keys[e.key]()}
 });
 document.addEventListener('visibilitychange',()=>{old=0;start()});
 window.addEventListener('resize',resize);
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('Graphics context lost')});
-setScene();try{init();if(params.get('view')==='still')setArt(true)}catch(e){fail(e)}
+setScene();try{init();const initial=params.get('view');if(initial==='still')setArt(true);else if(all('[data-jump],[data-cam]').some(b=>(site==='junner'&&b.dataset.jump===initial)||b.dataset.cam===initial))choose(initial,true)}catch(e){fail(e)}
