@@ -2,7 +2,7 @@
 
 New independent site prepared for Cloudflare, preserving the original GitHub Pages edition on main. Island infrastructure revision 13 December 2026.
 
-15 substantive chapters, licence, cost and material scenario calculators, robotic aquaculture and off-world construction analogue research, selected existing raster concept artwork and a PNG favicon, responsive navigation, footer chapter links, previous/next and return to top. No accounts, backend, telemetry or dependencies. This is not an approved engineering design.
+17 chapters including the six-page Gumpi case, licence, cost and material scenario calculators, robotic aquaculture and off-world construction analogue research, selected existing raster concept artwork and a PNG favicon, responsive navigation, footer chapter links, previous/next and return to top. No accounts, backend, telemetry or dependencies. This is not an approved engineering design.
 
 ## Gumpi ferry terminal business case
 
