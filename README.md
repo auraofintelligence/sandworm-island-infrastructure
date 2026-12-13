@@ -1,8 +1,16 @@
-# Sandworm Subterranean Systems | First-principles edition
+# Sandworm Subterranean Systems | Island infrastructure edition
 
-New independent site prepared for Cloudflare, preserving the original GitHub Pages edition on main. Research snapshot 26 November 2026.
+New independent site prepared for Cloudflare, preserving the original GitHub Pages edition on main. Island infrastructure revision 13 December 2026.
 
 15 substantive chapters, licence, cost and material scenario calculators, robotic aquaculture and off-world construction analogue research, selected existing raster concept artwork and a PNG favicon, responsive navigation, footer chapter links, previous/next and return to top. No accounts, backend, telemetry or dependencies. This is not an approved engineering design.
+
+## Gumpi ferry terminal business case
+
+Start at public/gumpi.html. Six linked pages cover the offer, design, access, local production, costing and schedule of evidence checks. The ferry case uses site photographs. The homepage sprite sheet is navigation artwork.
+
+The $41 million figure is the published City Deal commitment. This project makes no fixed-price offer. Package inputs are deliberately blank until measured or assigned an explicit working basis. Saved JSON stays with the user. Keep personal or commercially restricted details out of public submissions.
+
+Run `node --test tests/*.cjs` to check costing and staffing. When editing the register, update gumpi-evidence.html and gumpi-register.csv together. Check the Cloudflare production branch before changing deployment configuration.
 
 ## Deploy
 
