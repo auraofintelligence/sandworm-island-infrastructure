@@ -1,4 +1,4 @@
-import {flow} from './tunnel-concept.js';
+import {flow,defaultDig,trialLining} from './tunnel-concept.js';
 import {profile} from './station-profile.js';
 import {spine} from './mallon-layout.js';
 
@@ -8,6 +8,17 @@ import {spine} from './mallon-layout.js';
 export const comparison=(wallInches=9)=>({
  inner:3.6576,outer:3.6576+2*.0254*wallInches,width:.9144,pieces:6
 });
+// Shared pilot assumptions for the 3D yard and the loop supply study.
+export function linerOrder(base,width){
+ const d={...defaultDig,...trialLining,hours:24,workDays:7,machines:1,pick:2,spacing:0,
+   bays:1,...base,...comparison(),...([.9144,1.524,2].includes(width)?{width}:{}),
+   linerTrial:true,finishMin:10,reserve:6,enableAt:0,source:'Illustrative liner trial · uncalibrated'};
+ if(d.diameter<d.outer)return null;
+ for(const [key,value] of Object.entries({water:25,inSpeed:1,outSpeed:1.5,wetRate:60,sandDose:1,bulk:1.5}))d[key]??=value;
+ d.bays=Math.min(d.regionalTrial?24:22,Math.max(1,design({...d,reserve:1}).bays));
+ d.reserve=Math.min(d.reserve,d.bays*3);
+ return d
+}
 export function pattern(d){
  // Approximate two opposing narrower pieces from the elevation at 9:39.
  const split=d.linerTrial&&d.pieces===6;
@@ -92,7 +103,8 @@ export function work(t,d){
  const per=d.hours*60,days=t%week/1440;
  return Math.floor(t/week)*per*d.workDays+per*Math.min(d.workDays,Math.floor(days)+Math.min(1,(t%1440)/per))
 }
-function after(t,minutes,d){
+export function after(t,minutes,d){
+ if(!minutes)return t;
  const per=d.hours*60,w=work(t,d)+minutes;
  const weeks=Math.ceil(w/(per*d.workDays))-1,remaining=w-weeks*per*d.workDays;
  const days=Math.ceil(remaining/per)-1;

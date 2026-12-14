@@ -206,11 +206,12 @@ export function programme(graph,trips,yard,policy,priorities=tally([])){
 // A partial last day on the pilot is not used to start the next line.
 export function cuttingDay(plan,metres,advance){
  const pilot=plan.trialLength||0;
+ if(plan.pilotDays!=null&&metres>=pilot)return plan.pilotDays+Math.ceil((metres-pilot)/advance);
  return metres<=pilot?Math.ceil(metres/advance):Math.ceil(pilot/advance)+Math.ceil((metres-pilot)/advance)
 }
 
 export function progress(plan,day,advance){
- const pilot=plan.trialLength||0,end=Math.ceil(pilot/advance);
+ const pilot=plan.trialLength||0,end=plan.pilotDays??Math.ceil(pilot/advance);
  const cut=day<end?day*advance:pilot+(day-end)*advance;
  const metres=Math.max(0,Math.min(cut,plan.length));
  const opened=new Set(plan.steps.filter(s=>s.end<=metres).map(s=>s.block));
@@ -259,7 +260,7 @@ export function ledger(metres,dig,days,capacity,shares=[]){
 }
 
 // Production counts completed machines. It says nothing about where or when
-// they launch. Keep the pilot's single-drive timeline independent of output.
+// they launch. Keep the selected launch scenario independent of annual deliveries.
 export function workshopOutput(rows,years){
  if(!Number.isSafeInteger(years)||years<1||years>100)return null;
  const diameters=new Set();
@@ -275,7 +276,7 @@ export function workshopOutput(rows,years){
 
 // Independent projects each start with one machine. Further machines enter
 // service after evenly spaced delivery dates, subject to the drive limit.
-export function fleetTrial(metres,diameter,advance,rate,limit,days,years){
+export function fleetTrial(metres,diameter,advance,rate,limit,days,years,combined=Infinity){
  if(![metres,diameter,advance].every(n=>Number.isFinite(n)&&n>0)||
     ![rate,limit,days,years].every(Number.isSafeInteger)||rate<0||
     limit<1||limit>32||days<1||days>366||years<1||years>100)return null;
@@ -284,7 +285,7 @@ export function fleetTrial(metres,diameter,advance,rate,limit,days,years){
  for(let d=0;d<years*days;d++){
    if(cut<metres){
      peak=Math.min(limit,1+Math.floor(d*rate/days));
-     cut=Math.min(metres,cut+peak*advance);
+     cut=Math.min(metres,cut+(peak===1?advance:Math.min(peak*advance,combined)));
      if(cut===metres)finish=d+1
    }
    if((d+1)%days===0)timeline.push(cut)

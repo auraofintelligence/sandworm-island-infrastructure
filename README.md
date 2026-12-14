@@ -62,6 +62,14 @@ Open Tunnel Studio with ?view=loop to edit the current draft from above. Empty d
 
 Select a station and choose Start a line here to copy its coordinates and depth into a separate line. Add stations on the map or select a town or existing station from the list. These are independent copies. Town markers are approximate. Names and coordinates are present in saved drafts, links and downloaded files.
 
+### Mallon liner supply and loop timing
+
+The Dunwich trial reads the last pilot liner settings applied or selected in Mallon’s 3D yard on this browser. Reload yard settings to pick up later changes. The loop uses the mapped length, Studio cut diameter and dry density, and the yard’s ring geometry and production equipment. The yard clock and existing stock stay separate. Adjustments in the trial stay in the tab.
+
+Compare either single drive with two opposing drives from Mallon. The first view simulates both directions. Every installed ring advances its own face. Mixing, mould availability, curing, hoisting, checking, staging, delivery, installation and shared spoil removal determine completion times. The schedule assumes an unconstrained cutter unless an explicit cutting limit is entered. The initial 12 minutes per ring for installation is a scenario input. Curing continues outside shifts. The trial allows external mix supply and assumes staging space beyond the yard’s roller berths can be provided where indicated. It excludes the time and cost of setting up that extra storage. The separate Excavate target does not set the loop pace.
+
+Compare immediate dispatch, the yard’s buffer, a chosen batch or the whole order. The clock includes pre-production, and the readout separates preparation from time at the face. The island comparison starts after the pilot and extrapolates the one-drive average for later lines. Those lengths have no detailed production schedule.
+
 The Dunwich loop supports trips in either direction. The cutting sequence only describes excavation. In the trial, swap the origin and destination or compare the two paths to either landing. Studio’s Pods & electricity view takes the shorter path and assumes the pod returns empty along that same path for the energy estimate.
 
 Station and Studio playback starts with four pods. By demand follows the selected passenger group. The energy comparison always uses the group and the chosen seats per pod.
@@ -84,4 +92,4 @@ Engineering specifications have not yet been developed. Do not add schematic dra
 
 ### Visual command centre
 
-Open [Command centre](public/command-centre.html) to jump between the Gumpi proposal, the Straddie map, SMBI services and the Mallon workshop. Map previews use available local drafts and fall back to starting data. Opening a preview does not replace a draft. The workshop comparison uses the current trial length alongside the reference SMBI street mains, excluding individual branches and the passenger subway. The two trials start independently with one matching machine each. The example assumes two deliveries per size per year, 250 cutting days, up to two local drives and four SMBI drives. Output is a capacity scenario. The section animation remains a single drive. The model excludes machine transfers, site constraints, downtime, launch and retrieval.
+Open [Command centre](public/command-centre.html) to jump between the Gumpi proposal, the Straddie map, SMBI services and the Mallon workshop. Map previews use available local drafts and fall back to starting data. Opening a preview does not replace a draft. The workshop comparison uses the current trial length alongside the reference SMBI street mains, excluding individual branches and the passenger subway. The two trials start independently with one matching machine each. The example assumes two deliveries per size per year, 250 cutting days, up to two local drives and four SMBI drives. Output is a capacity scenario. Local fleet output uses one-drive and shared two-drive averages from the liner trial. The launch selection controls the separate loop animation. The model excludes machine transfers, site constraints, downtime, launch and retrieval.

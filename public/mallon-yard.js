@@ -1,9 +1,9 @@
 import {apron,workshopSite,workshop,gauge} from './mallon-workshop.js';
 import {linerKit,inspect} from './mallon-liners.js';
-import {comparison,cassette,progress} from './mallon-production.js';
+import {comparison,cassette,progress,linerOrder} from './mallon-production.js?v=2';
 import {equipment,face} from './mallon-equipment.js';
 import {origin,lot,spine,fits} from './mallon-layout.js';
-import {clear,advance,design,createRun,ledger,streams,binVolume} from './mallon-production.js';
+import {clear,advance,design,createRun,ledger,streams,binVolume} from './mallon-production.js?v=2';
 import {projection,local,trace,example} from './tunnel-plan.js';
 import {satelliteLayer} from './tunnel-ground.js';
 import {defaultDig,ranges,trialLining} from './tunnel-concept.js?v=production1';
@@ -94,13 +94,8 @@ try{book=JSON.parse(localStorage.getItem(storeKey))||book}catch{storageWarning='
 const studyUrl=new URL(location.href);
 function newTrial(base){
  const width=Number(args.get('pitch'));
- const d={...base,...comparison(),...([.9144,1.524,2].includes(width)?{width}:{}),linerTrial:true,finishMin:10,reserve:6,enableAt:0,
-   source:'Illustrative liner trial · uncalibrated'};
- if(d.diameter<d.outer)return null;
- for(const [key,value] of Object.entries({water:25,inSpeed:1,outSpeed:1.5,wetRate:60,sandDose:1,bulk:1.5}))d[key]??=value;
- d.bays=recommended(d);
- d.reserve=Math.min(d.reserve,d.bays*3);
- if(!connect(d))return null;
+ const d=linerOrder(base,width);
+ if(!d||!connect(d))return null;
  const s=createRun(d);
  // Open with inventory produced by the actual start-up and curing events.
  if(!s.plan.stop&&!s.plan.hold){
@@ -128,6 +123,10 @@ const nfmt=n=>n==null?'—':Number.isFinite(n)?n.toLocaleString('en-AU',{maximum
 const list=()=>expanded?book.regional:book.pilot;
 const record=()=>list()[book.chosen[+expanded]];
 const stamp=t=>'Day '+(1+Math.floor(t/1440))+' · '+[Math.floor(t/60)%24,Math.floor(t)%60].map(v=>String(v).padStart(2,'0')).join(':');
+function sharePilot(){
+ if(expanded||!cfg.linerTrial)return;
+ try{localStorage.setItem('mallon.loop.pilot',JSON.stringify(cfg))}catch{storageWarning='Local saving unavailable'}
+}
 function save(){
  record().t=sim.t;
  try{localStorage.setItem(storeKey,JSON.stringify(book))}catch{storageWarning='Local saving unavailable'}
@@ -358,7 +357,7 @@ function setup(){
  $('context').textContent=(args.has('metres')?'Studio '+args.get('scope')+' length supplied':'Example 3D loop')+' · '+cfg.machines+' drive(s). '+(cfg.linerTrial?'Trial values include belt speed, moisture, density and mix recipe. ':'')+'Hoist time is editable. Zero spacing uses the sector chord. The common mixer draws from recovered stock first. External feed covers any shortfall.';
  preview()
 }
-$('runs').onchange=()=>{book.chosen[+expanded]=+$('runs').value;restore();setup()};
+$('runs').onchange=()=>{book.chosen[+expanded]=+$('runs').value;restore();sharePilot();setup()};
 $('setup').onclick=setup;
 $('close').onclick=()=>{$('settings').hidden=true};
 $('audit').onclick=()=>{$('settings').hidden=true;$('records').hidden=false;dirty=true};
@@ -456,7 +455,7 @@ $('trial').onsubmit=e=>{
  if(resume){d.enableAt=sim.t;record().d=d}
  else{d.enableAt=0;list().push({d,t:0});book.chosen[+expanded]=list().length-1}
  const returnView=view;
- $('settings').hidden=true;restore();save();run=true;
+ $('settings').hidden=true;restore();save();sharePilot();run=true;
  if(['liner','ring','face','stock','cure'].includes(returnView)||lab&&workshopView(returnView))focus(returnView)
 };
 $('pause').onclick=()=>{run=!run;dirty=true;save()};

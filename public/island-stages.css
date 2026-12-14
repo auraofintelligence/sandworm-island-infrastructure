@@ -137,3 +137,34 @@
 #stYearsTable td:first-child{text-align:left}
 @media(max-width:550px){#stages #stBid{max-width:78px}#stages .stTop{padding:9px;gap:5px}#stages .stTop small{letter-spacing:.04em}}
 #stShop{scroll-margin-top:86px}
+#stPlant{font-size:14px}
+#stPlant .stInputs,.stMetrics,.stLaunch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+#stPlant .stInputs{grid-template-columns:repeat(2,minmax(0,1fr))}
+#stPlant .stInputs label{display:grid;align-content:end;gap:4px;margin:0}
+#stPlant .stInputs [hidden],#stages [hidden]{display:none!important}
+#stPlant input{width:100%;min-width:0;border:1px solid #3b5c69;background:#081a24;border-radius:8px;color:white;font:inherit;padding:7px;min-height:36px}
+#stPlant input:invalid{border-color:salmon}
+#stPlant p{line-height:1.45}
+#stPlant summary{color:var(--mint);font-weight:700}
+#stPlant details{border-top:1px solid var(--border);padding:10px 0 4px}
+.stLaunch button{font-size:12px;line-height:1.5;padding:8px 3px}
+.stLaunch button[aria-pressed=true]{color:#061e27;background:var(--mint)}
+.stLaunch b,.stMetrics b{display:block;font-size:14px}
+.stMetrics div{background:#071c26;border-radius:8px;color:#bed3dd;padding:9px 10px;font-size:12px}
+.stMetrics b{color:var(--mint);font-size:17px;margin-top:4px}
+#stPlant #stLimit{color:#ffda9e}
+#stPlant #stStaging,#stSource,#stInventory{color:#bfdae5;font-size:13px}
+#stPlant table{width:100%;border-collapse:collapse;font-size:13px}
+#stPlant td,#stPlant th{padding:6px 4px;text-align:right;border-bottom:1px solid var(--border)}
+#stPlant td:first-child,#stPlant th:first-child{text-align:left}
+#stLimits tr:first-child{color:#ffda9e}
+#stages.pilot #stClock{grid-row:2}
+#stages.pilot .stData{grid-template-columns:minmax(0,1fr)}
+@media(max-width:720px){
+ #stages.pilot .stMap{height:285px;grid-template-columns:60% 40%}
+ #stPlant .stInputs,.stMetrics,.stLaunch{gap:5px}
+ .stMetrics div{padding:7px}
+ .stMetrics b{font-size:15px}
+ .stLaunch b{font-size:13px}
+ #stPlant .stInputs label{font-size:12px}
+}

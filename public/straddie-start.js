@@ -10,7 +10,6 @@ export function straddieStart(){
      "diameter": 5,
      "yield": 90,
      "all": true,
-     "advance": 20,
      "density": 1.6,
      "quartz": 99,
      "cutPower": 10,
