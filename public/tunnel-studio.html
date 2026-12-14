@@ -2,10 +2,11 @@
 <html lang="en-AU"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Tunnel studio · Dunwich and Minjerribah</title>
-<link rel="icon" href="sandworm-mark.png"><link rel="stylesheet" href="tunnel-studio.css?v=11">
+<link rel="icon" href="sandworm-mark.png"><link rel="stylesheet" href="tunnel-studio.css?v=12">
+<link rel="stylesheet" href="station-export.css">
 <link rel="stylesheet" href="junctions.css?v=3">
 <link rel="stylesheet" href="island-stages.css?v=6">
-<script defer src="three.min.js"></script><script defer src="gumpi-geography.js"></script><script type="module" src="tunnel-studio.js?v=18"></script>
+<script defer src="three.min.js"></script><script defer src="gumpi-geography.js"></script><script type="module" src="tunnel-studio.js?v=19"></script>
 </head><body>
 <aside id="panel">
 <header><a href="command-centre.html">← Command centre</a> · <a href="gumpi-access.html#loop-map">Ferry map</a> &nbsp; <a href="gumpi-access.html#stations">3D stations</a> · <a id="yardHeader" href="mallon-yard.html">3D yard</a> · <a href="smbi-builder.html">SMBI utilities</a> · <a href="smbi-subway.html">SMBI subway</a><h1>Tunnel studio</h1><p id="title">Dunwich · Minjerribah</p><button id="hide" aria-label="Close controls">×</button></header>
@@ -20,7 +21,7 @@
  <select id="extend" aria-label="Extend open line to a town or existing station" hidden></select>
  <div class="metrics"><strong id="length"></strong><span id="count"></span></div>
  <div class="row actions"><button id="undo" title="Undo">↶ Undo</button><button id="redo">↷ Redo</button><button id="clear">New route</button></div>
- <div class="between"><label class="ck"><input type="checkbox" id="loop"> Close loop</label><button class="text" id="demo">Load Gumpi loop</button></div>
+ <div class="between"><label class="ck"><input type="checkbox" id="loop"> Close loop</label><button class="text" id="demo">Open Gumpi loop</button></div>
  <button class="text" id="openStraddie">View original V11 copy</button>
  <button class="text" id="olderDraft" hidden>View previous Studio draft</button>
  <div class="copyBox" id="copyBox" hidden>Editing a separate copy. Save a file or copy a link to keep changes.
@@ -31,6 +32,7 @@
  <select id="linkTo" aria-label="Link to another line" hidden></select>
  <a id="sevenMilePlan" hidden href="https://auraofintelligence.github.io/7-mile-admin-prep/" target="_blank" rel="noopener">7-Mile public plan ↗</a>
  <a id="stationModel" hidden href="gumpi-stations.html">Open 3D station →</a>
+ <button id="stationExport" hidden>Design &amp; export station</button>
  <input autocomplete="off" id="name" type="text" maxlength="32" aria-label="Station name">
  <div class="between"><label for="level">Level · m MSL</label><input id="level" type="number" min="-100" max="300" step="1"></div>
  <input id="depth" aria-label="Level in metres relative to mean sea level" type="range" min="-100" max="300" step="1">
@@ -98,7 +100,7 @@
 <details id="service">
  <summary>Pods &amp; electricity</summary>
  <div class="takeoff">
-  <p>How many people just stepped off the ferry? Compare sending enough pods for everyone with sending four at each departure.</p>
+  <p>How many people are waiting at the pickup station? Compare sending enough pods for everyone with sending four at each departure.</p>
   <label>Pods on screen <select id="visualPods"><option selected value="4">4 pods</option><option value="3">3 pods</option><option value="2">2 pods</option><option value="1">1 pod</option><option value="auto">By demand</option></select></label>
   <p>Playback only. The electricity comparison uses the number of people waiting.</p>
   <label>People waiting <input type="number" id="people" required min="0" max="5000" value="10"></label>
@@ -131,19 +133,23 @@
 <details id="materials">
  <summary>Excavation, spoil &amp; energy</summary>
  <div class="takeoff">
-  <div class="between"><h2>Excavation</h2><strong id="cutLength"></strong></div>
+  <div id="pilotInfo" hidden><b>Mallon Street North</b><p>This is a sketch. The example yard supplies the wall rings for this loop. Change the launch, casting and stockpile in the <button id="pilotTiming" class="text">Dunwich loop trial</button>.</p><p id="pilotClock"></p><p id="pilotClearance"></p></div>
+  <div class="between"><h2>Totals for <span id="scopeName">this line</span></h2><strong id="cutLength"></strong></div>
   <select id="scope" aria-label="Totals at completion"><option value="all">All lines · combined</option><option value="one">Active line only</option></select>
   <label>Cut diameter (m)<input id="cut" type="number" step="0.0001" min="1" max="6" placeholder="1–6"></label>
+  <a id="yardLink" href="mallon-yard.html">Mallon North · 3D conveyor yard →</a>
+  <p>The 3D yard opens with the length selected above. Its conveyors supply the tunnel and bring back excavated material.</p>
+  <details id="rateWorksheet"><summary>Compare a target pace and lining methods</summary>
+  <p id="rateComparison">These targets give a separate time estimate. The map uses the yard and installation settings in the Dunwich loop trial.</p>
   <label>Target m/day per drive<input id="advance" type="number" step="any" placeholder="Target"></label>
   <label>Parallel drives<input id="machines" required type="number" step="1" placeholder="1"></label>
   <label>Hours per work day<input id="hours" required type="number" step="any"></label>
   <label>Work days per week<input id="workDays" required type="number" step="any" placeholder="7"></label>
   <div id="paceCard" aria-live="polite"></div>
-  <a id="yardLink" href="mallon-yard.html">Mallon North · 3D conveyor yard →</a>
-  <p>Open the yard to run both conveyors against this route. The comparisons below are independent.</p><h2>Alternative lining methods</h2>
+  <h2>Alternative lining methods</h2>
   <select id="method" aria-label="Lining method">
     <option value="0">Leave production out</option>
-    <option value="1">Legacy shuttle comparison</option>
+    <option value="1">Deliver by shuttle</option>
     <option value="2">Form beside the installer</option>
   </select>
   <div id="plant" hidden>
@@ -186,7 +192,8 @@
    <p>The <a href="https://a16z.com/the-boring-company-the-future-underground/" target="_blank" rel="noopener">interview with Steve Davis</a> describes a 14 ft machine and 100–200 ft of advance per day. The trial uses that diameter as a nominal cut and 150 ft/day as the midpoint. The exact cutter and overcut depend on the machine.</p>
    <p><a href="https://www.boringcompany.com/prufrock" target="_blank" rel="noopener">The Boring Company</a> targets one mile per week. The target row converts this to 229.91 m per working day. Fewer than seven work days reduces the weekly distance. Local sand, groundwater, lining and spoil handling could change the rate.</p>
    <p>For a Brisbane comparison, <a href="https://crossriverrail.qld.gov.au/news/look-back-on-our-year-of-tunnelling/" target="_blank" rel="noopener">Cross River Rail</a> reports 20–30 m/day for its 1,350 tonne machines. Different tunnels and ground make this a useful comparison only.</p>
-   <p>Enter net metres for a working day including routine stops. The estimate assumes equal, simultaneous drives. Launches, relocation, shafts, stations and commissioning take additional time. Playback follows one machine on the active line.</p>
+   <p>Enter net metres for a working day including routine stops. The estimate assumes equal, simultaneous drives. Launches, relocation, shafts, stations and commissioning take additional time. This comparison leaves the launch direction unchanged.</p>
+  </details>
   </details>
   </details>
   <div class="between"><h2>Spoil</h2><button class="text" id="trial">Fill material examples</button></div>
@@ -215,18 +222,23 @@
 <main id="view" aria-label="Tunnel route editor" tabindex="0">
  <canvas id="ground" aria-hidden="true"></canvas><canvas id="world" aria-label="Proposed tunnel routes. Use the station list in Your route to select a stop."></canvas><canvas id="markers" aria-hidden="true"></canvas>
  <div id="pointActions" class="group" role="group" aria-label="Map editing" hidden>
+   <button id="pointDesign" hidden>Design</button>
    <button id="pointEdit">Edit</button>
    <button id="pointDelete">Delete bend</button>
    <button id="pointUndo">↶ Undo</button>
  </div>
  <div class="toolbar"><div class="group"><button id="open">Controls</button><button data-tool="move">Move</button><button data-tool="stop">+ Station</button><button data-tool="bend">+ Bend</button></div>
  <div class="group"><button id="sat">Satellite</button><button id="geo">Map</button><button id="tilt">3D</button></div></div>
- <div class="places group"><button id="town">Dunwich</button><button id="island">Island</button><button id="showPods">Pods</button><button id="digMode" aria-pressed="false">Excavate</button></div>
+ <div class="places group"><button id="town">Dunwich</button><button id="island">Island</button><button id="showPods" aria-pressed="false">Pods</button><button id="digMode" aria-pressed="false">Excavate</button></div>
  <div class="zoom group"><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">−</button><button id="north" title="Reset north" aria-label="Reset north">↑<small>N</small></button></div>
  <div id="hint" role="status"></div>
  <div id="progress" hidden>
   <div class="between"><strong id="digTitle"></strong><button id="editDig" class="text">Inputs</button><button id="endDig" class="text" aria-label="Return to pods">Pods</button></div>
   <div id="digLine"></div>
+  <div id="launchOptions" hidden>
+   <select id="launchMode" aria-label="Launch from Mallon Street North"><option value="both">Two machines · both ways</option><option value="reverse"></option><option value="forward"></option></select>
+   <a id="launchLink" href="mallon-yard.html?view=launch">3D launch ↗</a>
+  </div>
   <div class="row"><button class="go" id="excavate">Play</button><input type="range" min="0" max="1000" value="0" id="chainage" aria-label="Distance excavated along active line"></div>
   <div id="runningTotal"></div>
  </div>
@@ -247,6 +259,6 @@
  <input type="text" readonly id="link" aria-label="Link to the editable concept" hidden>
  <p role="status" id="feedback"></p>
  <button id="bookmark">Short bookmark · this browser only</button>
- <p>The short bookmark saves a snapshot in this browser. Clearing site data removes it. For another device, use JSON or a compressed share link. Both contain the full route and settings. Anyone with a copy can read them.</p>
+ <p>The short bookmark saves a snapshot in this browser. Clearing site data removes it. For another device, use JSON or a compressed share link. All three save the routes, map view and excavation inputs. Pod trips and Island flow stay in this session. Anyone with a copy can read them.</p>
 </dialog>
 </body></html>

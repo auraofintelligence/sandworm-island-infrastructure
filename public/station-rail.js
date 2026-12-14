@@ -1,6 +1,6 @@
-import {berthState} from './pod-service.js';
+import {berthState} from './pod-service.js?v=pods';
 import {profile} from './station-profile.js';
-import {junner} from './junner-path.js';
+import {junner} from './junner-path.js?v=pods';
 // The rail, lift and platform are modelled in metres in the station's local frame.
 export function railway(T, group, site, addPerson, entrance=group,podLength=6) {
   const crossTown=site==='junner';
@@ -92,18 +92,18 @@ export function railway(T, group, site, addPerson, entrance=group,podLength=6) {
   });
   tile.wrapS=tile.wrapT=T.RepeatWrapping;tile.repeat.set(21,3);
   const deck=mat(0xf8ecdc,.044,.1,.51);deck.map=tile;deck.emissiveMap=tile;
-  const {floorDrop,ceiling,platformWidth,trainHeight,carrier,diameter,trainWidth}=profile;
-  const spacing=crossTown?junner.spacing:profile.spacing;
-  const r=(crossTown?junner.diameter:diameter)/2, span=platformWidth/2, pz=z-spacing;
-  const trackY=y+(crossTown?junner.railDrop:trainHeight/2)-carrier, footY=y+floorDrop;
-  const halfStop=26.5, edge=z-(crossTown?junner.edge:trainWidth/2+.055), landing=crossTown?-24:0;
+  const {floorDrop,ceiling,platformWidth,trainHeight,carrier,diameter,trainWidth,spacing}=profile;
+  const r=diameter/2, span=platformWidth/2, pz=z-spacing;
+  const trackY=y+trainHeight/2-carrier, footY=y+floorDrop;
+  const halfStop=26.5, edge=z-(trainWidth/2+.055);
+  const landing=crossTown?junner.landing:0, access=crossTown?junner.passageWidth/2+.05:6.25;
   const porcelain=mat(0xdce3dd,.5),concrete=mat(0x899698,.3),seal=mat(0x182c34,.29),azure=mat(0x0c4953,.55);
   const openings=[-15.41,-4.27,4.27,15.41];
   // The two tubes join only at the boarding doors. Each face uses real metres,
   // so the end-on cut, the vehicle, the platform and the size check agree.
   const cut=new T.Group(),frontShell=new T.Group();
   group.add(cut,frontShell);group.userData.cut=cut;group.userData.frontShell=frontShell;
-  function sweep(x0,x1,Y,Z,a,b,m,parent=group,radius=Z===pz?diameter/2:r){
+  function sweep(x0,x1,Y,Z,a,b,m,parent=group,radius=r){
     const count=Math.max(3,Math.ceil((b-a)*10)),arr=[],uv=[];
     for(let i=0;i<count;i++){
       for(const [j,x] of [[i,x0],[i,x1],[i+1,x1],[i,x0],[i+1,x1],[i+1,x0]]){
@@ -144,7 +144,7 @@ export function railway(T, group, site, addPerson, entrance=group,podLength=6) {
   sweep(-halfStop,halfStop,footY,pz,.75,pi-.75,concrete);
   sweep(-halfStop,halfStop,footY,pz,pi+.75,2*pi-.75,concrete);
   // The outer lining closes behind the service void and each wall panel.
-  for(const [from,to] of [[-halfStop,landing-(crossTown?2.55:6.25)],[landing+(crossTown?2.55:6.25),halfStop]]){
+  for(const [from,to] of [[-halfStop,landing-access],[landing+access,halfStop]]){
     if(to>from)sweep(from,to,footY,pz,pi-.75,pi+.75,matte);
   }
   const rear=pz-span,front=pz+span,L=2*halfStop;
@@ -158,7 +158,6 @@ export function railway(T, group, site, addPerson, entrance=group,podLength=6) {
     box(0,y+.017,pz+side*(span-.28),L,.015,.039,ac);
     box(side*halfStop,footY,pz,.12,ceiling,platformWidth,ac2);
   }
-  const access=crossTown?2.55:6.25;
   for(const [a,b] of [[-halfStop,landing-access],[landing+access,halfStop]]){
     if(b<=a)continue;
     box((a+b)/2,footY,rear-.06,b-a,ceiling,.12,porcelain);
@@ -188,13 +187,7 @@ export function railway(T, group, site, addPerson, entrance=group,podLength=6) {
     }
     start=end+2.25
   }
-  // Keep the fixed edge outside the load. Only bridge it for a stopped shuttle.
-  const plates=[];
   for(const x of openings){
-    if(crossTown){
-      const plate=box(x,y-.025,edge-.11,2.2,.044,.22,nickel);
-      plate.userData.dynamic=true;plates.push(plate)
-    }
     const mid=(front+edge)/2,d=edge-front;
     box(x,y-.12,mid,2.27,.24,d+.045,slab);
     box(x,y+.01,edge-.2,2.25,.02,.27,line);
@@ -233,8 +226,7 @@ export function railway(T, group, site, addPerson, entrance=group,podLength=6) {
   }
   box(face+.02,y-.58,z,.049,.42,2.2,steel,cut);
   for(let i=-3;i<=3;i++)box(face+.046,y-.58,z+.282*i,.01,.25,.095,matte,cut);
-  for(const [Z,Y,rad] of [[pz,footY,diameter/2],[z,trackY,r]]){
-    const r=rad;
+  for(const [Z,Y] of [[pz,footY],[z,trackY]]){
     const hole=new T.Path();hole.absarc(-Z,Y,r,0,2*pi,true);S.holes.push(hole);
     for(const [a,b,m] of [[r,r+.123,stone],[r+.123,r+.145,ink],[r-.006,r+.033,nickel]]){
       const ring=mesh(new T.RingGeometry(a,b,96),m,face+.06,Y,Z,cut);ring.rotation.y=pi/2;
@@ -403,11 +395,9 @@ export function railway(T, group, site, addPerson, entrance=group,podLength=6) {
     for(const [i,{pod,x,left,right}] of fleet.entries()){
       const state=berthState(seconds,count,i);
       pod.visible=!!state;
-      const door=state?.door||0;
-      if(plates[i])plates[i].position.z=edge-.11+(junner.edge-trainWidth/2-.055)*door;
       if(!state)continue;
       pod.position.set(x+state.offset,y,z);
-      left.position.x=-door*.74;right.position.x=door*.74
+      left.position.x=-state.door*.74;right.position.x=state.door*.74
     }
     car.position.y=y+(-y-2.7)*(ease((t-1)/8.5)-ease((t-12.5)/8.5));
   }

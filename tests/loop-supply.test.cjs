@@ -5,7 +5,7 @@ const {trace}=require('../public/tunnel-plan.js');
 const {straddieStart}=require('../public/straddie-start.js');
 const {junctionGraph}=require('../public/junction-model.js');
 const {programme,progress,cuttingDay,loopCheck,fleetTrial}=require('../public/stage-model.js');
-const {supply,yardInputs,cutLoop,readPilot}=require('../public/loop-supply.js');
+const {supply,yardInputs,cutLoop,readPilot,launchOrder}=require('../public/loop-supply.js');
 const map=straddieStart(),line=map.lines.find(l=>l.name==='Dunwich');
 const r=trace(T,line);
 const g=junctionGraph([{...r,name:line.name,points:r.anchors.map((a,i)=>({...a,name:line.points[i].name}))}]);
@@ -76,4 +76,19 @@ test('Island expansion inherits loop completion and the fleet respects shared su
  near(progress(full,s.days+1,s.average).metres,plan.length+s.average);
  const cap=fleetTrial(1e5,5,40,4,2,250,2,45);
  assert.equal(cap.timeline[0],63*40+187*45);
+});
+
+test('Studio sends the active order and the shared yard limits to the launch preview',()=>{
+ for(const n of [1,2]){
+   const run=supply({...d,bays:5,width:1.524,wetRate:87},n,12,100);
+   const url=launchOrder(run);
+   assert.equal(+url.get('machines'),n);
+   assert.equal(+url.get('metres'),plan.length);
+   assert.equal(+url.get('pitch'),1.524);
+   assert.equal(+url.get('bays'),5);
+   assert.equal(+url.get('wetRate'),87);
+   assert.equal(+url.get('reserve'),15);
+   assert.equal(url.has('offset'),false);
+   assert.equal(url.has('advance'),false)
+ }
 });

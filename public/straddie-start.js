@@ -194,3 +194,6 @@ export function straddieStart(){
    ]
  }
 }
+
+// Current reference for the ferry map, Studio and yard. Always return an editable copy.
+export function gumpiLoop(){return straddieStart().lines.find(line=>line.name==='Dunwich')}

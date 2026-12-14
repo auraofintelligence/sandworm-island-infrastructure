@@ -119,3 +119,17 @@ aside p{margin:9px 0}
 #supportNote{font-size:12px;color:#ffda94}
 #laneTools select{max-width:165px}
 @media(min-width:751px){#workbench{max-width:calc(100vw - 365px)}}
+
+#launchPanel{position:absolute;left:18px;top:125px;width:min(316px,94vw);max-height:calc(100dvh - 300px);overflow:auto;background:#071b24f5;border:1px solid #47656c;border-radius:14px;padding:13px;box-shadow:0 6px 28px #00141d40;font-size:13px}
+.launchRow{display:flex;align-items:center;justify-content:space-between;gap:9px}
+#launchPanel button,#heads{padding:7px 9px;border-radius:9px;background:#1a414d;color:#b2f5e4;font:inherit;font-weight:650}
+#launchPanel button:hover{background:#265863}#launchPanel #roll{background:#99edd6;color:#06232a;min-width:64px}
+#dive{flex:1;min-width:0}#launchPanel input[type=range]{padding:6px 0;accent-color:#99edd6}
+#heads{margin-top:8px;width:100%;border:1px solid #47727a}#launchPanel summary,#records summary{color:#99edd6;cursor:pointer;padding:10px 0}
+#launchPanel p{font-size:12px;margin:7px 0}#padNote{color:#ffda94}#launchStep{font-size:15px}
+#nextSite{align-self:center;padding:5px}#zoom{margin-left:auto}
+#sandFlow>div{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid #21434e;font-size:13px}
+#sandFlow b{white-space:nowrap;color:#99edd6}#returns input{width:85px}#returns label{font-size:13px}
+header nav{max-width:96vw;overflow:auto}#cameras{max-width:calc(100vw - 36px)}
+@media(max-width:850px){#launchPanel{top:auto;bottom:138px;left:10px;max-height:36dvh;padding:9px 12px}.launching #caption{display:none}.launching #cameras{bottom:63px}}
+@media(max-height:590px){#launchPanel{left:8px;top:85px;bottom:auto;max-height:calc(100dvh - 210px);width:260px}.launching #caption{display:none}}

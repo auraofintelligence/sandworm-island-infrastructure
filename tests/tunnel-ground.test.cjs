@@ -2,7 +2,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
-const {satelliteGrid,aerialGrid,basemap}=require('../public/tunnel-ground.js');
+const {satelliteGrid,aerialGrid,satelliteLayer,basemap}=require('../public/tunnel-ground.js');
 const {limits,local,projection}=require('../public/tunnel-plan.js');
 
 test('The native QSat grid covers the entire editable area with overlapping PNGs',()=>{
@@ -68,4 +68,72 @@ test('Native imagery reaches the whole viewport after panning, rotating and tilt
      assert.ok(painted.some(({x,z,w,h})=>a>=x&&a<=x+w&&b>=z&&b<=z+h),'Gap at '+pt+' screen '+[u,v])
    }
  }
+});
+
+function mapView(t){
+ const localImages=[],requests=[],painted=[];
+ const previous=global.Image;
+ global.Image=class{
+   set src(url){this.file=url;(url.startsWith('https:')?requests:localImages).push(this)}
+ };
+ t.after(()=>{if(previous)global.Image=previous;else delete global.Image});
+ t.mock.timers.enable({apis:['setTimeout']});
+ let label;
+ const draw=satelliteLayer(()=>{},s=>{label=s});
+ const ctx={drawImage:img=>painted.push(img.file)};
+ function render(scale=.4,online=true){
+   const view=projection(...local([153.404,-27.497]),507,450,scale,0,0,1);
+   do{
+     painted.length=0;
+     draw(ctx,1014,900,scale,view,online);
+     if(!localImages.length)break;
+     for(const img of localImages.splice(0)){img.naturalWidth=1026;img.onload()}
+   }while(true);
+   const aerial=painted.filter(p=>p.startsWith('https:'));
+   const native=painted.filter(p=>p.startsWith('images/qsat/'));
+   return {label,aerial,native}
+ }
+ return {render,requests,tick:ms=>t.mock.timers.tick(ms)}
+}
+
+test('Dunwich keeps a complete image until the last visible aerial tile arrives',t=>{
+ const {render,requests,tick}=mapView(t);
+ const original=render();
+ assert.ok(original.native.length);
+ // Repeated redraws must not starve imagery requests during a simulation.
+ for(let n=0;n<5;n++){tick(30);render()}
+ assert.equal(requests.length,6);
+ const last=requests.pop();
+ for(const img of requests.splice(0))img.onload();
+ assert.deepEqual(render(),original);
+ last.onload();
+ const town=render();
+ assert.equal(town.aerial.length,6);
+ assert.equal(town.label,'Aerial · © Queensland');
+ const zoom=render(.8);
+ assert.ok(zoom.aerial.length&&zoom.aerial.every(file=>town.aerial.includes(file)));
+ tick(130);
+ assert.equal(requests.length,6);
+ requests[0].onload();
+ assert.deepEqual(render(.8),zoom);
+ for(const img of requests.slice(1))img.onload();
+ assert.deepEqual(render(.8).aerial.sort(),requests.map(img=>img.file).sort());
+ assert.equal(render(.8,false).aerial.length,0)
+});
+
+test('An unresponsive aerial request falls back to QSat and retries the missing cell',t=>{
+ const {render,requests,tick}=mapView(t);
+ const original=render();
+ tick(130);
+ const stalled=requests.pop();
+ for(const img of requests.splice(0))img.onload();
+ tick(15000);
+ const fallback=render();
+ assert.match(fallback.label,/QSat.*unavailable/);
+ assert.deepEqual(fallback.native,original.native);
+ assert.equal(fallback.aerial.length,0);
+ tick(30000);render();tick(130);
+ assert.deepEqual(requests.map(img=>img.file),[stalled.file]);
+ requests[0].onload();
+ assert.equal(render().aerial.length,6)
 });

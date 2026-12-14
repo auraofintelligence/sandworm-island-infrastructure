@@ -48,21 +48,32 @@ export function satelliteLayer(refresh,status,webgl=false,bounds=limits,backdrop
  base.onload=refresh;base.src=backdrop.file||'images/straddie-qsat.webp';
  const [x,z]=local(backdrop.nw||[153.32,-27.32]),[right,bottom]=local(backdrop.se||[153.62,-27.82]);
  const cache=new Map(),loading=new Set(),failed=new Set();
- let requestTimer;
+ let requestTimer,remote=[],lastPixels;
  function request(tile){
    const {file}=tile;
    const img=new Image();
    loading.add(file);img.decoding='async';img.referrerPolicy='no-referrer';
-   img.onload=()=>{loading.delete(file);cache.set(file,{tile,img});refresh()};
-   img.onerror=()=>{
-     loading.delete(file);failed.add(file);refresh();
-     setTimeout(()=>{failed.delete(file);refresh()},30000)
-   };
+   // An unresponsive imagery service must not leave a loading label or occupy
+   // a request slot forever. A late response cannot replace a newer retry.
+   const timeout=setTimeout(()=>{finish(false);img.removeAttribute?.('src')},15000);
+   function finish(ok){
+     clearTimeout(timeout);
+     img.onload=img.onerror=null;
+     loading.delete(file);
+     if(ok)cache.set(file,img);
+     else{
+       failed.add(file);
+       setTimeout(()=>{failed.delete(file);refresh()},30000)
+     }
+     refresh()
+   }
+   img.onload=()=>finish(true);
+   img.onerror=()=>finish(false);
    if(webgl&&file.startsWith('https:'))img.crossOrigin='anonymous';
    img.src=file
  }
  return function drawSatellite(ctx,w,h,pixels,view,online){
-   clearTimeout(requestTimer);
+   remote=[];
    if(base.naturalWidth)ctx.drawImage(base,x,z,right-x,bottom-z);
    // Switch before the displayed pixels outgrow each overview, including HiDPI.
    if(pixels<.04){status('QSat 2017');return}
@@ -70,37 +81,45 @@ export function satelliteLayer(refresh,status,webgl=false,bounds=limits,backdrop
    const corners=[ground(0,0),ground(w,0),ground(0,h),ground(w,h)];
    const xs=corners.map(p=>p[0]),zs=corners.map(p=>p[1]);
    const left=Math.min(...xs),rightEdge=Math.max(...xs),top=Math.min(...zs),bottomEdge=Math.max(...zs);
-   const localGrid=pixels>=.095?full:overview;
-   const aerial=online&&pixels>=.15?aerialGrid(left,top,rightEdge,bottomEdge,pixels,bounds):[];
-   // Keep already-loaded aerial detail on screen while the next zoom level arrives.
-   const previews=aerial.length?[...cache.values()].map(entry=>entry.tile)
-     .filter(t=>t.file.startsWith('https:')&&t.w!==aerial[0].w&&!aerial.some(a=>a.file===t.file))
-     .sort((a,b)=>b.w-a.w):[];
-   const grid=localGrid.concat(previews,aerial),missing=[],remote=[];
-   let visible=0,waiting=false,unavailable=false;
-   for(const t of grid){
-     if(t.x>rightEdge||t.x+t.w<left||t.z>bottomEdge||t.z+t.h<top)continue;
+   function visible(t){
+     if(t.x>rightEdge||t.x+t.w<left||t.z>bottomEdge||t.z+t.h<top)return false;
      const [u,v]=screen(t.x+t.w/2,t.z+t.h/2);
      const [a,b,c,d]=view.matrix;
-     if(Math.abs(u-w/2)>(w+Math.abs(a)*t.w+Math.abs(c)*t.h)/2||
-        Math.abs(v-h/2)>(h+Math.abs(b)*t.w+Math.abs(d)*t.h)/2)continue;
-     const entry=cache.get(t.file);
-     if(previews.includes(t)){
-       ctx.drawImage(entry.img,t.x,t.z,t.w,t.h);continue
-     }
-     visible++;
-     if(entry){
-       ctx.drawImage(entry.img,t.x,t.z,t.w,t.h);
-       cache.delete(t.file);cache.set(t.file,entry)
-     }else{
-       const live=t.file.startsWith('https:');
-       if(live){
-         if(failed.has(t.file))unavailable=true;else waiting=true
-       }
-       if(!loading.has(t.file)&&!failed.has(t.file)){
-         (live?remote:missing).push({tile:t,distance:Math.hypot(u-w/2,v-h/2)})
+     return Math.abs(u-w/2)<=(w+Math.abs(a)*t.w+Math.abs(c)*t.h)/2&&
+        Math.abs(v-h/2)<=(h+Math.abs(b)*t.w+Math.abs(d)*t.h)/2
+   }
+   const localGrid=(pixels>=.095?full:overview).filter(visible);
+   const cells=p=>aerialGrid(left,top,rightEdge,bottomEdge,p,bounds).filter(visible);
+   const aerial=online&&pixels>=.15?cells(pixels):[];
+   function collect(tiles,list){
+     for(const t of tiles){
+       if(!cache.has(t.file)&&!loading.has(t.file)&&!failed.has(t.file)){
+         const [u,v]=screen(t.x+t.w/2,t.z+t.h/2);
+         list.push({tile:t,distance:Math.hypot(u-w/2,v-h/2)})
        }
      }
+   }
+   const missing=[];
+   collect(localGrid,missing);collect(aerial,remote);
+   // Different survey dates can have very different colours and tide lines.
+   // Switch an entire visible layer at once, keeping the last complete aerial
+   // at its real coordinates during zoom rather than exposing patchwork.
+   const complete=tiles=>tiles.length>0&&tiles.every(t=>cache.has(t.file));
+   function paint(tiles){
+     for(const t of tiles)ctx.drawImage(cache.get(t.file),t.x,t.z,t.w,t.h)
+   }
+   if(complete(localGrid))paint(localGrid);
+   let preview=[],label='QSat 2017';
+   if(complete(aerial)){
+     paint(aerial);lastPixels=pixels;label='Aerial · © Queensland'
+   }else if(aerial.length){
+     if(lastPixels&&lastPixels!==pixels&&lastPixels<=pixels*2){
+       const other=cells(lastPixels);
+       if(complete(other)){
+         preview=other;paint(preview);label='Aerial · © Queensland'
+       }
+     }
+     label+=aerial.some(t=>failed.has(t.file))?' · detail unavailable':' · loading detail…'
    }
    // Prefer the centre of the current viewport after a fast pan. Retain all
    // visible tiles, even on large displays, and evict older off-screen images.
@@ -112,9 +131,17 @@ export function satelliteLayer(refresh,status,webgl=false,bounds=limits,backdrop
      }
    }
    load(missing);
-   if(remote.length)requestTimer=setTimeout(()=>load(remote),130);
-   status(!aerial.length?'QSat 2017':waiting?'Loading aerial…':unavailable?'Aerial gaps · QSat fallback':'Aerial · © Queensland');
-   while(cache.size>Math.max(24,visible+6))cache.delete(cache.keys().next().value)
+   // Redraws update the queue, but cannot postpone its timer indefinitely.
+   if(remote.length&&!requestTimer)requestTimer=setTimeout(()=>{requestTimer=null;load(remote)},130);
+   status(label);
+   const capacity=Math.max(24,localGrid.length+aerial.length+preview.length+6);
+   if(cache.size>capacity){
+     const keep=new Set([...localGrid,...aerial,...preview].map(t=>t.file));
+     for(const file of cache.keys()){
+       if(cache.size<=capacity)break;
+       if(!keep.has(file))cache.delete(file)
+     }
+   }
  }
 }
 

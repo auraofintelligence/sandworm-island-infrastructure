@@ -24,12 +24,14 @@ export function berthState(time,count,index){
   return {offset,door:k*k*(3-2*k)}
 }
 
-// Follow the selected arc out and back, even when it crosses chainage zero.
-export function shuttlePosition(trip,length,phase){
+// Only a loop joins the end of the line back to its start.
+export function shuttlePosition(trip,length,phase,loop=true){
   const span=trip.loaded,cycle=phase%(2*span);
   const outbound=cycle<span;
   const offset=outbound?cycle:2*span-cycle;
-  return {at:(trip.start+trip.dir*offset+length)%length,dir:outbound?trip.dir:-trip.dir,offset}
+  const distance=trip.start+trip.dir*offset;
+  const at=loop?(distance+length)%length:Math.max(0,Math.min(length,distance));
+  return {at,dir:outbound?trip.dir:-trip.dir,offset}
 }
 
 // The electricity estimate assumes an empty return on the same path.

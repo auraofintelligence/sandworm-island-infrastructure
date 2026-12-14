@@ -95,7 +95,7 @@ test('Bad links leave the form untouched and cannot supply unrelated assumptions
 
 test('Case navigation keeps only valid studio inputs on links to other calculators', () => {
   const targets = ['gumpi-access.html?lot=north#capacity', 'spoil.html#material-form',
-    'gumpi-access.html', 'gumpi-evidence.html', '#parts', 'gumpi-stations.html?site=junner&view=route'];
+    'gumpi-access.html', 'gumpi-evidence.html', '#parts', 'gumpi-stations.html?site=junner&view=train'];
   const links = targets.map(href => Object.assign(new URL(href, 'https://example.org/gumpi-costs.html'),
     {getAttribute: () => href}));
   const initial = links.map(link => link.href);

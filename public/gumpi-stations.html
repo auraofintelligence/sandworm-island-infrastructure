@@ -3,25 +3,30 @@
 <title>Gumpi underground · Sandworm</title>
 <meta name="description" content="Explore the proposed One Mile, Junner Street and Mallon Street stations, from the solar roofs and the Gold Cat jetty to the pod platform below.">
 <meta property="og:image" content="https://sandworm-subterranean-systems.auraofintelligence.workers.dev/images/gumpi-one-site.webp">
-<link rel="icon" href="sandworm-mark.png"><link rel="stylesheet" href="station-viewer.css?v=loop-links">
-<link rel="stylesheet" href="station-fit.css"><script type="module" src="station-fit.js"></script><script defer src="three.min.js"></script><script type="module" src="station-viewer.js?v=four-pods"></script></head>
+<link rel="icon" href="sandworm-mark.png"><link rel="stylesheet" href="station-viewer.css?v=pods">
+<link rel="stylesheet" href="station-fit.css"><script type="module" src="station-fit.js?v=pods"></script><script defer src="three.min.js"></script><script type="module" src="station-viewer.js?v=pods"></script></head>
 <body><main>
 <figure id="still" hidden><img id="photo" src="images/gumpi-one-site.webp" alt="One Mile architectural cutaway concept"><figcaption><span id="caption">One Mile · 3D view</span> &nbsp; · &nbsp; <a id="original" target="_blank" rel="noopener noreferrer" href="images/gumpi-one-site.webp">Open full image ↗</a></figcaption></figure>
-<canvas tabindex="0" aria-label="Interactive 3D station"></canvas><canvas id="routeLayer" hidden aria-hidden="true"></canvas>
+<canvas tabindex="0" aria-label="Interactive 3D station"></canvas>
 <header><div class="place"><span id="number">01</span><div><a href="command-centre.html#gumpi">Command centre</a> · <a id="back" href="gumpi-access.html#stations">← All stations</a><h1 id="station">One Mile</h1><p id="subtitle">Yabby Street · Stradbroke Flyer Gold Cat</p></div></div>
 <div class="right"><div class="tray sites" role="group" aria-label="Stations"><button data-site="one" aria-pressed="true">One Mile</button><button data-site="junner" aria-pressed="false">Junner St</button><button data-site="mallon" aria-pressed="false">Mallon south</button><button data-site="north" aria-pressed="false">Mallon north</button></div>
 <div class="mini"><button id="fit">Tunnel fit</button><button id="roofs" hidden aria-pressed="false">Lift solar roofs</button><button id="render" aria-pressed="false">Concept still</button><button id="full">Full screen</button></div></div>
 </header>
-<div id="study" class="tray" hidden><a class="loop-map" href="tunnel-studio.html?view=loop">Loop map →</a><button data-jump="section">Station cutaway</button><button data-jump="passage">Passage</button><button data-jump="hall">Hall</button><button data-jump="cliff">Cliff</button><button data-jump="bayly">Bayly St</button><button data-jump="route">Freight test</button></div>
-<div id="routeTools" class="tray" hidden>
-<button id="routeCheck" aria-haspopup="dialog"></button>
-<button id="follow" aria-pressed="false">Follow load</button>
-<a href="tunnel-studio.html?view=loop&amp;stop=junner">Junner map →</a>
+<div id="study" class="tray" hidden>
+<a class="loop-map" href="tunnel-studio.html?view=loop">Loop map →</a>
+<button data-jump="section">Station cutaway</button><button data-jump="passage">Passage</button><button data-jump="hall">Hall</button><button data-jump="cliff">Cliff</button><button data-jump="bayly">Bayly St</button>
 </div>
 <div id="designs" class="tray" role="group" aria-label="Compare surface buildings"><span>Surface</span><button data-design="shelter" aria-pressed="true">Shelter</button><button data-design="verandah" aria-pressed="false">Verandah</button><button data-design="market" aria-pressed="false">Market</button><div id="oneViews" role="group" aria-label="One Mile landmarks" hidden><button data-jump="ramp">Boat ramp</button><button data-jump="club">Club grounds</button><button data-jump="terrace">Terrace</button><button data-jump="bank">Cemetery bank</button></div></div>
 <div id="info" role="status">Preparing the island model…</div>
 <div id="hint">Drag to orbit &nbsp; · &nbsp; Scroll to zoom &nbsp; · &nbsp; Shift and drag to pan</div>
-<details id="more"><summary>About this view</summary><p id="detail"></p><p id="designInfo"></p><div id="method" hidden><a href="gumpi-access.html?scene=cliff#view">Cliff in 360°</a> · <a href="gumpi-access.html#cliff">Protecting the cliff</a> · <a href="images/gumpi-consultation.webp" target="_blank" rel="noopener noreferrer">Government plan ↗</a><br><a href="gumpi-access.html?lot=junner#scale">Scale and sources</a> · <a href="gumpi-terminal.html#layout">Terminal design</a></div><p>One autonomous pod can collect a small group. The view starts with four independent pods at separate doors for a ferry arrival. Tap the pod count to try fewer. Choose Tunnels to see the passenger platform beside the running tunnel. <a href="tunnel-studio.html?view=loop&amp;service=pods">Compare pod sizes and electricity</a>.</p><p>The platform has a 2.4 m ceiling in a 4 m bore. Junner Street uses a 4.30 m running bore for the freight trial. Other sites retain a 4 m running bore. Tunnel fit lets you compare vehicles and adjust the diameter. <a href="gumpi-access.html#tunnel-size">How the sizes were chosen</a></p><p>Drag to turn, pinch to zoom or drag with two fingers to move the view. You can also use the arrow keys, + and −, and Space to pause.</p><a href="tunnel-studio.html?view=loop">Edit the loop in Tunnel Studio →</a><a href="gumpi-access.html#loop-map">See the proposed route →</a><a id="capacity" href="gumpi-access.html#capacity">Check parking capacity →</a></details>
+<details id="more"><summary>About this view</summary>
+<p><a id="ownStation" href="tunnel-studio.html?service=station">Design &amp; export a station →</a></p>
+<p id="detail"></p><p id="designInfo"></p>
+<div id="method" hidden><a href="tunnel-studio.html?stop=junner">Edit the loop at Junner Street →</a><br><a href="gumpi-access.html?scene=cliff#view">Cliff in 360°</a> · <a href="gumpi-access.html#cliff">Protecting the cliff</a> · <a href="images/gumpi-consultation.webp" target="_blank" rel="noopener noreferrer">Government plan ↗</a><br><a href="gumpi-access.html?lot=junner#scale">Scale and sources</a> · <a href="gumpi-terminal.html#layout">Terminal design</a></div>
+<p>Choose Pods to see boarding. Tap the pod count to try one to four pods at separate doors. Choose Tunnels to see the passenger platform beside the running tunnel. <a href="tunnel-studio.html?view=loop&amp;service=pods">Compare pod sizes and electricity</a>.</p>
+<p>Each station has two 4 m tunnels side by side. One carries the pods. The other has a platform with a 2.4 m ceiling. Choose Tunnel fit to compare pod lengths, tunnel widths and bends. <a href="gumpi-access.html#tunnel-size">How the sizes were chosen</a></p>
+<p>Drag to turn, pinch to zoom or drag with two fingers to move the view. You can also use the arrow keys, + and −, and Space to pause.</p>
+<a href="tunnel-studio.html?view=loop">Edit the loop in Tunnel Studio →</a><a href="gumpi-access.html#loop-map">See the proposed route →</a><a id="capacity" href="gumpi-access.html#capacity">Check parking capacity →</a></details>
 <div id="tools">
 <div class="tray playback"><button id="pods" aria-label="Change pod count">1 pod</button><button id="pause" aria-pressed="false">Ⅱ Pause</button><button id="speed" aria-label="Change playback speed">1×</button></div>
 <div class="tray cameras" role="group" aria-label="Camera positions"><button data-cam="block" aria-pressed="true">Block</button><button data-cam="plan" aria-pressed="false">Plan</button><button data-cam="street">Street</button><button data-cam="local" id="local">Jetty</button><button data-cam="lift" aria-pressed="false">Lift</button><button data-cam="bores" aria-pressed="false">Tunnels</button><button data-cam="train" aria-pressed="false">Pods</button><button data-cam="platform">Platform</button></div>

@@ -32,7 +32,7 @@ export function trackView(T,canvas){
  }
  drum(.9,2.4,-1.2,amber);drum(1.04,.26,0,edge);drum(.72,.28,-2.5,base);
  for(const z of [-.45,-1.75])drum(.94,.14,z,base);
- scene.add(cutter);
+ const cutters=[cutter,cutter.clone()];scene.add(...cutters);
  let size=1,factor=1;
  function rebuild(traces,scale,exag){
    for(const mesh of route.children)mesh.geometry.dispose();route.clear();
@@ -79,17 +79,19 @@ export function trackView(T,canvas){
    cam.position.set(cx+sy*80000*Math.sin(pitch),80000*Math.cos(pitch),cz+cy*80000*Math.sin(pitch));
    cam.lookAt(cx,0,cz);cam.updateProjectionMatrix();
    if(traces)rebuild(traces,scale,exag);
- },render(p,q,digging=false,fleet=[],length=6){
+ },render(faces=[],fleet=[],length=6){
     const offset=cam.getWorldDirection(new T.Vector3()).multiplyScalar(-size*2.3);
     function put(vehicle,a,b){
       vehicle.position.set(a.x,-a.d*factor,a.z);
       vehicle.lookAt(b.x,-b.d*factor,b.z);
       vehicle.position.add(offset)
     }
-    cutter.visible=!!(p&&q&&digging);
-    if(cutter.visible){put(cutter,p,q);cutter.scale.setScalar(size*2)}
+    for(const [i,head] of cutters.entries()){
+      const face=faces[i];head.visible=!!face;
+      if(face){put(head,face.point,face.next);head.scale.setScalar(size*2)}
+    }
     for(const [i,pod] of pods.entries()){
-      pod.visible=!digging&&!!fleet[i];
+      pod.visible=!faces.length&&!!fleet[i];
       if(!pod.visible)continue;
       put(pod,...fleet[i]);
       pod.scale.set(size*2.1,size*2.1,size*length*.45)

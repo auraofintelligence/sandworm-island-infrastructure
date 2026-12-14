@@ -96,5 +96,8 @@ export function attachLesson({routes,show,zoom,fit,refresh}){
      dot(ctx,...cam.screen(p.x,p.z,p.d),v.waste?5:3.8,v.waste?'#ffc64f':'#fff','#042531',1.5)
    }
  }
- return {open,draw,rebuild}
+ function close(){
+   pause();box.open=false;$('flowBadge').hidden=true
+ }
+ return {open,close,draw,rebuild}
 }

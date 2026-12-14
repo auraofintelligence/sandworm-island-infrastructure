@@ -1,6 +1,9 @@
+import {launchPreview,yardSettings,readLaunchOrder,startLaunch} from './mallon-preview.js?v=4';
+import {materialBalance} from './mallon-materials.js';
+import {gumpiLoop,straddieStart} from './straddie-start.js?v=12';
 import {apron,workshopSite,workshop,gauge} from './mallon-workshop.js';
 import {linerKit,inspect} from './mallon-liners.js';
-import {comparison,cassette,progress,linerOrder} from './mallon-production.js?v=2';
+import {comparison,cassette,progress} from './mallon-production.js?v=2';
 import {equipment,face} from './mallon-equipment.js';
 import {origin,lot,spine,fits} from './mallon-layout.js';
 import {clear,advance,design,createRun,ledger,streams,binVolume} from './mallon-production.js?v=2';
@@ -48,6 +51,11 @@ field.rotation.x=-Math.PI/2;field.position.y=-.5;field.receiveShadow=true;
 scene.add(field,base);
 // Carve the same rectangle through the map, grid and regional ground plane.
 // A negative half length disables the cut when the pilot is packed up.
+const launch=launchPreview(T,{scene,dirty:()=>{dirty=true},focus:()=>focus('launch'),inventory:()=>$('audit').click(),
+ newRun(machines){
+   save();startLaunch(book,{...cfg,machines,enableAt:0});
+   restore();focus('launch');save();sharePilot()
+ }});
 const opening=new T.Vector4(0,0,-1,-1);
 for(const surface of [ground,field,base]){
  surface.material.onBeforeCompile=shader=>{
@@ -56,21 +64,24 @@ for(const surface of [ground,field,base]){
      '#include <begin_vertex>\nyardXZ=(modelMatrix*vec4(position,1.)).xz;');
    shader.fragmentShader='varying vec2 yardXZ;uniform vec4 laneCut;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',
      '#include <clipping_planes_fragment>\nif(all(lessThan(abs(yardXZ-laneCut.xy),laneCut.zw)))discard;')
+   launch.shade(shader)
  }
 }
-const args=new URLSearchParams(location.hash.slice(1)),ref=example();
+const args=new URLSearchParams(location.hash.slice(1)),ref=gumpiLoop();
 const anchor=ref.points.find(o=>o.name.startsWith('Mallon'));
-const exit=local([anchor.lon,anchor.lat]).map((n,i)=>n-origin[i]);
+const locationOf=p=>local([p.lon,p.lat]).map((n,i)=>n-origin[i]);
+// Older saved offsets refer to the original Studio example, ~34 m from V11.
+const legacyExit=locationOf(example().points.find(o=>o.name.startsWith('Mallon')));
+const transfer=d=>d.exit??legacyExit;
 
 const route=trace(T,ref).length;
-const initial={...defaultDig,...trialLining,hours:24,workDays:7,machines:1,method:1};
-for(const [id,[lo,hi]] of Object.entries({...ranges,metres:[.1,1e6],diameter:[1,6],yield:[0,100]})){
- const n=Number(args.get(id));
- if(id!=='method'&&args.get(id)&&n>=lo&&n<=hi&&(id!=='machines'||Number.isInteger(n)))initial[id]=n
-}
-Object.assign(initial,{metres:initial.metres??route,inner:clear,outer:initial.diameter,
+const overrides=yardSettings(args);
+const initial={...defaultDig,...trialLining,diameter:straddieStart().dig.diameter,hours:24,workDays:7,machines:1,method:1,...overrides};
+// Keep the excavation diameter separate from the outside of the lining.
+// A wider cut must not be reset when a solid wall of that thickness won't stack.
+Object.assign(initial,{metres:initial.metres??route,inner:clear,outer:Math.min(initial.diameter,defaultDig.diameter),
  width:Math.min(2,Math.max(.2,initial.loadLength)),pick:2,spacing:0,source:'',bays:1,
- water:null,inSpeed:null,outSpeed:null,wetRate:null,lead:null,offset:[0,0]});
+ water:null,inSpeed:null,outSpeed:null,wetRate:null,lead:null,exit:locationOf(anchor),offset:[0,0]});
 initial.pieces=[6,8,10,12].find(n=>initial.outer*Math.sin(Math.PI/n)<=2.43)??12;
 function expandedLimit(d){return d.regionalTrial?24:22}
 function recommended(d){return Math.min(expandedLimit(d),Math.max(1,design(d).bays))}
@@ -78,11 +89,10 @@ if(initial.outer<=initial.inner)initial.inner=initial.outer*.9;
 try{initial.bays=recommended(initial)}catch{
  initial.inner=clear;initial.outer=initial.diameter=defaultDig.diameter;initial.pieces=6;initial.bays=recommended(initial)
 }
-function connect(d){
- const layout=spine(d.bays);
- const extra=Math.hypot(...d.offset),lead=anchor.depth+extra;
+function connect(d,lead=anchor.depth+Math.hypot(...d.offset)){
+ const layout=spine(d.bays),exit=transfer(d);
  if(!fits(exit[0]+layout.centre+d.offset[0],exit[1]+d.offset[1],layout.width/2,layout.height/2))return false;
- if(!workshopSite(exit[0]+d.offset[0],exit[1]+d.offset[1],d.bays))return false;
+ if(d.bays>=3&&!workshopSite(exit[0]+d.offset[0],exit[1]+d.offset[1],d.bays))return false;
  d.lead=lead;d.paths=layout.beds.map(([x])=>lead+x);d.returnLead=lead+14;return true
 }
 initial.closest=true;initial.sandDose=initial.sand!=null?initial.sand*initial.width/design(initial).volume:null;
@@ -92,10 +102,11 @@ let book={pilot:[],regional:[],chosen:[0,0],cleared:false},storageWarning='';
 try{book=JSON.parse(localStorage.getItem(storeKey))||book}catch{storageWarning='Local saving unavailable'}
 // Keep existing trials and clocks. Opening a comparison selects a separate run.
 const studyUrl=new URL(location.href);
-function newTrial(base){
- const width=Number(args.get('pitch'));
- const d=linerOrder(base,width);
- if(!d||!connect(d))return null;
+function newTrial(base,launching=false){
+ const d=readLaunchOrder(base,overrides,studyUrl.searchParams.get('drive'));
+ if(!d)return null;
+ if(!connect(d,d.closest?undefined:d.lead))return null;
+ if(launching)return {d,t:0};
  const s=createRun(d);
  // Open with inventory produced by the actual start-up and curing events.
  if(!s.plan.stop&&!s.plan.hold){
@@ -104,8 +115,11 @@ function newTrial(base){
  }
  return {d,t:s.t}
 }
-if(!book.pilot.length)book.pilot.push(newTrial(initial)??{d:initial,t:0});
-if(studyUrl.searchParams.get('study')==='liners'){
+const openingLaunch=studyUrl.searchParams.get('view')==='launch';
+if(openingLaunch){
+ startLaunch(book,newTrial(initial,true)?.d??initial)
+}else if(!book.pilot.length)book.pilot.push(newTrial(initial)??{d:initial,t:0});
+if(!openingLaunch&&studyUrl.searchParams.get('study')==='liners'){
  let i=book.pilot.findIndex(o=>o.d.linerTrial);
  if(i===-1){
    const trial=newTrial(book.pilot[book.chosen[0]].d);
@@ -113,7 +127,7 @@ if(studyUrl.searchParams.get('study')==='liners'){
  }
  if(i>=0)book.chosen[0]=i
 }
-$('study').onclick=()=>{save();studyUrl.searchParams.set('study','liners');location.assign(studyUrl.href)};
+$('study').onclick=()=>{save();studyUrl.searchParams.delete('view');studyUrl.searchParams.set('study','liners');location.assign(studyUrl.href)};
 
 let expanded=false,moving=false,cleared=book.cleared,run=!book.pilot[book.chosen[0]].t&&!book.cleared,speed=1;
 let linerType='B',guides,yaw,pitch,size,view='yard',notice='',selected=0,sim,cfg,positions,assembly,drawFace,detail,sheds=[],centre,wide;
@@ -135,7 +149,7 @@ function restore(){
  cfg=record().d;sim=createRun(cfg);advance(sim,record().t);
  selected=0;layout();focus(cleared?'site':'yard')
 }
-function hub(d){return expanded?[0,0]:[exit[0]+d.offset[0],exit[1]+d.offset[1]]}
+function hub(d){return expanded?[0,0]:transfer(d).map((n,i)=>n+d.offset[i])}
 function locations(d){
  const [u,v]=hub(d);
  return spine(d.bays).beds.map(([x,z])=>[u+x,v+z])
@@ -213,6 +227,7 @@ function layout(){
  positions=locations(cfg);
  const geom=linerKit(T,cfg,sim.plan);
  const [sx,sz]=hub(cfg),plant=spine(cfg.bays);
+ if(!expanded&&!cleared)launch.reset(cfg,sim.plan.width,[sx,sz]);
  const g=new T.Group();g.position.set(sx,.36,sz);assembly.add(g);
  sheds=[{g,tick:equipment(T,g,false,geom,cfg,sim.plan)}];
  site=workshopSite(sx,sz,cfg.bays,expanded);
@@ -226,6 +241,7 @@ function layout(){
  }
  guides=new T.Group();assembly.add(guides);
  if(!expanded){
+   const exit=transfer(cfg);
    const point=new T.Vector3(exit[0],2,exit[1]);
    const marker=new T.Mesh(new T.RingGeometry(3.2,4,48),new T.MeshBasicMaterial({color:0xffcf6f,depthTest:false}));
    marker.rotation.x=-Math.PI/2;marker.position.copy(point);marker.renderOrder=5;guides.add(marker);
@@ -255,6 +271,8 @@ function layout(){
  document.querySelector('h1').textContent=expanded?'Regional production yard':'Mallon Street North';
  $('phase').textContent=cleared?'Packed up · run retained':(expanded?'Unlocated regional trial':cfg.linerTrial?'Dunwich · liner trial':'Dunwich pilot')+' · '+cfg.bays+' banks · '+nfmt(sim.plan.area+(site?apron.area:0))+' m²'+(site?' incl. workshop':' · no room for workshop');
  $('products').hidden=!expanded;
+ $('nextSite').hidden=!cleared;
+ document.querySelector('[data-view=launch]').hidden=expanded||cleared;
  buttons[0].textContent=expanded?'Plan':'Site';
  buttons.forEach(b=>b.disabled=cleared&&b.dataset.view!=='site'||!site&&workshopView(b.dataset.view));
  $('badge').hidden=$('play').hidden=cleared;
@@ -276,6 +294,11 @@ function focus(key){
    face:[1.15,.28,-1,.38,.27,12.5]
  };
  labControls();
+ launch.show(key==='launch');
+ $('play').hidden=cleared||launch.active;
+ if(launch.active){
+   run=false;views.launch=launch.camera();$('badge').hidden=true
+ }
  if(lab)for(const [k,[dx,y,dz,angle,tilt,extent]] of Object.entries(lab.cameras)){
    const shift=k==='cutter'?.06*+$('separate').value:0;
    views[k]=[sx+site.dx+(dx-shift)*site.sign,.36+y,sz+site.dz+dz*site.sign,angle+(site.sign<0?Math.PI:0),tilt,extent]
@@ -284,7 +307,7 @@ function focus(key){
  target.set(u,v,w);yaw=r;pitch=e;size=h;dirty=true;
  guides.visible=key==='site';assembly.visible=!cleared&&!faceView;drawFace.root.visible=key==='face';detail.root.visible=closeup;
  $('inspect').hidden=!closeup;$('split').hidden=key==='liner';
- $('bay').hidden=closeup||workshopView(key);
+ $('bay').hidden=closeup||workshopView(key)||launch.active;
  if(closeup){
    const p=sim.plan;
    if(!p.parts.some(v=>v.type===linerType))linerType='B';
@@ -301,13 +324,19 @@ function focus(key){
  field.position.y=expanded?-.045:-2;
  ground.visible=!expanded&&!faceView;$('credit').hidden=!ground.visible;
  scene.background.set(faceView?0x112830:0xabc6c8);
- const span=closeup?6:key==='yard'||key==='site'?wide:28;
+ const span=launch.active?65:closeup?6:key==='yard'||key==='site'?wide:28;
  sun.target.position.copy(target);sun.position.copy(target).add(new T.Vector3(-70,180,110));
  Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span,far:500});
  sun.shadow.camera.updateProjectionMatrix();
  buttons.forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.view===({cutter:'shed',section:'test'}[key]||key))))
 }
 function frame(){
+ if(launch.active){
+   const [x,y,z,,tilt]=launch.camera();target.set(x,y,z);
+   if(launch.playing)pitch=tilt
+ }
+ camera.clearViewOffset();
+ if(launch.active&&innerWidth>850)camera.setViewOffset(innerWidth,innerHeight,-135,0,innerWidth,innerHeight);
  const ratio=view==='site'?1.01:1.5;
  const dist=size*Math.max(1,ratio/camera.aspect)/(2*Math.tan(camera.fov*Math.PI/360));
  camera.near=Math.max(.1,dist/50);camera.far=Math.max(2200,dist*2);camera.updateProjectionMatrix();
@@ -350,23 +379,24 @@ let closest=false;
 function setup(){
  run=false;save();dirty=true;
  $('records').hidden=true;$('settings').hidden=false;
- $('runs').replaceChildren(...list().map((o,i)=>new Option('Run '+(i+1)+' · '+stamp(o.t)+' · '+o.d.bays+' banks',i)));
+ $('runs').replaceChildren(...list().map((o,i)=>new Option('Run '+(i+1)+' · '+stamp(o.t)+' · '+o.d.machines+' TBM · '+o.d.bays+' banks',i)));
  $('runs').value=book.chosen[+expanded];
  $('bays').max=expanded?24:22;closest=cfg.closest;
  for(const el of fields)el.value=cfg[el.id]??'';
- $('context').textContent=(args.has('metres')?'Studio '+args.get('scope')+' length supplied':'Example 3D loop')+' · '+cfg.machines+' drive(s). '+(cfg.linerTrial?'Trial values include belt speed, moisture, density and mix recipe. ':'')+'Hoist time is editable. Zero spacing uses the sector chord. The common mixer draws from recovered stock first. External feed covers any shortfall.';
+ $('context').textContent=(args.has('metres')?'Studio '+(args.get('scope')==='network'?'network':'line')+' length supplied':'Example 3D loop')+' · '+cfg.machines+' drive(s). '+(cfg.linerTrial?'Trial values include belt speed, moisture, density and mix recipe. ':'')+'Hoist time is editable. Zero spacing uses the sector chord. The common mixer draws from recovered stock first. External feed covers any shortfall.';
  preview()
 }
 $('runs').onchange=()=>{book.chosen[+expanded]=+$('runs').value;restore();sharePilot();setup()};
 $('setup').onclick=setup;
 $('close').onclick=()=>{$('settings').hidden=true};
 $('audit').onclick=()=>{$('settings').hidden=true;$('records').hidden=false;dirty=true};
+$('returns').oninput=()=>{dirty=true};
 $('dismiss').onclick=()=>{$('records').hidden=true};
 window.addEventListener('keydown',e=>{if(e.key==='Escape'){$('settings').hidden=$('records').hidden=true;place()}});
 function candidate(){
  const d={...cfg,closest:!!closest};
  for(const el of fields)if(!el.disabled)d[el.id]=el.type==='text'?el.value:el.value===''?null:el.valueAsNumber;
- if(!expanded&&(!workshopSite(...hub(d),d.bays)||!fits(hub(d)[0]+spine(d.bays).centre,hub(d)[1],spine(d.bays).width/2,22)))
+ if(!expanded&&((d.bays>=3&&!workshopSite(...hub(d),d.bays))||!fits(hub(d)[0]+spine(d.bays).centre,hub(d)[1],spine(d.bays).width/2,22)))
    throw Error('Allow room for production and the attached workshop inside the outline.');
  if(closest){
    if(!connect(d))throw Error('The yard would cross the outline. Move it or reduce the number of banks.');
@@ -431,7 +461,7 @@ function preview(){
     nfmt(p.rings)+' rings · '+nfmt(p.rings*p.pieces)+' sectors',
     nfmt(p.rings*p.volume)+' m³ net mix · '+nfmt(p.volume)+' m³/ring',
     nfmt(p.beds*d.bays)+' sets of moulds · '+nfmt(p.area)+' m² production',
-    nfmt(apron.area)+' m² workshop and test lane · '+nfmt(p.area+apron.area)+' m² total',
+     d.bays<3?'No room for workshop and test lane':nfmt(apron.area)+' m² workshop and test lane · '+nfmt(p.area+apron.area)+' m² total',
     'Minimum banks at target · '+nfmt(p.bays)+' (steady shifts, before queues)',
     ...p.needs.map(([name,value])=>name+' · '+(name==='Mould occupancy'?nfmt(value)+' banks':nfmt(100*value)+'% load')),
     'Untested Studio capacities · '+p.bound.unchecked
@@ -456,7 +486,7 @@ $('trial').onsubmit=e=>{
  else{d.enableAt=0;list().push({d,t:0});book.chosen[+expanded]=list().length-1}
  const returnView=view;
  $('settings').hidden=true;restore();save();sharePilot();run=true;
- if(['liner','ring','face','stock','cure'].includes(returnView)||lab&&workshopView(returnView))focus(returnView)
+ if(['liner','ring','face','stock','cure','launch'].includes(returnView)||lab&&workshopView(returnView))focus(returnView)
 };
 $('pause').onclick=()=>{run=!run;dirty=true;save()};
 const speeds=[1,5,30,120,720];
@@ -491,7 +521,7 @@ canvas.onpointerdown=e=>{
  frame();caster.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera);
  const p=caster.ray.intersectPlane(floor,new T.Vector3());
  if(!p)return;
- const changed={...cfg,offset:[p.x-exit[0],p.z-exit[1]],closest:true};
+ const exit=transfer(cfg),changed={...cfg,offset:[p.x-exit[0],p.z-exit[1]],closest:true};
  if(!connect(changed)){notice='Keep the whole plant within the study area.';dirty=true;return}
  if(sim.shipped){
    save();changed.enableAt=0;list().push({d:changed,t:0});book.chosen[+expanded]=list().length-1;run=false
@@ -514,6 +544,15 @@ function rows(id,items){
 }
 function inventory(a){
  const p=sim.plan;
+ const balance=materialBalance(sim,{starter:$('starter').value,binder:$('binder').value,grout:$('grout').value},a);
+ const mass=x=>x==null?'—':nfmt(x)+' t';
+ rows('sandFlow',[
+   ['Dry sand needed for pours',balance.sandRequired],['Opening stock needed so far',balance.starterNeeded],
+   ['Taken from opening stock',balance.starterUsed],['Extra sand to bring in',balance.importedSand],
+   ['Dry material on its way back',balance.inTransit],['Recovered at yard',balance.recovered],
+   ['Used in new rings',balance.reused],['Recovered sand left',balance.available],
+   ['Imported binder',balance.binder],['Imported grout',balance.grout]
+ ].map(([label,x])=>[label,mass(x)]));
  $('summary').textContent=[stamp(sim.t)+' · '+nfmt(cfg.metres)+' m order',nfmt(sim.started)+' / '+nfmt(p.rings)+' batches started',nfmt(a.volume)+' / '+nfmt(p.volume*p.rings)+' m³ mixed',cfg.source||'Uncalibrated trial'].join('\n');
  rows('counts',[['Not started',a.pending],['In pour',a.mix],['Curing',a.cure],['Released / lifting',a.ready],['Finishing',a.finishing],['Finished stock',a.stock],['On feed deck',a.loaded],['Segments inbound',a.road],['At face',a.face],['Installed',a.installed]].map(([k,v])=>[k,nfmt(v)]));
  $('balance').textContent=[(a.check?'Balanced · ':'Mismatch · ')+nfmt(p.rings*p.pieces)+' pieces',
@@ -530,7 +569,7 @@ function inventory(a){
    'Water removed · '+nfmt(a.waterOut)+' t',
    'Residue · '+nfmt(a.reject)+' t',
    'Reused in batches · '+nfmt(cfg.sandDose==null?null:sim.reuse)+' t',
-   'External sand · '+nfmt(cfg.sandDose==null?null:sim.imported)+' t',
+   'Opening stock and deliveries · '+nfmt(cfg.sandDose==null?null:sim.imported)+' t',
    `Unallocated recovered sand · `+nfmt(a.surplus)+' t',
    'Beyond both bins · '+nfmt(a.overflow)+' t needing storage or removal'].join('\n');
  rows('jobs',sim.active.map(j=>['R'+j.id+' · B'+(j.bay+1)+' · '+names[j.stage],Number.isFinite(j.end)?stamp(j.end):'Waiting']));
@@ -563,7 +602,7 @@ function display(){
  const reel=cassette(a.excavated/cfg.machines);
  const unit=j?.stage==='install'?p.pieces*progress(j,sim.t,cfg):0;
  const action=unit%1<.16?'Grip':unit%1<.28?'Lift':unit%1<.61?'Rotate':unit%1<.74?'Seat':unit%1<.87?'Fasten':'Retract';
- const cap=view==='shed'||view==='cutter'?'Concept jig · Cutter → Shield → Thrust → Erector → Twin conveyors':
+ const cap=launch.active?'Launch study · Drag to orbit. The production clock is paused.':view==='shed'||view==='cutter'?'Concept jig · Cutter → Shield → Thrust → Erector → Twin conveyors':
  view==='test'||view==='section'?($('insert').value==='carrier'?'Trial · 2 stacks of 3 in · Empty carrier back above · Wet belt on top · End lifts excluded':$('insert').value==='twin'?'Liners in below · Wet return above · Deck drop from bore centre · 120 mm base':$('insert').value==='empty'?'Dashed arc marks the inside of the crown':'Straight bore trial · Deck drop from bore centre · 120 mm base'):
  view==='dispatch'?'Return belt · '+nfmt(reel.left)+' m of advance left in cassette · '+reel.changes+' refills per drive':
  view==='face'&&j?'Assembly rig · R'+j.id+' · '+action+' · piece '+(Math.floor(unit)+1)+' of '+p.pieces:
@@ -582,6 +621,7 @@ let last=performance.now(),saved=last;
 function render(now){
  requestAnimationFrame(render);
  const elapsed=Math.min(.5,(now-last)/1000);last=now;
+ if(!document.hidden)launch.tick(elapsed);
  if(run&&!cleared&&!document.hidden){advance(sim,sim.t+speed*elapsed);dirty=true}
  if(!dirty)return;
  dirty=false;display();frame();renderer.render(scene,camera);

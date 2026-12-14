@@ -1,0 +1,57 @@
+#stationWorkshop{color-scheme:dark;margin:auto;padding:0;width:min(820px,96vw);max-width:96vw;max-height:94vh;max-height:94dvh;overflow:hidden;color:#f6fbfa;background:#091e28;border:1px solid #41606b;border-radius:19px;box-shadow:0 14px 80px #0009;text-align:left;font:500 15px/1.45 "Segoe UI",system-ui,sans-serif}
+#stationWorkshop[open]{display:flex;flex-direction:column}
+#stationWorkshop::backdrop{background:#02121bcc;backdrop-filter:blur(5px)}
+#stationWorkshop :is(.sw-body,.sw-bottom,.sw-top){padding:16px 22px}
+#stationWorkshop .sw-top{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #2b4b55}
+#stationWorkshop .sw-kicker{color:#8fe9d3;font-size:12px;letter-spacing:.095em;font-weight:700;text-transform:uppercase}
+#stationWorkshop h2{margin:3px 0 0;color:inherit;font-size:26px;letter-spacing:-.03em;text-transform:none;line-height:1.15}
+#stationWorkshop .sw-body{overflow:auto;overscroll-behavior:contain;min-height:0}
+#stationWorkshop p{color:#c1d5db;margin:0;font:inherit;font-size:14px;overflow-wrap:anywhere}
+#stationWorkshop .sw-grid,#stationWorkshop .sw-layout{display:grid;gap:17px;margin:15px 0;grid-template-columns:repeat(2,minmax(0,1fr))}
+#stationWorkshop .sw-layout{grid-template-columns:minmax(158px,31%) minmax(0,1fr);margin-top:21px}
+#stationWorkshop :is(label,input,textarea,select,button){display:block;min-width:0;max-width:100%;font:inherit;color:inherit;margin:0;letter-spacing:normal;text-transform:none}
+#stationWorkshop :is(textarea,input:not([type=checkbox]),select,button){width:100%;min-height:40px;background:#061721;border:1px solid #40606b;border-radius:9px;padding:8px 11px;margin-top:5px}
+#stationWorkshop [hidden]{display:none!important}
+#stationWorkshop textarea{resize:vertical;cursor:text}
+#stationWorkshop input[type=text]{cursor:text}
+#stationWorkshop :is(input,textarea)::placeholder{color:#99b5c1}
+#stationWorkshop .sw-sheet{padding:15px;background:#102e39;border:1px solid #31545d;border-radius:14px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+#stationWorkshop button{cursor:pointer;background:#153441;font-size:14px;font-weight:650;white-space:normal;overflow-wrap:anywhere}
+#stationWorkshop button:hover{border-color:#86e6d0}
+#stationWorkshop :is(button[aria-pressed=true],#swJSON){background:#9af2d9;color:#04252b}
+#stationWorkshop #swUnits{margin-top:10px}
+#stationWorkshop #swUnits button{text-align:left;padding:10px 12px}
+#stationWorkshop #swAdd{color:#97e8d5;border-style:dashed;background:none}
+#stationWorkshop #swClose{width:42px;font-size:22px;padding:0;margin:0}
+#stationWorkshop #swMap{margin:14px 0;padding:14px 0;border-top:1px solid #31545d;border-bottom:1px solid #31545d}
+#stationWorkshop #swMap label{display:flex;gap:10px;align-items:center;font-weight:650;margin-bottom:5px;cursor:pointer}
+#stationWorkshop #swInclude{width:19px;height:19px;accent-color:#91eed6;min-height:0;padding:0;flex:none}
+#stationWorkshop #swContext p{color:#ffd697;margin-top:6px}
+#stationWorkshop .sw-bottom{border-top:1px solid #31545d}
+#stationWorkshop .sw-actions{display:grid;grid-template-columns:minmax(130px,1fr) auto auto auto;gap:8px}
+#stationWorkshop .sw-actions>*{margin:0}
+#stationWorkshop #swStatus:not(:empty){margin-top:5px;color:#a4f2dc;font-size:13px;overflow-wrap:anywhere}
+#stationWorkshop :focus-visible{outline:3px solid #ffcb81;outline-offset:2px}
+@media(max-width:660px){
+ #stationWorkshop :is(.sw-top,.sw-bottom,.sw-body){padding:11px 13px}
+ #stationWorkshop .sw-layout,#stationWorkshop .sw-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+ #stationWorkshop .sw-actions,#stationWorkshop #swUnits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ #stationWorkshop #swUnits button{margin:0;padding:6px 8px}
+ #stationWorkshop :is(select,input,textarea){font-size:16px}
+ #stationWorkshop h2{font-size:21px}
+ #stationWorkshop .sw-sheet{padding:10px}
+}
+@media(max-height:460px){
+ #stationWorkshop .sw-top,#stationWorkshop .sw-bottom{padding:5px 12px}
+ #stationWorkshop .sw-kicker,#stationWorkshop #swStatus{display:none}
+ #stationWorkshop .sw-actions{grid-template-columns:minmax(78px,1fr) auto auto auto}
+ #stationWorkshop button{font-size:12px;padding:5px}
+}
+
+#stationWorkshop #swInterfaces{margin:10px 0;padding:0;border:0}
+#stationWorkshop #swInterfaces summary{color:#97e8d5;font-weight:650;cursor:pointer}
+#stationWorkshop #swInterfaces p{margin-top:10px}
+#stationWorkshop .sw-connection{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:14px 0}
+#stationWorkshop .sw-connection button{justify-self:end;width:auto}
+#stationWorkshop .sw-connection>*{margin:0}
+@media(max-width:540px){#stationWorkshop .sw-connection{grid-template-columns:minmax(0,1fr)}}

@@ -1,6 +1,8 @@
 import {local,lonLat,projection,tightestBend} from './tunnel-plan.js';
 import {satelliteLayer} from './tunnel-ground.js?smbi=1';
 import {roadIndex,initial,key,model,islands,upgrade,attachRussell,russellReach} from './smbi-passenger.js?russell=1';
+import {smbiStationData} from './smbi-station-data.js';
+import {openStation} from './station-export.js';
 
 const $=id=>document.getElementById(id);
 const km=n=>(n/1000).toFixed(2)+' km',vol=n=>Math.round(n).toLocaleString('en-AU')+' m³';
@@ -19,7 +21,8 @@ const undo=[],redo=[],touches=new Map();
 const satellite=satelliteLayer(()=>dirty=true,status=>text('credit',status+' · © Planet Labs · Map credits'),false,bounds,{
  file:'images/smbi-qsat.jpg',nw:[153.235,-27.505],se:[153.475,-27.745]
 });
-const online=new URLSearchParams(location.search).get('imagery')!=='local';
+const params=new URLSearchParams(location.search);
+const online=params.get('imagery')!=='local';
 const line=()=>m[tab],current=()=>line().points[selected];
 const snapshot=()=>({plan,tab,selected,t});
 const trial=p=>model(window.THREE,p,roads);
@@ -69,6 +72,8 @@ function profile(l){
 }
 function panel(){
  const l=line(),p=current(),match=l.stations.get(selected);
+ text('stationSelected',match?p.name:'Select a named station on the map or list.');
+ $('stationExport').disabled=!match;
  text('totals',km(m.length)+' · '+m.count+' stops · '+m.places.size+' islands');
  $('compare').replaceChildren();
  for(const k of lines){
@@ -256,6 +261,10 @@ function spread(){
  return {x:(x+u)/2,y:(y+v)/2,size:Math.hypot(x-u,y-v)||1}
 }
 function controls(){
+ $('stationExport').onclick=()=>{
+   const data=smbiStationData(m,current());
+   if(data)openStation(data)
+ };
  for(const k of ['move','stop','bend'])$(k).onclick=()=>tool(k);
  for(const k of lines)$(k).onclick=()=>{choose(k,0);fit([line()])};
  $('fit').onclick=()=>fit([line()]);$('home').onclick=()=>fit();
@@ -351,6 +360,11 @@ async function start(){
  }catch{warning='Saved draft unavailable. Showing the example.'}
  m=trial(plan);controls();panel();hint(warning);resize();
  new ResizeObserver(resize).observe(canvas);
- requestAnimationFrame(frame)
+ requestAnimationFrame(frame);
+ if(params.get('service')==='station'){
+   const point=m.main.points.find(p=>p.name);
+   const data=point&&smbiStationData(m,point);
+   if(data)openStation(data)
+ }
 }
 start().catch(e=>{console.error(e);hint('Could not load the map. Reload to retry. '+e.message)});

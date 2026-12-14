@@ -1,4 +1,4 @@
-import {straddieStart} from './straddie-start.js?v=11';
+import {straddieStart} from './straddie-start.js?v=12';
 import {concept,loadDraft} from './tunnel-concept.js?v=10';
 
 // A dedicated autosave keeps the former standalone Studio draft recoverable.
@@ -11,7 +11,7 @@ export function islandDraft(storage){
 }
 export function initialLine(data,params){
  const name=params.get('view')==='adder-link'?'Adder Rock link':
-   ['pods','stages'].includes(params.get('service'))||params.get('view')==='loop'||
+   ['pods','stages','excavate','lining'].includes(params.get('service'))||params.get('view')==='loop'||
    params.get('guide')==='junner'||params.get('stop')==='junner'?'Dunwich':null;
  const index=data.lines.findIndex(l=>l.name===name);
  return index<0?data.active:index

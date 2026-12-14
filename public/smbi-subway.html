@@ -2,8 +2,9 @@
 <html lang="en-AU"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SMBI · Inter-island subway</title>
-<link rel="stylesheet" href="smbi-builder.css"><link rel="stylesheet" href="smbi-subway.css">
-<script defer src="three.min.js"></script><script type="module" src="smbi-subway.js"></script>
+<link rel="stylesheet" href="smbi-builder.css"><link rel="stylesheet" href="smbi-subway.css?v=stations">
+<link rel="stylesheet" href="station-export.css">
+<script defer src="three.min.js"></script><script type="module" src="smbi-subway.js?v=stations"></script>
 </head><body>
 <header><div><a href="command-centre.html#smbi">Command centre</a> · <a href="smbi.html">← Southern Moreton Bay Islands</a> &nbsp; <a href="smbi-builder.html">Household services ↗</a><h1>Inter-island subway</h1></div>
 <nav><button id="undo" disabled>Undo</button><button id="redo" disabled>Redo</button><button id="save">Save JSON</button><button id="open">Open</button><input hidden type="file" id="file" accept=".json"></nav></header>
@@ -15,6 +16,10 @@
 </div>
 <aside>
 <div class="row"><strong id="totals"></strong><button id="demo">Example</button></div>
+<div id="stationAction">
+<strong id="stationSelected"></strong>
+<button type="button" id="stationExport" class="mint" aria-haspopup="dialog" aria-describedby="stationSelected" disabled>Design &amp; export station</button>
+</div>
 <div class="branches"><label id="local"><input id="localOn" type="checkbox" checked> Russell local</label><label id="cooch"><input id="include" type="checkbox" checked> Include Coochiemudlo</label></div>
 <div id="compare"></div>
 <p id="state" role="status"></p>

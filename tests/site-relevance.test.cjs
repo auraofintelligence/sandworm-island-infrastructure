@@ -71,3 +71,13 @@ test('Changing robot time cannot produce C-hours and a slower job stays visible'
  assert.match(nodes.recognised.textContent,/Enter hours/);
  assert.equal(nodes.released.textContent,'8 hours freed up');
 });
+
+test('Passenger stations and access links use the pod model and omit the obsolete freight view',()=>{
+ for(const file of ['gumpi-stations.html','station-viewer.js','station-fit.js','station-sweep.js','station-rail.js','junner-path.js','junner-rail.js','site.js','gumpi-access.html']){
+   assert.doesNotMatch(read(file),/freight test|view=route|high.?cube|containerLength|tf-skate|routeTools|4\.30 m/i,file)
+ }
+ assert.match(read('station-fit.js'),/import .*podBend.* from '.\/pod-service/);
+ assert.match(read('site.js'),/gumpi-stations.html\?site=junner&view=train/);
+ assert.match(read('gumpi-access.html'),/fit=pods/);
+ assert.match(read('station-viewer.js')+read('gumpi-stations.html'),/tunnel-studio.html\?stop=junner/)
+});

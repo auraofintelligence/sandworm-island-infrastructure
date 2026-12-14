@@ -1,6 +1,6 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {tunnelFit}=require('../public/station-fit.js');
+const {tunnelFit}=require('../scripts/freight-study.mjs');
 const {profile}=require('../public/station-profile.js');
 
 test('Shuttle and platform rectangles stay inside their separate clear circles',()=>{
@@ -25,7 +25,7 @@ test('full-width skate changes the minimum diameter, including for a high cube',
  assert.equal(tunnelFit('shuttle',3,.55).carrier,0);
 });
 
-const {sweptFit,trialDiameter}=require('../public/station-sweep.js');
+const {sweptFit,trialDiameter}=require('../scripts/freight-study.mjs');
 test('40 ft high cube passes the trial turn but overlaps at the current station datum',()=>{
  const trial=sweptFit(tunnelFit('high',4.30),150,8.6);
  assert.equal(Math.round(trial.inner*1000),62);

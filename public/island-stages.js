@@ -1,4 +1,4 @@
-import {cutLoop,readPilot,supply,yardInputs} from './loop-supply.js';
+import {cutLoop,readPilot,supply,yardInputs} from './loop-supply.js?v=north';
 import {machine} from './tunnel-concept.js';
 import {roadLinks} from './stage-roads.js';
 import {junctionGraph,shortest} from './junction-model.js?v=12';
@@ -38,7 +38,7 @@ export function attachStages(routes,current,junctions){
  <div class="stRouteBox"><div id="stRoute"></div><small id="stStreetCredit" hidden>Violet · surface roads<br>© OpenStreetMap contributors</small></div></div>
  <div class="stData">
  <div id="stPlant" hidden>
- <div class="stAcross"><h3>Mallon Street · liner supply</h3><b id="stOrderSize"></b></div>
+ <div class="stAcross"><h3>Mallon Street North · liner supply</h3><b id="stOrderSize"></b></div>
  <p id="stSource"></p>
  <div class="stLaunch" id="stLaunch">
  <button value="reverse"></button><button value="both" aria-pressed="true"></button><button value="forward"></button>
@@ -682,7 +682,8 @@ export function attachStages(routes,current,junctions){
    put('stRoute',preview?'A   '+preview.from.name+'\nB   '+preview.to.name:training?'Mallon Street · '+(loop?mode==='both'?'Two drives':'One drive':'On hold'):'No trips this hour')
  }
  new ResizeObserver(draw).observe($('stCanvas'));
- return {open:show,close:()=>box.close()}
+ return {open:show,close:()=>box.close(),get launch(){return mode},set launch(m){mode=m},
+   get trial(){return training&&localRun?{single,pair,signature}:null}}
 }
 
 function drawPlan(graph,state,yard,trip,roads,training){

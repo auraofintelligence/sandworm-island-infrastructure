@@ -22,6 +22,7 @@ const areas={
  gumpi:['Gumpi ferry terminal upgrade','Keep One Mile. Rebuild Junner Street. Try the two-way pod loop from Mallon Street solar parking to both ferries.','Run the Dunwich loop →',trial,'Ferry connections','#8cf1d8',[
  ['ferry','Ferry proposal','The two landings and the case for the upgrade','gumpi.html'],
  ['rail','Stations in 3D','One Mile, Junner Street and Mallon Street',station+'junner'],
+ ['yard','Design a station','Take a station idea into JSON or Markdown',studio+'&stop=junner&service=station'],
  ['loop','Pods & electricity','Choose two stops and compare energy use',studio+'&service=pods'],
  ['map','Parking & access','Compare the two Mallon Street parking sites','gumpi-access.html#sites'],
  ['yard','Terminal design','Explore the hall and modular buildings','gumpi-terminal.html'],
@@ -30,6 +31,7 @@ const areas={
  ['book','Evidence register','Funding, site questions and sources','gumpi-evidence.html']]],
  straddie:['Minjerribah transport','Explore the wider Straddie proposal. Studio resumes your saved map. The construction trial begins in Dunwich.','Open the island map →',studio,'Island simulations','#ffc588',[
  ['map','Tunnel studio','Edit lines, stations and levels',studio],
+ ['yard','Design a station','Pick a station and take its parts into JSON or Markdown',studio+'&service=station'],
  ['loop','Build order & sand','Dunwich first, then community priorities',trial],
  ['link','Junctions','Compare changing pods with merging lines',studio+'&service=junctions'],
  ['rail','Island flow','Beach access, campsites and peak demand',studio+'&service=flow'],
@@ -41,6 +43,7 @@ const areas={
  ['cut','Utility tunnel in 3D','Fit pipes, power and communications','smbi-services.html'],
  ['rail','Maintenance trolley','Ride the side rail with the service crew','smbi-services.html?view=ride'],
  ['link','Inter-island subway','Passenger loop, Russell line and Coochi spur','smbi-subway.html'],
+ ['yard','Design a station','Start with an island passenger stop and export your design','smbi-subway.html?service=station'],
  ['book','Household services','Explore street connections and repairs','smbi.html'],
  ['cost','Cost workbench','Model capital and operating costs','economics.html']]],
  workshop:['Mallon Street North','Explore the assembly shed, test liner inserts and follow the sand from the tunnel face into production.','Open the 3D yard →','mallon-yard.html','Machines & materials','#fdd08a',[
@@ -104,7 +107,7 @@ function draw(){
    $('tag').textContent=(lines.reduce((s,l)=>s+l.length,0)/1000).toFixed(2)+' km · '+(localLoop?'Two-way loop':lines.length+' lines');
    if(localLoop){
      if(!lines.length){$('tag').textContent='No Dunwich loop in this draft';return}
-     const sites={'One Mile':'one','Junner Street':'junner','Mallon Street Park & Ride':'mallon'};
+     const sites={'One Mile':'one','Junner Street':'junner','Mallon Street Park & Ride':'north'};
      lines[0].points.forEach(({name,lon,lat})=>{if(name)pin(...local([lon,lat]),name.replace(' Park & Ride',''),Object.hasOwn(sites,name)?station+sites[name]:trial,!['One Mile','Junner Street','Sandy Screen'].includes(name))})
    }else{
      pin(...local([153.404,-27.498]),'Dunwich',trial,false);

@@ -1,10 +1,10 @@
 import {design,linerOrder,after,work} from './mallon-production.js?v=2';
-import {example} from './tunnel-plan.js';
+import {gumpiLoop} from './straddie-start.js?v=12';
 import {spine} from './mallon-layout.js';
 
 // Use the selected pilot settings, never the clock or inventory of another order.
 export function yardInputs(metres,dig,saved){
- const lead=example().points.find(s=>s.name.startsWith('Mallon')).depth;
+ const lead=gumpiLoop().points.find(s=>s.name.startsWith('Mallon')).depth;
  const base=saved?.linerTrial?saved:linerOrder({metres,lead});
  const d={...base,metres,diameter:dig.diameter,yield:dig.yield,density:dig.density??base.density};
  // The excavation target belongs to a different comparison. Only explicit
@@ -90,7 +90,7 @@ export function supply(d,drives,install,buffer=1){
    const installed=counts.reduce((a,b)=>a+b,0),ready=count(stock,time);
    return {ready,installed,stored:ready-count(dispatch,time),counts,metres:installed===rings?d.metres:installed*width}
  };
- return {p,limits,faces,at,start,extra:slots-p.slots,first,end,waiting,days:Math.ceil(end/1440),
+ return {p,order:{...d,machines:drives},limits,faces,at,start,extra:slots-p.slots,first,end,waiting,days:Math.ceil(end/1440),
    average:d.metres*1440/end,workRate:d.metres*day/work(end,d)}
 }
 
@@ -120,4 +120,16 @@ export function cutLoop(plan,run,reverse=false){
    return {...data,opened,partials,next:directed[opened.size]}
  }
  return {directed,progress}
+}
+
+// Share physical settings, never an old clock, stock balance or saved position.
+export function launchOrder(run){
+ const d=run.order,params=new URLSearchParams({metres:d.metres,scope:'line',machines:d.machines,pitch:d.width});
+ for(const k of ['diameter','density','yield','inner','outer','pieces','bays','pick','batchRate','cureHours','cureArea',
+    'finishMin','water','wetRate','inSpeed','outSpeed','hours','workDays','spacing','sandDose','bulk',
+    'cutRate','lineRate','freezeRate','haulRate','sortRate'])if(Number.isFinite(d[k]))params.set(k,d[k]);
+ // The 3D yard has three physical slots per bank. Larger pre-batches in
+ // the timing exercise include extra storage beyond the illustrated yard.
+ params.set('reserve',Math.min(run.start,run.p.slots));
+ return params
 }

@@ -49,7 +49,7 @@ test('The cutaway retains a shared railway and independently switchable surface 
  for(const id of ['pause','reset','speed','plus','minus'])assert.ok(html.includes('id="'+id+'"'));
  for(const key of ['shelter','verandah','market'])assert.ok(html.includes('data-design="'+key+'"'));
  for(const key of ['block','street','plan','lift','platform','train','local'])assert.ok(html.includes('data-cam="'+key+'"'));
- for(const [,path] of read('station-viewer.js').matchAll(/from '\.\/(.*?)'/g))assert.ok(fs.existsSync(require('node:path').join(root,path)));
+ for(const [,path] of read('station-viewer.js').matchAll(/from '\.\/(.*?)'/g))assert.ok(fs.existsSync(require('node:path').join(root,path.split('?')[0])));
 });
 
 test('Dunwich shows parking limits without a trip form and retains the count worksheet',()=>{

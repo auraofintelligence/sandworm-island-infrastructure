@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mallon Street North · Mobile construction yard</title>
-<link rel="icon" href="sandworm-mark.png"><link rel="stylesheet" href="mallon-yard.css">
-<script defer src="three.min.js"></script><script type="module" src="mallon-yard.js?v=2"></script></head>
+<link rel="icon" href="sandworm-mark.png"><link rel="stylesheet" href="mallon-yard.css?v=3">
+<script defer src="three.min.js"></script><script type="module" src="mallon-yard.js?v=4"></script></head>
 <body>
 <canvas id="scene" aria-label="Temporary 3D yard. Drag to orbit and scroll or pinch to zoom."></canvas>
 <header><div><a href="command-centre.html#workshop">Command centre</a> · <a href="tunnel-studio.html?service=excavate">← Tunnel Studio</a> · <a href="smbi-builder.html">SMBI builder →</a>
 <h1>Mallon Street North</h1><p id="phase">Dunwich loop · temporary pilot yard</p></div>
-<nav><button id="study">Liner trial</button><button id="move">Reposition</button><button id="clear">Pack up</button><button id="expand">Scale up</button><button id="setup">Production</button></nav></header>
+<nav><button id="study">Liner trial</button><button id="move">Reposition</button><button id="clear">Pack up</button><a id="nextSite" hidden href="gumpi-stations.html?site=north">Park &amp; ride →</a><button id="expand">Scale up</button><button id="setup">Production</button></nav></header>
 <aside id="settings" hidden>
 <button id="close" aria-label="Close production settings">×</button>
 <h2>Production run</h2>
@@ -81,8 +81,17 @@
 <aside id="records" hidden>
 <button id="dismiss" aria-label="Close inventory">×</button>
 <h2>Material ledger</h2><p id="summary"></p>
-<div id="counts"></div>
-<p id="balance"></p>
+<section id="returns">
+ <h3>From tunnel sand to new walls</h3>
+ <p>Try a geopolymer concrete mix. The first rings need sand on hand. Each later pour can use sand already back at the yard. Change the sand per cubic metre in Production.</p>
+ <label>Sand on hand at start (t)<input id="starter" type="number" min="0" step="any" value="0"></label>
+ <label>Binder (kg per m³ of mix)<input id="binder" type="number" min="0" step="any" placeholder="Optional"></label>
+ <label>Grout (kg per m of tunnel)<input id="grout" type="number" min="0" step="any" placeholder="Optional"></label>
+ <div id="sandFlow"></div>
+ <p>Binder and grout are optional import estimates. A dash means no quantity was entered. The figures count material booked at the start of each pour. The mix and local sand would need testing.</p>
+</section>
+<details><summary>Production and conveyor totals</summary><div id="counts"></div>
+<p id="balance"></p></details>
 <button id="download">Download ring log · CSV</button>
 <h3>In progress</h3><div id="jobs"></div>
 <h3>Installed</h3><div id="finished"></div>
@@ -106,9 +115,24 @@
 </div>
 <p id="reading" aria-live="polite"></p><p id="supportNote" hidden></p>
 </section>
+<section id="launchPanel" hidden aria-label="Try a tunnel launch">
+ <div class="launchRow"><b id="launchStep">Assemble the machine</b><button id="overview">Wide view</button></div>
+ <div class="launchRow"><button id="roll">Play</button><input type="range" id="dive" aria-label="Assembly and launch progress" min="0" max="1000" value="0"></div>
+ <label for="heads">Launch preview</label>
+ <select id="heads"><option value="both">Two machines · opposite ways</option><option value="reverse">One · towards Yuli-Moopi</option><option value="forward">One · towards QUAMPI</option></select>
+ <p id="machineNote" role="status"></p>
+ <button id="matchHeads" hidden></button>
+ <details><summary>Move and turn the launch pad</summary>
+ <label>East of hub (m)<input id="padEast" type="number" step="1" min="-240" max="240"></label>
+ <label>North of hub (m)<input id="padNorth" type="number" step="1" min="-240" max="240" value="0"></label>
+ <label>Turn <output id="degrees">0°</output><input type="range" id="padAngle" min="-180" max="180" value="0"></label>
+ <p id="padNote"></p><p>Try the first part of the dive. Moving the pad leaves the route, station levels and production clock unchanged.</p>
+ </details>
+ <div class="launchRow"><button id="toStock">Sand &amp; imports</button><a id="toMap" href="tunnel-studio.html?service=excavate">Run the loop →</a></div>
+</section>
 <div id="badge"><b id="pace"></b><span id="capacityLine"></span><span id="store"></span><span id="limit"></span><span id="clock"></span><button id="follow">Next lift →</button><button id="audit">Material ledger →</button></div>
 <footer><p id="caption" role="status"></p>
-<nav id="cameras"><button data-view="site">Site</button><button data-view="yard">Yard</button><button data-view="shed">TBM shed</button><button data-view="test">Test bed</button><button data-view="batch">Process</button><button data-view="cure">Moulds</button><button data-view="stock">Stacks</button><button data-view="dispatch">Belts</button><button data-view="face">Face</button><button data-view="liner">Liner</button><button data-view="ring">Ring</button><button data-view="products" id="products" hidden>Products</button></nav>
+<nav id="cameras"><button data-view="site">Site</button><button data-view="yard">Yard</button><button data-view="launch">Launch</button><button data-view="shed">TBM shed</button><button data-view="test">Test bed</button><button data-view="batch">Process</button><button data-view="cure">Moulds</button><button data-view="stock">Stacks</button><button data-view="dispatch">Belts</button><button data-view="face">Face</button><button data-view="liner">Liner</button><button data-view="ring">Ring</button><button data-view="products" id="products" hidden>Products</button></nav>
 <nav id="play"><button id="pause">Ⅱ Pause</button><button id="speed">1 min/s</button><button id="next">Next</button><button id="hour">+1 h</button><button id="day">+1 d</button></nav><nav id="zoom"><button id="bay">Bank 1</button><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button></nav></footer>
 <a id="credit" href="qsat-credits.txt">Queensland imagery · © Planet Labs</a>
 </body></html>

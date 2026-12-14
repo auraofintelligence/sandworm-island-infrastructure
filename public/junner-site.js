@@ -5,7 +5,7 @@ import {hall} from './junner-hall.js';
 import {berths} from './junner-berths.js';
 import {traffic} from './junner-traffic.js';
 import {baylyHill} from './junner-hill.js';
-import {platformSite} from './junner-rail.js';
+import {platformSite} from './junner-rail.js?v=pods';
 
 export const sheet = {scale:3.2,u:1161,v:836};
 export const at=(u,v)=>[(sheet.v-v)/sheet.scale,(u-sheet.u)/sheet.scale];

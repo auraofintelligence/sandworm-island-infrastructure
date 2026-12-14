@@ -1,6 +1,7 @@
+import {gumpiLoop} from './straddie-start.js?v=12';
 import {north,south} from './gumpi-boundaries.js';
-import {satelliteLayer} from './tunnel-ground.js?v=shared-aerial';
-import {local,lonLat,projection,trace as traceLine,example} from './tunnel-plan.js';
+import {satelliteLayer} from './tunnel-ground.js?v=complete-aerial';
+import {local,lonLat,projection,trace as traceLine} from './tunnel-plan.js';
 /* Draw OpenStreetMap data in a local equirectangular projection. */
 (()=>{
  const ui=document.getElementById('approach-map'), geo=window.GumpiGeography;
@@ -13,7 +14,7 @@ import {local,lonLat,projection,trace as traceLine,example} from './tunnel-plan.
  // Luke Hayes' hand-drawn marks on three reference views. Calibrated to visible road junctions,
  // kept apart from the mapped road centrelines and excluded from length calculations.
  const marks=[[[803,529],[879,527],[945,529]],[[970,536],[997,572],[1008,592],[1012,539],[1004,488],[1015,380]],[[969,479],[1010,373],[1062,281],[1106,214],[1133,193],[1153,128]],[[1055,415],[1071,421],[1070,503],[1060,514]],[[998,626],[996,673],[968,698],[941,720],[879,795]],[[673,781],[766,792],[838,800]],[[1019,698],[1043,801]]].map(line=>line.map(([x,y])=>[153.4049737+(x-987)*.00000852,-27.4935333-(y-540)*.00000757]));
- const loopPlan=example();
+ const loopPlan=gumpiLoop();
  const circuit=traceLine(window.THREE,loopPlan).path.map(p=>lonLat([p.x,p.z]));
  const status=document.querySelector('[data-imagery]');
  const imagery=satelliteLayer(draw,label=>{if(status.textContent!==label)status.textContent=label});

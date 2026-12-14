@@ -74,7 +74,6 @@ figure{margin:0;background:#020c18;cursor:auto;touch-action:auto}figure img{widt
 @media(max-width:359px){.sites button{padding-inline:4px}.sites{gap:0}#study a{font-size:.64rem}#study button{font-size:.69rem;padding-inline:5px}}
 @media(max-height:510px) and (max-width:831px){.sites button{font-size:.66rem;padding-inline:4px}.mini button{font-size:.68rem;padding-inline:6px}.right{gap:3px}}
 
-#routeLayer{pointer-events:none;touch-action:auto}
 #study{flex-wrap:wrap;justify-content:center;max-width:calc(100% - 2 * var(--edge))}
 @media(max-width:740px){#study button{font-size:.74rem;padding-inline:7px}#study a{font-size:.7rem;margin-inline:6px}}
 @media(max-width:450px){#study{display:grid;grid-template-columns:1fr 1.35fr 1fr;width:calc(100% - 2 * var(--edge));text-align:center;border-radius:18px}#study button{padding:4px 6px;min-height:28px}#study a{margin:0}}
@@ -112,17 +111,9 @@ main:is([data-view=route],[data-view=bores],[data-view=platform],[data-view=pass
 @media(max-width:356px){#designs:has(#oneViews:not([hidden])){grid-template-columns:auto auto auto}#oneViews button{font-size:.62rem;padding-inline:4px}}
 @media(max-width:815px) and (max-height:510px){#designs:has(#oneViews:not([hidden])){top:82px;display:flex;flex-direction:row}#oneViews{border:0;margin:0;padding:0}#designs:has(#oneViews:not([hidden])) span{display:none}#designs:has(#oneViews:not([hidden])) button{padding-inline:5px;font-size:.66rem}}
 
-#routeTools{position:absolute;right:var(--edge);gap:2px}
-#routeTools button,#routeTools a{font-size:.82rem;padding:8px 12px;min-height:32px;font-weight:650;text-decoration:none}
-#routeCheck{color:#ffdc93}#follow{background:#204659}#follow[aria-pressed=true]{background:#ffd276}
 @media(max-width:640px){
- #routeTools{left:50%;right:auto;transform:translateX(-50%);white-space:nowrap}
- #routeTools button,#routeTools a{padding:5px clamp(5px,1.6vw,9px);font-size:clamp(.66rem,2.8vw,.8rem)}
  #satSource{font-size:9px;padding:1px 4px}
 }
-@media(max-height:510px){#routeTools button,#routeTools a{min-height:24px;font-size:.7rem;padding:4px 8px}}
-@media(max-width:560px){#routeTools a span{display:none}}
-#routeCheck{font-variant-numeric:tabular-nums}
 
 #study a.loop-map{display:inline-flex;align-items:center;justify-content:center;min-height:28px;color:#92f2da;white-space:nowrap;margin:0 6px}
 @media(max-width:600px){#study a.loop-map{font-size:.74rem;margin:0 2px}#study button{font-size:clamp(.64rem,2.9vw,.77rem)}}

@@ -35,6 +35,27 @@ test('Open lines and loops can return over the same track',()=>{
  assert.equal(service(run,run.anchors[8],run.anchors[4],base).loaded,quote({}).back);
  assert.equal(service(run,a,a,base),null)
 });
+test('Open-line pods stay between the selected stops and turn at either terminus without wrapping',()=>{
+ const line=require('../public/straddie-start.js').straddieStart().lines.find(l=>l.name==='North link');
+ const route=trace(T,line);
+ assert.equal(route.loop,false);
+ const stop=name=>route.anchors[line.points.findIndex(p=>p.name===name)];
+ const first=route.anchors[0],last=route.anchors.at(-1);
+ const court=stop('Industry Court'),park=stop('Myora Park');
+ assert.equal(last.at,route.length);
+ for(const [a,b] of [[court,park],[first,park],[court,last],[first,last]]){
+   for(const [from,to] of [[a,b],[b,a]]){
+     const trip=service(route,from,to,base);
+     const sign=Math.sign(to.at-from.at);
+     for(const phase of [0,.5,1,1.5,2]){
+       const p=shuttlePosition(trip,route.length,phase*trip.loaded,route.loop);
+       const expected=from.at+(to.at-from.at)*Math.min(phase,2-phase);
+       assert.ok(Math.abs(p.at-expected)<1e-6);
+       assert.equal(p.dir,phase>=1&&phase<2?-sign:sign);
+     }
+   }
+ }
+});
 test('Dunwich trips take the shorter arc to either ferry and reverse at the destination',()=>{
  const line=require('../public/straddie-start.js').straddieStart().lines[0];
  const route=trace(T,line);

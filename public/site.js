@@ -59,7 +59,7 @@ document.addEventListener('click',e=>{if(!d.contains(e.target)||e.target.closest
   link(tools, 'smbi-subway.html', 'SMBI · Passenger subway');
   link(tools, 'gumpi-access.html#loop-map', 'Ferries and parking map');
   const model = link(tools, 'gumpi-stations.html?site=one', '3D stations · One Mile');
-  link(tools, 'gumpi-stations.html?site=junner&view=route', 'Junner Street · freight test');
+  link(tools, 'gumpi-stations.html?site=junner&view=train', 'Junner Street · passenger pods');
   const parking = link(tools, 'gumpi-access.html#capacity', 'Parking capacity');
   link(tools, 'gumpi-industry.html#time', 'Time saved and C-hours');
   link(tools, 'gumpi-terminal.html#kit', 'Compare shop designs');
