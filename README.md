@@ -6,11 +6,11 @@ The Gumpi ferry terminal upgrade anchors this independent Cloudflare edition. Th
 
 17 chapters including the six-page Gumpi case, licence, cost and material scenario calculators, robotic aquaculture and off-world construction analogue research, selected existing raster concept artwork and a PNG favicon, responsive navigation, footer chapter links, previous/next and return to top. No accounts, backend or telemetry. The 3D viewer serves its own copy of Three.js. This is not an approved engineering design.
 
-## One more song
+## Music by i C. infinity
 
-[Try the story game](https://sandworm-subterranean-systems.auraofintelligence.workers.dev/possibilities) or [start with your own idea](https://sandworm-subterranean-systems.auraofintelligence.workers.dev/possibilities#own). Five fictional scenes connect the ferry, public design, everyday support, learning and recovery. Change a scene, play eight notes, imagine a later generation and save an independent copy. The starting scene, words and tune travel together in a JSON file. Browser saves stay on that browser profile. The game also works silently.
+The [Gumpi music section](https://sandworm-subterranean-systems.auraofintelligence.workers.dev/gumpi#ferry-songs) links to the two ferry songs from *Straddie Fun* and the artist’s own pages for [A Protopian Gambit](https://auraofintelligence.github.io/redlands-mayoral-campaign/music.html#top) and [Music Universe](https://auraofintelligence.github.io/i-C-infinity-music-universe/). The command centre keeps music in the footer so the ferry tools stay together.
 
-The game uses public/possibilities.html, possibilities.css, possibilities-data.js and possibilities.js. Its examples are original adaptations of ideas from Luke Hayes’s proposals. The writing and audio tools run on the device. The page has no booking, help request or voting service.
+Old bookmarks to `possibilities.html` lead to the Gumpi music section. Visitors with existing browser saves can download a copy of their data first.
 
 ## Gumpi ferry terminal business case
 

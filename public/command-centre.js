@@ -21,7 +21,6 @@ const icons={
 const areas={
  gumpi:['Gumpi ferry terminal upgrade','Keep One Mile. Rebuild Junner Street. Try the two-way pod loop from Mallon Street solar parking to both ferries.','Run the Dunwich loop →',trial,'Ferry connections','#8cf1d8',[
  ['ferry','Ferry proposal','The two landings and the case for the upgrade','gumpi.html'],
- ['book','One more song','Play a family story, change a tune and imagine a different day','possibilities.html'],
  ['rail','Stations in 3D','One Mile, Junner Street and Mallon Street',station+'junner'],
  ['loop','Pods & electricity','Choose two stops and compare energy use',studio+'&service=pods'],
  ['map','Parking & access','Compare the two Mallon Street parking sites','gumpi-access.html#sites'],
@@ -55,6 +54,7 @@ const areas={
  ['loop','Community time','Robots, voluntary work and C-hours','gumpi-industry.html#time']]]
 };
 const extra=[['Overview','index'],['Workforce','workforce'],['Solar paving','solar-paving'],['Aquaculture','aquaculture'],['Resilience','resilience'],['Building materials','materials'],['Ownership','ownership'],['Development pathway','pathway'],['Sensors and computers','sensorium'],['Side tunnels','lateral'],['Sources','sources']].map(([title,url])=>['book',title,'Project chapters',url+'.html']);
+extra.push(['book','Gumpi songs · Music by i C. infinity','Ferry tracks, A Protopian Gambit and the Music Universe','gumpi.html#ferry-songs']);
 const map=$('map'),canvas=map.querySelector('canvas'),ctx=canvas.getContext('2d');
 let working,utility;
 try{working=islandDraft(localStorage)}catch{}

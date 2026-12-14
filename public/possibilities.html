@@ -3,111 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>One more song · Sandworm</title>
-<meta name="description" content="A game of imagination on Minjerribah. Give Mia and Gran a day together, make a tune and pass a story on to another generation.">
+<meta name="robots" content="noindex">
+<title>Sandworm · Island infrastructure</title>
 <link rel="icon" href="sandworm-mark.png">
-<link rel="stylesheet" href="possibilities.css">
-<script type="module" src="possibilities.js"></script>
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
-<a class="skip" href="#story">Skip to the story</a>
-<header>
-  <a class="brand" href="index.html"><img src="sandworm-mark.png" alt="" width="34" height="34"> Sandworm</a>
-  <a href="command-centre.html">Command centre</a>
-  <a href="#shelf">My stories</a>
-</header>
-<main>
-  <div class="intro">
-    <div><p class="tag">Minjerribah · A game of imagination</p>
-      <h1>One more song</h1></div>
-    <p>Five moments in one family’s life. Try a different turn, make a tune or <a href="#own">start somewhere of your own</a>.</p>
-  </div>
-  <noscript>This game uses JavaScript. You can also <a href="mobility.html#shared-song">read Mia and Gran’s story</a> and <a href="workforce.html#hall-game">play with coins and string</a>.</noscript>
-  <nav id="chapters" aria-label="Choose a scene">
-    <a id="travel" href="#travel">A day out</a>
-    <a id="verse" href="#verse">Playing together</a>
-    <a id="support" href="#support">A quiet seat</a>
-    <a id="youth" href="#youth">After school</a>
-    <a id="recovery" href="#recovery">After a storm</a>
-    <a id="own" href="#own">+ My own story</a>
-  </nav>
-  <div class="stage">
-    <article id="story" tabindex="-1">
-      <div aria-live="polite" aria-atomic="true">
-        <p class="tag" id="where"></p>
-        <h2 id="title"></h2>
-        <p id="start"></p>
-      </div>
-      <h3 id="question"></h3>
-      <div class="row" id="paths" role="group" aria-labelledby="question"></div>
-      <div id="result" aria-live="polite">
-        <p id="now"></p>
-        <button id="jump" type="button" aria-controls="later" aria-expanded="false"></button>
-        <p id="later" hidden></p>
-      </div>
-      <div id="wild" hidden>
-        <label>Pick a starting idea<select id="starter"></select></label>
-        <p id="spark" aria-live="polite"></p>
-        <div class="row"><button id="another">Another idea</button><button id="use">Use this beginning</button></div>
-      </div>
-      <div class="row" id="destinations">
-        <a href="#write" class="primary">Write my version</a>
-        <a id="next" href="#verse">Next scene →</a>
-      </div>
-    </article>
-    <aside>
-      <section id="music" aria-labelledby="tune-title">
-        <p class="tag">A tune to pass on</p>
-        <h2 id="tune-title">Two halves, one song</h2>
-        <p>Try changing the ending. Each tap lifts a note. After high C it starts again at C.</p>
-        <div id="notes" role="group" aria-label="Change any of the eight notes"></div>
-        <div class="voices" aria-hidden="true"><span>Mia</span><span>Gran</span></div>
-        <div class="row"><button class="primary" id="play">▶ Play tune</button><button id="reset">Original tune</button><button id="mute" aria-pressed="false">Mute</button></div>
-        <p role="status" id="sound"></p>
-        <small>The tune follows you between scenes. Save a version to keep it.</small>
-      </section>
-      <section class="prompt">
-        <h3>Another way to look at it</h3>
-        <p id="prompt"></p>
-        <a id="related" href="mobility.html#shared-song">Try the journey to One Mile</a>
-      </section>
-    </aside>
-  </div>
-  <section id="write" class="paper">
-    <div>
-      <p class="tag">Make it yours</p>
-      <h2>What happens next?</h2>
-      <p id="context"></p>
-      <p id="from" hidden></p>
-      <p class="quiet">Save before leaving the page. Use made-up details. A saved version includes the starting scene, your words and the tune. This page sends nothing you write to anyone.</p>
-      <p class="quiet">On a shared device, take a file with you and skip the browser save. Anyone using this browser profile can open saved stories.</p>
-    </div>
-    <div class="fields">
-      <label>Give this version a name<input maxlength="90" id="name" autocomplete="off" placeholder="My version"></label>
-      <label>What would you change or keep?<textarea id="idea" rows="4" maxlength="1800" placeholder="Tell it from another person’s point of view, or take it somewhere new."></textarea></label>
-      <label>Leave something for the next player<textarea id="future" rows="3" maxlength="1800" placeholder="A question, a memory or an idea for another generation…"></textarea></label>
-      <div class="row"><button class="primary" id="save">Save a copy in this browser</button><button id="download">Download story file</button></div>
-      <p role="status" id="message"></p>
-    </div>
-  </section>
-  <section id="shelf">
-    <div class="row"><h2>My stories</h2><button id="open">Open a story file</button><input hidden id="file" type="file" accept=".json,application/json"></div>
-    <p class="quiet">Your browser keeps these copies until its data is cleared. Download a file to keep it elsewhere. Open a version to carry it on. Saving again makes a new copy.</p>
-    <p id="library-status" role="status"></p>
-    <div id="copies"></div>
-    <article id="preview" hidden>
-      <h3 id="version-name"></h3>
-      <p id="version-start"></p><p id="version-turn"></p>
-      <p id="version-idea"></p><p id="version-future"></p><p id="version-tune"></p>
-      <div class="row"><button id="continue" class="primary">Make my own copy</button><button id="close">Close preview</button></div>
-    </article>
-  </section>
-  <details>
-    <summary>Where the ideas came from</summary>
-    <p>Mia and Gran are fictional. The tune was made for this game. These scenes explore ideas in Luke Hayes’s writing about domestic travel, the Verse Box trial, support through life, young people in care and disaster recovery. The stories are examples you can change. No journey, request for help or public vote is sent from here.</p>
-    <p>Start with something small that matters to someone. Try the same idea in a home, a bus shelter or a city below the surface. What else would change if the people who use the place could redesign it themselves?</p>
-    <p>Explore the <a href="gumpi.html">Gumpi ferry proposal</a>, <a href="gumpi-industry.html#time">time for things you enjoy</a> or <a href="gumpi.html#ferry-songs">Luke’s two songs about the ferry</a>.</p>
-  </details>
+<main class="wrap">
+<h1>Sandworm</h1>
+<p id="saved" hidden>This browser has copies from an earlier activity. <a id="export" download="sandworm-saved-copies.json">Download your saved copies</a></p>
+<p><a id="music" href="gumpi.html#ferry-songs">Music by i C. infinity</a> · <a href="command-centre.html">Open the command centre</a></p>
 </main>
+<script>
+// Bookmarks still work. Leave any existing local writing accessible on its original device.
+const byId = id => document.getElementById(id);
+let saved;
+try { saved = localStorage.getItem('sandworm.possibilities.1'); } catch {}
+if (saved && saved !== '[]') {
+  byId('export').href = URL.createObjectURL(new Blob([saved], {type:'application/json'}));
+  byId('saved').hidden = false;
+} else {
+  location.replace(byId('music').href);
+}
+</script>
 </body>
 </html>

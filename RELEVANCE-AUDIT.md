@@ -20,7 +20,7 @@ The review covers all 30 public HTML pages. The table records the action taken o
 | --- | --- |
 | index | Checked the chapter icons against their subjects. Lead with the two island projects and shared workshop. The adapted building card opens the shop comparison. |
 | command-centre | Match the parking shortcut to the site comparison and the pod shortcut to stop selection. Include community time in Gumpi and the workshop. Keep island maps distinct from the workshop illustration. |
-| gumpi | Keep the Dunwich aerial and waterfront panorama for the landings. Make the hall and the shared benefits easy to find. The funding commitment stays in the funding section. The two song buttons name the videos for screen readers. |
+| gumpi | Keep the Dunwich aerial and waterfront panorama for the landings. Make the hall and the shared benefits easy to find. The funding commitment stays in the funding section. The two Gumpi songs link to their lyrics in Music Universe. Listening links go to the artist’s pages. |
 | gumpi-terminal | The opening shows the Junner model. The map choice shows the noticeboard. Island stories explain who would choose the material. Work shows a training example. Ferry delays shows a kiosk and links to operators. All three shop diagrams keep the same frame. A separate diagram shows a café disconnected for repairs. |
 | gumpi-access | Keep the four site models, parking comparison and timed journey worksheet. Give each station choice its own address. Describe the route editor as a map with a 3D option. Keep the sports illustration with the evening demand example. |
 | gumpi-stations | The viewer changes the cutaway and caption with the landing or parking site. The ferry hall links identify Junner Street and the Hall control. |
@@ -41,7 +41,7 @@ The review covers all 30 public HTML pages. The table records the action taken o
 | solar-paving | Distinguish the paving idea from the linked example of generation above a car park. |
 | materials | Introduce the sand sample in everyday language. Link reuse to the three shops with a common frame. |
 | resilience | Link passenger information to the disruption example. Retain the separate shoreline design discussion. |
-| sensorium | Start with a leak and a robot inspection. Link to the crew perspective inside the utility tunnel. |
+| sensorium | Test the view of a boarding screen from a seat. Then follow a possible leak and a robot inspection. Link to the crew perspective inside the utility tunnel. |
 | workforce | Use the robotics training illustration with learning and paid work. Separate the time exercise from the paid roster. |
 | economics | Name the sewerage budget comparison explicitly. Direct visitors to the ferry worksheet and time exercise for different questions. |
 | ownership | Keep the map discussion illustration with community ownership. Explain sharing tools, skills, time and income. |
