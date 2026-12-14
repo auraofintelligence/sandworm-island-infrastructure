@@ -21,6 +21,7 @@ const icons={
 const areas={
  gumpi:['Gumpi ferry terminal upgrade','Keep One Mile. Rebuild Junner Street. Try the two-way pod loop from Mallon Street solar parking to both ferries.','Run the Dunwich loop →',trial,'Ferry connections','#8cf1d8',[
  ['ferry','Ferry proposal','The two landings and the case for the upgrade','gumpi.html'],
+ ['book','One more song','Play a family story, change a tune and imagine a different day','possibilities.html'],
  ['rail','Stations in 3D','One Mile, Junner Street and Mallon Street',station+'junner'],
  ['loop','Pods & electricity','Choose two stops and compare energy use',studio+'&service=pods'],
  ['map','Parking & access','Compare the two Mallon Street parking sites','gumpi-access.html#sites'],

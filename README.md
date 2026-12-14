@@ -6,6 +6,12 @@ The Gumpi ferry terminal upgrade anchors this independent Cloudflare edition. Th
 
 17 chapters including the six-page Gumpi case, licence, cost and material scenario calculators, robotic aquaculture and off-world construction analogue research, selected existing raster concept artwork and a PNG favicon, responsive navigation, footer chapter links, previous/next and return to top. No accounts, backend or telemetry. The 3D viewer serves its own copy of Three.js. This is not an approved engineering design.
 
+## One more song
+
+[Try the story game](https://sandworm-subterranean-systems.auraofintelligence.workers.dev/possibilities) or [start with your own idea](https://sandworm-subterranean-systems.auraofintelligence.workers.dev/possibilities#own). Five fictional scenes connect the ferry, public design, everyday support, learning and recovery. Change a scene, play eight notes, imagine a later generation and save an independent copy. The starting scene, words and tune travel together in a JSON file. Browser saves stay on that browser profile. The game also works silently.
+
+The game uses public/possibilities.html, possibilities.css, possibilities-data.js and possibilities.js. Its examples are original adaptations of ideas from Luke Hayes’s proposals. The writing and audio tools run on the device. The page has no booking, help request or voting service.
+
 ## Gumpi ferry terminal business case
 
 Start at public/gumpi.html. Six linked pages cover the offer, design, access, local production, costing and schedule of evidence checks. The ferry case uses site photographs. The homepage sprite sheet is navigation artwork.
