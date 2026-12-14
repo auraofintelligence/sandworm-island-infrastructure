@@ -43,6 +43,9 @@ test('Every Gumpi choice points at the corresponding panel and visual',()=>{
    assert.ok(panel.includes(panels[id]),id);
   }
  }
+ for(const page of ['join','jobs']){
+  assert.ok(read('gumpi-terminal.html').includes('href="https://readysetco-op.com/'+page+'.html"'));
+ }
  assert.match(read('gumpi-industry.html'),/gumpi-terminal\.html#work-training">Ready SET/);
  assert.match(read('gumpi-terminal.html'),/gumpi-access\.html\?lot=junner#stations">underground station/);
 });
