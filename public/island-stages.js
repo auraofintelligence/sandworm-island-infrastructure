@@ -1,0 +1,622 @@
+import {roadLinks} from './stage-roads.js';
+import {junctionGraph,shortest} from './junction-model.js?v=12';
+import {segments,streets} from './smbi-coverage.js';
+import {fleetTrial,workshopOutput,dunwichLine,loopCheck,cuttingDay,uses,rank,exampleTrips,tally,refined,programme,progress,reachable,openGraph,ledger} from './stage-model.js?v=5';
+const $=id=>document.getElementById(id);
+const num=n=>Math.round(n).toLocaleString('en-AU');
+const put=(id,value)=>$(id).textContent=value;
+const km=n=>(n/1000).toFixed(2)+' km';
+const pops=[2200,30000];
+const palette=['#87ebce','#83bbff','#fdc983','#c7adff','#ff9f80','#e3e886'];
+function dialog(id,label,html){
+ const el=document.createElement('dialog');
+ el.id=id;el.setAttribute('aria-labelledby',label);el.innerHTML=html;
+ document.body.append(el);return el
+}
+function choices(id,items,selected){
+ $(id).replaceChildren(...items.map(([key,label])=>new Option(label,String(key))));
+ if(selected!=null)$(id).value=String(selected)
+}
+export function attachStages(routes,current,junctions){
+ const box=dialog('stages','stTitle',`
+ <div class="stTop"><div><small id="stKicker">Community simulation</small><h2 id="stTitle">Island connections</h2></div>
+ <a id="stBid" href="command-centre.html">Command centre ↗</a><button id="stVote" class="go">Vote on priorities</button><button id="stClose" aria-label="Close island connections">×</button></div>
+ <p id="stEmpty" hidden>Add two named stations on a connected line to start a trial.</p>
+ <div id="stContent">
+ <div id="stIntro" hidden><h3>Keep One Mile. Rebuild Junner Street.</h3>
+ <p><a href="gumpi.html#town-loop">The ferry proposal</a> keeps both landings. One solar park-and-ride on Mallon Street could serve both ferries. Try the proposed underground pod loop to the Stradbroke Flyer at One Mile and SeaLink at Junner Street.</p></div>
+ <div class="stBar">
+ <select aria-label="Build order" id="stPolicy"><option value="demand">Most trips per km</option><option value="short">Shortest section</option><option value="lines" disabled>Lines first · awaiting votes</option><option value="stations" disabled>Stations first · awaiting votes</option></select>
+ <select aria-label="Scenario population" id="stPop"><option value="0">2,200 people</option><option value="1" selected>30,000 peak</option></select>
+ <div id="stTimes"><button>08:00</button><button>12:00</button><button>17:00</button></div>
+ </div>
+ <div class="stGrid">
+ <div class="stMap"><div class="stKey"><span id="stBuilt">Open</span><span>Cutting</span><span>Future</span></div>
+ <canvas id="stCanvas" role="img" aria-label="North-up section plan"></canvas>
+ <div class="stRouteBox"><div id="stRoute"></div><small id="stStreetCredit" hidden>Violet · surface roads<br>© OpenStreetMap contributors</small></div></div>
+ <div class="stData">
+ <div id="stFerries" hidden>
+ <div class="stAcross"><h3>Mallon Street ↔ ferry landings</h3><b id="stPilotLength"></b></div>
+ <p>Pods can travel both ways. Choose a ferry to see the shorter trip, then try the return journey.</p>
+ <div class="stTwo" id="stLandings"></div>
+ <p id="stCircuit" aria-live="polite"></p>
+ <div class="stTwo"><button id="stSwap">⇄ Swap direction</button><button id="stOther"></button></div>
+ <details id="stPilotOrder"><summary>Cutting sequence</summary><div id="stStops"></div></details>
+ </div>
+ <div id="stBallot"><div class="stAcross"><h3>Which connections matter to you?</h3><b id="stCount"></b></div>
+ <p id="stLeaders"></p>
+ <label id="stTuning" hidden><input type="checkbox" id="stTune" checked>Try the suggested station locations</label>
+ <p id="stShift"></p>
+ <details id="stOrder"><summary>Explore the timeline by line or station</summary><div id="stScores"></div></details></div>
+ <div id="stJourneys"><div class="stAcross"><h3>Everyday journeys</h3><b id="stTotal"></b></div>
+ <label class="stRoadSwitch"><input id="stRoads" role="switch" type="checkbox">Include surface roads in the shuttle trial</label>
+ <p id="stMode"></p>
+ <p>Pick a starting point to explore where people might head next. Each build order uses the same example journeys.</p>
+ <div class="stRanks"><div><b>Where trips start</b><div id="stFrom"></div></div>
+ <div><b>Destinations from here</b><div id="stTo"></div></div></div>
+ <select aria-label="Explore departures from a station" id="stOrigin"></select>
+ <p id="stPair"></p></div>
+ <div><div class="stAcross"><h3><span id="stNetwork">Network progress</span> · Day <span id="stDay"></span></h3><b id="stLength"></b></div>
+ <div class="stSlider"><button id="stPlay">Play</button><button id="stStart" aria-label="Back to day zero" title="Back to day zero">↺</button><input type="range" id="stProgress" aria-label="Cutting day" min="0" step="1">
+ <button id="stNext">Next section</button><button id="stEnd">Finish</button></div>
+ <div id="stTrack"><i></i></div><div class="stAcross"><b id="stServed"></b><span id="stMiss"></span></div>
+ <p id="stModes"></p>
+ <p id="stFace"></p>
+ <p id="stDelta"></p>
+ <div id="stReview" hidden>
+ <h3>Full loop connected in the model</h3>
+ <p id="stReviewText"></p>
+ <p>The next step would be to test real ferry arrivals, accessible boarding, reliability and costs with the island community. Completing the drawing alone cannot establish success or funding.</p>
+ <button id="stExpand" class="go">Assume a successful trial and explore the island</button>
+ </div>
+ <button id="stReturn" hidden>Back to the Dunwich trial</button>
+ <button id="stSandJump" class="text">Explore uses for the sand ↓</button>
+ <label id="stYardLabel">Start &amp; spoil yard<select id="stYard"></select></label>
+ <button id="stCompare">Compare junctions at this stage →</button>
+ <p id="stException"></p></div>
+ <details id="stShop"><summary>Straddie &amp; SMBI · TBM production by size</summary>
+ <p>Two projects start together. The first size follows this map. The second is for SMBI street mains, with property branches and passenger lines excluded.</p>
+ <label class="stAcross">Years of production <input type="number" id="stYears" value="5" min="1" max="100" required></label>
+ <div class="stSize"><b>Cut Ø (m)</b><b>Built / year</b><b>Built in total</b></div>
+ <div id="stSizes"></div>
+ <div class="stAcross"><button id="stAddSize">+ Size</button><b id="stOutput" role="status"></b></div>
+ <div class="stTwo">
+ <label>Cutting days per year<input type="number" id="stWorkYear" value="250" min="1" max="366" required></label>
+ <label>SMBI metres per drive per day<input type="number" id="stMainsPace" value="20" min="0.01" step="any" required></label>
+ <label>Local drive limit<input type="number" id="stLocalLimit" value="2" min="1" max="32" required></label>
+ <label>SMBI drive limit<input type="number" id="stMainsLimit" value="4" min="1" max="32" required></label>
+ </div>
+ <p id="stDrives"></p>
+ <div id="stProjects" aria-live="polite"></div>
+ <div id="stYearsTable"></div>
+ <p>Each project starts with one TBM in hand. New machines arrive evenly through each year. Each extra drive starts as soon as a machine arrives, up to the limit. This assumes independent work sites and steady supply. Setup, moves and station works take extra time.</p>
+ <p><a href="smbi-builder.html">Explore the four islands’ utility mains →</a></p>
+ <p>Example output at a steady rate. These figures stay in this tab. Production is separate from deployment. The animation follows one drive.</p>
+ </details>
+ <div><div class="stAcross"><h3>Sand from tunnelling</h3><b id="stCut"></b></div>
+ <p id="stBalance"></p>
+ <label>Yard release limit (m³ / day)<input id="stCapacity" type="number" min="0" max="1000000" value="250" step="1"></label>
+ <div class="stAcross"><h3>Ideas for using the sand</h3><b id="stAvailable"></b></div>
+ <p>Try different shares for the ideas you like. Any sand left over stays at the yard.</p>
+ <div id="stUses"></div>
+ <div class="stAcross"><button id="stSplit">Split evenly</button><button id="stStock">Keep in stock</button></div>
+ <p id="stRecipe" role="status"></p>
+ <p>Trial volumes only. Erosion works and reefs need site and material assessment. Both storage ideas need energy to charge.</p></div>
+ <details><summary>How the trial works</summary>
+ <p id="stPilotMethod" hidden>The Dunwich trial follows the six stations on the starting map. A solid route shows completed sections. A dashed route shows the planned connection. Distances follow the tunnel centreline. The clock counts cutting days only and excludes fit-out, testing and approvals. The ferry proposal and its funding are separate from this simulation.</p>
+ <div id="stIslandMethod"><p>In the example, 10% of the population moves in groups of up to eight. On a peak day 70% of groups are drawn from the ferry stops, versus 20% on an ordinary day. Others start in neighbourhoods. Morning favours town stops (65%), midday favours the coast (70%) and evening returns home. These are invented preferences. Each hour measures intended trips independently, even if the previous trip required a different form of transport.</p>
+ <p>Each vote ranks up to three lines and three stations for 3, 2 and 1 points. Ties use map order. Lines first takes the shortest approach and completes each ranked line. Stations first connects the ranked stops by the shortest available approach. Then the other list is applied, followed by demand. Stops along the way can open earlier. Station shifts use the most popular offset per first-choice stop. A tie keeps the original position. All connected markers move together in a temporary copy.</p>
+ <p>Every trip follows the shortest available tunnel route. Two markers on different lines within 25 m count as a junction. Connected means a path exists. Queues and fleet size are separate questions. Compare junctions uses all sampled hours at the chosen stage and tests both population sizes.</p>
+ <p>For the island scenario, the full Dunwich trial comes first. From the chosen yard, one machine takes a section touching the built network. The demand rule ranks sections by all-day passengers on the finished plan divided by section length. Shortest section takes the shortest first. Both are experiments. Neither guarantees the best sequence. New sections open at the end of the cut. The clock excludes relocations, fit-out, maintenance and approvals.</p>
+ </div><p>All shuttles are assumed to run on clean electricity. Combustion vehicles cannot enter tunnels. The same assumptions apply to a custom build or any supplier. See the <a href="https://auraofintelligence.github.io/moreton-bay-autonomous-mobility/">Moreton Bay mobility proposal</a>.</p>
+ <p>Surface mode keeps every complete underground trip. For the remainder it tries mapped streets to the nearest open stops and uses a direct road route if shorter. Road access is assumed within 120 m of selected streets. Road vertices and ends within 2 m can join. Street legs use 30 km/h. Beach tracks are excluded. These partial maps omit streets and restrictions. Access, portal feasibility, directions and permissions are unverified. Only tunnel legs enter the junction trial.</p>
+ <p>Street data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> via Protomaps · ODbL 1.0. <a href="gumpi-geography.md">Map notes</a></p>
+ <p id="stDig"></p>
+ <p>All spoil goes to the chosen trial yard. Amounts use equivalent in-place volume, before bulking. The yard releases up to its daily limit and holds the rest. Allocations are feedstock ideas only. Heat storage requires an external heat source. Walls, building products and reef modules need material testing and independent review. No marine placement is assumed. This trial excludes haul capacity, land availability and environmental clearance.</p>
+ </details>
+ </div></div></div>`);
+ const poll=dialog('stPoll','stQuestion',`
+ <div class="stAcross"><h2 id="stQuestion">Vote on priorities</h2><button id="stCancel" aria-label="Close build survey">×</button></div>
+ <p>Which lines or stations would make a difference to you? Pick one or rank up to three of each, starting with your favourite. Your vote shapes this simulation only.</p>
+ <form id="stForm">
+ <div id="stRanks"></div>
+ <fieldset id="stRefine" disabled><legend>Optional location change for your first choice</legend>
+ <p id="stFocus">Pick a station to test a shift along both axes.</p>
+ <div class="stTwo"><label>East (m)<input id="stEast" type="number" min="-250" max="250" value="0" required></label>
+ <label>North (m)<input id="stNorth" type="number" min="-250" max="250" value="0" required></label></div>
+ <p>Use negative values for west or south. Zero keeps the mapped position. This trial leaves your drawing unchanged.</p></fieldset>
+ <label>Which shuttle routes would you like to try?<select id="stVoteRoad"><option value="">No preference</option><option value="tunnel">Underground only</option><option value="both">Tunnels and surface roads</option></select></label>
+ <p>Both options use clean electricity. The simulation starts with the most popular choice, or underground only in a tie. You can try either setting.</p>
+ <p id="stError" role="alert"></p>
+ <div class="stAcross"><button class="go">Vote &amp; see the effect</button><button type="button" id="stUndo">Undo last vote</button></div>
+ <p>Votes stay in this tab. Reloading or changing the route resets the tally.</p>
+ </form>`);
+ let graph,base,roads,baseRoads,dig,plan,state,trips,results,wave=0,timer,signature,preview,selected,priorities,baseline,comparison;
+ let pilot,training=false,expanded=false,landing,trialYard;
+ let inbound=false,longWay=false;
+ $('stSwap').onclick=()=>{inbound=!inbound;paintLoop()};
+ $('stOther').onclick=()=>{longWay=!longWay;paintLoop()};
+ const due=metres=>cuttingDay(plan,metres,dig.advance);
+ const votes=[],shares=uses.map(()=>0);
+ let mainsLength,loadingMains=false;
+ async function loadMains(){
+   if(mainsLength||loadingMains)return;
+   loadingMains=true;
+   try{
+     const response=await fetch('smbi-roads.json');
+     if(!response.ok)throw Error();
+     mainsLength=segments(streets(await response.json())).reduce((m,s)=>m+s.length,0)
+   }catch{mainsLength=0}
+   loadingMains=false;
+   showOutput()
+ }
+ $('stShop').ontoggle=()=>{if($('stShop').open)loadMains()};
+ function showOutput(){
+   const rows=Array.from($('stSizes').children);
+   const input=rows.map(row=>({diameter:row.children[0].valueAsNumber,rate:row.children[1].valueAsNumber}));
+   const years=+$('stYears').value,days=+$('stWorkYear').value;
+   const totals=$('stSizes').querySelector('input:invalid')?null:workshopOutput(input,years);
+   rows.forEach((row,i)=>{row.children[2].textContent=totals?num(totals.bySize[i]):'—'});
+   put('stOutput',totals?num(totals.annual)+' per year · '+num(totals.total)+' total':'Use distinct sizes and whole counts.');
+   const results=$('stProjects'),table=$('stYearsTable');
+   results.replaceChildren();table.replaceChildren();
+   if(!totals||!plan)return;
+   if(!mainsLength){results.textContent=loadingMains?'Loading SMBI street mains…':'Reopen to retry loading SMBI streets.';return}
+   const trials=[
+     [training?'Dunwich ferry loop':pilot?'Straddie network':'Current map',plan.length,dig.advance,+$('stLocalLimit').value],
+     ['SMBI utility mains',mainsLength,+$('stMainsPace').value,+$('stMainsLimit').value]
+   ];
+   const runs=trials.map(([,length,pace,limit],i)=>fleetTrial(length,input[i].diameter,pace,input[i].rate,limit,days,years));
+   if(runs.some(r=>!r)){results.textContent='Check cutting days, advance and drive limits.';return}
+   runs.forEach(({cut,finish,gross,peak},i)=>{
+     const [name,length,pace]=trials[i],card=document.createElement('div'),title=document.createElement('b'),bar=document.createElement('progress');
+     title.textContent=name+' · '+input[i].diameter+' m cut';
+     bar.max=length;bar.value=cut;bar.setAttribute('aria-label',name);
+     card.append(title,bar,km(cut)+' of '+km(length)+' · '+num(gross)+' m³ excavated · '+pace+' m/day per drive · '+peak+' peak drive'+(peak===1?'':'s')+' · '+(finish?'finished on cutting day '+num(finish):'year '+years));
+     results.append(card)
+   });
+   const grid=document.createElement('table');
+   const row=items=>{const tr=grid.insertRow();for(const item of items)tr.insertCell().textContent=item};
+   row(['Year',training?'Dunwich':'Local','SMBI mains']);
+   for(let i=0;i<years;i++)row([i+1,...runs.map(r=>km(r.timeline[i]))]);
+   table.append(grid)
+ }
+ function addSize(diameter,primary=false){
+   const row=document.createElement('div');
+   row.className='stSize';
+   row.innerHTML='<input type="number" aria-label="Cut diameter in metres" required min="0.0001" step="0.0001"><input type="number" aria-label="Machines built per year" min="0" required value="2"><b></b>';
+   const size=row.firstElementChild;
+   size.readOnly=primary;
+   size.value=diameter;
+   if(!primary&&$('stSizes').children.length>=2){
+     const remove=document.createElement('button');
+     remove.textContent='×';remove.setAttribute('aria-label','Remove size');
+     remove.onclick=()=>{row.remove();showOutput()};
+     row.append(remove)
+   }
+   $('stSizes').append(row);
+   return size
+ }
+ $('stAddSize').onclick=()=>{addSize('').focus();showOutput()};
+ $('stShop').oninput=showOutput;
+ const population=()=>pops[+$('stPop').value];
+ const yard=()=>graph.stops[+$('stYard').value];
+ const day=()=>+$('stProgress').value;
+ function stop(){clearInterval(timer);timer=null;put('stPlay','Play')}
+ function unlock(){
+   priorities=tally(votes);
+   const n=votes.length,opts=$('stPolicy').options;
+   for(const [i,key] of [[2,'lines'],[3,'stations']]){
+     const locked=!priorities[key].length;
+     opts[i].disabled=locked;
+     opts[i].textContent=locked?(i===2?'Lines':'Stations')+' first · awaiting votes':'Voted '+key+' first'
+   }
+   if(opts[$('stPolicy').selectedIndex]?.disabled)$('stPolicy').value='demand';
+   const both=votes.filter(v=>v.mode==='both').length,only=votes.filter(v=>v.mode==='tunnel').length;
+   $('stRoads').checked=both>only;
+   put('stCount',n+' vote'+(n===1?'':'s'));
+   $('stUndo').disabled=!n;
+   $('stUndo').textContent=n?'Undo last vote ('+n+')':'Undo last vote';
+   $('stTuning').hidden=!priorities.shifts.size;
+   const top=[priorities.lines.length&&base.lines[priorities.lines[0][0]].name,
+     priorities.stations.length&&base.stops[priorities.stations[0][0]].name].filter(Boolean);
+   put('stLeaders',top.length?'Leading choices · '+top.join(' and ')+'. Try another order to compare.':
+     'Think of a journey you make often. Try putting a line or station first and see how the network changes.')
+ }
+ function setupRanks(){
+   $('stRanks').replaceChildren();
+   const lines=base.lines.map((l,i)=>[i,l.name]).filter(([i])=>base.lines[i]!==pilot&&base.blocks.some(b=>b.line===base.lines[i]));
+   const stations=base.stops.filter(s=>s.edges.length&&!s.edges.some(e=>e.block.line===pilot)).map(s=>[s.id,s.name]).sort((a,b)=>a[1].localeCompare(b[1]));
+   for(let i=0;i<3;i++)for(const [key,list] of [['Line',lines],['Station',stations]]){
+     const label=document.createElement('label'),select=document.createElement('select');
+     select.id='st'+key+i;
+     label.append(key+' '+(i+1),select);$('stRanks').append(label);
+     choices(select.id,[['',i?'Optional':'Choose '+(key==='Line'?'a line':'a station')],...list]);
+     select.onchange=syncRanks
+   }
+   syncRanks()
+ }
+ function syncRanks(){
+   put('stError','');
+   for(const key of ['Line','Station']){
+     const taken=new Set();
+     for(let i=0;i<3;i++){
+       const select=$('st'+key+i);
+       select.disabled=taken.size<i;
+       if(select.disabled||taken.has(select.value))select.value='';
+       for(const opt of select.options)opt.disabled=taken.has(opt.value);
+       if(select.value!=='')taken.add(select.value)
+     }
+   }
+   const first=$('stStation0').value;
+   $('stRefine').disabled=first==='';
+   put('stFocus',first===''?'Choose a first station to test an adjustment.':base.stops[+first].name)
+ }
+ function show(){
+   const key=JSON.stringify(current().lines),changed=signature!==key;
+   if(changed){
+     votes.length=0;wave=0;signature=key;selected=null;expanded=false;landing=null;trialYard=null;inbound=longWay=false;
+     $('stPolicy').value='demand'
+   }
+   if(!box.open)box.showModal();
+   box.scrollTop=0;
+   loadStage(changed)
+ }
+ function loadStage(reset){
+   const all=routes();
+   pilot=dunwichLine(all);training=!!pilot&&!expanded;
+   base=graph=junctionGraph(training?[pilot]:all);
+   const incomplete=training&&!loopCheck(graph,new Set(graph.blocks));
+   const empty=!graph.blocks.length||incomplete;
+   $('stEmpty').hidden=!empty;$('stContent').hidden=empty;
+   put('stEmpty',incomplete?'The Dunwich trial needs a closed loop. Check the station markers and Close loop in the editor.':'Add two named stations on a connected line to start a trial.');
+   put('stKicker',training?'Gumpi ferry terminal upgrade · proposal':'Community simulation');
+   put('stTitle',training?'Dunwich loop trial':'Island connections');
+   $('stClose').setAttribute('aria-label','Close simulation');
+   for(const id of ['stIntro','stFerries','stPilotMethod'])$(id).hidden=!training;
+   for(const id of ['stBallot','stJourneys','stPolicy','stPop','stTimes','stIslandMethod','stCompare','stException','stTrack','stDelta'])$(id).hidden=training;
+   $('stVote').hidden=training||empty;
+   $('stBid').hidden=false;
+   $('stServed').parentElement.hidden=training;
+   $('stYardLabel').hidden=!!pilot;
+   $('stReturn').hidden=!expanded;
+   $('stReview').hidden=true;
+   $('stDrives').hidden=!training;
+   put('stBuilt',training?'Cut':'Open');
+   put('stNetwork',training?'Excavation':'Network progress');
+   put('stEnd',training?'Finish loop':'Finish');
+   box.classList.toggle('pilot',training);
+   if(empty)return;
+   const stations=graph.stops.filter(s=>s.edges.length&&(!pilot||s.edges.some(e=>e.block.line===pilot)));
+   const home=stations.find(s=>s.name.startsWith('Mallon Street'))||stations[0];
+   const yards=stations.map(s=>[s.id,s.name]).sort((a,b)=>a[1].localeCompare(b[1]));
+   choices('stYard',yards,pilot?home.id:reset?home.id:trialYard??home.id);
+   if(training){
+     const ferries=stations.filter(s=>s!==home&&['Junner Street','One Mile'].includes(s.name));
+     const targets=ferries.length?ferries:stations.filter(s=>s!==home);
+     landing=targets.find(s=>s.name===landing?.name)||targets.find(s=>s.name==='Junner Street')||targets[0];
+     $('stLandings').replaceChildren(...targets.map(s=>{
+       const button=document.createElement('button');
+       button.value=s.id;button.onclick=()=>{landing=s;longWay=false;paint()};
+       return button
+     }))
+   }
+   const data=current().dig;
+   dig={diameter:data.diameter??5,advance:data.advance??20,yield:data.yield};
+   if(!$('stSizes').children.length){
+     addSize(dig.diameter,true);
+     addSize(dig.diameter===3.3?'':3.3)
+   }else $('stSizes').firstElementChild.firstElementChild.value=dig.diameter;
+   loadMains();
+   put('stDig','One drive at '+dig.advance+' m per cutting day, '+dig.diameter+' m diameter, '+dig.yield+'% assumed usable. Change these in Excavate. Blank diameter or speed uses 5 m or 20 m/day here.');
+   unlock();rebuild(reset)
+ }
+ $('stExpand').onclick=()=>{
+   if(!training||state.next||!loopCheck(graph,state.opened))return;
+   stop();expanded=true;selected=null;loadStage(true);box.scrollTop=0
+ };
+ $('stReturn').onclick=()=>{stop();expanded=false;selected=null;loadStage(true);seek($('stProgress').max);box.scrollTop=0};
+ $('showStages').onclick=show;
+ $('stClose').onclick=()=>box.close();box.onclose=stop;
+ $('stVote').onclick=()=>{stop();$('stForm').reset();setupRanks();poll.showModal()};
+ $('stCancel').onclick=()=>poll.close();
+ $('stForm').onsubmit=e=>{
+   e.preventDefault();
+   const ids=key=>[0,1,2].map(i=>$('st'+key+i).value).filter(x=>x!=='').map(Number);
+   const lines=ids('Line'),stations=ids('Station');
+   if(!lines.length&&!stations.length&&!$('stVoteRoad').value){put('stError','Choose a line, station or shuttle mode.');return}
+   const vote={lines,stations,mode:$('stVoteRoad').value,east:+$('stEast').value,north:+$('stNorth').value};
+   if(!refined(window.THREE,base,current().lines,tally([...votes,vote]).shifts)){
+     put('stError','That shift would change junctions or leave the map. Try a smaller adjustment.');return
+   }
+   votes.push(vote);unlock();
+   if(lines.length||stations.length)$('stPolicy').value=lines.length?'lines':'stations';$('stTune').checked=true;
+   poll.close();rebuild();box.scrollTop=0
+ };
+ $('stUndo').onclick=()=>{votes.pop();unlock();rebuild()};
+ $('stRoads').onchange=()=>{stop();update()};
+ for(const id of ['stTune','stPop','stYard','stPolicy'])$(id).onchange=()=>{selected=null;rebuild()};
+ Array.from($('stTimes').children).forEach((b,i)=>b.onclick=()=>{
+   wave=i;selected=null;paint()
+ });
+ $('stOrigin').onchange=()=>{selected=+$('stOrigin').value;paint()};
+ $('stProgress').oninput=()=>{stop();update()};
+ $('stCapacity').oninput=()=>{if($('stCapacity').value&&$('stCapacity').checkValidity())materials()};
+ $('stCapacity').onchange=()=>{if(!$('stCapacity').value||!$('stCapacity').checkValidity())$('stCapacity').value=250;materials()};
+ function seek(d){$('stProgress').value=d;update();if(day()>=+$('stProgress').max)stop()}
+ $('stStart').onclick=()=>{stop();seek($('stProgress').min)};
+ $('stNext').onclick=()=>{stop();seek(due(state.next.end))};
+ $('stEnd').onclick=()=>{stop();seek($('stProgress').max)};
+ $('stPlay').onclick=()=>{
+   if(timer)return stop();
+   if(!state.next)seek($('stProgress').min);
+   put('stPlay','Pause');
+   // Stop on each opening, even when a short section fits inside one tick.
+   timer=setInterval(()=>{
+     const end=due(state.next.end);
+     const stride=Math.max(1,Math.ceil(Math.min(state.next.block.length/dig.advance/4,+$('stProgress').max/180)));
+     seek(Math.min(end,day()+stride))
+   },145)
+ };
+ function rebuild(reset=false){
+   stop();
+   const policy=training?'demand':$('stPolicy').value;
+   trialYard=yard().id;
+   graph=!training&&$('stTune').checked?refined(window.THREE,base,current().lines,priorities.shifts):base;
+   const fixed=training?[]:exampleTrips(base,population());
+   trips=graph===base?fixed:exampleTrips(graph,population());
+   plan=programme(graph,trips,yard(),policy,priorities);
+   baseline=programme(base,fixed,base.stops[yard().id],'demand');
+   comparison={fixed};
+   baseRoads=training?null:roadLinks(base,window.GumpiGeography);
+   roads=graph===base?baseRoads:roadLinks(graph,window.GumpiGeography);
+   const offsets=[...priorities.shifts].map(([id,[e,n]])=>base.stops[id].name+' '+Math.abs(e)+' m '+(e<0?'W':'E')+' / '+Math.abs(n)+' m '+(n<0?'S':'N'));
+   put('stShift',offsets.length?offsets.join(' · ')+(graph===base?' · off':' · '+(plan.length-baseline.length).toFixed(1)+' m difference across the plan'):'');
+   if(training){
+     put('stPilotLength',km(plan.length));
+     put('stDrives','Dunwich loop at '+dig.advance+' m per machine per cutting day · one TBM takes '+num(due(plan.length))+' days. Two starting together on equal halves would take '+num(Math.ceil(plan.length/(2*dig.advance)))+' days before allowing for setup and retrieval.');
+     $('stPilotOrder').querySelector('summary').textContent='Cutting sequence · '+plan.steps.length+' sections';
+     $('stStops').replaceChildren(...plan.steps.map(s=>{
+       const b=document.createElement('button');
+       b.textContent='Day '+due(s.end)+' · '+s.from.name+' → '+s.to.name;
+       b.onclick=()=>{stop();seek(due(s.end))};
+       return b
+     }))
+   }else schedule();
+   showOutput();
+   const slider=$('stProgress');
+   slider.min=expanded?due(plan.trialLength):0;
+   slider.max=due(plan.length);
+   $('stStart').title=expanded?'Replay from the completed loop':'Back to day zero';
+   $('stStart').setAttribute('aria-label',$('stStart').title);
+   if(reset)slider.value=slider.min;
+   update()
+ }
+ function schedule(){
+   const list=$('stScores');list.replaceChildren();
+   const byStop=new Map(),byLine=new Map();
+   const add=(table,key,d)=>table.set(key,[table.get(key)?.[0]??d,d]);
+   for(const s of plan.steps){
+     const d=due(s.end);
+     add(byLine,graph.lines.indexOf(s.block.line),d);
+     add(byStop,s.from.id,d);add(byStop,s.to.id,d)
+   }
+   for(const [key,timetable] of [['lines',byLine],['stations',byStop]]){
+     const scores=new Map(priorities[key]);
+     const heading=document.createElement('b');
+     heading.textContent=key==='lines'?'Lines · first to last section (day)':'Stations · first connection (day)';list.append(heading);
+     const items=key==='lines'?graph.lines:graph.stops;
+     const ids=items.map((_,i)=>i).sort((a,b)=>(timetable.get(a)?.[0]??Infinity)-(timetable.get(b)?.[0]??Infinity));
+     for(const i of ids){
+       const row=document.createElement('button'),right=document.createElement('span');
+       const days=timetable.get(i);
+       right.textContent=days?num(days[0])+(key==='lines'&&days[1]!==days[0]?' – '+num(days[1]):''):'Isolated';
+       row.disabled=!days;
+       row.append(items[i].name+(scores.has(i)?' · '+scores.get(i)+' pts':''),right);
+       row.onclick=()=>{stop();seek(days[0]);$('stOrder').open=false};
+       list.append(row)
+     }
+   }
+   const line=priorities.lines[0]?.[0],station=priorities.stations[0]?.[0];
+   const dayOf=(table,id)=>table.has(id)?'day '+num(table.get(id)[0]):'outside this network';
+   if(line!=null||station!=null)put('stLeaders',[
+     line!=null?graph.lines[line].name+' · first section · '+dayOf(byLine,line):'',
+     station!=null?graph.stops[station].name+' · first connection · '+dayOf(byStop,station):''
+   ].filter(Boolean).join('. ')+'.')
+ }
+ function update(){
+   state=progress(plan,day(),dig.advance);
+   if(training){paint();materials();return}
+   const dual=$('stRoads').checked;
+   results=reachable(graph,trips,state.opened,dual?roads:null);
+   const ref=progress(baseline,day(),dig.advance);
+   comparison.waves=graph===base&&$('stPolicy').value==='demand'?results.waves:reachable(base,comparison.fixed,ref.opened,dual?baseRoads:null).waves;
+   paint();materials()
+ }
+ const controls=uses.map((name,i)=>{
+   const cell=document.createElement('div'),b=document.createElement('b'),slider=document.createElement('input');
+   cell.style.setProperty('--ink',palette[i]);
+   slider.type='range';slider.min=0;slider.max=100;slider.value=0;slider.setAttribute('aria-label',name+' percentage');
+   slider.oninput=()=>{
+     shares[i]=Math.min(+slider.value,100-shares.reduce((a,v)=>a+v,0)+shares[i]);
+     materials()
+   };
+   cell.append(name,b,slider);$('stUses').append(cell);return {b,slider}
+ });
+ $('stSandJump').onclick=()=>$('stCut').scrollIntoView({block:'center'});
+ $('stSplit').onclick=()=>{shares.forEach((_,i)=>shares[i]=i<4?17:16);materials()};
+ $('stStock').onclick=()=>{shares.fill(0);materials()};
+ function materials(){
+   const cap=Math.min(1000000,Math.max(0,+$('stCapacity').value));
+   const mat=ledger(state.metres,dig,day(),cap,shares);
+   put('stCut',num(mat.gross)+' m³ cut');
+   put('stBalance',yard().name+' yard · '+dig.yield+'% assumed usable ('+num(mat.usable)+' m³) · '+num(mat.rest)+' m³ set aside for assessment.');
+   put('stAvailable',num(mat.available)+' m³ available');
+   controls.forEach(({b,slider},i)=>{
+     slider.value=shares[i];b.textContent=shares[i]+'% · '+num(mat.allocated[i])+' m³'
+   });
+   const left=100-shares.reduce((a,v)=>a+v,0);
+   put('stRecipe',(left?left+'% left to assign.':'Fully assigned. Reduce one share to increase another.')+' '+num(mat.stock)+' m³ in stock including '+num(mat.usable-mat.available)+' m³ awaiting release.')
+ }
+ function paintLoop(){
+   const home=yard(),next=state.next;
+   const from=inbound?landing:home,to=inbound?home:landing;
+   // Compare paths on the completed loop independently of the cutting sequence.
+   const direct=shortest(from,to),remaining=new Set(graph.blocks);
+   remaining.delete(direct[0].block);
+   const other=shortest(from,to,remaining);
+   const path=longWay?other:direct;
+   const distance=edges=>km(edges.reduce((n,e)=>n+e.block.length,0));
+   const cut=path.every(e=>state.opened.has(e.block));
+   preview={from,to,route:cut?path:null,planned:path,legs:[]};
+   for(const b of $('stLandings').children){
+     const stop=graph.stops[+b.value];
+     b.setAttribute('aria-pressed',stop===landing);
+     b.textContent=stop.name+' · '+distance(shortest(home,stop))
+   }
+   put('stCircuit',[from.name,...path.map(e=>e.to.name)].join(' → ')+' · '+distance(path)+(cut?' · cut':' · planned'));
+   put('stOther',longWay?'Shorter way · '+distance(direct):'Other way · '+distance(other));
+   put('stFace',state.opened.size+' of '+plan.steps.length+' sections cut · '+(next?
+     next.from.name+' → '+next.to.name+' · day '+due(next.end):'Back at '+yard().name+'.'));
+   const complete=!next&&loopCheck(graph,state.opened);
+   $('stReview').hidden=!complete;
+   $('stExpand').hidden=!routes().some(l=>l!==pilot&&l.length>0);
+   if(complete)put('stReviewText',km(plan.length)+' · '+num(day())+' cutting days. The model links every stop in both directions. Playback stops here.');
+   draw()
+ }
+ function paint(){
+   put('stDay',num(day()));put('stLength',km(state.metres)+' / '+km(plan.length));
+   $('stStart').disabled=day()===+$('stProgress').min;
+   $('stNext').disabled=$('stEnd').disabled=!state.next;
+   if(training){paintLoop();return}
+   const w=results.waves[wave],origins=rank(w.trips,'from');
+   const start=origins.find(([s])=>s.id===selected)?.[0]||origins[0]?.[0];
+   const leaving=w.trips.filter(t=>t.from===start),ends=rank(leaving,'to');
+   const end=ends[0]?.[0];
+   preview=leaving.find(t=>t.to===end);
+   Array.from($('stTimes').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===wave));
+   const both=votes.filter(v=>v.mode==='both').length,only=votes.filter(v=>v.mode==='tunnel').length;
+   put('stMode','Clean electric only · '+($('stRoads').checked?'Surface trial · '+roads.paths.size+' potential street access points.':'Underground only.')+
+     (both+only?' Votes · '+only+' underground only / '+both+' both.':''));
+   put('stModes',!$('stRoads').checked?'':num(w.tunnel)+' underground · '+num(w.mixed)+' mixed · '+num(w.road)+' road only · '+num(w.mixed+w.road)+' extra trips with roads.');
+   put('stTotal',num(w.requested)+(w.requested===1?' trip':' trips'));
+   const delta=w.connected-comparison.waves[wave].connected;
+   put('stDelta',results.waves===comparison.waves?'Try a different build order to compare the same journeys on this day.':
+     'Compared with the original demand-first plan at day '+num(day())+' · '+(delta===0?'same number of trips connected':num(Math.abs(delta))+(delta>0?' more':' fewer')+' trips connected')+' this hour.');
+   function bars(id,list,base){
+     $(id).replaceChildren(...list.slice(0,3).map(([s,n])=>{
+       const el=document.createElement(id==='stFrom'?'button':'div'),text=document.createElement('span'),value=document.createElement('b');
+       text.textContent=s.name;el.title=s.name;value.textContent=num(n);el.append(text,value);
+       el.style.setProperty('--share',100*n/base+'%');
+       if(id==='stFrom'){el.setAttribute('aria-pressed',s===start);el.onclick=()=>{selected=s.id;paint()}}
+       return el
+     }))
+   }
+   bars('stFrom',origins,w.requested);bars('stTo',ends,ends.reduce((n,p)=>n+p[1],0));
+   $('stOrigin').hidden=!start;
+   choices('stOrigin',origins.map(([s,n])=>[s.id,'From '+s.name+' · '+num(n)]),start?.id);
+   const distance=preview?.route?preview.route.reduce((n,e)=>n+e.block.length,0)+preview.legs.reduce((n,l)=>n+l.length,0):0;
+   put('stPair',start?num(ends[0][1])+' example trips to '+end.name+' · '+(preview.route?
+     (preview.legs.length?preview.route.length?'Mixed':'Road only':'Tunnel')+' · '+km(distance):'No route at this stage.'):'');
+   put('stServed',w.requested?num(w.connected)+' of '+num(w.requested)+' trips connected':'No requested trips');
+   put('stMiss',w.requested?num(w.requested-w.connected)+' without a route':'');
+   $('stTrack').firstElementChild.style.width=100*w.connected/(w.requested||1)+'%';
+   const next=state.next;
+   put('stFace',state.opened.size+' / '+plan.steps.length+' sections open · '+(next?
+     next.block.line.name+' · '+next.from.name+' → '+next.to.name+' · simulated day '+num(due(next.end))+'.':'All reachable sections complete.')+
+     (plan.excluded?' '+plan.excluded+' sections isolated from this yard.':''));
+   const changes=results.bookings.some(t=>t.changes.length);
+   $('stCompare').disabled=!changes;
+   put('stException',!changes?'No connected trips switch lines at this stage across the three hours.':
+     'Tests all three hours on both example days.');
+   draw()
+ }
+ $('stCompare').onclick=()=>{
+   stop();
+   const days=pops.map(n=>{
+     return reachable(graph,exampleTrips(graph,n),state.opened,$('stRoads').checked?roads:null).bookings
+   });
+   const method=$('stPolicy').selectedOptions[0].textContent+($('stRoads').checked?' · Tunnels and roads. Street-only trips excluded.':' · Underground only.')+' Example morning, midday and evening trips.';
+   junctions.open({graph:openGraph(graph,state.opened),days,method,day:+$('stPop').value?'peak':'normal',
+     summary:'Day '+num(day())+' · '+state.opened.size+' open sections · '+method})
+ };
+ function draw(){
+   if(!box.open||!state||$('stContent').hidden)return;
+   $('stStreetCredit').hidden=training||!$('stRoads').checked;
+   drawPlan(graph,state,yard(),preview,$('stRoads').checked?roads:null,training);
+   put('stRoute',preview?'A   '+preview.from.name+'\nB   '+preview.to.name:'No trips this hour')
+ }
+ new ResizeObserver(draw).observe($('stCanvas'));
+ return {open:show,close:()=>box.close()}
+}
+
+function drawPlan(graph,state,yard,trip,roads,training){
+ const canvas=$('stCanvas'),c=canvas.getContext('2d');
+ const w=canvas.clientWidth,h=canvas.clientHeight;
+ if(!w||!h)return;
+ const ratio=Math.min(devicePixelRatio,2);
+ canvas.width=w*ratio;canvas.height=h*ratio;c.scale(ratio,ratio);
+ const points=graph.lines.flatMap(l=>l.path);
+ const xs=points.map(p=>p.x),zs=points.map(p=>p.z);
+ const x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs);
+ const margin=training&&w>230?86:54;
+ const k=Math.min((w-margin)/(x1-x0||1),(h-50)/(z1-z0||1));
+ const xy=p=>[w/2+(p.x-(x1+x0)/2)*k,h/2+(p.z-(z1+z0)/2)*k];
+ c.lineJoin=c.lineCap='round';
+ function line(b,colour,width,from=0,to=b.length){
+   const sample=d=>b.line.sample(b.line.loop?(b.at+d)%b.line.length:b.at+d);
+   c.strokeStyle=colour;c.lineWidth=width;c.beginPath();
+   const n=Math.max(2,Math.ceil((to-from)*k/3));
+   for(let i=0;i<=n;i++)c.lineTo(...xy(sample(from+(to-from)*i/n)));
+   c.stroke()
+ }
+ function dot(p,r,colour){
+   c.beginPath();c.arc(...xy(p),r,0,Math.PI*2);c.fillStyle=colour;c.fill();c.strokeStyle='#071b24';c.lineWidth=1.25;c.stroke()
+ }
+ if(roads){
+   c.strokeStyle='#e5b9ff91';c.lineWidth=1;c.beginPath();
+   for(const {a,b} of roads.streets){c.moveTo(...xy(a));c.lineTo(...xy(b))}
+   c.stroke()
+ }
+ for(const b of graph.blocks)line(b,'#456372',2.5);
+ for(const b of state.opened)line(b,'#69edc2',3);
+ const next=state.next;
+ if(next&&state.partial){
+   const b=next.block,reverse=next.from===b.b;
+   line(b,'#ffc16b',4,reverse?b.length-state.partial:0,reverse?b.length:state.partial)
+ }
+ for(const s of graph.stops)dot(s,s.lines.size>1?4:2.5,s.edges.some(e=>state.opened.has(e.block))?'#99ffda':'#7c96a2');
+ const [x,y]=xy(yard);
+ c.strokeStyle='#ffbe6c';c.lineWidth=2;c.strokeRect(x-6,y-6,12,12);
+ c.font='bold 12px Segoe UI, sans-serif';c.textAlign='center';c.textBaseline='middle';
+ c.fillStyle='#93adba';c.fillText('N ↑',23,14);
+ if(training&&w>230){
+   for(const s of graph.stops){
+     const [u,v]=xy(s),label=s.name.replace(' Park & Ride','');
+     const r=c.measureText(label).width/2+5;
+     const tx=Math.min(w-r,Math.max(r,u)),ty=v<h/2?v-18:v+18;
+     c.fillStyle='#071b24';c.fillRect(tx-r,ty-9,r*2,18);
+     c.fillStyle='#e8f9ff';c.fillText(label,tx,ty)
+   }
+ }
+ if(!trip)return;
+ const path=trip.route||trip.planned||shortest(trip.from,trip.to);
+ if(path){
+   c.setLineDash(trip.route?[]:[4,6]);
+   for(const e of path)line(e.block,'#b3ceff',2);
+   c.setLineDash([])
+ }
+ for(const leg of trip.legs){
+   c.strokeStyle='#edaaff';c.lineWidth=3;c.beginPath();
+   for(const p of leg.path)c.lineTo(...xy(p));
+   c.stroke()
+ }
+ const a=xy(trip.from),b=xy(trip.to);
+ const close=Math.hypot(a[0]-b[0],a[1]-b[1])<25;
+ for(const [i,p] of [trip.from,trip.to].entries()){
+   const [u,v]=xy(p),offset=close?(i?14:-14):0;
+   c.fillStyle='#dceaff';c.fillRect(u+Math.min(0,offset),v-1,Math.abs(offset),2);
+   c.beginPath();c.arc(u+offset,v,10,0,2*Math.PI);c.fill();c.strokeStyle='#0c2733';c.stroke();
+   c.fillStyle='#0c2733';c.fillText('AB'[i],u+offset,v)
+ }
+}

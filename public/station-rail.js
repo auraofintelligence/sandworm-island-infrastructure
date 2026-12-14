@@ -1,7 +1,8 @@
+import {berthState} from './pod-service.js';
 import {profile} from './station-profile.js';
 import {junner} from './junner-path.js';
 // The rail, lift and platform are modelled in metres in the station's local frame.
-export function railway(T, group, site, addPerson, entrance=group) {
+export function railway(T, group, site, addPerson, entrance=group,podLength=6) {
   const crossTown=site==='junner';
   const [station, direction, accent, accent2, code] = {
     one:    ['ONE MILE', 'Stradbroke Flyer   /   Jetty', 0x048897, 0x022f44, '01'],
@@ -207,8 +208,12 @@ export function railway(T, group, site, addPerson, entrance=group) {
   // Flush station signs and strips below the soil in the longitudinal section.
   box(0,trackY+r+.09,z,90,.22,.25,ink);
   box(0,trackY+r-.018,z,90,.04,.22,glow);
-  box(0,trackY+r+.015,z+.21,6.57,.82,.09,ink);
-  board(0,trackY+r+.015,z+.27,6.4,.8,nameplate);
+  // Junner's cut face passes through the crown. Use the platform wall
+  // nameplates there and leave the other stations' fascia boards intact.
+  if(!crossTown){
+    box(0,trackY+r+.015,z+.21,6.57,.82,.09,ink);
+    board(0,trackY+r+.015,z+.27,6.4,.8,nameplate);
+  }
   for(const x of [-18,-6,6,18]){
     const l=new T.PointLight(0xffefce,8,8,2);l.position.set(x,y+2.18,pz);group.add(l);
   }
@@ -292,100 +297,61 @@ export function railway(T, group, site, addPerson, entrance=group) {
     if(Math.abs(X-1)<2.25||X>17.6)continue;
     addPerson(group,X,y,Z,X+1.3,Z+.05,295+j*19)
   }
-  // Rail car shells are swept profiles. Doors, glass and lighting move as separate parts.
-  const train=new T.Group(),port=new T.Group(),stbd=new T.Group(),fixed=new T.Group();
-  train.userData.dynamic=true; train.position.set(0,y,z);
-  group.add(train);train.add(fixed,port,stbd);
-  // Low-floor twin car shuttle. Wheel contact to sill and sill to roof are separate.
-  train.scale.z=trainWidth/(2*2.124);
-  train.scale.y=(trainHeight-carrier)/3.27;
-  const wheel=carrier/train.scale.y;
-  const alloy=mat(0xe4eae7,.37,.46,.3), trim=mat(0x0d4852,.32,.45,.32),
-        wind=mat(0x17252f,.19,.54,.16), gold=mat(0xe99820,.52,.46,.28),
-        tyre=mat(0x12191b,.25,.57), rail=mat(0x60747d,.24,.52), silver=mat(0xfaf8e9,.56,.13),
-        cabLED=lamp(0xdbfaff,2),tailLED=lamp(0xff3912),lit=lamp(0xefca88);
-  const carLabel=graphic(768,132,(c,w,h)=>{
-    c.fillStyle='#092b31';c.fillRect(0,0,w,h);
-    c.fillStyle='#ffcf73';c.font='bold 83px Arial';c.fillText('GUMPI  LOOP',32,97);
+  // A symmetric, low-floor pod. The centre opening stays at the platform
+  // door as the body grows. Only the platform side slides open.
+  const fixed=new T.Group(),port=new T.Group(),stbd=new T.Group();
+  const ice=mat(0xe5efe8,.46,.4,.28),teal=mat(0x027d79,.38,.36,.24);
+  const glass=mat(0x103044,.3,.54,.17),rubber=mat(0x0b1721,.25),gold=lamp(0xffbc46);
+  const pale=lamp(0xc8ffff,1.3),red=lamp(0xff5343);
+  const length=podLength,half=length/2,top=trainHeight-carrier;
+  const badge=graphic(512,88,(c,w,h)=>{
+    c.fillStyle='#052936';c.fillRect(0,0,w,h);
+    c.fillStyle='#abffdf';c.font='bold 56px Arial';c.textAlign='center';c.fillText('GUMPI  •  POD',w/2,65)
   });
-  const glazing=graphic(1024,512,(c,w,h)=>{
-    let g=c.createLinearGradient(0,0,0,h);
-    g.addColorStop(0,'#0b222d');g.addColorStop(.13,'#fff2ca');g.addColorStop(.2,'#988467');g.addColorStop(.38,'#50666b');g.addColorStop(1,'#112f37');
-    c.fillStyle=g;c.fillRect(0,0,w,h);
-    for(let j=0;j<3;j++){
-      c.fillStyle='#223c45';c.fillRect(j*360+50,153,240,248);
-      c.fillStyle='#99bac1';c.fillRect(j*360+53,156,235,188);
-      c.fillStyle='#e8b459';c.fillRect(320+j*355,0,11,h);
-    }
-    c.fillStyle='#102c35';c.fillRect(493,0,18,h);
-    c.fillStyle='#8ccbe828';c.beginPath();c.moveTo(800,0);c.lineTo(428,h);c.lineTo(311,h);c.lineTo(683,0);c.fill();
-  });
-  function shell(origin,dir){
-    const sections=[[-9.48,1,1],[-8.95,1,1],[7.21,1,1],[8.52,.991,.98],[9.3,.93,.859],[9.97,.78,.59],[10.19,.59,.387]];
-    const curve=[[0,-.18],[1.42,-.18],[1.7,-.15],[1.91,-.05],[1.98,.38],[1.98,.54],[1.98,1.17],[1.98,2.88],[1.91,3.05],[1.77,3.13],[1.38,3.21],[.82,3.26],[0,3.27]];
-    const colors=[tyre,tyre,trim,alloy,gold,alloy,wind,trim,trim,alloy,alloy,alloy];
-    const vertex=(a,p,side)=>[origin+dir*a[0],(p[1]+.18)*a[2]-.18,p[0]*side*a[1]];
-    const banks=new Map();
-    function face(m,a,b,c,d){
-      if(!banks.has(m))banks.set(m,[]);
-      banks.get(m).push(...a,...b,...c,...a,...c,...d);
-    }
-    for(let j=1;j<curve.length;j++){
-      const u=curve[j-1],v=curve[j];
-      for(let k=1;k<sections.length;k++){
-        const a=sections[k-1],b=sections[k];
-        for(const side of [1,-1]){
-          const m=k>3&&j>=7?wind:colors[j-1];
-          face(m,vertex(a,u,side),vertex(b,u,side),vertex(b,v,side),vertex(a,v,side));
-        }
-      }
-      const e=sections.at(-1);face(j<4?trim:wind,vertex(e,u,-1),vertex(e,u,1),vertex(e,v,1),vertex(e,v,-1));
-    }
-    for(const [m,p] of banks){
-      const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.computeVertexNormals();m.side=T.DoubleSide;mesh(g,m,0,0,0,fixed);
-    }
+  // Tapered ends with wraparound glass and recessed light bands.
+  const contour=[[0,-.14],[.81,-.14],[.99,.05],[1.024,.46],[1.024,.52],[1.024,.78],[1.024,1.87],[.99,2.02],[.85,2.15],[.52,top],[0,top]];
+  const skin=[rubber,teal,ice,gold,ice,glass,teal,ice,ice,ice];
+  function vertex(x,t,i,s){
+    const [w,h]=contour[i];return [x,.98+(h-.98)*t,w*t*s]
   }
-  for(const dir of [-1,1]){
-    const X=dir*9.72;
-    shell(X,dir);
-    box(X,-.108,0,16,.2,3.37,tyre,fixed);
-    for(const a of [-6.65,6.65]){
-      for(const dx of [-.64,.64]){
-        bar([X+a+dx,-wheel/2,-1.32],[X+a+dx,-wheel/2,1.32],wheel/2,tyre,fixed);
-        bar([X+a+dx,-wheel/2,1.31],[X+a+dx,-wheel/2,1.38],wheel*.32,rail,fixed);
-      }
+  const shell=[[-half,.62],[-half+.14,.84],[-half+.36,.97],[-half+.55,1],[-.74,1],[.74,1],[half-.55,1],[half-.36,.97],[half-.14,.84],[half,.62]];
+  for(let i=0;i<skin.length;i++){
+    const points=[];
+    for(let j=1;j<shell.length;j++)for(const side of [-1,1]){
+      if(side<0&&j===5&&i>0&&i<7)continue;
+      const [a,b]=[shell[j-1],shell[j]];
+      const v=(p,k)=>vertex(...p,k,side);
+      points.push(...v(a,i),...v(b,i),...v(b,i+1),...v(a,i),...v(b,i+1),...v(a,i+1))
     }
+    for(const end of [shell[0],shell.at(-1)]){
+      const v=(k,s)=>vertex(...end,k,s);
+      points.push(...v(i,-1),...v(i,1),...v(i+1,1),...v(i,-1),...v(i+1,1),...v(i+1,-1))
+    }
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(points,3));g.computeVertexNormals();
+    const m=skin[i];m.side=T.DoubleSide;mesh(g,m,0,0,0,fixed)
+  }
+  box(0,-.066,0,length-.82,.13,1.98,rubber,fixed);
+  box(0,.015,0,1.47,.03,2.09,ice,fixed);
+  box(0,1.06,.93,1.56,2.08,.04,teal,fixed);
+  board(0,.37,1.03,1.46,.25,badge,fixed);
+  for(const side of [-1,1]){
+    const X=side*half;
+    box(X, .83,0,.024,.53,1.09,glass,fixed);
+    box(X, .58,0,.036,.07,.95,side>0?pale:red,fixed);
+    box(side*length*.35,-.115,0,.48,.16,1.6,rubber,fixed);
     for(const s of [-1,1]){
-      for(const a of [-7.87,-2.94,.03,3.13,7.54]){
-        const span=a===-7.87?2.47:a===7.54?1.52:2.63;
-        const pane=board(X+dir*a,1.86,s*1.993,span,1.147,glazing,fixed);
-        if(s<0)pane.rotation.y=Math.PI;
-      }
-      for(const a of [-5.45,5.69]){
-        const px=X+dir*a;
-        box(px,1.49,s*2.003,1.951,2.98,.031,tyre,fixed);
-        box(px,1.45,s*2.025,1.7,2.91,.012,rail,fixed);
-        box(px,2.81,s*2.033,1.67,.105,.017,lit,fixed);
-        box(px,.1,s*2.047,1.94,.073,.12,gold,fixed);
-        for(const d of [-1,1]){
-          const part=s>0?fixed:d===1?stbd:port,p=px+d*.455;
-          box(p,1.47,s*2.072,.884,2.87,.053,trim,part);
-          box(p,1.824,s*2.104,.695,1.14,.027,wind,part);
-          if(s>0)board(p,1.824,2.12,.641,1.05,glazing,part);
-          box(p,.445,s*2.104,.882,.151,.029,gold,part);
-          box(p+d*.389,1.564,s*2.105,.04,1.92,.024,silver,part);
-          box(p,.924,s*2.114,.475,.075,.019,silver,part);
-        }
-      }
-      box(X+dir*9.812,.58,s*1.585,.56,.153,.181,dir>0?cabLED:tailLED,fixed);
-      box(X+dir*10.188,.38,s*.79,.063,.139,.64,dir>0?cabLED:tailLED,fixed);
-      box(X+dir*10.193,-.08,s*.86,.06,.079,.58,gold,fixed);
+      bar([side*length*.35,-.15,s*.58],[side*length*.35,-.15,s*.72],.15,rubber,fixed);
+      box(side*.76,1.38,s*1.029,.062,1.11,.022,teal,fixed);
+      box(side*(half-.53),1.38,s*1.023,.05,1.08,.03,ice,fixed);
+      box(side*.76,1.994,s*.98,.06,.1,.05,pale,fixed)
     }
-    board(X,.77,1.999,2.21,.376,carLabel,fixed);
-    board(X+dir*7.59,2.426,2.02,1.43,.26,carLabel,fixed);
+    const slide=side===1?stbd:port;
+    box(side*.37,1.022,-1.058,.732,2,.036,teal,slide);
+    box(side*.37,1.315,-1.082,.61,1.11,.021,glass,slide);
+    box(side*.37,.49,-1.083,.725,.058,.02,gold,slide);
+    box(side*.036,1.052,-1.087,.035,1.82,.019,pale,slide)
   }
-  for(let k=-2;k<=2;k++)box(k*.11,1.44,0,.087,3.22,3.77,rail,fixed);
-  // Render only the length of carriage actually inside the block, even when it rotates.
+  // Clip moving vehicles at the edge of the visible station block.
   const inverse={value:new T.Matrix4()};
   const clipped=new Set();
   function clip(m){
@@ -419,22 +385,30 @@ export function railway(T, group, site, addPerson, entrance=group) {
     }
   }
   bake(fixed);bake(port);bake(stbd);
+  const fleet=openings.map((x,index)=>{
+    const pod=new T.Group();pod.userData.dynamic=true;pod.name='Autonomous pod '+(index+1);
+    const left=port.clone(),right=stbd.clone();
+    pod.add(fixed.clone(),left,right);group.add(pod);
+    return {pod,x,left,right}
+  });
   const car=new T.Group();car.userData.dynamic=true;entrance.add(car);
   box(3.1,.12,17.3,2.77,.2,2.75,ac2,car);
   box(3.1,2.6,17.3,2.77,.12,2.75,glow,car);
   for(const dx of [-1,1])for(const dz of [-1,1])box(3.1+dx*1.32,1.33,17.3+dz*1.32,.067,2.46,.067,white,car);
   const ease=v=>{v=Math.min(1,Math.max(0,v));return v*v*(3-2*v)};
-  function tick(seconds){
+  function tick(seconds,count=4){
     group.updateWorldMatrix(true,false);
     inverse.value.copy(group.matrixWorld).invert();
     const t=(seconds+3)%23;
-    const dock=0;
-    const off=t<7?0:t<14?80*((t-7)/7)**2:t<15?-72:-72*((23-t)/8)**2;
-    train.position.x=dock+off;
-    group.userData.trainX=train.position.x;
-    const door=.867*(ease((t-.5)/1.15)-ease((t-5.1)/1.3));
-    for(const plate of plates)plate.position.z=edge-.11+(junner.edge-trainWidth/2-.055)*door/.867;
-    port.position.x=-door;stbd.position.x=door;
+    for(const [i,{pod,x,left,right}] of fleet.entries()){
+      const state=berthState(seconds,count,i);
+      pod.visible=!!state;
+      const door=state?.door||0;
+      if(plates[i])plates[i].position.z=edge-.11+(junner.edge-trainWidth/2-.055)*door;
+      if(!state)continue;
+      pod.position.set(x+state.offset,y,z);
+      left.position.x=-door*.74;right.position.x=door*.74
+    }
     car.position.y=y+(-y-2.7)*(ease((t-1)/8.5)-ease((t-12.5)/8.5));
   }
   tick(0);return tick;

@@ -1,4 +1,5 @@
-import {junner,routeFit,railAt,extent,toGeo} from './junner-path.js';
+import {sizes} from './pod-service.js';
+import {junner,routeFit,railAt,extent} from './junner-path.js';
 import {profile} from './station-profile.js';
 import {surface} from './station-surface.js';
 import {railway} from './station-rail.js';
@@ -6,9 +7,11 @@ import {platformSite,toRailCamera,junnerLink,routeOverlay} from './junner-rail.j
 import {life} from './station-life.js';
 const T=window.THREE, $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
 const canvas=$('canvas'), stage=$('main'), status=$('#info'), params=new URLSearchParams(location.search);
+const podLength=Object.hasOwn(sizes,params.get('length'))?Number(params.get('length')):6;
+let podCount=Math.min(4,Math.max(1,parseInt(params.get('pods'),10)||4)),podStart=0;
 let site=['mallon','north','junner'].includes(params.get('site'))?params.get('site'):'one', mode='block';
 const meta={
- junner:['Junner Street','Island train under the forecourt','Berths','The straight track crosses the forecourt. Both curves extend beyond the terminal, passing under local shallows before turning towards town. The gold dashes mark the walk from the lift. The moving box shows a separate 40 ft high-cube trial with two steering pivots. Follow load shows the tunnel walls in green. The dashed white lines show the narrower space available at the top corners of the box. The overlay is approximate. Seabed levels, tunnel cover and operating clearances are unverified.'],
+ junner:['Junner Street','Autonomous pods under the forecourt','Berths','Open Loop map for the editable line. Freight test shows a separate clearance experiment in station coordinates. The gold dashes mark the walk from the lift. The moving box shows a separate 40 ft high-cube trial with two steering pivots. Follow load shows the tunnel walls in green. The dashed white lines show the narrower space available at the top corners of the box. Seabed levels, tunnel cover and operating clearances are unverified.'],
  one:['One Mile','Yabby Street · Stradbroke Flyer Gold Cat','Jetty','The proposed station replaces the public toilet and adjoining grass on the inland side of Yabby Street. The crossing leads to the ferry gangway. The boat ramp and the club entrance sit side by side. The bank rises roughly 3 to 4 m towards the cemetery in this model. Heights, buildings and shorelines are estimates from aerial and street views.'],
  mallon:['Mallon Street','South · 300 spaces · 12,025 m² outline','Parking','The 300-space layout uses 12 rows of 26 positions. One strip per row stays clear for access. The driveways face Mallon Street. The site has very little room to spare.'],
  north:['Mallon Street','North · 492 spaces · 45,850 m² outline','Parking','The 492-space layout uses 12 rows of 42 positions. One strip per row stays clear for access. The wooded reserve extends towards Mitchell Crescent. The model tests a possible footprint and access from the west.']
@@ -16,7 +19,13 @@ const meta={
 const options=['shelter','verandah','market'];
 const descriptions=['The entrance shelters the lift and stairs under one roof.','A covered path runs from the crossing to a deep verandah with seating.','A café and gift counter fit under twin solar roofs. The centre stays open for passengers.'];
 let choice=Math.max(0,options.indexOf(params.get('design'))),variants=[];
-function writeLink(){history.replaceState(null,'','?site='+site+'&design='+(site==='junner'?'government':options[choice])+(showArt?'&view=still':mode!=='block'?'&view='+mode:''))}
+function podLabel(){
+ $('#pods').textContent=podCount+(podCount===1?' pod':' pods');
+ $('#pods').title='Change number of pods at the platform · '+podLength+' m each';
+}
+podLabel();
+$('#pods').onclick=()=>{podCount=podCount%4+1;podLabel();choose('train',true);writeLink()};
+function writeLink(){history.replaceState(null,'','?site='+site+'&design='+(site==='junner'?'government':options[choice])+'&length='+podLength+'&pods='+podCount+(showArt?'&view=still':mode!=='block'?'&view='+mode:''))}
 function design(index){
  choice=index;
  variants.forEach((node,i)=>node.visible=i===index);
@@ -26,7 +35,7 @@ function design(index){
 }
 for(let el of all('[data-design]'))el.onclick=()=>{design(options.indexOf(el.dataset.design));writeLink()};
 const routeLayer=$('#routeLayer');
-let drawRoute,platform,sectionCap,cutPlane,contextMap,following=false;
+let drawRoute,platform,sectionCap,cutPlane,following=false;
 const freightPosition=t=>(extent-8)*Math.sin(.033*t-.55);
 const routeTools=$('#routeTools');
 const routeCheck=$('#routeCheck');
@@ -39,7 +48,7 @@ $('#routeCheck').title='40 ft high cube · Check the bend in Tunnel fit';
 $('#routeCheck').onclick=()=>$('#fit').click();
 $('#follow').onclick=()=>{
  following=!following;
- $('#follow').textContent=following?'Full route':'Follow load';
+ $('#follow').textContent=following?'Whole test':'Follow load';
  $('#follow').setAttribute('aria-pressed',following);
  chooseFollowView();dirty=true;start()
 };
@@ -49,21 +58,7 @@ function chooseFollowView(){
  state={...goal}
 }
 function routeContext(){
- routeTools.hidden=$('#satSource').hidden=routeLayer.hidden;
- if(!routeLayer.hidden&&!contextMap){
-   const plane=new T.PlaneGeometry(2000,2000);
-   plane.rotateX(-Math.PI/2);plane.translate(120,-.72,junner.z);
-   const {position,uv}=plane.attributes;
-   for(let i=0;i<position.count;i++){
-     const [lon,lat]=toGeo(position.getX(i),position.getZ(i));
-     uv.setXY(i,(lon-153.38)/.04,(lat+27.52)/.04)
-   }
-   const map=new T.TextureLoader().load('images/dunwich-qsat.webp',()=>{dirty=true;start()});
-   map.colorSpace=T.SRGBColorSpace;
-   contextMap=new T.Mesh(plane,new T.MeshBasicMaterial({map,color:0x627e92,toneMapped:false}));
-   world.add(contextMap)
- }
- if(contextMap)contextMap.visible=!routeLayer.hidden
+ routeTools.hidden=routeLayer.hidden
 }
 let parkingData,solarOn=true;
 function roofVisibility(){
@@ -76,7 +71,7 @@ function roofVisibility(){
 $('#roofs').onclick=()=>{solarOn=!solarOn;roofVisibility()};
 let scene,camera,renderer,world,clock=0,rail,land,actors,freeze=matchMedia('(prefers-reduced-motion: reduce)').matches,ready=false,showArt=false;
 let dirty=true, frame=0,old=0,goal={},state={},active=0,speed=1;
-const viewState={block:[-.29,.402,0,-3,1,92],street:[-.38,.13,0,2.28,18,20],lift:[0,.011,0,-4.5,17.7,32],train:[.10,.009,-2,-12.44,26,9.5],platform:[-1.56,-.025,8,-12.33,22.92,9.8],bores:[Math.PI/2,.003,20,-12.77,profile.trackZ-profile.spacing/2,8.9],local:[-.83,.56,-19,.5,-9,38],plan:[0,1.565,0,0,0,84]};
+const viewState={block:[-.29,.402,0,-3,1,92],street:[-.38,.13,0,2.28,18,20],lift:[0,.011,0,-4.5,17.7,32],train:[.10,.009,-4.27,-12.64,26,6.8],platform:[-1.56,-.025,8,-12.33,22.92,9.8],bores:[Math.PI/2,.003,20,-12.77,profile.trackZ-profile.spacing/2,8.9],local:[-.83,.56,-19,.5,-9,38],plan:[0,1.565,0,0,0,84]};
 const movement=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clip=(v,a,b)=>Math.min(b,Math.max(a,v));
 function setScene(){
@@ -131,7 +126,7 @@ function release(){
  world.traverse(o=>{if(o.geometry)resources.add(o.geometry);if(o.isInstancedMesh)resources.add(o);
  for(let m of [].concat(o.material||[])){resources.add(m);for(let key in m)if(m[key]?.isTexture)resources.add(m[key])}});
  for(const res of resources)res.dispose();
- scene.remove(world);contextMap=null
+ scene.remove(world)
 }
 function build(){
  release();
@@ -146,7 +141,7 @@ function build(){
  actors=life(T);world=new T.Group();
  const sky=new T.Group(),below=new T.Group();world.add(sky,below);scene.add(world);
  platform=new T.Group();below.add(platform);
- rail=railway(T,platform,site==='north'?'mallon':site,actors.addPerson,site==='junner'?below:platform);
+ rail=railway(T,platform,site==='north'?'mallon':site,actors.addPerson,site==='junner'?below:platform,podLength);
  if(site==='junner')junnerLink(T,below,actors);
  land=surface(T,sky,site,actors);
  sectionCap=sky.userData.section;cutPlane=new T.Plane(new T.Vector3(-1,0,0),platformSite.faceX);
@@ -163,10 +158,10 @@ function build(){
  if(site==='junner'){
    platform.position.set(platformSite.x-profile.trackZ,0,platformSite.z);
    platform.rotation.y=Math.PI/2;
-   rail(0);
+   rail(0,podCount);
  }
  design(choice);
- clock=0;dirty=true;choose('block',true);
+ clock=podStart=0;dirty=true;choose('block',true);
  renderer.shadowMap.needsUpdate=true;
 }
 function choose(key,immediate=false){
@@ -207,12 +202,18 @@ function choose(key,immediate=false){
  platform.userData.frontShell.visible=bores||key==='platform';
  const endPlane=site==='junner'?new T.Plane(new T.Vector3(0,0,1),21.32-platformSite.z):new T.Plane(new T.Vector3(-1,0,0),21.32);
  renderer.clippingPlanes=section?[cutPlane]:bores?[endPlane]:[];
+ if(key==='train')podStart=clock;
  stage.dataset.view=key;
  routeLayer.hidden=site!=='junner'||key!=='route'||showArt;
  following=false;$('#follow').textContent='Follow load';$('#follow').setAttribute('aria-pressed',false);
  routeContext();
- $('#subtitle').textContent=key==='route'?'40 ft high cube · '+junner.diameter.toFixed(2)+' m bore':meta[site][1];
+ $('#subtitle').textContent=key==='route'?'Freight test · '+junner.diameter.toFixed(2)+' m bore':meta[site][1];
  if(!routeLayer.hidden&&!drawRoute)drawRoute=routeOverlay(T,routeLayer);
+ // Frame the occupied platform doors, including the outer berths at peak demand.
+ if(key==='train'&&podCount>1){
+   const frame=[.035,.009,podCount===3?-5.57:0,-12.64,26,[0,0,11.5,19,27][podCount]];
+   views.train=site==='junner'?toRailCamera(frame):frame;
+ }
  const [a,b,x,y,z,h]=views[key]||viewState[key];
  goal={a,b,x,y,z,h,f:key==='platform'?68:key==='passage'?63:key==='cliff'?38:['ramp','bank','terrace'].includes(key)?43:23};
  if(immediate||movement||bores||key==='train'||key==='platform'||key==='lift'||state.f>45||site==='junner'&&(section||key==='route'||key==='passage'))state={...goal};
@@ -284,7 +285,8 @@ function draw(now){
  frame=0;if(document.hidden||showArt)return;
  if(!dirty&&!active&&!freeze&&now-old<30){start();return}
  const dt=old?Math.min(.25,(now-old)/1000):0;old=now;
- if(!freeze){clock+=dt*speed;land(clock);rail(clock);actors.update(clock)}
+ if(!freeze){clock+=dt*speed;land(clock);actors.update(clock)}
+ rail(clock-podStart,podCount);
  dirty=pose();renderer.render(scene,camera);
  if(!routeLayer.hidden)displayGap(drawRoute(camera,freightPosition(clock),following)??routeFit.gap);
  if(!stage.classList.contains('ready')){stage.classList.add('ready');status.hidden=true;setTimeout(()=>$('#hint').classList.add('out'),4800)}

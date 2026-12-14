@@ -78,8 +78,13 @@ test('Imported geometry updates volumes, downstream links and independent assump
 });
 
 test('Bad links leave the form untouched and cannot supply unrelated assumptions', () => {
-  for (const search of ['', query + '&length=100', query.replace('4.5', '4.51'), query.replace('4.5', '7'),
-      query.replace('3328.648371', 'Infinity'), query.replace('3328.648371', '0'), query.replace('50', '46'),
+  assert.equal(open('spoil',query.replace('yield=50','yield=99')).elements.yield.value,'99');
+  assert.equal(open('spoil',query.replace('4.5','4.2672')).elements.diameter.value,'4.2672');
+  assert.equal(open('spoil',query+'&dryDensity=1.6').elements.density.value,'1.6');
+  assert.equal(open('spoil',query+'&dryDensity=-2').elements.density.value,'');
+  assert.equal(open('spoil',query+'&dryDensity=1.5&dryDensity=1.6').elements.density.value,'');
+  for (const search of ['', query + '&length=100', query.replace('4.5', '4.51111'), query.replace('4.5', '7'),
+      query.replace('3328.648371', 'Infinity'), query.replace('3328.648371', '0'), query.replace('50', '46.5'),
       query.replace('50', ''), query.replace('50', '105')]) {
     const {elements, links} = open('spoil', search);
     assert.equal(elements.length.value, '');

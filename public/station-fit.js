@@ -5,7 +5,7 @@ import {profile} from './station-profile.js';
 // Dimensions in metres, measured inside the lining. Before running margins,
 // a centred rectangle fits exactly when its diagonal equals the clear diameter.
 const sizes={
-  shuttle:[profile.trainWidth,profile.trainHeight,'Passenger shuttle'],
+  shuttle:[profile.trainWidth,profile.trainHeight,'Autonomous pod'],
   standard:[2.438,2.591,'Standard container'],
   high:[highCube.width,highCube.body,'High cube']
 };
@@ -166,7 +166,7 @@ function mount(trigger){
         <label>Vehicle<select id="tf-vehicle">
           <option value="high">40 ft high cube</option>
           <option value="standard">40 ft standard</option>
-          <option value="shuttle">Passenger shuttle</option>
+          <option value="shuttle">Autonomous pod</option>
         </select></label>
         <label>Clear diameter <output for="tf-bore"></output><input id="tf-bore" type="range" min="3" max="5.5" step="0.01" value="4.3" aria-label="Track tunnel inside diameter in metres"></label>
         <label id="tf-skate">Carrier height <output for="tf-height"></output><input id="tf-height" type="range" min="0" max="800" step="10" value="${profile.carrier*1000}" aria-label="Carrier height in millimetres"></label>
@@ -221,7 +221,7 @@ function mount(trigger){
     }
     const fit=train?base:sweptFit(base,turn.valueAsNumber,span.valueAsNumber,rail.value==='station'?stationDrop:base.height/2);
     const {width,height:total}=fit;
-    get('#tf-title').textContent=train?'Shuttle and platform':'Container clearance on a bend';
+    get('#tf-title').textContent=train?'Pod and platform':'Container clearance on a bend';
     for(const el of ['#tf-skate','.tf-curve','.tf-actions'])get(el).hidden=train;
     dialog.classList.toggle('tf-passenger',train);
     bore.max=train?'5':'5.5';
@@ -236,7 +236,7 @@ function mount(trigger){
     get('.tf-result').classList.toggle('tf-short',gap<0);
     get('.tf-result').innerHTML='<strong>'+describe(gap)+(train?' at tightest corner':' on the bend')+'</strong><span>'+
       (train?'':describe(fit.straightGap)+' straight · ')+fmt(Math.ceil((train?fit.diagonal:fit.required)*1000)/1000)+' minimum bore</span>';
-    canvas.setAttribute('aria-label',train?'Shuttle beside the platform with a 2.4 m ceiling.':
+    canvas.setAttribute('aria-label',train?'Pod beside the platform with a 2.4 m ceiling.':
       'Swept envelope. Centre moves in '+(fit.inner*1000).toFixed(1)+' mm. Ends move out '+(fit.outer*1000).toFixed(1)+' mm.');
     get('.tf-explain').textContent=train?'This straight section includes the wheels and uses the station rail height.':
       'The dashed outline covers a '+fmt(fit.length)+' × '+fmt(width)+' box and carrier, '+fmt(total)+' tall. '+

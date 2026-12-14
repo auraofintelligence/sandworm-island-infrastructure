@@ -1,0 +1,139 @@
+#showStages{color:var(--mint);background:#163e44}
+#stages,#stPoll{font-variant-numeric:tabular-nums;scrollbar-width:thin;max-height:95dvh}
+#stages{width:min(990px,97vw);max-width:97vw;padding:0;background:#091e28}
+#stages button,#stPoll button{white-space:normal}
+#stages p:empty{display:none}
+#stages p{margin:6px 0}
+#stages h3{margin:0;font-size:16px;letter-spacing:-.3px}
+#stages small{display:block;color:var(--mint);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:10px}
+.stTop,.stBar,.stAcross,.stSlider,#stTimes,.stKey{display:flex;align-items:center;gap:8px}
+.stAcross,.stBar,.stKey{justify-content:space-between}
+.stAcross{flex-wrap:wrap;gap:4px}
+.stAcross>b{color:var(--mint)}
+.stTop{background:#0e2a36;border-bottom:1px solid var(--border);padding:12px 20px;position:sticky;top:0;z-index:2}
+#stVote,#stTimes{margin-left:auto}
+#stClose,#stCancel{font-size:18px}
+#stEmpty,#stContent{padding:14px 20px 20px}
+#stages select,#stPoll select,#stCapacity{font:inherit;font-size:13px;color:#f2f8ff;background:#081a24;border:1px solid #3b5c69;border-radius:8px;min-width:0;padding:7px;max-width:100%;min-height:36px;width:100%}
+#stPoll label,.stTwo label{display:grid;gap:5px}
+#stages label{margin:6px 0;font-size:13px;color:var(--dim)}
+#stCapacity{width:90px;margin-left:auto}
+#stages .stBar select{width:auto}
+.stBar{margin-bottom:14px;flex-wrap:wrap}
+.stGrid{display:grid;grid-template-columns:minmax(205px,32%) minmax(0,1fr);gap:16px}
+.stMap,.stData>div{background:#0e2834;border:1px solid var(--border);border-radius:12px;min-width:0}
+.stMap{display:flex;flex-direction:column;background:radial-gradient(#26434f 0.6px, transparent 1px) 0 0/18px 18px,#061820;position:sticky;top:85px;height:min(710px,78dvh);min-height:300px}
+#stCanvas{width:100%;height:0;flex:auto;min-height:0}
+.stKey,#stRoute{padding:12px;background:#0e2834;border-radius:12px;font-size:12px}
+.stKey span:before{content:"";display:inline-block;width:11px;height:3px;background:#69edc2;vertical-align:middle;margin-right:5px}
+.stKey span+span:before{background:#ffc16b}
+.stKey span:last-child:before{background:#648391}
+#stRoute{white-space:pre-wrap;line-height:1.75;color:#c4deff;font-weight:600;overflow-wrap:anywhere}
+.stData{display:grid;gap:10px;min-width:0}
+.stData>div{padding:12px 15px}
+.stTwo,.stRanks,#stUses{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.stRanks{margin:10px 0;font-size:12px;color:#c1dce4}
+#stFrom button,#stTo div{display:flex;justify-content:space-between;align-items:center;text-align:left;width:100%;border:1px solid transparent;gap:5px;background:linear-gradient(90deg,#234b54 var(--share),#091d27 var(--share));border-radius:6px;margin-top:4px;padding:5px 7px;min-height:31px;font-size:13px;color:#effbff;font-weight:500}
+#stTo div{background:linear-gradient(90deg,#27436a var(--share),#091d27 var(--share))}
+#stFrom span,#stTo span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#stFrom button[aria-pressed=true],#stFrom button:hover{border-color:var(--mint);color:var(--mint)}
+#stPair,#stFace{overflow-wrap:anywhere}
+.stSlider{margin:11px 0}
+#stages .stSlider button{white-space:nowrap;padding:6px 9px}
+#stTrack{height:6px;background:#38515e;border-radius:6px;margin:8px 0;overflow:hidden}
+#stTrack i{display:block;height:100%;background:var(--mint)}
+#stMiss,#stDay{color:#ffcf94;font-size:13px}
+#stCompare{width:100%;margin-top:6px}
+#stUses>div{background:#081b25;padding:8px 10px;border-left:3px solid var(--ink);font-size:12px}
+#stUses b{color:var(--ink);display:block;font-size:16px}
+#stages details{padding:6px}
+#jScenario{color:var(--mint)}
+@media(max-width:720px){
+ .stGrid{grid-template-columns:1fr;gap:10px}
+ .stMap{position:static;display:grid;grid-template-columns:50% 50%;grid-template-rows:auto 1fr;min-height:0;height:230px}
+ #stCanvas{height:100%;grid-row:1/3;grid-column:1}
+ .stKey,#stRoute{grid-column:2;padding:8px}
+ .stKey{flex-wrap:wrap}
+ #stTimes{margin:0;flex:1}#stTimes button{flex:1}
+ #stContent,.stTop{padding:10px}
+ .stData>div{padding:10px}
+ #stages .stBar select{flex:1;max-width:100%}
+ #stages h2{font-size:18px}
+ #stages .stSlider button{font-size:12px;padding:4px}
+ .stTwo{grid-template-columns:1fr;gap:0}
+}
+
+#stPoll{width:min(530px,95vw)}
+#stRanks{display:grid;grid-template-columns:1fr 1.35fr;gap:8px}
+#stPoll label,#stRanks label{min-width:0;margin:0;grid-template-columns:minmax(0,1fr)}
+#stPoll fieldset{min-width:0;margin:16px 0;border:1px solid var(--border);border-radius:10px}
+#stPoll fieldset:disabled,#stRanks select:disabled{opacity:.6}
+#stPoll legend,#stDelta,#stFocus{color:var(--mint)}
+#stPoll input{width:100%;border-radius:6px;color:white;background:#051923;padding:6px;border:1px solid #345567}
+#stages #stYard{width:60%;margin-left:auto}
+#stScores{max-height:235px;overflow:auto;padding:5px 0;scrollbar-width:thin}
+#stScores b{display:block;font-size:12px;margin:10px 0;color:var(--dim)}
+#stScores button{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;gap:10px;margin-bottom:4px}
+#stScores span{color:var(--mint);white-space:nowrap}
+#stages #stOrder{padding:0}
+#stError,#stShift{color:#ffd08c}
+#stUses{margin:12px 0}
+#stUses input{margin:6px 0 0}
+#stUses b{font-size:14px}
+#stages #stPolicy{max-width:100%}
+@media(max-width:490px){#stages h2{font-size:16px}#stStages .stTop{gap:5px}#stVote{max-width:115px}#stUses{grid-template-columns:1fr}}
+
+#stages .stRoadSwitch{font-weight:600;color:#ecfbff;cursor:pointer}
+#stages #stRoads{appearance:none;min-width:34px;width:34px;height:20px;background:#41606d;border-radius:12px;padding:3px}
+#stRoads:before{content:'';display:block;border-radius:50%;background:white;width:14px;height:14px}
+#stages #stRoads:checked{background:var(--mint)}
+#stRoads:checked:before{transform:translateX(14px);background:#07212c}
+#stages #stModes{color:#e2b6fc}
+#stages #stStreetCredit{color:#e2b6fc;text-transform:none;font-size:11px;letter-spacing:0;padding:5px 10px}
+#stages #stSandJump{min-height:26px}
+#stages a{color:var(--mint)}
+#stPoll #stVoteRoad{margin-top:3px}
+#stPoll fieldset{margin-bottom:10px}
+@media(max-width:720px){.stRouteBox{grid-column:2;overflow:auto}}
+
+#stages #stBid{margin-left:auto;text-decoration:none;font-weight:600;font-size:13px}
+#stIntro{padding:0 0 10px}
+#stages #stIntro h3{color:var(--mint);font-size:18px}
+#stages #stIntro p{max-width:84ch;font-size:14px}
+#stages.pilot .stBar{display:none}
+#stages.pilot .stMap{height:min(560px,72dvh)}
+#stLandings{margin:12px 0}
+#stLandings button{white-space:normal;min-height:48px}
+#stStops{display:grid;gap:5px;margin-top:8px}
+#stStops button{text-align:left}
+#stReview{padding:12px;border:1px solid #357868;border-radius:9px;background:#0b3437;margin:10px 0}
+#stReview h3{color:var(--mint)}
+#stExpand,#stReturn{width:100%}
+#stages.pilot #stCircuit{color:#cbe8f3}
+#stages.pilot #stFace{color:#ffd597}
+@media(max-width:720px){
+ #stages.pilot .stMap{height:245px}
+ #stages #stBid{max-width:80px}
+ #stages .stSlider{flex-wrap:wrap}
+ #stProgress{order:-1;flex:1 0 100%}
+ #stages .stSlider button{flex:auto}
+}
+
+#stShop .stSize{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 36px;gap:8px;align-items:center;margin:7px 0;font-size:13px}
+#stShop input{min-width:0;width:100%;font:inherit;padding:7px;color:inherit;border:1px solid #3b5c69;border-radius:7px;background:#081a24}
+#stShop input:read-only{border-color:transparent;color:var(--mint)}
+#stShop input:invalid{border-color:#ffad8b}
+#stShop #stYears{width:80px}
+#stShop .stSize button{padding:4px}
+
+#stProjects{display:grid;gap:8px;margin:12px 0}
+#stProjects div{border:1px solid var(--border);padding:12px;border-radius:10px;color:var(--dim)}
+#stProjects b{display:block;color:var(--mint)}
+#stProjects progress{display:block;width:100%;margin:5px 0;accent-color:var(--mint)}
+#stYearsTable{max-height:225px;overflow:auto}
+#stYearsTable table{width:100%;text-align:right;border-collapse:collapse}
+#stYearsTable td{padding:6px;border-bottom:1px solid var(--border)}
+#stYearsTable tr:first-child{color:var(--mint);font-weight:700}
+#stYearsTable td:first-child{text-align:left}
+@media(max-width:550px){#stages #stBid{max-width:78px}#stages .stTop{padding:9px;gap:5px}#stages .stTop small{letter-spacing:.04em}}
+#stShop{scroll-margin-top:86px}

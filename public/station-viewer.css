@@ -115,7 +115,6 @@ main:is([data-view=route],[data-view=bores],[data-view=platform],[data-view=pass
 #routeTools{position:absolute;right:var(--edge);gap:2px}
 #routeTools button,#routeTools a{font-size:.82rem;padding:8px 12px;min-height:32px;font-weight:650;text-decoration:none}
 #routeCheck{color:#ffdc93}#follow{background:#204659}#follow[aria-pressed=true]{background:#ffd276}
-#satSource{position:absolute;right:0;bottom:0;background:#06131de0;text-decoration:none;padding:2px 8px;font-size:11px;color:#c2d5d8}
 @media(max-width:640px){
  #routeTools{left:50%;right:auto;transform:translateX(-50%);white-space:nowrap}
  #routeTools button,#routeTools a{padding:5px clamp(5px,1.6vw,9px);font-size:clamp(.66rem,2.8vw,.8rem)}
@@ -124,3 +123,9 @@ main:is([data-view=route],[data-view=bores],[data-view=platform],[data-view=pass
 @media(max-height:510px){#routeTools button,#routeTools a{min-height:24px;font-size:.7rem;padding:4px 8px}}
 @media(max-width:560px){#routeTools a span{display:none}}
 #routeCheck{font-variant-numeric:tabular-nums}
+
+#study a.loop-map{display:inline-flex;align-items:center;justify-content:center;min-height:28px;color:#92f2da;white-space:nowrap;margin:0 6px}
+@media(max-width:600px){#study a.loop-map{font-size:.74rem;margin:0 2px}#study button{font-size:clamp(.64rem,2.9vw,.77rem)}}
+
+#pods{color:#95efda;font-variant-numeric:tabular-nums}
+@media(max-width:430px){.playback button,#pods,#pause,#speed{min-width:0;padding-inline:6px;font-size:11px}.zoom button{min-width:29px;padding-inline:6px}}

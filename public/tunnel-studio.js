@@ -1,42 +1,42 @@
-import {alignment,toGeo,junner} from './junner-path.js';
-import {local,lonLat,limits,example,projection,trace,nearest} from './tunnel-plan.js';
-import {basemap} from './tunnel-ground.js';
-import {trackView} from './tunnel-track.js';
-import {initial,concept,loadDraft,encode,decode,colours,maxLines,maxHandles,fileLimit,takeoff} from './tunnel-concept.js';
+import {islandKey,islandDraft,initialLine} from './island-draft.js';
+import {straddieStart} from './straddie-start.js?v=11';
+import {attachJunctions} from './junctions.js?v=5';
+import {attachStages} from './island-stages.js?v=6';
+import {attachWater} from './island-water.js';
+import {attachLesson} from './beach-lesson.js';
+import {shareHash,readHash} from './tunnel-links.js?v=10';
+import {sizes,service,podBend,shuttlePosition} from './pod-service.js?v=2';
+import {local,lonLat,limits,example,projection,trace,nearest,tightestBend} from './tunnel-plan.js?v=10';
+import {basemap} from './tunnel-ground.js?v=shared-aerial';
+import {trackView} from './tunnel-track.js?v=10';
+import {concept,loadDraft,colours,maxLines,maxHandles,fileLimit,takeoff,ranges,production,machine,schedule,flow,trialLining} from './tunnel-concept.js?v=10';
 const T=window.THREE,$=id=>document.getElementById(id),view=$('view'),pad=$('markers');
 const map=$('ground').getContext('2d'),ctx=pad.getContext('2d'),chart=$('profile').getContext('2d');
-const scene=trackView(T,$('world')),key='sandworm.tunnel.v2',rad=Math.PI/180;
+const scene=trackView(T,$('world')),key=islandKey,rad=Math.PI/180;
 const [min,max]=limits,clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
-let stored=false,temporary=false,projectData=initial(),badLink=false;
-try{const draft=loadDraft(localStorage);if(draft){projectData=draft;stored=true}}catch{}
-function incoming(){
- if(!location.hash.startsWith('#route='))return;
- try{return decode(location.hash.slice(7))}catch{badLink=true}
+const params=new URLSearchParams(location.search),onlineAerial=params.get('imagery')!=='local';
+const startingMap=()=>({...straddieStart(),active:0});
+let stored=false,temporary=false,projectData=startingMap(),badLink=false;
+try{const draft=islandDraft(localStorage);if(draft){projectData=draft;stored=true}}catch{}
+try{$('olderDraft').hidden=!loadDraft(localStorage)}catch{}
+async function incoming(){
+ try{return await readHash(location.hash.slice(1),location.hash.startsWith('#local=')?localStorage:null)}catch{badLink=true}
 }
-const shared=incoming();
+const shared=await incoming();
 if(shared){temporary=true;projectData=shared}
+else if(!badLink&&params.get('start')==='original'){
+ temporary=true;projectData=straddieStart()
+}else if(!badLink&&params.get('start')==='previous'){
+ try{const prior=loadDraft(localStorage);if(prior){temporary=true;projectData=prior}}catch{}
+}
+if(!shared&&!temporary)projectData.active=initialLine(projectData,params);
 let {lines,active,title,dig}=projectData,plan=lines[active],traces=[],allPoints=[],mint=plan.colour;
-let selected=plan.points.length?0:-1,tool='move',sat=true,w,h,scale=.4,cx=0,cz=0,yaw=0,pitch=43*rad,exag=6;
+let selected=plan.points.length?0:-1,tool='move',sat=true,w,h,scale=.4,cx=0,cz=0,yaw=0,pitch=0,exag=1;
 let route,cam,points,run=!matchMedia('(prefers-reduced-motion:reduce)').matches,speed=1,at=0,dir=1,frame,old=0,dirty=true,geometry=true,timer;
-const undo=[],redo=[],drawMap=basemap(window.GumpiGeography,()=>refresh());
-// The reference is a surface projection only. It never enters the draft or takeoff.
-const guide=new URLSearchParams(location.search).get('guide')==='junner'
- ?alignment.map(([a,b])=>local(toGeo(a,b))):null;
-let showGuide=!!guide;
-function frameGuide(){
- const xs=guide.map(p=>p[0]),zs=guide.map(p=>p[1]);
- const west=Math.min(...xs),north=Math.min(...zs),east=Math.max(...xs),south=Math.max(...zs);
- angle(0,0);frameArea((west+east)/2,(north+south)/2,east-west+45,south-north+50);
- hint('Gold dashes show the Junner '+junner.radius+' m curves for reference. Your line stays editable.')
-}
-if(guide){
- $('guide').parentElement.hidden=false;
- document.querySelector('header a').href=document.querySelector('.junner-guide a').href;
- $('guide').onclick=()=>{
-   showGuide=!showGuide;$('guide').setAttribute('aria-pressed',showGuide);
-   if(showGuide)frameGuide();else refresh()
- }
-}
+let digging=false,playingTrain=false,trainAt=0,dug=0;
+const undo=[],redo=[],drawMap=basemap(window.GumpiGeography,()=>refresh(),text=>{
+ if($('imageryStatus').textContent!==text)$('imageryStatus').textContent=text
+});
 const distance=n=>n<1000?Math.round(n)+' m':(n/1000).toFixed(2)+' km';
 const modeQuery=matchMedia('(max-width:760px)');
 function hint(msg,stay=false){
@@ -67,9 +67,31 @@ function edit(action){
 }
 function restore(from,to){
  if(!from.length)return;to.push(snapshot());({lines,active,selected}=JSON.parse(from.pop()));plan=lines[active];at=0;dir=1;
- retrace();save();controls();setTool('move')
+ resetCut();retrace();save();controls();setTool('move')
 }
 $('undo').onclick=()=>restore(undo,redo);$('redo').onclick=()=>restore(redo,undo);
+// Only expose Delete for a point the user just picked or added. After removal,
+// the next point may share its index, but it must never inherit its button.
+let actionPoint=null;
+function pointActions(){
+ const p=plan.points[selected],picked=!!p&&p===actionPoint;
+ $('pointActions').hidden=!picked&&!undo.length;
+ $('pointDelete').hidden=$('pointEdit').hidden=!picked;
+ $('pointUndo').disabled=!undo.length;
+ if(picked)$('pointDelete').textContent=p.name?'Delete station':'Delete bend'
+}
+$('pointEdit').onclick=()=>{
+ panel(true);$('edit').scrollIntoView({block:'nearest'})
+};
+$('pointDelete').onclick=()=>{
+ if(!actionPoint||actionPoint!==plan.points[selected])return;
+ const label=actionPoint.name||'Bend';
+ $('remove').click();view.focus({preventScroll:true});
+ hint(label+' deleted. Undo restores it.')
+};
+$('pointUndo').onclick=()=>{
+ $('undo').click();view.focus({preventScroll:true})
+};
 let tabState='';
 function lineControls(){
  $('title').textContent=title;
@@ -88,49 +110,276 @@ function lineControls(){
  }))
 }
 function chooseLine(i){
- active=i;plan=lines[i];selected=plan.points.length?0:-1;at=0;dir=1;
+ resetCut();active=i;plan=lines[i];selected=plan.points.length?0:-1;at=0;dir=1;
  retrace();controls();save();setTool(plan.points.length?'move':'stop')
 }
-$('addLine').onclick=()=>{
- if(lines.length>=maxLines)return;
+function newLine(origin){
+ if(lines.length>=maxLines||origin&&allPoints.length>=maxHandles)return;
+ resetCut();
  edit(()=>{
    const colour=colours.find(c=>!lines.some(l=>l.colour===c))||colours[lines.length%colours.length];
    let number=lines.length+1;while(lines.some(l=>l.name==='Line '+number))number++;
-   plan={name:'Line '+number,colour,loop:false,points:[]};active=lines.push(plan)-1;selected=-1;at=0;dir=1
+   const start=origin?[{lon:origin.lon,lat:origin.lat,depth:origin.depth,name:origin.name}]:[];
+   plan={name:'Line '+number,colour,loop:false,points:start};active=lines.push(plan)-1;selected=start.length-1;at=0;dir=1
  });
- setTool('stop');panel(false);hint('Tap the map to start '+plan.name+'.',true)
+ if(origin)island();
+ setTool('stop');panel(false);
+ hint(origin?'Start point copied. Tap the next stop or choose a destination in Controls.':'Tap the map to start '+plan.name+'.')
+}
+$('addLine').onclick=()=>newLine();
+$('branch').onclick=()=>newLine(plan.points[selected]);
+// Keep navigation separate from the selector that adds points to an open line.
+let stationState='';
+function stationChoices(){
+ const picker=$('findStation');
+ const names=JSON.stringify(lines.map(l=>[l.name,l.points.map(p=>p.name)]));
+ if(names===stationState)return;
+ stationState=names;
+ const groups=[];let count=0;
+ lines.forEach((line,i)=>{
+   const group=document.createElement('optgroup');group.label=line.name;
+   line.points.forEach((p,j)=>{
+     if(!p.name)return;
+     group.append(new Option(p.name,i+','+j));count++
+   });
+   if(group.children.length)groups.push(group)
+ });
+ picker.hidden=!count;
+ picker.replaceChildren(new Option('Find a station · '+count+' marker'+(count===1?'':'s'),''),...groups)
+}
+$('findStation').onchange=event=>{
+ const picker=event.target;
+ if(!picker.value)return;
+ const [i,j]=picker.value.split(',').map(Number);
+ picker.value='';
+ if(i!==active)chooseLine(i);
+ setTool('move');select(j);angle(0,0);
+ frameArea(points[j].x,points[j].z,1800,2100);
+ panel(false)
+};
+// Connect any two existing stations without changing either parent curve.
+let linkState='';
+function linkChoices(){
+ const picker=$('linkTo'),origin=plan.points[selected];
+ picker.hidden=!origin?.name||lines.length<2;
+ if(picker.hidden)return;
+ picker.disabled=lines.length>=maxLines||allPoints.length+2>maxHandles;
+ const key=active+'|'+selected+'|'+stationState;
+ if(key===linkState)return;
+ linkState=key;
+ picker.replaceChildren(new Option('Link to another line…',''));
+ lines.forEach((l,i)=>{
+   if(i===active)return;
+   const group=document.createElement('optgroup');group.label=l.name;
+   l.points.forEach((p,j)=>{
+     if(p.name)group.append(new Option(p.name,i+','+j))
+   });
+   if(group.children.length)picker.append(group)
+ })
+}
+$('linkTo').onchange=event=>{
+ const picker=event.target;
+ if(!picker.value||picker.disabled)return;
+ const [i,j]=picker.value.split(',').map(Number);
+ picker.value='';
+ const from=plan.points[selected],to=lines[i].points[j];
+ if(!from?.name||!to?.name||i===active)return;
+ const xy=p=>local([p.lon,p.lat]),same=(p,q)=>{
+   const [x,z]=xy(p),[a,b]=xy(q);return Math.hypot(x-a,z-b)<=25
+ };
+ if(same(from,to))return hint('These stations already share a junction.');
+ if(lines.some(l=>{
+   const named=l.points.filter(p=>p.name);
+   if(l.loop&&named.length)named.push(named[0]);
+   return named.some((p,k)=>k&&((same(p,from)&&same(named[k-1],to))||(same(p,to)&&same(named[k-1],from))))
+ }))return hint('A direct connection already exists.');
+ resetCut();
+ edit(()=>{
+   const colour=colours.find(c=>!lines.some(l=>l.colour===c))||colours[lines.length%colours.length];
+   const name='Link '+(lines.length+1);
+   plan={name,colour,loop:false,points:[{...from},{...to}]};
+   active=lines.push(plan)-1;selected=0;actionPoint=null;at=0;dir=1
+ });
+ angle(0,0);fit(points);setTool('move');panel(false);
+ hint('Linked '+from.name+' and '+to.name+'. Undo removes only this link.')
+};
+let destinations=[],destinationState='';
+function extendChoices(){
+ const select=$('extend');
+ select.hidden=plan.loop;
+ if(plan.loop)return;
+ select.disabled=plan.points.length>=250||allPoints.length>=maxHandles;
+ const choices=window.GumpiGeography.island.places.map(([name,[lon,lat]])=>({name,lon,lat,depth:plan.points.at(-1)?.depth??0}));
+ const labels=choices.map(p=>p.name+' · town centre');
+ for(const l of lines)if(l!==plan)for(const {lon,lat,depth,name} of l.points)if(name){
+   choices.push({lon,lat,depth,name});labels.push(l.name+' · '+name)
+ }
+ destinations=choices;
+ const key=JSON.stringify(labels);
+ if(key===destinationState)return;
+ destinationState=key;
+ select.replaceChildren(new Option('Add a town or station…',''),...labels.map((label,i)=>new Option(label,String(i))))
+}
+$('extend').onchange=()=>{
+ const select=$('extend'),target=destinations[select.value];select.value='';
+ if(!target||plan.loop||select.disabled)return;
+ const [x,z]=local([target.lon,target.lat]);
+ if(points.some(p=>Math.hypot(p.x-x,p.z-z)<2))return hint('That location is already on this line. Use Close loop to return to the start.');
+ edit(()=>{selected=plan.points.push({...target})-1;actionPoint=plan.points[selected];at=0;dir=1});
+ fit();setTool('move')
 };
 $('lineName').onchange=()=>edit(()=>{plan.name=$('lineName').value.trim()||'Line '+(active+1)});
 $('colour').onchange=()=>edit(()=>{plan.colour=$('colour').value});
+const signed=n=>(n>0?'+':'')+n;
+function showLevel(p){
+ $('level').value=$('depth').value=-p.depth;
+ $('metres').textContent=(p.levelSet?'Trial':'Provisional')+' · '+signed(-p.depth)+' m MSL'
+}
 function controls(){
  lineControls();
+ pointActions();
+ if(digging)$('digLine').textContent=plan.name+' · Active line';
  $('undo').disabled=!undo.length;$('redo').disabled=!redo.length;
  const p=plan.points[selected],n=plan.points.length;
+ $('branch').hidden=!p?.name;
+ $('branch').disabled=lines.length>=maxLines||allPoints.length>=maxHandles;
+ stationChoices();linkChoices();extendChoices();
  $('edit').hidden=!p;$('loop').checked=plan.loop;$('loop').disabled=n<3;
  $('fit').disabled=!allPoints.length;$('fit').textContent=lines.length>1?'Fit all':'Fit route';$('play').disabled=!route.length;$('speed').disabled=!route.length;
  $('length').textContent=distance(route.length);
  const count=plan.points.filter(v=>v.name).length;
  $('count').textContent=count+' station'+(count===1?'':'s');
- $('depthRange').textContent=n?Math.min(...points.map(p=>p.d))+'–'+Math.max(...points.map(p=>p.d))+' m':'';
- $('play').textContent=run&&route.length?'Ⅱ Pause':'▶ Play';
- $('scale').textContent='Depth ×'+exag;$('scale').disabled=!pitch;
+ $('depthRange').textContent=n?signed(-Math.max(...points.map(p=>p.d)))+' to '+signed(-Math.min(...points.map(p=>p.d)))+' m':'';
+ $('play').textContent=run&&route.length?'Ⅱ Pause':digging?'▶ Dig':'▶ Play';
+ $('scale').textContent='Height ×'+exag;$('scale').hidden=$('depthLegend').hidden=!pitch;
  $('sat').setAttribute('aria-pressed',sat);$('geo').setAttribute('aria-pressed',!sat);$('credit').hidden=!sat;
- $('tilt').setAttribute('aria-pressed',!!pitch);$('tilt').textContent=pitch?'View 2D':'View 3D';
+ $('tilt').setAttribute('aria-pressed',!!pitch);$('tilt').textContent=pitch?'Top down':'View 3D';
  if(!p)return;
+ const model={'One Mile':'one','Junner Street':'junner','Mallon Street Park & Ride':'north'}[p.name];
+ $('sevenMilePlan').hidden=p.name!=='7-Mile';
+ $('stationModel').hidden=!model;
+ if(model){
+   $('stationModel').href=model==='north'?'gumpi-access.html?lot=north#stations':'gumpi-stations.html?site='+model;
+   $('stationModel').textContent=model==='north'?'Compare Mallon stations →':'Open '+p.name+' in 3D →'
+ }
  $('kind').textContent=(p.name?'Station':'Bend')+' · '+(selected+1)+' / '+n;
+ $('remove').textContent=p.name?'Delete station':'Delete bend';
  $('name').hidden=!p.name;$('name').value=p.name;
  $('convert').textContent=p.name?'Make bend':'Make station';
- $('depth').value=p.depth;$('metres').textContent=p.depth+' m';
+ showLevel(p);
 }
+// The service comparison reads the same centreline as the depth profile.
+// Scenario controls are local to this session and never rewrite a shared line.
+let podCount=4,stationKey='';
+const serviceFields=['people','seats','empty','rider','cruise','regen','rolling','aux'];
+let podJourney;
+function podResults(){
+ const stops=route.points.filter(p=>p.name);
+ const key=JSON.stringify([active,...stops.map(p=>p.name)]);
+ if(key!==stationKey){
+   stationKey=key;
+   for(const id of ['pickup','dropoff']){
+     const target=$(id),old=target.selectedOptions[0]?.text;
+     target.replaceChildren(...stops.map((p,i)=>new Option(stops.some((a,j)=>j!==i&&a.name===p.name)?p.name+' · stop '+(i+1):p.name,String(i))));
+     const prior=Array.from(target.options).findIndex(o=>o.text===old);
+     const preferred=stops.findIndex(p=>p.name===(id==='pickup'?'Mallon Street Park & Ride':'Junner Street'));
+     target.selectedIndex=prior>=0?prior:preferred>=0?preferred:Math.min(stops.length-1,id==='pickup'?0:1);
+   }
+ }
+ const size=+$('podLength').value,bend=tightestBend(route);
+ const fit=podBend(size,bend);
+ $('podCurve').textContent=fit?'At '+bend.toFixed(1)+' m radius, the body swings '+Math.round(1000*Math.max(fit.inner,fit.outer))+' mm beyond its straight path. '+(fit.gap>=0?'Radial gap ':'Overlap ')+Math.round(1000*Math.abs(fit.gap))+' mm.':Number.isFinite(bend)?'Bend too tight for this comparison.':'Add a bend to compare lengths.';
+ const valid=serviceFields.every(id=>$(id).validity.valid);
+ const settings=Object.fromEntries(serviceFields.map(id=>[id,$(id).valueAsNumber]));
+ const estimate=preset=>service(route,stops[$('pickup').value],stops[$('dropoff').value],{...settings,...preset,speed:settings.cruise});
+ const result=valid&&estimate();
+ const previous=podJourney;
+ podJourney=route.loop&&result?result:null;
+ if(podJourney){
+   const same=previous&&['start','dir','loaded'].every(k=>previous[k]===result[k]);
+   result.phase=same?previous.phase:0;
+ }
+ $('swapPods').disabled=stops.length<2;
+ $('podPath').textContent=podJourney?'Pods take the shorter way around the loop and turn back at the drop-off.':'';
+ $('podSizes').hidden=!result;
+ $('podRows').replaceChildren();
+ if(result)for(const length of [3,4.5,6]){
+   const chosen=length===size,preset=chosen?settings:sizes[length];
+   const trial=chosen?result:estimate(preset);
+   const tr=$('podRows').insertRow();
+   if(chosen)tr.setAttribute('aria-current','true');
+   for(const value of [length+' m',preset.seats,trial.runs,trial.kWh.toFixed(2)])tr.insertCell().textContent=value;
+ }
+ const out=$('podOutput');
+ out.replaceChildren();
+ podCount=$('visualPods').value==='auto'?(result?Math.min(4,result.runs):0):+$('visualPods').value;
+ $('podPreview').hidden=!podCount;
+ $('podPreview').href='gumpi-stations.html?site=junner&view=train&length='+size+'&pods='+podCount;
+ if(!result){out.textContent=valid?'Choose two different stations on this line.':'Check the highlighted inputs.';return}
+ const row=(label,value)=>{
+   const el=document.createElement('div'),b=document.createElement('b');
+   el.className='between';b.textContent=value;el.append(label,b);out.append(el)
+ };
+ const energy=x=>x.toFixed(2)+' kWh';
+ row('Pod trips',String(result.runs));
+ row('Departures · up to 4',String(result.waves));
+ row('Distance per rider',distance(result.loaded));
+ row('Empty running',distance(result.emptyKm*1000));
+ row('Mass moved',result.tonneKm.toFixed(2)+' t·km');
+ row('On demand',energy(result.kWh));
+ row('Four per departure',energy(result.fixed));
+ row('Difference',energy(result.fixed-result.kWh));
+ if(settings.people)row('Per person',Math.round(result.kWh*1000/settings.people)+' Wh');
+}
+$('service').oninput=e=>{
+ if(e.target===$('podLength')){
+   const preset=sizes[e.target.value];
+   $('empty').value=preset.empty;$('seats').value=preset.seats
+ }
+ podResults();refresh()
+};
+$('swapPods').onclick=()=>{
+ const a=$('pickup'),b=$('dropoff');
+ [a.value,b.value]=[b.value,a.value];
+ podResults();refresh()
+};
+$('service').addEventListener('toggle',()=>refresh());
+function openService(){
+ $('service').open=true;panel(true);$('service').scrollIntoView({block:'start'})
+}
+$('showPods').onclick=openService;
+const water=attachWater({
+ routes:()=>traces,show:()=>panel(true),refresh:()=>refresh(),
+ focus:(...bounds)=>{angle(0,0);frameArea(...bounds);panel(false)},
+ fit:()=>{island();panel(false)}
+});
+const beach=attachLesson({
+ routes:()=>traces,show:()=>panel(true),refresh:()=>start(),
+ fit:()=>{island();panel(false)},
+ zoom:c=>{
+   if(c.best&&c.best.max<=1000){chooseLine(c.best.i);select(c.best.j)}
+   const refs=c.refs;angle(0,0);
+   const mid=k=>refs.reduce((sum,p)=>sum+p[k],0)/refs.length;
+   frameArea(mid('x'),mid('z'),1050,1200);panel(false)
+ }
+});
 function retrace(){
  mint=plan.colour;
  traces=lines.map(l=>{
    const r=trace(T,l);
-   return {...r,colour:l.colour,points:r.anchors.map((p,i)=>({...p,name:l.points[i].name}))}
+   return {...r,name:l.name,colour:l.colour,points:r.anchors.map((p,i)=>({...p,name:l.points[i].name,levelSet:l.points[i].levelSet}))}
  });
  route=traces[active];points=route.points;allPoints=traces.flatMap(t=>t.points);
- updateTakeoff();
- at=clamp(at,0,route.length);refresh(true)
+ showBendRadius();podResults();beach.rebuild();water.rebuild();
+ if(digging){run=false;dug=Math.min(dug,route.length);at=dug}
+ at=clamp(at,0,route.length);updateTakeoff();refresh(true)
+}
+function showBendRadius(){
+ const bend=tightestBend(route);
+ $('bendCheck').hidden=!Number.isFinite(bend);
+ if(Number.isFinite(bend)){
+   $('bendCheck').textContent='Min. radius ≈ '+Math.round(bend)+' m';
+ }
 }
 function refresh(mesh=false){dirty=true;geometry||=mesh;start()}
 function start(){if(!frame&&!document.hidden)frame=requestAnimationFrame(draw)}
@@ -146,30 +395,36 @@ function frameArea(x,z,width,height){
  scale=clamp(Math.min(spaceX/width,spaceY/height),.002,6);
  focus(x,z);refresh(true)
 }
-function fit(){
- if(!allPoints.length)return;
- const xx=allPoints.map(p=>p.x),zz=allPoints.map(p=>p.z),depths=allPoints.map(p=>p.d);
+function fit(area=allPoints){
+ if(!area.length)return;
+ const xx=area.map(p=>p.x),zz=area.map(p=>p.z),depths=area.map(p=>p.d);
  const dx=Math.max(...xx)-Math.min(...xx),dz=Math.max(...zz)-Math.min(...zz);
  const a=Math.abs(Math.cos(yaw)),b=Math.abs(Math.sin(yaw)),c=Math.cos(pitch),s=Math.sin(pitch);
  const xx0=(Math.max(...xx)+Math.min(...xx))/2,zz0=(Math.max(...zz)+Math.min(...zz))/2;
- const lift=Math.max(...depths)*exag*s/2;
- frameArea(xx0+lift*Math.sin(yaw)/c,zz0+lift*Math.cos(yaw)/c,Math.max(155,dx*a+dz*b),Math.max(150,(dz*a+dx*b)*c+2*lift))
+ const top=Math.min(0,...depths),bottom=Math.max(0,...depths),lift=(top+bottom)*exag*s/2;
+ frameArea(xx0+lift*Math.sin(yaw)/c,zz0+lift*Math.cos(yaw)/c,Math.max(155,dx*a+dz*b),Math.max(150,(dz*a+dx*b)*c+(bottom-top)*exag*s))
 }
 function angle(turn,tilt){
  yaw=turn*rad;pitch=tilt*rad;$('turn').value=turn;$('pitch').value=tilt;
  $('north').style.transform='rotate('+Math.atan2(Math.sin(yaw),Math.cos(yaw)*Math.cos(pitch))/rad+'deg)';refresh();controls()
 }
 function island(){angle(0,0);frameArea(...local([153.47,-27.565]),17700,40200)}
-function town(){angle(-22,43);frameArea(...local([153.40465,-27.4971]),1040,1180)}
+function frameTown(){
+ if(pitch)frameArea(...local([153.40465,-27.4971]),1040,1180);
+ else frameArea(...local([153.40455,-27.4964]),1040,1390)
+}
+function town(){angle(0,0);frameTown()}
 $('town').onclick=town;$('island').onclick=island;$('fit').onclick=()=>{fit();panel(false)};
 $('turn').oninput=$('pitch').oninput=()=>angle(+$('turn').value,+$('pitch').value);
 $('north').onclick=()=>angle(0,+$('pitch').value);
 $('tilt').onclick=()=>angle(+$('turn').value,pitch?0:43);
 $('scale').onclick=()=>{exag=exag===6?1:exag===1?3:6;controls();refresh(true)};
-$('sat').onclick=$('geo').onclick=e=>{sat=e.currentTarget.id==='sat';controls();refresh()};
+$('surface').onchange=()=>refresh();
+$('sat').onclick=()=>{sat=true;angle(+$('turn').value,0)};
+$('geo').onclick=()=>{sat=false;controls();refresh()};
 function project(){return projection(cx,cz,w/2,h/2,scale,yaw,pitch,exag)}
 function zoom(k,x=w/2,y=h/2){
- const [a,b]=project().ground(x,y);scale=clamp(scale*k,.002,8);
+ const [a,b]=project().ground(x,y);scale=clamp(scale*k,.002,16);
  const [u,v]=project().ground(x,y);focus(cx+a-u,cz+b-v);refresh(true)
 }
 $('in').onclick=()=>zoom(1.65);$('out').onclick=()=>zoom(1/1.65);
@@ -182,6 +437,7 @@ function setTool(name){
 }
 for(const b of document.querySelectorAll('[data-tool]'))b.onclick=()=>setTool(b.dataset.tool);
 $('clear').onclick=()=>{
+ resetCut();
  if(lines.length>1){
    edit(()=>{lines.splice(active,1);active=Math.min(active,lines.length-1);plan=lines[active];selected=plan.points.length?0:-1;at=0;dir=1});
    setTool('move');hint('Line removed. Undo restores it.');return
@@ -191,57 +447,88 @@ $('clear').onclick=()=>{
 };
 $('demo').onclick=()=>{
  if(allPoints.length-plan.points.length+example().points.length>maxHandles)return hint('Remove some points before loading the example.');
- edit(()=>{Object.assign(plan,example());selected=0;at=0;dir=1});town();setTool('move');panel(false)
+ resetCut();edit(()=>{Object.assign(plan,example());selected=0;at=0;dir=1});angle(0,0);fit();setTool('move');panel(false)
 };
 $('loop').onchange=()=>{edit(()=>plan.loop=$('loop').checked);setTool('move')};
-$('play').onclick=()=>{run=!run;old=0;controls();start();panel(false)};
+$('play').onclick=()=>{if(digging)return toggleCut();run=!run;old=0;controls();start();panel(false)};
 $('speed').onclick=()=>{speed=speed===1?3:speed===3?10:1;$('speed').textContent=speed+'×'};
 $('convert').onclick=()=>edit(()=>{const p=plan.points[selected];p.name=p.name?'':'Station '+(selected+1)});
 $('name').onchange=()=>edit(()=>{plan.points[selected].name=$('name').value.trim()||'Station '+(selected+1)});
 let depthStart;
+function setDepth(value){
+ const input=$('depth'),depth=clamp(Math.round(value),-input.max,-input.min),p=plan.points[selected];
+ if(p.depth===depth&&p.levelSet)return;
+ p.depth=depth;p.levelSet=true;showLevel(p);retrace();
+ $('depthRange').textContent=signed(-depth)+' m'
+}
 $('depth').oninput=()=>{
- depthStart??=snapshot();plan.points[selected].depth=+$('depth').value;
- $('metres').textContent=$('depth').value+' m';retrace()
+ depthStart??=snapshot();setDepth(-$('depth').value)
 };
 $('depth').onchange=()=>{if(depthStart)remember(depthStart);depthStart=null};
+function cancelLevel(d){
+ const p=plan.points[selected];
+ p.depth=d.depth;
+ if(!JSON.parse(d.before).lines[active].points[selected].levelSet)delete p.levelSet;
+ showLevel(p);retrace()
+}
+function enterLevel(n){
+ const before=snapshot();setDepth(-n);remember(before)
+}
+$('zero').onclick=()=>enterLevel(0);
+$('level').onchange=()=>{
+ const n=$('level');
+ if(n.value===''||!n.validity.valid){showLevel(plan.points[selected]);hint('Use whole metres between −100 and +300.');return}
+ enterLevel(n.valueAsNumber)
+};
 $('remove').onclick=()=>edit(()=>{
+ actionPoint=null;
  plan.points.splice(selected,1);selected=Math.min(selected,plan.points.length-1);
  if(plan.points.length<3)plan.loop=false
 });
 function select(i,centre=false){
- selected=i;controls();refresh();
+ selected=i;actionPoint=plan.points[i];controls();refresh();
  if(centre&&points[i])focus(points[i].x,points[i].z)
 }
 $('prev').onclick=()=>select((selected-1+points.length)%points.length,true);
 $('next').onclick=()=>select((selected+1)%points.length,true);
+function nearestLine(path,screen,x,y){
+ const tunnel=nearest(path,screen,x,y,true);
+ if(!pitch||!$('surface').checked)return tunnel;
+ const surface=nearest(path,screen,x,y);
+ return surface.distance<=tunnel.distance?surface:tunnel
+}
 function add(x,y){
  if(plan.points.length>=250||allPoints.length>=maxHandles)return hint('Limit reached. Each line supports 250 points and each concept supports '+maxHandles+'.');
- const m=project(),surface=nearest(route.path,m.screen,x,y);
- const buried=pitch?nearest(route.path,m.screen,x,y,true):surface;
- const near=buried.distance<surface.distance?buried:surface;
+ const m=project(),near=nearestLine(route.path,m.screen,x,y);
  const snap=near.distance<12;
+ const i=(plan.loop||snap)?near.index:points.length;
+ const before=points[i-1],after=points[i%points.length];
+ const depth=snap?Math.round(near.point.d):before&&after&&(plan.loop||i<points.length)?Math.round((before.d+after.d)/2):before?.d??0;
  const [a,b]=snap?[near.point.x,near.point.z]:m.ground(x,y),[lon,lat]=lonLat([a,b]);
  if(a<min[0]||a>max[0]||b<min[1]||b>max[1])return hint('Place points inside the Straddie study area.');
  if(points.some(p=>Math.hypot(p.x-a,p.z-b)<2))return hint('Choose a spot farther from the existing point.');
- const i=(plan.loop||snap)?near.index:points.length;
- const before=points[i-1],after=points[i%points.length];
- const depth=snap?Math.round(near.point.d):before&&after&&(plan.loop||i<points.length)?Math.round((before.d+after.d)/2):before?.d||14;
  edit(()=>{
-   selected=i;plan.points.splice(i,0,{lon,lat,depth,name:tool==='stop'?'Station '+(1+plan.points.filter(p=>p.name).length):''})
+   selected=i;plan.points.splice(i,0,{lon,lat,depth,name:tool==='stop'?'Station '+(1+plan.points.filter(p=>p.name).length):''});
+   actionPoint=plan.points[i]
  });
  if(plan.loop)setTool('move');else hint('Tap again to extend. Choose Move to finish.',true)
 }
 let drag,pinch,labels=[];
 const fingers=new Map();
 function hit(x,y){
- const m=project();let best=(matchMedia('(pointer:coarse)').matches?24:16),idx=-1;
+ if(tool==='move'){
+   const label=labels.find(t=>x>=t.x&&x<=t.x+t.w&&Math.abs(y-t.y)<=14);
+   if(label)return {i:label.i}
+ }
+ const m=project();let best=(matchMedia('(pointer:coarse)').matches?24:16),result={i:-1};
  points.forEach((p,i)=>{
-   for(const d of [0,p.d]){
+   const pixelsPerMetre=scale*exag*Math.sin(pitch);
+   for(const d of Math.abs(p.d)*pixelsPerMetre>10?[0,p.d]:[0]){
      const [a,b]=m.screen(p.x,p.z,d),dist=Math.hypot(a-x,b-y);
-     if(dist<best){best=dist;idx=i}
+     if(dist<best){best=dist;result={i,vertical:d&&tool==='move'?pixelsPerMetre:0}}
    }
  });
- return idx
+ return result
 }
 function pinchState(){
  const [[x,y],[a,b]]=[...fingers.values()];
@@ -256,14 +543,16 @@ pad.onpointerdown=e=>{
    if(drag?.i>=0)remember(drag.before);
    drag=null;pinch=pinchState();return
  }
- const i=hit(x,y),tag=labels.find(t=>x>=t.x&&x<=t.x+t.w&&Math.abs(y-t.y)<=14);
- const idx=i>=0?i:(tool==='move'&&tag?tag.i:-1);
+ const {i:idx,vertical}=hit(x,y);
  if(idx>=0)select(idx);
- drag={x,y,i:idx,a:points[idx]?.x??cx,b:points[idx]?.z??cz,m:project(),before:snapshot(),moved:false}
+ drag={x,y,i:idx,vertical,depth:points[idx]?.d,a:points[idx]?.x??cx,b:points[idx]?.z??cz,m:project(),before:snapshot(),moved:false}
 };
 pad.onpointermove=e=>{
  const x=e.offsetX,y=e.offsetY;
- if(!fingers.has(e.pointerId)){pad.style.cursor=hit(x,y)>=0?'grab':tool==='move'?'grab':'crosshair';return}
+ if(!fingers.has(e.pointerId)){
+   const target=hit(x,y);
+   pad.style.cursor=target.vertical?'ns-resize':target.i>=0||tool==='move'?'grab':'crosshair';return
+ }
  fingers.set(e.pointerId,[x,y]);
  if(fingers.size===2&&pinch){
    const p=pinchState(),q=project(),[a,b]=q.ground(pinch.x,pinch.y),[u,v]=q.ground(p.x,p.y);
@@ -273,7 +562,9 @@ pad.onpointermove=e=>{
  if(!drag)return;
  const {m,i}=drag;
  if(!drag.moved&&Math.hypot(x-drag.x,y-drag.y)<4)return;
- drag.moved=true;pad.style.cursor='grabbing';
+ drag.moved=true;
+ if(drag.vertical){pad.style.cursor='ns-resize';setDepth(drag.depth+(y-drag.y)/drag.vertical);return}
+ pad.style.cursor='grabbing';
  const [a,b]=m.ground(drag.x,drag.y),[u,v]=m.ground(x,y);
  if(i<0){focus(drag.a+a-u,drag.b+b-v);return}
  const nx=clamp(drag.a+u-a,min[0],max[0]),nz=clamp(drag.b+v-b,min[1],max[1]);
@@ -286,26 +577,34 @@ function finish(e){
  const d=drag;drag=null;pinch=null;pad.style.cursor=tool==='move'?'grab':'crosshair';
  if(!d)return;
  if(d.i>=0){
+   if(d.vertical&&e.type==='pointercancel')cancelLevel(d);
    remember(d.before);
-   if(!d.moved&&modeQuery.matches&&e.type==='pointerup')panel(true)
  }else if(!d.moved&&e.type==='pointerup'){
    if(tool!=='move')return add(d.x,d.y);
+   actionPoint=null;pointActions();
    const m=project();let best=14,id=-1;
    traces.forEach((t,i)=>{
-     for(const below of [false,true]){
-       const dist=nearest(t.path,m.screen,d.x,d.y,below).distance;
-       if(dist<best){best=dist;id=i}
-     }
-     if(t.points.some(p=>{const [x,y]=m.screen(p.x,p.z);return Math.hypot(x-d.x,y-d.y)<11}))id=i
+     const dist=nearestLine(t.path,m.screen,d.x,d.y).distance;
+     if(dist<best){best=dist;id=i}
+     if(t.points.some(p=>{const [x,y]=m.screen(p.x,p.z,p.name?0:p.d);return Math.hypot(x-d.x,y-d.y)<11}))id=i
    });
    if(id>=0&&id!==active)chooseLine(id)
  }
 }
 pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=finish;
+pad.oncontextmenu=e=>{
+ const label=labels.find(t=>e.offsetX>=t.x&&e.offsetX<=t.x+t.w&&Math.abs(e.offsetY-t.y)<=14);
+ const i=label?.i??hit(e.offsetX,e.offsetY).i;
+ if(i<0)return;
+ e.preventDefault();panel(false);setTool('move');select(i);view.focus({preventScroll:true})
+};
 window.onkeydown=e=>{
- if($('sharing').open)return;
+ if(document.querySelector('dialog[open]'))return;
  if(e.key==='Escape'){panel(false);setTool('move');return}
- if(e.target.matches('input,button')||drag)return;
+ if(e.target.matches('input,button,select,summary')||drag||profileDrag)return;
+ if(e.target===view&&e.key==='Delete'&&!e.repeat&&plan.points[selected]){
+   e.preventDefault();$('remove').click();return
+ }
  if(e.key===' '){e.preventDefault();$('play').click()}
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();$(e.shiftKey?'redo':'undo').click()}
  if(e.key==='+'||e.key==='=')zoom(1.5);if(e.key==='-')zoom(1/1.5)
@@ -319,39 +618,61 @@ function dot(c,x,y,r,fill,stroke,width=2){
  if(stroke){c.lineWidth=width;c.strokeStyle=stroke;c.stroke()}
 }
 const gold='#ffcf76',dark='#08202c';
-let vertical,chartX;
+let vertical,chartX,profileDrag;
+const graph=chart.canvas;
 function profile(){
  chart.clearRect(0,0,540,142);
  if(!route.length)return;
- const maxDepth=Math.max(25,...points.map(p=>p.d));
- chartX=at=>12+516*at/route.length;vertical=d=>9+115*d/maxDepth;
+ const lo=profileDrag?.lo??Math.min(-3,...points.map(p=>p.d));
+ const hi=profileDrag?.hi??Math.max(3,...points.map(p=>p.d));
+ chartX=at=>12+516*at/route.length;vertical=d=>12+114*(d-lo)/(hi-lo);
+ const zero=vertical(0);
  const linePts=route.path.map(p=>[chartX(p.at),vertical(p.d)]);
- chart.beginPath();chart.moveTo(12,9);for(const p of linePts)chart.lineTo(...p);
- chart.lineTo(528,9);chart.closePath();chart.fillStyle='#123c46';chart.fill();
- line(chart,[[12,9],[528,9]],'#749593',2,[7,6]);line(chart,linePts,mint,4);
- points.forEach((p,i)=>dot(chart,chartX(p.at),vertical(p.d),i===selected?10:p.name?8:5,i===selected?gold:mint,dark))
+ chart.beginPath();chart.moveTo(12,zero);for(const p of linePts)chart.lineTo(...p);
+ chart.lineTo(528,zero);chart.closePath();chart.fillStyle='#123c46';chart.fill();
+ line(chart,[[12,zero],[528,zero]],'#a4eaff',2,[7,6]);line(chart,linePts,mint,4);
+ const handle=(p,i)=>dot(chart,chartX(p.at),vertical(p.d),i===selected?10:p.name?8:6,i===selected?gold:mint,dark);
+ points.forEach(handle);
+ if(route.loop)handle({at:route.length,d:points[0].d},0)
 }
-$('profile').onclick=e=>{
- if(!route.length)return;
- const x=e.offsetX/$('profile').clientWidth*540;
- let i=0;for(let k=1;k<points.length;k++)if(Math.abs(x-chartX(points[k].at))<Math.abs(x-chartX(points[i].at)))i=k;
- select(i,true)
-};
-function backdrop(){
- cam=project();drawMap(map,w,h,scale,cam,sat,allPoints);
- if(showGuide){
-   const proposed=guide.map(p=>cam.screen(...p));
-   line(map,proposed,dark,7);line(map,proposed,gold,3.6,[10,6]);
-   const [x,y]=proposed[(proposed.length-1)/2];
-   dot(map,x,y,6,gold,dark,2);
-   if(scale>.40){
-     map.save();map.font='600 12px "Segoe UI", sans-serif';
-     map.textAlign='center';map.textBaseline='middle';
-     const label='Junner · '+junner.radius+' m bends',width=map.measureText(label).width+18;
-     map.fillStyle=dark;map.beginPath();map.roundRect(x-width/2,y+12,width,24,8);map.fill();
-     map.fillStyle=gold;map.fillText(label,x,y+24);map.restore()
-   }
+graph.onpointerdown=e=>{
+ if(!route.length||profileDrag||drag||e.button!==0||!e.isPrimary)return;
+ const rect=graph.getBoundingClientRect(),sx=rect.width/graph.width,sy=rect.height/graph.height;
+ const x=e.clientX-rect.left,y=e.clientY-rect.top;
+ let best=Infinity,i=0;
+ function check(at,k){
+   const dx=Math.abs(x-chartX(at)*sx),dy=y-vertical(points[k].d)*sy;
+   const score=Math.hypot(dx,dy)<13?Math.hypot(dx,dy):13+dx;
+   if(score<best){best=score;i=k}
  }
+ points.forEach((p,k)=>check(p.at,k));
+ if(route.loop)check(route.length,0);
+ graph.setPointerCapture(e.pointerId);
+ // Keep the graph in place until release, even when switching from a bend to a station.
+ selected=i;
+ profileDrag={id:e.pointerId,y:e.clientY,depth:points[i].d,lo:Math.min(-3,...points.map(p=>p.d)),hi:Math.max(3,...points.map(p=>p.d)),
+   pixels:(vertical(1)-vertical(0))*sy,before:snapshot(),moved:false};
+ refresh()
+};
+graph.onpointermove=e=>{
+ const d=profileDrag;
+ if(d?.id!==e.pointerId)return;
+ const dy=e.clientY-d.y;
+ if(!d.moved&&Math.abs(dy)<3)return;
+ d.moved=true;setDepth(d.depth+dy/d.pixels)
+};
+function finishProfile(e){
+ const d=profileDrag;
+ if(d?.id!==e.pointerId)return;
+ profileDrag=null;
+ if(e.type!=='pointerup')cancelLevel(d);
+ if(!d.moved&&e.type==='pointerup')select(selected,true);
+ else{remember(d.before);refresh()}
+}
+graph.onpointerup=graph.onpointercancel=graph.onlostpointercapture=finishProfile;
+function backdrop(){
+ cam=project();drawMap(map,w,h,scale,cam,sat,allPoints,onlineAerial);
+ water.draw(map,cam,line,dot);
  for(const t of traces){
    if(t===route)continue;
    const path=t.path.map(p=>cam.screen(p.x,p.z,p.d));
@@ -363,107 +684,351 @@ function backdrop(){
      line(map,[a,b],t.colour,2);dot(map,...a,7,dark,t.colour,3)
    }
  }
- const traceLine=route.path.map(p=>cam.screen(p.x,p.z));
- if(pitch)line(map,traceLine,'#ebf7eaad',1.7,[5,7]);
+ if(pitch&&$('surface').checked){
+   const surface=route.path.map(p=>cam.screen(p.x,p.z));
+   line(map,surface,'#052931de',8);line(map,surface,'#e0fff8',4.5)
+ }
  const below=route.path.map(p=>cam.screen(p.x,p.z,p.d));
  line(map,below,'#052931a8',Math.max(11,scale*5+3));
  if(!scene)line(map,below,mint,6);
  scene?.setup(geometry?traces:null,w,h,cx,cz,scale,yaw,pitch,exag);
  geometry=false;
- const span=84/scale,base=10**Math.floor(Math.log10(span)),unit=base*(span/base>=5?5:span/base>=2?2:1);
+ const span=112/scale,base=10**Math.floor(Math.log10(span)),unit=base*(span/base>=5?5:span/base>=2?2:1);
  $('bar').style.width=unit*scale+'px';$('bar').textContent=distance(unit);
  profile()
 }
 function markers(p){
  ctx.clearRect(0,0,w,h);labels=[];
+ if(digging&&p){
+   const done=[];
+   for(const node of route.path){
+     if(node.at>dug)break;
+     done.push(cam.screen(node.x,node.z,node.d))
+   }
+   const head=cam.screen(p.x,p.z,p.d);
+   done.push(head);line(ctx,done,dark,5);line(ctx,done,gold,3);
+   if(!scene)dot(ctx,...head,9,gold,dark,2)
+ }
  const nodes=points.map((node,i)=>({node,i,xz:cam.screen(node.x,node.z),under:cam.screen(node.x,node.z,node.d)}));
  nodes.sort((a,b)=>Number(a.i!==selected)-Number(b.i!==selected)||Number(!!b.node.name)-Number(!!a.node.name));
  const cluster=scale<.065&&points.length>1;
  for(const {node,i,xz:[x,y],under:[a,b]} of nodes){
-   if(x<-100||x>w+100||b<-40||y>h+40)continue;
+   if(x<-100||x>w+100||Math.max(b,y)<-40||Math.min(b,y)>h+40)continue;
    const active=selected===i,col=active?gold:mint;
-   if(pitch&&b-y>10){line(ctx,[[x,y],[a,b]],'#05212a',4);line(ctx,[[x,y],[a,b]],node.name?col:'#d4fff0',1.8,node.name?[]:[3,5]);dot(ctx,a,b,4,col,dark)}
+   if(Math.abs(b-y)>10){line(ctx,[[x,y],[a,b]],'#05212a',4);line(ctx,[[x,y],[a,b]],node.name?col:'#d4fff0',1.8,node.name?[]:[3,5]);dot(ctx,a,b,5,col,dark)}
    if(active)dot(ctx,x,y,16,'#ffcf7633',gold,1.5);
    dot(ctx,x,y,node.name?10:5.5,node.name?dark:'#effefa',node.name?col:dark,node.name?3:2);
    if(node.name)dot(ctx,x,y,4.1,col);
    if(!node.name&&!active)continue;
    if(cluster&&scale<.026&&route.length*scale<110)continue;
-   const title=(node.name||'Bend')+(active?' · '+node.d+' m':'');
+   const title=(node.name||'Bend')+(active?' · '+signed(-node.d)+' m MSL':'');
    ctx.font='bold '+(w<480?12:13)+'px Segoe UI, sans-serif';ctx.textBaseline='middle';ctx.textAlign='center';
    const width=Math.min(218,Math.ceil(ctx.measureText(title).width)+20);
-   const cy=y-(active?37:33),left=clamp(x-width/2,5,w-width-5);
-   if((!active&&cluster&&labels.length&&Math.hypot(x-labels[0].x,cy-labels[0].y)<115)||
-    labels.some(t=>Math.abs(t.y-cy)<30&&left<t.x+t.w+4&&left+width>t.x-4))continue;
+   if(!active&&cluster&&labels.length&&Math.hypot(x-labels[0].x,y-33-labels[0].y)<115)continue;
+   // A label must never intercept a neighbouring point or its depth handle.
+   const position=[[x-width/2,y-33],[x-width-18,y],[x+18,y],[x-width/2,b+33]].find(([l,c])=>{
+     const reserve=Math.abs(c-h/2)<85?(w<=535?57:72):5;
+     if(l<5||l+width>w-reserve||c<14||c>h-14)return false;
+     if(labels.some(t=>Math.abs(t.y-c)<30&&l<t.x+t.w+4&&l+width>t.x-4))return false;
+     return !nodes.some(({xz,under})=>xz[0]>l-13&&xz[0]<l+width+13&&
+       (Math.abs(xz[1]-c)<26||Math.abs(under[1]-c)<22))
+   });
+   if(!position)continue;
+   const [left,cy]=position;
    labels.push({x:left,y:cy,w:width,i});
    ctx.beginPath();ctx.roundRect(left,cy-13,width,26,8);ctx.fillStyle='#061925f5';ctx.fill();ctx.lineWidth=1;ctx.strokeStyle=col;ctx.stroke();
    ctx.fillStyle=active?gold:'#f4fcff';ctx.fillText(title,left+width/2,cy+.3,width-10)
  }
- if(p&&!scene)dot(ctx,...cam.screen(p.x,p.z,p.d),6,gold,dark);
+ if(p&&!scene&&!digging)dot(ctx,...cam.screen(p.x,p.z,p.d),6,gold,dark);
 }
 function draw(time){
  frame=0;if(document.hidden)return;
- if(run&&route.length&&old&&!drag&&!pinch){
-   at+=dir*speed*14*Math.min(.15,(time-old)/1000);
-   if(route.loop){at=(route.length+at)%route.length;dir=1}
-   else if(at>=route.length||at<=0){dir*=-1;at=clamp(at,0,route.length)}
+ const trip=!digging&&$('service').open&&podJourney;
+ if(run&&route.length&&old&&!drag&&!pinch&&!profileDrag){
+   const dt=Math.min(.15,(time-old)/1000);
+   if(digging){
+     dug=at=Math.min(route.length,dug+speed*route.length*dt/60*paceFactor());
+     if(dug>=route.length){run=false;controls()}
+     updateProgress()
+   }else if(trip){
+     trip.phase=(trip.phase+speed*14*dt)%(2*trip.loaded)
+   }else{
+     at+=dir*speed*14*dt;
+     if(route.loop)at=(route.length+at%route.length)%route.length;
+     else if(at>=route.length||at<=0){dir*=-1;at=clamp(at,0,route.length)}
+   }
  }
+ const position=trip&&shuttlePosition(trip,route.length,trip.phase);
+ if(position){at=position.at;dir=position.dir}
  old=time;
  if(dirty){backdrop();dirty=false}
  const p=route.length?route.sample(at):null;
  const ahead=at+dir*Math.min(3,route.length*.02);
  const q=p?route.sample(route.loop?(ahead+route.length)%route.length:ahead):null;
  if(q&&q.at===at){const b=route.sample(at-dir*.1);q.x=2*p.x-b.x;q.z=2*p.z-b.z;q.d=2*p.d-b.d}
- scene?.render(p,q);markers(p);
- if(p){profile();dot(chart,chartX(at),vertical(p.d),7.8,'#fff',dark)}
+ const fleet=[];
+ if(!digging&&p&&podCount&&!$('flowLesson').open){
+   fleet.push([p,q]);
+   if(route.loop&&podCount>1){
+     const gap=trip?Math.min(12,trip.loaded*.65/(podCount-1)):route.length/podCount;
+     fleet.length=0;
+     for(let i=0;i<podCount;i++){
+       const offset=trip?position.offset*(1-gap*(podCount-1)/trip.loaded)+i*gap:0;
+       const u=trip?shuttlePosition(trip,route.length,offset).at:(at+i*gap)%route.length;
+       fleet.push([route.sample(u),route.sample((u+dir*Math.min(3,route.length*.02)+route.length)%route.length)])
+     }
+   }
+   else if(podCount>1){
+     // Keep the open-line shuttles in order and reverse them as a group.
+     const gap=Math.min(12,route.length*.65/(podCount-1));
+     const first=at*(route.length-gap*(podCount-1))/route.length;
+     fleet.length=0;
+     for(let i=0;i<podCount;i++){
+       const u=first+i*gap,step=dir*Math.min(3,route.length*.02);
+       const front=route.sample(Math.min(route.length,u+Math.abs(step)));
+       const back=route.sample(Math.max(0,u-Math.abs(step)));
+       const v=route.sample(u);
+       fleet.push([v,{x:v.x+dir*(front.x-back.x),z:v.z+dir*(front.z-back.z),d:v.d+dir*(front.d-back.d)}])
+     }
+   }
+ }
+ scene?.render(p,q,digging,fleet,+$('podLength').value);markers(digging?p:fleet[0]?.[0]);
+ if(!digging)beach.draw(ctx,cam,dot);
+ if(!scene)for(const [node] of fleet.slice(1))dot(ctx,...cam.screen(node.x,node.z,node.d),6,gold,dark);
+ if(p){profile();if(!profileDrag)dot(chart,chartX(at),vertical(p.d),7.8,digging?gold:'#fff',dark)}
  if(run&&p)frame=requestAnimationFrame(t=>{frame=0;if(t-old>30)draw(t);else start()})
 }
 document.onvisibilitychange=()=>{old=0;start()};
 
 // Take the unexaggerated 3D lengths, in metres, from the same curves as playback.
 function totalLength(){return traces.reduce((n,t)=>n+t.length,0)}
+const fmt=new Intl.NumberFormat('en-AU',{maximumFractionDigits:1});
+const qty=(v,unit)=>v==null?'—':fmt.format(v)+' '+unit;
+const energy=v=>v>=1000?qty(v/1000,'MWh'):qty(v,'kWh');
+function resetCut(){
+ dug=trainAt=0;
+ if(digging){run=false;at=old=0}
+}
+function showInputs(){
+ panel(true);
+ $('materials').open=true;
+ $('materials').scrollIntoView({block:'start'})
+}
+function setExcavation(enabled){
+ if(enabled===digging)return;
+ digging=enabled;
+ if(digging){
+   trainAt=at;playingTrain=run;run=false;at=dug=Math.min(dug,route.length);dir=1
+ }else{
+   at=Math.min(trainAt,route.length);run=playingTrain
+ }
+ hint('');old=0;view.classList.toggle('digging',digging);
+ $('digMode').setAttribute('aria-pressed',digging);
+ $('progress').hidden=!digging;
+ controls();updateProgress();refresh();
+ if(digging)showInputs();
+ else if(!digging){$('materials').open=false;$('panel').scrollTop=0;panel(false)}
+}
+$('digMode').onclick=()=>setExcavation(!digging);
+$('endDig').onclick=()=>setExcavation(false);
+$('editDig').onclick=showInputs;
+function paceFactor(){
+ const f=flow(dig);
+ return f.target?f.pace/f.target:1
+}
+function toggleCut(){
+ if(!paceFactor()){showInputs();return}
+ if(!route.length)return;
+ if(!dig.diameter){showInputs();$('cut').focus();return}
+ if(!run&&dug>=route.length)at=dug=0;
+ run=!run;old=0;controls();updateProgress();start();panel(false)
+}
+$('excavate').onclick=toggleCut;
+$('chainage').oninput=()=>{
+ run=false;dug=at=route.length*Number($('chainage').value)/1000;
+ controls();updateProgress();start()
+};
+function updateProgress(){
+ if(!digging)return;
+ $('excavate').disabled=$('chainage').disabled=!route.length;
+ $('excavate').textContent=run?'Pause':!dig.diameter||!paceFactor()?'Inputs':dug>=route.length?'Replay':'Play';
+ $('chainage').value=route.length?dug/route.length*1000:0;
+ const f=flow(dig);
+ const day=f.advance?' · '+fmt.format(dug/f.advance)+' work days':f.target?' · Paused':'';
+ $('digLine').textContent=plan.name+' · '+(f.advance!=null?qty(f.advance,'m/day per drive'):'Active line')+(f.bottlenecks.length?' · '+f.bottlenecks.join(' + '):'');
+ $('digTitle').textContent=distance(dug)+' / '+distance(route.length)+day;
+ $('chainage').setAttribute('aria-valuetext',$('digTitle').textContent);
+ const p=dig.diameter&&production(dug,dig);
+ $('runningTotal').textContent=!route.length?'Draw a line to begin.':!p?'Set a cut diameter in Inputs.':
+   qty(p.gross,'m³')+' excavated · '+(p.recovered==null?'Dry density needed':qty(p.recovered,'t')+' recovered')+
+   ' · '+(p.energy==null?'Energy inputs needed':energy(p.energy))
+}
+const fillDefaults={machines:1,workDays:7,hours:24,method:0,...trialLining};
+const directStages=flow({yield:90}).stages;
+for(const {id,name,perDrive} of directStages){
+ const label=document.createElement('label'),span=document.createElement('span'),hint=document.createElement('small'),field=document.createElement('input');
+ hint.id=id+'Need';field.id=id;field.type='number';field.step='any';field.placeholder=perDrive?'m/h':'t/h';
+ field.setAttribute('aria-label',name+' ('+field.placeholder+')');
+ span.append(name,hint);label.append(span,field);$('stageInputs').append(label)
+}
+for(const [id,[min,max]] of Object.entries(ranges)){
+ if(id!=='method'){$(id).min=min;$(id).max=max}
+ $(id).oninput=readInputs
+}
+function readInputs(){
+ const cut=$('cut');
+ dig={all:$('scope').value==='all',diameter:cut.value&&cut.validity.valid?cut.valueAsNumber:null,yield:+$('yield').value};
+ for(const id of Object.keys(ranges)){
+   const el=$(id);
+   if(el.value&&el.validity.valid)dig[id]=id==='method'?Number(el.value):el.valueAsNumber
+ }
+ if(digging&&(!dig.diameter||!paceFactor())){run=false;controls()}
+ updateTakeoff();save()
+}
+for(const button of document.querySelectorAll('[data-recovery]'))button.onclick=()=>{
+ $('yield').value=button.dataset.recovery;readInputs()
+};
+$('trial').onclick=()=>{
+ for(const [id,n] of Object.entries({density:1.6,quartz:99,paving:60})){
+   if(!$(id).value&&!$(id).validity.badInput)$(id).value=n
+ }
+ readInputs()
+};
+$('prufrock').onclick=()=>{
+ $('cut').value=machine.diameter;
+ $('advance').value=machine.mid;
+ readInputs()
+};
+function renderPlant(metres,invalid){
+ const f=flow(dig),plant=f.plant;
+ $('yardHeader').href=$('yardLink').href='mallon-yard.html#'+new URLSearchParams({...dig,metres,scope:dig.all?'network':'line'});
+ $('plant').hidden=!plant;$('delivery').hidden=!plant?.delivered;
+ const show=(x,u='')=>x==null?'—':x.toLocaleString('en-AU',{maximumFractionDigits:2})+(u?' '+u:'');
+ const row=(box,label,value)=>{
+   const div=document.createElement('div'),b=document.createElement('b');
+   div.className='between';b.textContent=value;div.append(label,b);box.append(div)
+ };
+ const box=$('paceCard');
+ box.replaceChildren();
+ const warning=invalid?'Check the highlighted input.':f.shortage?'Check density and recovery. The lining needs more recovered sand than is available.':f.missing?'Set cut diameter, dry density and reuse split.':!f.target?'Enter the daily target.':'';
+ const limit=f.bottlenecks.length;
+ box.classList.toggle('limited',!!(limit||warning));
+ row(box,'All drives',warning?'—':show(f.pace,'m/day'));
+ const status=document.createElement('p');
+ status.textContent=warning||(limit?'Limited by '+f.bottlenecks.join(' and ')+'. Target '+show(f.target,'m/day')+'.':'At target for the stages entered.')+(warning||!f.unchecked?'':' '+f.unchecked+' capacities untested.');
+ box.append(status);
+ for(const s of f.stages){
+   const hint=$(s.id+'Need');
+   if(!hint)continue;
+   hint.textContent='Need '+show(s.need,s.perDrive?'m/h':'t/h');
+   hint.classList.toggle('short',s.limit!=null&&s.limit<s.need)
+ }
+ for(const b of document.querySelectorAll('[data-recovery]'))b.setAttribute('aria-pressed',Number(b.dataset.recovery)===dig.yield);
+ const p=production(metres,dig);
+ $('recoverySummary').textContent=p.mass==null?'Enter dry density to see tonnes.':qty(p.recovered,'t')+' recovered · '+qty(p.unallocated,'t')+' remaining';
+ if(!plant)return;
+ const summary=$('plantSummary');summary.replaceChildren();
+ $('processPath').textContent=plant.delivered?'Batch → cure → shuttle → install':'Batch and form at the drive → cure → install. Raw materials still need delivery.';
+ row(summary,'Batch + cure area',show(plant.area,'m²'));
+ row(summary,'Mix at target',show(plant.volume,'m³/h'));
+ row(summary,'Curing area needed',show(plant.needed,'m²'));
+ if(plant.delivered){
+   row(summary,'Loads at target',show(plant.trips,'/h'));
+   row(summary,'Carriers needed',show(plant.required))
+ }
+ const table=$('comparePlant');table.replaceChildren();
+ const heading=document.createElement('h2');heading.textContent='Same target, two methods';table.append(heading);
+ for(const [method,label] of [[1,'Shuttle'],[2,'Form locally']]){
+   const trial=flow({...dig,method});
+   row(table,label,show(trial.pace,'m/day'));
+ }
+ const note=document.createElement('p');
+ note.textContent='This comparison removes only the carrier trip for finished lining. Mix, space and release time stay the same.';
+ table.append(note)
+}
+function compareRates(metres){
+ const info=schedule(metres,dig),daily=$('daily'),rates=$('rates');
+ daily.replaceChildren();rates.replaceChildren();
+ function row(parent,label,value){
+   const div=document.createElement('div'),b=document.createElement('b');
+   div.className='between';b.textContent=value;div.append(label,b);parent.append(div)
+ }
+ const decimal=(n,places,unit)=>n==null?'—':n.toLocaleString('en-AU',{maximumFractionDigits:places})+' '+unit;
+ row(daily,'Per metre',decimal(info.area,3,'m³'));
+ row(daily,'Ground in place',info.area?qty(info.area*metres,'m³'):'—');
+ row(daily,'Cut per work day',qty(info.daily,'m³'));
+ if(info.dryDaily!=null)row(daily,'Dry mass per day',qty(info.dryDaily,'t'));
+ if(info.dailyPower!=null)row(daily,'24 h mean load',qty(info.dailyPower,'kW'));
+ row(daily,'Machine-days',decimal(info.days,1,''));
+ row(daily,'Calendar time',qty(info.elapsed,'days'));
+ const allowance=(dig.diameter-4)*500;
+ $('cutFit').textContent=!dig.diameter?'Enter the excavated diameter.':allowance<=0?'This cut leaves no room for lining around the 4 m station bore.':
+   'For a 4 m clear bore, this cut leaves '+decimal(allowance,2,'mm')+' per side for lining and gaps.';
+ for(const [label,rate] of [['Low',machine.low],['Mid',machine.mid],['High',machine.high],['Target',machine.target]]){
+   const button=document.createElement('button');
+   button.type='button';button.className='text';
+   button.textContent=label+' · '+decimal(rate,2,'m/day');
+   button.setAttribute('aria-pressed',dig.advance===rate);
+   button.onclick=()=>{$('advance').value=rate;readInputs()};
+   row(rates,button,qty(schedule(metres,{...dig,advance:rate}).elapsed,'days'))
+ }
+}
 function updateTakeoff(){
+ updateProgress();
+ const invalid=document.querySelector('#materials input:invalid');
+ $('inputNote').classList.toggle('invalid',!!invalid);
+ $('inputNote').textContent=invalid?'Check the highlighted input ('+invalid.min+' to '+invalid.max+').':
+  'Material examples fill blanks only. Dry density, quartz content and recovery need local measurements. A dash means an input is missing.';
  const metres=dig.all?totalLength():route.length;
+ const badSchedule=!$('machines').validity.valid||!$('workDays').validity.valid||!$('hours').validity.valid;
+ renderPlant(metres,invalid);
+ if(badSchedule){
+   $('daily').textContent='Check drive count, hours and work days.';
+   $('rates').replaceChildren();$('cutFit').textContent=''
+ }else compareRates(metres);
  $('cutLength').textContent=metres.toLocaleString('en-AU',{maximumFractionDigits:1})+' m';
  $('yieldText').textContent=dig.yield+'%';
  const ready=metres>=1&&metres<=1000000&&dig.diameter!==null;
  $('calcLinks').hidden=!ready;
  if(!ready){
-   $('quantities').textContent=metres<1?'Draw a line first.':metres>1000000?'Select a shorter route for the calculator.':'Enter a cut diameter from 1 to 6 m in 0.1 m steps.';
+   $('quantities').textContent=metres<1?'Draw a line first.':metres>1000000?'Select a shorter route for the calculator.':'Enter a cut diameter from 1 to 6 m with up to four decimal places.';
    return
  }
  const {gross,usable,rest}=takeoff(metres,dig);
- const rows=[['Excavated',gross],['Potentially usable',usable],['Remaining',rest]];
+ const p=production(metres,dig);
+ const rows=[['Ground in place',qty(gross,'m³')],['Loose spoil',qty(schedule(metres,dig).loose,'m³')],['Reusable in place',qty(usable,'m³')],['Other in place',qty(rest,'m³')],
+  ['Dry solids',qty(p.mass,'t')],['Of which quartz',qty(p.quartz,'t')],['Recovered solids',qty(p.recovered,'t')],
+  ...(dig.method?[['For lining',qty(p.liningSand,'t')]]:[]),['For paving',qty(p.feed,'t')],['For heat storage',qty(p.storage,'t')],['Unrecovered',qty(p.unallocated,'t')],
+  ['Calendar time',badSchedule?'—':qty(schedule(metres,dig).elapsed,'days')],['Dig, pump & move',energy(p.cut)],['Sort & prepare',energy(p.prep)],...(dig.method?[['Make & cure',energy(p.forming)],['Lining trips',fmt.format(p.trips)],['Lining delivery',energy(p.transport)]]:[]),['Electricity',energy(p.energy)]];
  $('quantities').replaceChildren(...rows.map(([label,value])=>{
    const div=document.createElement('div');div.className='between';
-   const b=document.createElement('b');b.textContent=value.toLocaleString('en-AU',{maximumFractionDigits:1})+' m³';
+   const b=document.createElement('b');b.textContent=value;
    div.append(label,b);return div
  }));
  const query='?'+new URLSearchParams({studio:1,length:metres,diameter:dig.diameter,yield:dig.yield});
- $('spoil').href='spoil.html'+query+'#material-form';
+ const dry=dig.density!=null&&Number.isInteger(dig.density*10)?'&dryDensity='+dig.density:'';
+ $('spoil').href='spoil.html'+query+dry+'#material-form';
  $('stationCost').href='gumpi-access.html'+query+'#station-prices';
  $('services').href='gumpi-costs.html'+query+'#panel-services'
 }
 $('materials').ontoggle=()=>{
  if($('materials').open)$('materials').scrollIntoView({block:'nearest'})
 };
-$('cut').oninput=$('yield').oninput=$('scope').onchange=()=>{
- const cut=$('cut');
- dig={all:$('scope').value==='all',diameter:cut.value&&cut.validity.valid?cut.valueAsNumber:null,yield:+$('yield').value};
- updateTakeoff();save()
-};
-$('cut').onchange=()=>{if(!$('calcLinks').hidden)$('calcLinks').scrollIntoView({block:'nearest'})};
+$('cut').oninput=$('yield').oninput=$('scope').onchange=readInputs;
 function startConcept(data,asCopy){
  ({active,lines,title,dig}=data);temporary=asCopy;
  plan=lines[active];selected=plan.points.length?0:-1;at=old=0;dir=1;
+ resetCut();
+ for(const key of Object.keys(ranges))$(key).value=dig[key]??(fillDefaults[key]??'');
  undo.length=redo.length=0;
  const v=data.view;exag=v.exag;sat=v.sat;speed=v.speed;
  $('speed').textContent=speed+'×';
  $('cut').value=dig.diameter??'';$('scope').value=dig.all?'all':'one';$('yield').value=dig.yield;
- $('saved').textContent=temporary?'Separate copy':stored?'Saved locally':'';
+ $('saved').textContent=temporary?'Separate copy':stored?'Saved locally':'Starting map';
  retrace();angle(v.turn,v.pitch);
- if((temporary||stored)&&allPoints.length)fit();else town();
+ if(allPoints.length)fit();else frameTown();
  setTool(plan.points.length?'move':'stop');panel(false);
- hint(temporary?title+' · Editing a separate copy':!scene?'Using the map preview on this device.':!points.length?'Tap the map to place your first station.':stored?'Your last route is open':'Example loop · Drag a handle to begin')
+ hint(temporary?title+' · Editing a separate copy':!points.length?'Tap the map to place your first station.':'')
 }
 const dialog=$('sharing');
 $('share').onclick=()=>{
@@ -474,22 +1039,32 @@ $('share').onclick=()=>{
 $('closeShare').onclick=()=>dialog.close();
 $('conceptName').oninput=()=>{$('feedback').textContent='';$('link').hidden=true};
 function nameProject(){
- title=$('conceptName').value.trim()||'Tunnel concept';
+ const next=$('conceptName').value.trim()||'Tunnel concept';
+ if(next===title)return;
+ title=next;
  $('title').textContent=title;save()
 }
 $('conceptName').onchange=nameProject;
-$('copy').onclick=async()=>{
+$('copy').onclick=()=>copyRoute(false);
+$('bookmark').onclick=()=>copyRoute(true);
+async function copyRoute(local){
  nameProject();
  const url=new URL(location.pathname,location.origin);
- url.hash='route='+encode(current());
  const field=$('link'),status=$('feedback');
+ try{
+   if(local){
+     const id=crypto.randomUUID().replaceAll('-','').slice(0,16);
+     localStorage.setItem('sandworm.snapshot.'+id,JSON.stringify(concept(current())));
+     url.hash='local='+id
+   }else url.hash=await shareHash(current())
+ }catch{field.hidden=true;status.textContent='Could not save this link. Download JSON to keep a copy.';return}
  if(url.href.length>8000){field.hidden=true;status.textContent='This concept is too large for a reliable link. Download the JSON file and send it instead.';return}
  field.value=url.href;field.hidden=false;
  try{
    await navigator.clipboard.writeText(url.href);
-   status.textContent='Link copied. Paste it into a message.'
+   status.textContent=local?'Bookmark copied. Works only in this browser until site data is cleared.':'Portable link copied · '+url.href.length+' characters.'
  }catch{
-   field.focus();field.select();status.textContent='Copy the selected link and paste it into a message.'
+   field.focus();field.select();status.textContent=local?'Copy this bookmark for this browser only.':'Copy the selected link to share your route.'
  }
 };
 $('link').onclick=()=>$('link').select();
@@ -502,7 +1077,11 @@ $('download').onclick=()=>{
  $('feedback').textContent='Open the JSON file in Tunnel Studio to edit this version.'
 };
 $('import').onclick=()=>$('file').click();
-function resetURL(){history.replaceState(null,'',location.pathname+location.search)}
+function resetURL(){
+ const url=new URL(location.href);
+ url.hash='';url.searchParams.delete('start');
+ history.replaceState(null,'',url.pathname+url.search)
+}
 $('file').onchange=async()=>{
  const file=$('file').files[0];if(!file)return;$('file').value='';
  try{
@@ -511,6 +1090,14 @@ $('file').onchange=async()=>{
    resetURL();startConcept(data,true)
  }catch{panel(false);hint('Could not open that file. Choose a Tunnel Studio JSON file.',true)}
 };
+$('openStraddie').onclick=()=>{
+ if((temporary||$('saved').textContent==='Session only')&&!confirm('Open the starting map? Unsaved changes to this copy will be lost.'))return;
+ location.assign('?start=original')
+};
+$('olderDraft').onclick=()=>{
+ if((temporary||$('saved').textContent==='Session only')&&!confirm('Open the previous draft? Unsaved changes to this copy will be lost.'))return;
+ location.assign('?start=previous')
+};
 $('useCopy').onclick=()=>{
  if(stored&&!confirm('Replace this browser’s saved draft with this copy? Download your existing draft first if you want to keep both.'))return;
  try{localStorage.setItem(key,JSON.stringify(current()))}catch{panel(false);hint('Storage is unavailable. Download a JSON file instead.');return}
@@ -518,16 +1105,74 @@ $('useCopy').onclick=()=>{
 };
 $('returnDraft').onclick=()=>{
  resetURL();let draft;
- try{draft=loadDraft(localStorage)}catch{}
- stored=!!draft;startConcept(draft||initial(),false)
+ try{draft=islandDraft(localStorage)}catch{}
+ stored=!!draft;startConcept(draft||startingMap(),false)
 };
-window.addEventListener('hashchange',()=>{
- badLink=false;const data=incoming();
+window.addEventListener('hashchange',async()=>{
+ const hash=location.hash;
+ badLink=false;const data=await incoming();
+ if(location.hash!==hash)return;
  if(data){dialog.close();startConcept(data,true)}
  else if(badLink)hint('This link is incomplete or invalid. Your draft is unchanged.',true);
  else if(temporary)$('returnDraft').click()
 });
+if(!temporary){
+ const mode=params.get('view');
+ // Legacy station links now open the same editable map as the loop link.
+ const loopView=mode==='loop'||params.get('guide')==='junner';
+ if(mode==='top'||loopView)projectData.view={...projectData.view,sat:true,pitch:0,exag:1};
+ if(mode==='depth')projectData.view={...projectData.view,pitch:43,exag:6}
+}
 resize();startConcept(projectData,temporary);
-if(guide&&!temporary)frameGuide();
+if(!temporary&&params.get('stop')==='junner'){
+ const i=plan.points.findIndex(p=>p.name==='Junner Street');
+ const stop=i>=0?plan.points[i]:example().points.find(p=>p.name==='Junner Street');
+ if(i>=0)selected=i;
+ angle(0,0);scale=clamp(Math.min(w/320,h/390),.6,5);focus(...local([stop.lon,stop.lat]));refresh(true)
+}
+// Map-only links centre a view without replacing or saving the current route.
+if(!temporary&&params.has('at')){
+ const [lon,lat,zoom]=params.get('at').split(',').map(Number);
+ const [x,z]=local([lon,lat]);
+ if(x>=min[0]&&x<=max[0]&&z>=min[1]&&z<=max[1]&&zoom>=.002&&zoom<=16){
+   angle(0,0);scale=zoom;focus(x,z);refresh(true)
+ }
+}
+if(params.get('stop')==='7-mile'){
+ const i=lines.findIndex(l=>l.points.some(p=>p.name==='7-Mile'));
+ if(i>=0){
+   chooseLine(i);
+   select(plan.points.findIndex(p=>p.name==='7-Mile'));
+   const stop=points[selected];
+   angle(0,0);frameArea(stop.x,stop.z,2650,3000);
+   if(!modeQuery.matches)$('edit').scrollIntoView({block:'nearest'})
+ }
+}
 if(badLink)hint('This link is incomplete or invalid. Your draft is unchanged.',true);
+if(params.get('service')==='water'){
+ water.open();
+ if(params.get('view')==='bummiera')$('seeLake').click()
+}
+const junctions=attachJunctions(()=>traces,({line,index})=>{
+ if($('stages').open)stages.close();
+ if(active!==line)chooseLine(line);
+ setTool('move');select(index);angle(0,0);
+ frameArea(points[index].x,points[index].z,1350,1350);
+ panel(true);$('edit').scrollIntoView({block:'center'})
+});
+if(!shared&&((params.get('view')==='adder-link'&&plan.name==='Adder Rock link')||(params.get('view')==='loop'&&points.length))){
+ angle(0,0);fit(points);panel(false)
+}
+const stages=attachStages(()=>traces,current,junctions);
+if(params.get('service')==='stages'){
+ stages.open();
+ if(params.has('workshop')){
+   $('stShop').open=true;
+   $('stShop').scrollIntoView({block:'start'})
+ }
+}
+if(params.get('service')==='junctions')junctions.open();
+if(params.get('service')==='flow')beach.open();
+if(params.get('service')==='pods'){if(points.length)fit(points);openService()}
+if(['excavate','lining'].includes(params.get('service')))setExcavation(true);
 new ResizeObserver(resize).observe(view);

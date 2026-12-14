@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SMBI · Tunnel builder</title><link rel="stylesheet" href="smbi-builder.css"><script type="module" src="smbi-builder.js"></script></head>
+<body>
+<header><div><a href="command-centre.html#smbi">Command centre</a> · <a href="smbi.html">← Southern Moreton Bay Islands</a> &nbsp; <a href="smbi-subway.html">Passenger subway ↗</a><h1>Tunnel builder</h1></div>
+<nav><button id="undo">Undo</button><button id="redo">Redo</button><button id="save">Save JSON</button><button id="open">Open</button><input hidden type="file" id="file" accept=".json"></nav></header>
+<main><div id="map">
+<canvas id="plan" aria-label="Southern Moreton Bay Islands tunnel layout"></canvas>
+<div id="tools"><button id="move">Select &amp; move</button><button id="draw">Lay tunnel</button><button id="join">Merge</button><button id="finish">Finish</button></div>
+<div id="zoom"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="home">Islands</button></div>
+<div id="foot"><span id="hint"></span><a href="qsat-credits.txt" id="credit">QSat · © Planet Labs</a></div>
+</div>
+<aside>
+<div class="row"><strong id="totals"></strong><button id="new">New</button><button id="demo">Street layout</button></div>
+<p id="state" role="status"></p>
+<section id="reach"><h2>Homes &amp; businesses</h2>
+<div id="areas"><button>Russell</button><button>Macleay</button><button>Lamb</button><button>Karragarra</button></div>
+<label>Nearby within <input id="limit" type="number" min="1" max="500" value="40" required> m</label>
+<strong id="count"></strong><progress id="meter" max="1" value="0"></progress>
+<p id="detail"></p>
+<label><input type="checkbox" id="drops" checked> Show candidate service branches</label>
+<div class="row"><button id="miss">Next gap</button><button id="report">Coverage CSV</button></div>
+<button hidden id="takeoff">Start a branch from this main</button><p id="note">Gold dots need review. Zoom in to see address points and straight distances to the nearest span.</p></section>
+<div id="info"><h2>Street mains &amp; branches</h2><p>Tap an address dot to inspect its nearest main and start a branch. In Lay tunnel, tap a dot to snap to it.</p><p>Use Lay tunnel to start on the map or branch from a point. Tap a line to split it. Finish ends the run. Crossings stay separate unless you join them.</p>
+<p>Choose a point to change its elevation and equipment. Select a length of tunnel to set its services in 3D.</p></div>
+<div id="node" hidden><h2 id="name"></h2>
+<label>Point name <input id="label" maxlength="60" placeholder="Name this point"></label>
+<label>Centre elevation (m) <input id="height" type="number" min="-500" max="500" step="any" required></label>
+<p id="coords"></p>
+<div class="row"><button id="branch" class="mint">Branch here</button><button id="delete">Remove point</button></div>
+<h3>What goes here?</h3><div id="kit"></div>
+<h3>Connected tunnels</h3><div id="legs"></div></div>
+<div id="edge" hidden><h2 id="run"></h2><p id="metrics"></p>
+<div id="elevations"><label>Start (m)<input type="number" step="any" required min="-500" max="500" id="za"></label><label>End (m)<input type="number" step="any" required min="-500" max="500" id="zb"></label></div>
+<svg id="profile" viewBox="0 0 300 82" role="img" aria-label="Elevation profile"></svg>
+<p id="fitout"></p><a class="cta" id="edit" href="smbi-services.html">Choose services in 3D →</a>
+<div class="row"><button id="insert">Insert point</button><button id="unlink">Remove link</button></div>
+</div>
+<details><summary>Network inventory</summary><p id="inventory"></p><div id="list"></div></details>
+<details><summary>Map and assumptions</summary>
+<p>Drag the map to pan. Scroll or pinch to zoom. Merge moves a selected point onto another point or tunnel. The target elevation and existing duplicate link win. Equipment is combined.</p>
+<p>Heights share a trial zero. They do not represent surveyed cover, tide or seabed. Lengths use straight 3D spans. Devices are planning markers. No ground, hydraulic or signal checks are included.</p>
+<p>Street layout uses Queensland road centrelines at a trial −8 m, with intersections at shared vertices. Each dot is an address record. Some represent vacant sites or multiple units. Proximity alone cannot confirm a feasible connection, service availability or occupancy. Branches may cross lots or water and are excluded from tunnel totals.</p><p>© State of Queensland · <a href="https://www.data.qld.gov.au/dataset/queensland-roads-and-tracks" target="_blank" rel="noopener">Roads and tracks</a> and <a href="https://www.data.qld.gov.au/dataset/property-address-queensland-by-area-of-interest" target="_blank" rel="noopener">property addresses</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Filtered and rounded for these four islands. Drafts stay in this browser. Aerial images use public Queensland grid cells. <a href="qsat-credits.txt">Map credits</a></p>
+</details>
+<a href="smbi-services.html?view=ride">Maintenance cage in 3D</a> · <a href="tunnel-studio.html">Minjerribah Studio</a>
+</aside></main></body></html>

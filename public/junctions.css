@@ -1,0 +1,58 @@
+#showJunctions{color:#ffdc9b}
+#level,#jInputs input,#jLevel,#jTiming{background:#071a23;border:1px solid #41606a;color:#fff;border-radius:7px;padding:6px;font:inherit;max-width:100%}
+#level{width:86px}#metres{color:#b9d5de;font-size:12px}
+#junctions{width:min(968px,97vw);max-width:97vw;max-height:94dvh;padding:0;scrollbar-width:thin;font-size:14px;font-variant-numeric:tabular-nums}
+.jHeader,.jTools,.jCase>div,#jFlows>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.jHeader{position:sticky;top:0;z-index:2;padding:12px 20px;background:#0a202a;border-bottom:1px solid #315361}
+.jBody{padding:14px 20px 22px}
+.jSwitch{display:flex;gap:4px;margin-left:auto}#jClose{font-size:20px;padding:0 11px}
+.jTools span{margin-right:auto}.jTools{flex-wrap:wrap;color:#c4d9e1;font-size:13px}
+#jEmpty:empty{display:none}
+#jCases{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px}
+.jCase{background:#071c25;border:1px solid #284c59;border-radius:12px;padding:13px 16px;--accent:#ffce85}
+.jCase.merge{--accent:#8fd1ff}
+.jCase.mix{--accent:#95f5dc;background:#12393d;border-color:#387167}
+.jCase>b,.jCase strong{color:var(--accent)}
+.jCase strong{font-size:24px;margin:3px 6px 6px 0;display:inline-block;letter-spacing:-.03em}
+.jCase>b{display:block}
+.jCase small,.jCase span,.jListHead,#jMetrics td:first-child{color:#b4cad2}
+.jCase>div{font-size:13px;margin:2px 0}
+#junctions #jVerdict{color:#ccf8ea;font-size:14px;margin:15px 0}
+.jGrid{display:grid;gap:18px;grid-template-columns:1.12fr 1fr}
+.jListHead,#jList button{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 56px 64px;gap:4px;text-align:right;padding:6px 10px}
+.jListHead{font-size:12px}.jListHead b,#jList button span:first-child{text-align:left;overflow-wrap:anywhere}
+#jList button{position:relative;white-space:normal;width:100%;margin:4px 0;background:#0b202b;border-color:transparent;min-height:44px}
+#jList button:after{content:"";position:absolute;height:2px;width:var(--load);left:10px;bottom:2px;background:#427783;max-width:calc(100% - 20px)}
+#jList button:hover,#jList button[aria-pressed=true]{background:#1a3b46;color:#fff;border-color:#71cdb9}
+#jList .change{color:#ffce85}#jList .merge{color:#8fd1ff}#jList .miss{color:#ff9d8c}
+#junctions .jDetail{display:block;border:0;background:#081d27;border-radius:12px;padding:13px 16px;min-width:0}
+#jName{margin:0 0 7px;scroll-margin-top:78px;overflow-wrap:anywhere;font-size:16px}
+#jPorts{display:flex;flex-wrap:wrap;gap:5px}
+#jPorts button{border-left:4px solid var(--port);border-radius:6px;background:#173540;min-height:29px;white-space:normal;font-size:12px;overflow-wrap:anywhere;padding:4px 8px}
+#jPorts button:hover{background:#275560}
+#junctions table{width:100%;border-collapse:collapse;font-size:13px}
+#junctions :is(th,td){text-align:right;padding:4px 0;border-bottom:1px solid var(--border)}
+#junctions :is(th,td):first-child{text-align:left}
+#junctions th{color:#cbede7}#junctions details{padding:11px 0}
+#junctions #jPairs{border:0;padding:0}
+#jFlows>div{font-size:12px;margin-top:6px;overflow-wrap:anywhere}
+#junctions :is(#jGrade,#jWhy,.jNote){font-size:12px;margin:9px 0}
+#jInputs{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;margin-top:10px}
+#jInputs label{margin:0;justify-content:space-between;font-size:13px}
+#jInputs input{width:105px}#jInputs table{grid-column:1/-1}#jInputs td{width:30%}#jInputs td:first-child{width:40%}
+@media(max-width:760px){
+ .jGrid,#jInputs{grid-template-columns:1fr}
+ .jHeader,.jBody{padding:10px}
+ #junctions h2{font-size:17px}.jHeader{flex-wrap:wrap;gap:4px}
+ .jSwitch button{padding:3px 6px;font-size:11px}
+ #jCases{gap:4px}.jCase{padding:8px 5px;font-size:12px}
+ .jCase>div{display:block;font-size:12px;margin:6px 0}.jCase>div b{display:block}
+ .jCase strong{display:block;font-size:19px;margin:4px 0 0}
+ #junctions #jVerdict{font-size:13px}
+ #jInputs input{width:84px}
+}
+
+#jLink{background:#102e37;border-left:3px solid #ff7065;padding:9px 12px;margin-bottom:12px}
+#jLink label{margin:0;font-size:14px;font-weight:650;cursor:pointer}
+#junctions #jJourney{margin:3px 0 0 22px}
+#jGuide b{color:#cdece8}

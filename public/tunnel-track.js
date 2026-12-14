@@ -13,10 +13,26 @@ export function trackView(T,canvas){
  function box(x,y,z,w,h,d,m){
    const a=new T.Mesh(cube,m);a.position.set(x,y,z);a.scale.set(w,h,d);car.add(a)
  }
- box(0,0,0,1,.94,2.85,amber);box(0,.12,0,1.03,.53,2.92,glass);
- box(0,.46,0,.92,.15,2.65,amber);box(0,-.43,0,.93,.14,2.86,base);
- for(const z of [-.97,-.2,.62])box(0,.13,z,1.045,.6,.1,amber);
- box(0,.02,1.48,.74,.12,.02,edge);
+ // Rounded driverless body with a glass belt and lights at the leading end.
+ const shell=new T.SphereGeometry(1,20,12);
+ function capsule(y,w,h,d,material){
+   const m=new T.Mesh(shell,material);m.scale.set(w,h,d);m.position.y=y;car.add(m)
+ }
+ capsule(0,.54,.55,.98,amber);
+ capsule(.06,.56,.43,1,glass);
+ capsule(.37,.45,.21,.84,amber);
+ box(0,.02,.985,.42,.085,.04,edge);
+ box(0,.465,0,.35,.065,.72,glass);
+ const pods=[car];
+ for(let i=1;i<4;i++){const pod=car.clone();pods.push(pod);scene.add(pod)}
+ const cutter=new T.Group();
+ function drum(radius,length,z,material){
+   const m=new T.Mesh(new T.CylinderGeometry(radius,radius,length,32),material);
+   m.rotation.x=Math.PI/2;m.position.z=z;cutter.add(m)
+ }
+ drum(.9,2.4,-1.2,amber);drum(1.04,.26,0,edge);drum(.72,.28,-2.5,base);
+ for(const z of [-.45,-1.75])drum(.94,.14,z,base);
+ scene.add(cutter);
  let size=1,factor=1;
  function rebuild(traces,scale,exag){
    for(const mesh of route.children)mesh.geometry.dispose();route.clear();
@@ -32,16 +48,25 @@ export function trackView(T,canvas){
  function buildLine(path,points,skin,xyz){
    const exag=factor;
    if(path.length>1&&path.at(-1).at>0){
-     // Interpolate the very same samples used for the map trace and motion.
-     const spline=new T.CatmullRomCurve3(path.map(xyz));
-     const tube=new T.Mesh(new T.TubeGeometry(spline,Math.min(2800,Math.max(90,path.length)),size,12,false),skin);
+     // Place one tube ring on each playback sample. Fitting a second spline
+     // here can move the displayed tube away from sharp edits and handles.
+     const vertices=path.map(xyz),segments=vertices.length-1;
+     const spine=new T.Curve();
+     spine.getPointAt=spine.getPoint=(t,out=new T.Vector3())=>{
+       const k=t*segments,i=Math.min(segments-1,Math.floor(k));
+       return out.lerpVectors(vertices[i],vertices[i+1],k-i)
+     };
+     spine.getTangentAt=t=>spine.getTangent(t);
+     const tube=new T.Mesh(new T.TubeGeometry(spine,segments,size,12,false),skin);
      route.add(tube)
    }
    for(let i=0;i<points.length;i++){
      const p=points[i];if(!p.name)continue;
      const h=p.d*exag;
-     const shaft=new T.Mesh(new T.CylinderGeometry(size*1.03,size*1.03,h,20),skin);
+     if(h){
+        const shaft=new T.Mesh(new T.CylinderGeometry(size*1.03,size*1.03,Math.abs(h),20),skin);
      shaft.position.set(p.x,-h/2,p.z);route.add(shaft);
+     }
      const stop=new T.Mesh(new T.CylinderGeometry(size*1.9,size*1.9,size*2.4,24),base);
      stop.position.copy(xyz(p));route.add(stop);
    }
@@ -54,12 +79,20 @@ export function trackView(T,canvas){
    cam.position.set(cx+sy*80000*Math.sin(pitch),80000*Math.cos(pitch),cz+cy*80000*Math.sin(pitch));
    cam.lookAt(cx,0,cz);cam.updateProjectionMatrix();
    if(traces)rebuild(traces,scale,exag);
- },render(p,q){
-    car.visible=!!(p&&q);
-    if(car.visible){
-      car.position.set(p.x,-p.d*factor+size*1.32,p.z);
-      car.lookAt(q.x,-q.d*factor+size*1.32,q.z);
-      car.scale.setScalar(size*2.28)
+ },render(p,q,digging=false,fleet=[],length=6){
+    const offset=cam.getWorldDirection(new T.Vector3()).multiplyScalar(-size*2.3);
+    function put(vehicle,a,b){
+      vehicle.position.set(a.x,-a.d*factor,a.z);
+      vehicle.lookAt(b.x,-b.d*factor,b.z);
+      vehicle.position.add(offset)
+    }
+    cutter.visible=!!(p&&q&&digging);
+    if(cutter.visible){put(cutter,p,q);cutter.scale.setScalar(size*2)}
+    for(const [i,pod] of pods.entries()){
+      pod.visible=!digging&&!!fleet[i];
+      if(!pod.visible)continue;
+      put(pod,...fleet[i]);
+      pod.scale.set(size*2.1,size*2.1,size*length*.45)
     }
     renderer.render(scene,cam)
  }};

@@ -1,0 +1,48 @@
+html,body{height:100%;background:radial-gradient(ellipse at 68% 47%,#1d4149,#061720 73%)}
+header{padding:14px 22px 36px}
+h1{font-size:27px}
+#controls{position:absolute;top:92px;left:18px;bottom:18px;width:382px;padding:14px 16px;border:1px solid #46636b;border-radius:17px;background:#0a202af5;overflow:auto;scrollbar-color:#53747e transparent;font-size:13px}
+.controlsHead,.dimensions,.service{display:flex;align-items:center;gap:7px}
+.controlsHead select{flex:1}
+#controls select,#controls input,#controls button{background:#14333e;font:inherit;color:#eef7f3;border:1px solid #41606b;border-radius:7px;padding:6px}
+#controls button{font-weight:600;cursor:pointer;color:#a6f6e3}
+#controls button:hover,#controls button:focus{background:#265366}
+#controls p{margin:7px 0;color:#bdcfd3;font-size:12px}
+#controls #results,#haul{white-space:pre-line;color:#9feeda;font-size:13px;font-weight:600}
+#controls #results.warn{color:#ffad7d}
+#controls summary{color:#ffd995;cursor:pointer;padding:4px 0}
+#controls details{border-bottom:1px solid #27414a}
+.dimensions label{display:block;flex:1;color:#c8dadd}
+.dimensions input{display:block;width:100%;margin-top:3px}
+.service{margin:4px 0;display:grid;grid-template-columns:minmax(96px,1fr) 68px 65px 43px;gap:3px}
+#controls .service>*{width:100%;padding:5px 2px;font-size:12px}
+#controls .service button{border:0;background:none;display:flex;align-items:center;gap:6px;text-align:left;color:white;line-height:1.22}
+#controls .service button:before{content:'';width:10px;height:10px;border-radius:50%;background:var(--colour);flex:none}
+#controls .service.selected{background:#1b454e;outline:1px solid #82ecda;border-radius:7px}
+.service.head{color:#9bbac4;font-size:11px;margin-top:14px}
+.service.head strong{color:#edf6fa;font-size:13px}
+#legend{position:absolute;bottom:22px;left:calc(50% + 200px);transform:translateX(-50%);text-align:center;color:#bfd7dd;pointer-events:none;font-size:13px;width:max-content}
+#selection{display:block;color:#a3f5de;font-size:16px}
+#scene{touch-action:none}
+@media(max-width:880px){
+ header{display:flex;padding:9px 10px}header a{font-size:11px}h1{font-size:18px}header button{padding:7px;font-size:11px}
+ #controls{top:54%;bottom:6px;width:calc(100% - 12px);left:6px;padding:10px}
+ #legend{bottom:47%;left:50%;font-size:11px}#selection{font-size:13px}
+}
+@media(max-width:390px){.service{grid-template-columns:1fr 60px 58px 34px}header nav{gap:0}header button{padding-inline:4px}header a{font-size:10px}}
+
+#controls h2{font-size:16px;margin:12px 0 6px}
+#controls [type=checkbox]{width:16px;height:16px;accent-color:#8af1d6;cursor:pointer;margin:0}
+.choice,#travel,.actions{display:flex;justify-content:flex-start;gap:8px;align-items:center}
+#position{flex:1;accent-color:#ffd06a}
+#controls .service{grid-template-columns:19px 1fr 66px 63px 41px}
+#controls .service button{white-space:normal}
+.service strong{grid-column:span 2}
+#controls .service input,#controls .service select{min-width:0}
+#controls .service.off{opacity:.68}
+#controls .service.off:hover{opacity:1}
+#legend{max-width:calc(100% - 410px)}
+#controls #fit{background:#82edd3;color:#042330}
+#controls a{display:inline-block}
+@media(max-width:880px){#legend{max-width:95%}header nav{flex:none}header div{max-width:46%}header a{font-size:10px}}
+@media(max-width:390px){#controls .service{grid-template-columns:17px 1fr 56px 55px 33px}h1{font-size:14px}}

@@ -74,7 +74,7 @@ export function junnerLink(T,g,life){
    const light=new T.PointLight(0xffefd9,7,10,2);
    light.position.set(a,deck+2.23,b);g.add(light);
    box(dark,a,deck+2.213,b,.14,.31,1.96,angle);
-   label('↑   Train',a-.1,deck+2.213,b+.07,1.9,.302,angle-Math.PI/2);
+   label('↑   Pods',a-.1,deck+2.213,b+.07,1.9,.302,angle-Math.PI/2);
    label('↑   SeaLink',a+.1,deck+2.213,b-.07,1.9,.302,angle+Math.PI/2)
  }
  for(let i=0;i<11;i++){
@@ -150,7 +150,7 @@ export function routeOverlay(T,layer){
      tag(track[0],'Via QUAMPI',aqua,-72,8);
      tag(foot[0],'Lift to hall',yellow,63,18);
      tag(xy(x,z),'Junner Street',aqua,0,-30);
-     if(w>650&&h>495)tag(foot[4],'Walk to train',yellow,-118,53)
+     if(w>650&&h>495)tag(foot[4],'Walk to pods',yellow,-118,53)
    }
    const pose=carrierAt(stationing),l=containerLength/2,d=highCube.width/2;
    const corner=(a,b)=>xy(...pose.at(a,b));

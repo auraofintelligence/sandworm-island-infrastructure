@@ -1,0 +1,35 @@
+#cooch{display:flex;align-items:center;gap:7px;font-weight:650;color:#ffc276;cursor:pointer}
+input[type=checkbox]{accent-color:#83edd8;width:17px;height:17px;margin:0 3px 0 0;vertical-align:middle}
+#compare{font-size:13px;margin:10px 0 6px;font-variant-numeric:tabular-nums}
+#compare div{display:flex;justify-content:space-between;gap:4px;margin:4px 0}
+#compare b{color:#85f3dc}#compare div+div b{color:#ffc276}
+#switch,.settings{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0}
+#spur[aria-pressed=true]{background:#ffc276}
+#node{margin:12px 0;border-block:1px solid #33505a;padding:12px 0 4px}
+#node input{width:51%;padding:6px 8px}
+#street{max-width:70%;font-size:12px;color:#c3dade}
+#legs button{display:flex;align-items:center;gap:7px;padding:6px 10px}
+#legs small{margin-left:auto;white-space:nowrap;font-weight:400}
+#legs span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#legs button::before{content:'';flex:0 0 8px;height:8px;border-radius:50%;background:var(--line);border:2px solid #05222e}
+#legs .bend::before{border-radius:1px;transform:rotate(45deg)}
+#legs button[aria-pressed=true]{background:#1a404a;color:white;border-color:var(--line)}
+.settings input,select{display:block;padding:6px;width:100%;font:inherit;border-radius:8px;color:white;background:#12323d;border:1px solid #375763}
+select{width:auto}#curve,.settings label,#span,#time{font-size:12px;color:#b8d7de}
+#material{color:#97f2dc}#hint{display:block}#zoom #home{font-size:13px}
+#tools{flex-wrap:wrap;max-width:calc(100% - 12px)}
+#profile{display:block;margin:9px 0}
+#plan.add{cursor:crosshair}
+@media(max-width:800px){header div{min-width:164px}#tools button{padding:6px}#foot{font-size:11px}#totals{font-size:15px}}
+
+#node label[hidden]{display:none}
+
+.branches{display:flex;gap:5px 12px;flex-wrap:wrap;font-size:12px}
+#local,#cooch,#access label{display:flex;align-items:center;gap:3px;cursor:pointer}
+#local,#compare div:nth-child(2) b{font-weight:650;color:#dfafff}
+#russell[aria-pressed=true]{background:#dfafff}
+#switch{grid-template-columns:repeat(3,1fr);gap:4px}
+#switch button{font-size:12px;padding:9px 3px}
+#access{margin:9px 0;font-size:13px}
+#access p{font-size:12px}
+#compare div{flex-wrap:wrap}

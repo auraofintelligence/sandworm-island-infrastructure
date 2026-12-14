@@ -49,3 +49,5 @@ a{overflow-wrap:anywhere}
 #throughput-out{white-space:pre-line}
 .calculator button.cta{background:transparent;font-family:inherit;cursor:pointer}
 .calculator button.cta[hidden]{display:none}
+
+@media(max-width:780px){.topinner .centre-link{display:block;line-height:1.15;padding-right:0;border:none;font-size:13px;max-width:68px}.topinner{gap:9px}.topinner .brand{min-width:0}}

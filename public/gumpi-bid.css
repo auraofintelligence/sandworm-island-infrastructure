@@ -122,3 +122,11 @@
 @media(max-width:620px){body:has(.station-form input:focus) .totop{visibility:hidden}}
 
 @media(max-width:365px){.case .opening h1{font-size:2.12rem}}
+
+.route-view .edit-loop{position:absolute;top:10px;right:10px;z-index:1;padding:8px 12px;background:#092332ed;color:#99f6df;border:1px solid #99f6df80;border-radius:12px;font-size:.88rem;font-weight:650;text-decoration:none}
+
+#offer .landing-map{position:relative;display:block;overflow:hidden;border-radius:12px;aspect-ratio:16/10}
+#offer .landing-map img{display:block;width:100%;height:auto;max-height:none;position:absolute;top:-24%;left:0}
+#offer .landing-map span{position:absolute;top:28%;right:46%;transform:translateY(-50%);color:white;background:#071b24f2;border:1px solid #9af0de;border-radius:6px;font:600 13px/1.2 system-ui;padding:6px 10px}
+#offer .landing-map span+span{top:70%;right:51%}
+#offer .landing-map span:after{content:'';position:absolute;right:-12px;top:50%;transform:translateY(-50%);background:#96f5dc;border:2px solid #071b24;border-radius:50%;width:9px;height:9px}

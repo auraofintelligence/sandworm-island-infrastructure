@@ -167,7 +167,7 @@ export function hall(T,g,life,at){
  b(glass,3.1,2.05,15.48,3.1,4.05,.056);
  b(iron,3.1,4.07,17.2,3.36,.2,3.69);b(lamp,3.1,3.94,17.2,3,.041,3.26);
  b(ink,3.1,2.84,18.998,2.67,.53,.107);
- sign('↓   TRAIN   ↓',3.1,2.84,19.06,2.57,.449);
+ sign('↓   PODS   ↓',3.1,2.84,19.06,2.57,.449);
  for(let x of [-.9,.1])b(amber,x,.049,20.73,.88,.018,.44);
  // Ticket office and amenities occupy the northern end. The western aisle
  // continues past seating, information and waiting areas to the pontoon.

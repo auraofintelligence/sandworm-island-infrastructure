@@ -1,4 +1,4 @@
-// Import only the circular bore scenario. Prices, density and checked records stay local.
+// Import the circular bore scenario and optional dry density. Prices stay local.
 (() => {
   'use strict';
   const query = new URLSearchParams(location.search);
@@ -19,8 +19,8 @@
   }
   const length = read('length'), diameter = read('diameter'), share = read('yield');
   if (query.getAll('studio').length !== 1 || !(length >= 1 && length <= 1e6 &&
-      diameter >= 1 && diameter <= 6 && Number.isInteger(diameter * 10) &&
-      share >= 0 && share <= 100 && share % 5 === 0)) {
+      diameter >= 1 && diameter <= 6 && +diameter.toFixed(4) === diameter &&
+      share >= 0 && share <= 100 && Number.isInteger(share))) {
     note.textContent = 'The tunnel link has missing or invalid dimensions or usable share. No values were imported.';
     return;
   }
@@ -78,6 +78,10 @@
   byId('length').value = String(length);
   byId('diameter').value = String(diameter);
   byId('yield').value = String(share);
+  const density = read('dryDensity');
+  if (!byId('density').value && density >= 0.1 && density <= 10 && Number.isInteger(density * 10)) {
+    byId('density').value = String(density);
+  }
   const links = document.createElement('p');
   const compare = document.createElement('a'), price = document.createElement('a');
   compare.textContent = 'Compare station material use';

@@ -1,8 +1,18 @@
-Minjerribah satellite map
+Minjerribah and SMBI aerial and satellite maps
+
+Queensland imagery, Latest State Program (all users)
+Includes material © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development); © Planet Labs Netherlands B.V. reproduced under licence from Planet and Geoplex, all rights reserved, 2026.
+
+The online aerial layer is available for non-commercial use under CC BY-NC. Capture dates and resolution vary with coverage. The service may show satellite imagery where aerial coverage is unavailable. Map tiles are requested by geographic grid cell. Use ?imagery=local for the offline QSat layer.
+https://spatial-img.information.qld.gov.au/arcgis/rest/services/Basemaps/LatestStateProgram_AllUsers/ImageServer/info/iteminfo
+
+QSat offline mosaic
+
+The SMBI passenger map uses a geographic QSat overview (153.235–153.475° E, 27.505–27.745° S) requested from the same Queensland satellite service.
 
 Includes material © Planet Labs Netherlands B.V., reproduced under licence from Planet and Geoplex, all rights reserved 2022.
 
-Source imagery: Queensland QSat statewide PlanetScope mosaic, July to September 2017. The Dunwich tile and Minjerribah mosaic were cropped, reprojected to geographic coordinates and resampled for this map. The satellite tiles are available under the same Creative Commons Attribution-ShareAlike licence as the source.
+Source imagery: Queensland QSat statewide PlanetScope mosaic, July to September 2017. Tunnel Studio uses a full native-resolution Web Mercator grid covering Minjerribah, with PNG tiles and separate wide-area overviews. The viewer projects tile bounds into local map coordinates. The original Dunwich and island WebP images were cropped, reprojected to geographic coordinates and resampled. The satellite tiles are available under the same Creative Commons Attribution-ShareAlike licence as the source.
 
 Source and licence: https://spatial-img.information.qld.gov.au/arcgis/rest/services/Basemaps/LatestSatelliteWOS_AllUsers/ImageServer/info/iteminfo
 Imagery information: https://www.business.qld.gov.au/running-business/support-services/mapping-data-imagery/imagery/satellite

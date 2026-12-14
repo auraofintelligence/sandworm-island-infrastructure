@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en-AU"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SMBI · Inter-island subway</title>
+<link rel="stylesheet" href="smbi-builder.css"><link rel="stylesheet" href="smbi-subway.css">
+<script defer src="three.min.js"></script><script type="module" src="smbi-subway.js"></script>
+</head><body>
+<header><div><a href="command-centre.html#smbi">Command centre</a> · <a href="smbi.html">← SMBI</a> &nbsp; <a href="smbi-builder.html">Household services ↗</a><h1>Inter-island subway</h1></div>
+<nav><button id="undo" disabled>Undo</button><button id="redo" disabled>Redo</button><button id="save">Save JSON</button><button id="open">Open</button><input hidden type="file" id="file" accept=".json"></nav></header>
+<main><div id="map">
+<canvas id="base" aria-hidden="true"></canvas><canvas id="plan" aria-label="Editable passenger lines on the island map"></canvas>
+<div id="tools"><button id="move" aria-pressed="true">Move</button><button id="stop">+ Station</button><button id="bend">+ Bend</button><button id="tilt" aria-pressed="false">Tilt</button></div>
+<div id="zoom"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="home">Fit</button></div>
+<div id="foot"><span id="hint" role="status">Loading island streets…</span><a href="qsat-credits.txt" id="credit">QSat · © Planet Labs</a></div>
+</div>
+<aside>
+<div class="row"><strong id="totals"></strong><button id="demo">Example</button></div>
+<div class="branches"><label id="local"><input id="localOn" type="checkbox" checked> Russell local</label><label id="cooch"><input id="include" type="checkbox" checked> Include Coochiemudlo</label></div>
+<div id="compare"></div>
+<p id="state" role="status"></p>
+<div id="switch"><button id="main">Island line</button><button id="russell">Russell local</button><button id="spur">Coochi shuttle</button></div>
+<div class="row"><label id="loopLabel"><input id="loop" type="checkbox"> Close loop</label><button id="reverse">Reverse</button><button id="fit">Fit line</button></div>
+<div id="access" hidden><label><input id="reachMap" type="checkbox" checked> Show 800 m station radius</label><p id="reachText"></p></div>
+<div id="legs"></div>
+<section id="node">
+<label>Station name <input id="name" maxlength="45"></label>
+<label>Depth below zero (m) <input id="depth" type="number" min="0" max="200" step="any"></label>
+<div class="row"><span id="street"></span><button id="remove">Remove</button></div>
+</section>
+<div class="row"><strong>Depth profile</strong><span id="span"></span></div>
+<svg id="profile" viewBox="0 0 300 80" role="img" aria-label="Depth along the selected line"></svg>
+<p id="curve"></p>
+<div class="row"><button id="play">Pause</button><select id="rate" aria-label="Simulation speed"><option value="1">Real time</option><option value="10">10×</option><option selected value="30">30×</option><option value="120">120×</option></select><span id="time"></span></div>
+<details open><summary>Journey &amp; excavation assumptions</summary>
+<div class="settings">
+<label>Cruise (km/h)<input id="kph" type="number" min="10" max="150"></label>
+<label>Dwell (s)<input id="dwell" type="number" min="0" max="180"></label>
+<label>Cut diameter (m)<input id="bore" type="number" min="2" max="10" step="any"></label>
+<label>Recovery (%)<input id="yield" type="number" min="0" max="100" step="any"></label>
+</div>
+<strong id="material"></strong><p id="soil"></p>
+<p>Single circular bore per line. Stations, shafts, overcut, bulking and compaction excluded. Recovery is a trial fraction of in-place volume. Suitability for reuse is unknown.</p>
+<p>One vehicle per line, 1 m/s² acceleration and braking, stopping at each station. Times include intermediate dwell only. Open lines return along the same route. No transfer wait, speed restrictions for curves or gradients, or operating delays.</p>
+</details>
+<details><summary>Map, data &amp; editing</summary>
+<p>Pick a line and a point. Adding a station or bend inserts it after that point. Stations snap to streets within 180 m. Drag bends freely within the study area. Russell local and the Coochi shuttle connect to the island line at separate shared stations. Click a line button to frame that route. Fit shows the full network.</p>
+<p>These are trial locations. Depths share an arbitrary zero and do not measure cover. No seabed, tide, land ownership or environmental assessment. Tilt exaggerates depth 30×. Local autosave is separate from utility and Straddie drafts.</p>
+<p>© State of Queensland · <a href="https://www.data.qld.gov.au/dataset/queensland-roads-and-tracks" target="_blank" rel="noopener">Roads and tracks</a> and <a href="https://www.data.qld.gov.au/dataset/property-address-queensland-by-area-of-interest" target="_blank" rel="noopener">property addresses</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Filtered and rounded for the study area. The Russell comparison counts each address record once within an 800 m straight-line radius. Records can include vacant lots and multiple units. No assessment of pedestrian routes or occupancy. <a href="qsat-credits.txt">Imagery credits</a>.</p></details>
+<details><summary>Later regional study</summary><p>Separate concept for a spaceport and shipping island roughly 40–45 km offshore toward the continental shelf. The starting point and site are open. Avoiding Ramsar areas is a requirement to verify.</p>
+<p>Potential hyperloop links to the Sunshine Coast, Gold Coast, Brisbane, Toowoomba, Straddie, Moreton Island and SMBI are excluded from this passenger model.</p></details>
+</aside></main></body></html>

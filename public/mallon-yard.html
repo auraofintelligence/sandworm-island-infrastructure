@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mallon Street North · Mobile construction yard</title>
+<link rel="icon" href="sandworm-mark.png"><link rel="stylesheet" href="mallon-yard.css">
+<script defer src="three.min.js"></script><script type="module" src="mallon-yard.js"></script></head>
+<body>
+<canvas id="scene" aria-label="Temporary 3D yard. Drag to orbit and scroll or pinch to zoom."></canvas>
+<header><div><a href="command-centre.html#workshop">Command centre</a> · <a href="tunnel-studio.html?service=excavate">← Tunnel Studio</a> · <a href="smbi-builder.html">SMBI builder →</a>
+<h1>Mallon Street North</h1><p id="phase">Dunwich loop · temporary pilot yard</p></div>
+<nav><button id="study">Liner trial</button><button id="move">Reposition</button><button id="clear">Pack up</button><button id="expand">Scale up</button><button id="setup">Production</button></nav></header>
+<aside id="settings" hidden>
+<button id="close" aria-label="Close production settings">×</button>
+<h2>Production run</h2>
+<select id="runs" aria-label="Saved trials"></select>
+<p id="context"></p>
+<form id="trial">
+<fieldset id="reference"><legend>Liner comparisons</legend>
+<p>Hold the 12 ft clear bore constant. Try the display piece, a thinner wall study or the separate section drawing.</p>
+<div id="variants"><button type="button" data-wall="9">9 in</button><button type="button" data-wall="8">8 in</button><button type="button" data-wall="10">Section · 10 in</button></div>
+<label>Cured liner density (t/m³)<input type="number" id="curedDensity" min=".01" max="12" placeholder="Measure"></label>
+<p id="compare"></p>
+<label>Finish &amp; check (min/set)<input type="number" min=".01" max="1440" id="finishMin"></label>
+<label>Start buffer (sets)<input type="number" min="1" max="72" step="1" id="reserve"></label>
+<p>Three roller berths per bank. One finishing crew fits seals and checks one stack at a time. The first dispatch waits for the start buffer. These are editable trial assumptions.</p>
+<p><a href="https://www.youtube.com/watch?v=nV07jqwCy0A&amp;t=426s" target="_blank" rel="noopener">Tour · cross-section</a> · <a href="https://www.youtube.com/watch?v=nV07jqwCy0A&amp;t=516s" target="_blank" rel="noopener">Displayed liner</a> · <a href="https://www.youtube.com/watch?v=nV07jqwCy0A&amp;t=579s" target="_blank" rel="noopener">Ring diagram</a></p>
+</fieldset>
+<fieldset><legend>Two conveyor lines</legend>
+<p>Replace example values with operating data. Blank belt or water inputs hold finished stock at the yard.</p>
+<label>Water (% of dry mass)<input type="number" id="water" min="0" max="1000"></label>
+<label>Transfer to face (m)<input type="number" id="lead" min="1" max="100000"></label>
+<label>Segments in (m/s)<input type="number" id="inSpeed" min="0" max="100"></label>
+<label>Min cradle pitch (m)<input type="number" id="spacing" required min="0" max="1000"></label>
+<label>Wet spoil out (m/s)<input type="number" id="outSpeed" min="0" max="100"></label>
+<label>Wet capacity (t/h)<input type="number" id="wetRate" min="0" max="1000000"></label>
+<button type="button" id="nearest">Calculate from Mallon depth</button><p id="need"></p>
+</fieldset>
+<fieldset><legend>Ring order</legend>
+<label>Route (m)<input type="number" min=".1" max="1000000" id="metres" required></label>
+<label>Cut diameter (m)<input type="number" min="1" max="6" id="diameter" required></label>
+<label>Clear bore (m)<input type="number" min=".5" max="6" id="inner" required></label>
+<label>Lining OD (m)<input type="number" min=".5" max="6" id="outer" required></label>
+<label>Max axial width (m)<input type="number" min=".2" max="2" id="width" required></label>
+<div id="pitches"><button type="button" data-width=".9144">3 ft</button><button type="button" data-width="1.524">5 ft</button><button type="button" data-width="2">2 m trial</button></div>
+<p>Width runs along the tunnel. The <a href="https://www.youtube.com/watch?v=nV07jqwCy0A&amp;t=516s" target="_blank" rel="noopener">Bastrop display</a> shows 3 ft. A <a href="https://a16z.com/the-boring-company-the-future-underground/" target="_blank" rel="noopener">Prufrock account</a> describes 5 ft of advance per ring. The <a href="https://www.youtube.com/watch?v=FnbJQwTy0go&amp;t=3423s" target="_blank" rel="noopener">Vegas tour</a> gives a piece count. The 2 m setting tests a visual estimate.</p>
+<p id="pitchStats"></p>
+<label>Segments per ring<input type="number" min="3" max="12" step="1" id="pieces" required></label>
+<label>Dry density (t/m³)<input type="number" min=".1" max="10" id="density" required></label>
+<p>Equal-width rings divide the route exactly. Volume uses the annular section × width. Cut diameter determines spoil separately. Joints, overbreak and losses are excluded.</p></fieldset>
+<fieldset><legend>Plant and schedule</legend>
+<label>Curing banks<input type="number" min="1" max="19" step="1" id="bays" required></label>
+<label>Target m/day per drive<input type="number" id="advance" required></label>
+<label>Hours per work day<input type="number" id="hours" required></label>
+<label>Days per week<input type="number" id="workDays" required></label>
+<label>Shared mixer (m³/h)<input type="number" id="batchRate" required></label>
+<label>Cure time (h)<input type="number" id="cureHours" required></label>
+<label>Mould area per bank (m²)<input type="number" id="cureArea" required></label>
+<label>Sand in mix (dry t/m³)<input id="sandDose" type="number" min="0" max="10" placeholder="Recipe"></label>
+<label>Loose dry t/m³ for bins<input type="number" id="bulk" min=".01" max="10" placeholder="Measure"></label>
+<label>Recovered dry solids (%)<input id="yield" type="number" min="0" max="100" required></label>
+<p id="routing"></p><label>Hoist min per piece<input type="number" id="pick" min=".01" max="1440" required></label>
+<p>Each bank has three 9.6 m rows of moulds. Each mould takes 2.7 m across and at least 1.2 m along the row, allowing 100 mm beyond the ring width. One ring per batch. Curing continues off shift. A release timer is a scenario assumption, not a strength test.</p>
+</fieldset>
+<fieldset><legend>Conveyor energy · optional</legend>
+<label>Feed kWh per set-km<input type="number" id="inPower" min="0"></label>
+<label>Return kWh per wet t-km<input type="number" id="outPower" min="0"></label>
+<label>Base kW, both belts<input type="number" id="basePower" min="0"></label>
+<label>Electricity AUD/kWh<input type="number" id="tariff" min="0"></label>
+<p>Use incremental loaded energy above base power. Base runs in scheduled time from first dispatch to final spoil. Lifts and transfers need separate allowances.</p>
+</fieldset><fieldset><legend>Measured inputs</legend>
+<label>Trial or source note<input id="source" type="text" maxlength="150" placeholder="Optional"></label>
+<p>Record which inputs you measured. Other values remain assumptions. No field calibration has been supplied.</p></fieldset>
+<p id="report"></p>
+<button type="button" id="size">Size curing banks</button>
+<button type="submit" id="apply">Apply</button>
+<p id="feedback"></p>
+</form>
+<details><summary>Scope and assumptions</summary><p>One separator, one mixer and one gantry feed the lining conveyor. Recovery is an assumed split of dry solids on receipt. A blank sand recipe leaves all recovered feed unassigned. External supply covers startup. Each 67 m³ bunker is a temporary buffer. Excess is a requirement for storage or removal, with no destination or removal capacity assumed. The model flags it and continues. One shared inbound merge with one buffered set per drive. Each set is carried on the conveyor. Belt travel grows with the mean installed distance per drive. The return line’s capacity limits cutting. No stockpile at the face. Material is counted continuously during installation. The vertical return cassette uses four moving sheaves with 6 m travel. Its 48 m of belt allow 24 m of advance. The trial assumes immediate replenishment and equal advance across drives. The assembly rig illustrates handling and fastening. Its motions do not validate installation clearances or bolt loads.</p>
+<p>The pilot uses a study outline. Aprons include circulation. Access, trees, utilities, foundations, power, maintenance, mix supply, testing, plant separation and engineering clearances require separate checks. Regional product displays have no assumed output.</p></details>
+</aside>
+<aside id="records" hidden>
+<button id="dismiss" aria-label="Close inventory">×</button>
+<h2>Material ledger</h2><p id="summary"></p>
+<div id="counts"></div>
+<p id="balance"></p>
+<button id="download">Download ring log · CSV</button>
+<h3>In progress</h3><div id="jobs"></div>
+<h3>Installed</h3><div id="finished"></div>
+</aside>
+<div id="inspect" hidden><b id="partTitle"></b><p id="partText"></p><button type="button" id="inspectOther">Show narrow piece</button>
+<label id="split">Separate rings<input aria-label="Separate rings" type="range" min="0" max="100" value="54" id="spread"></label></div>
+<section hidden id="workbench" aria-label="Workshop experiments">
+<div id="assemblyTools">
+ <label>Hoist over <select id="modulePick"><option>Cutter</option><option>Shield</option><option selected>Thrust</option><option>Erector</option><option>Conveyors</option></select></label>
+ <button id="cover" aria-pressed="false">Show tent</button>
+ <button id="nose">Cutter detail</button>
+ <label>Separate modules <input id="separate" type="range" min="0" max="100" value="35"></label>
+</div>
+<div id="laneTools">
+ <select id="foundation" aria-label="Test bed support"><option value="raised">Raised frame</option><option value="ground">In ground</option></select>
+ <select id="insert" aria-label="Test bed insert"></select>
+ <button id="endView">End section</button>
+ <label>Deck drop <input id="drop" type="range" min="0" max="1800" step="1" value="1200"><output for="drop" id="dropValue"></output></label>
+ <button id="balanceDeck">Centre gauge</button>
+ <label>Travel <input id="travel" type="range" min="0" max="100" value="16"><output for="travel" id="testPosition"></output></label>
+</div>
+<p id="reading" aria-live="polite"></p><p id="supportNote" hidden></p>
+</section>
+<div id="badge"><b id="pace"></b><span id="capacityLine"></span><span id="store"></span><span id="limit"></span><span id="clock"></span><button id="follow">Next lift →</button><button id="audit">Material ledger →</button></div>
+<footer><p id="caption" role="status"></p>
+<nav id="cameras"><button data-view="site">Site</button><button data-view="yard">Yard</button><button data-view="shed">TBM shed</button><button data-view="test">Test bed</button><button data-view="batch">Process</button><button data-view="cure">Moulds</button><button data-view="stock">Stacks</button><button data-view="dispatch">Belts</button><button data-view="face">Face</button><button data-view="liner">Liner</button><button data-view="ring">Ring</button><button data-view="products" id="products" hidden>Products</button></nav>
+<nav id="play"><button id="pause">Ⅱ Pause</button><button id="speed">1 min/s</button><button id="next">Next</button><button id="hour">+1 h</button><button id="day">+1 d</button></nav><nav id="zoom"><button id="bay">Bank 1</button><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button></nav></footer>
+<a id="credit" href="qsat-credits.txt">Queensland imagery · © Planet Labs</a>
+</body></html>

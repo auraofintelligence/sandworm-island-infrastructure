@@ -1,11 +1,125 @@
-import {local} from './tunnel-plan.js';
-export function basemap(geo,refresh){
- const tile=(file,west,north,width,height)=>{
-   const img=new Image();img.onload=refresh;img.onerror=refresh;img.src='images/'+file+'-qsat.webp';
-   const [x,z]=local([west,north]),[right,bottom]=local([west+width,north-height]);
-   return {img,x,z,w:right-x,h:bottom-z}
- };
- const near=tile('dunwich',153.38,-27.48,.04,.04),wide=tile('straddie',153.32,-27.32,.30,.50);
+import {local,lonLat,limits} from './tunnel-plan.js';
+
+// The source grid is Web Mercator at zoom 16. Project the shared tile edges
+// into the same local metres used by the editor, including a pixel of overlap.
+const world=2**24,west=7147280,north=-1326643;
+function position(x,y){
+ return local([360*x/world,Math.atan(Math.sinh(2*Math.PI*y/world))*180/Math.PI])
+}
+export function satelliteGrid(step=1){
+ const tiles=[];
+ for(let row=0;row<Math.ceil(21/step);row++)for(let col=0;col<Math.ceil(10/step);col++){
+   const u=west+col*1024*step,v=north-row*1024*step;
+   const [x,z]=position(u-step,v+step),[right,bottom]=position(u+1025*step,v-1025*step);
+   const file='images/qsat/'+(step===1?'':'overview-')+col+'-'+row+'.png';
+   tiles.push({file,x,z,w:right-x,h:bottom-z})
+ }
+ return tiles
+}
+const full=satelliteGrid(),overview=satelliteGrid(4);
+
+// Fixed public grid cells only. No route, station or project data goes to the imagery service.
+const aerialSource='https://spatial-img.information.qld.gov.au/arcgis/rest/services/Basemaps/LatestStateProgram_AllUsers/ImageServer/exportImage';
+const radius=6378137,metres=2*Math.PI*radius/world;
+function mercator(x,z){
+ const [lon,lat]=lonLat([x,z]);
+ return [radius*lon*Math.PI/180,radius*Math.asinh(Math.tan(lat*Math.PI/180))]
+}
+export function aerialGrid(left,top,right,bottom,pixels,bounds=limits){
+ // 10 cm on the ground at Straddie's latitude is about 0.1125 m in Web Mercator.
+ const pixel=.1125*2**Math.max(0,Math.min(4,Math.floor(Math.log2(10/pixels))));
+ const size=1024*pixel,tiles=[];
+ const [a,b]=mercator(Math.max(bounds[0][0]-1500,left),Math.max(bounds[0][1]-1500,top));
+ const [c,d]=mercator(Math.min(bounds[1][0]+1500,right),Math.min(bounds[1][1]+1500,bottom));
+ for(let i=Math.floor(a/size);i<=Math.floor(c/size);i++){
+   for(let j=Math.floor(d/size);j<=Math.floor(b/size);j++){
+     const l=i*size-pixel,r=(i+1)*size+pixel,s=j*size-pixel,n=(j+1)*size+pixel;
+     const bbox=[l,s,r,n].map(m=>m.toFixed(4)).join(',');
+     const file=aerialSource+'?bbox='+bbox+'&bboxSR=3857&imageSR=3857&size=1026,1026&format=jpg&compressionQuality=94&interpolation=RSP_BilinearInterpolation&f=image';
+     const [x,z]=position(l/metres,n/metres),[end,base]=position(r/metres,s/metres);
+     tiles.push({file,x,z,w:end-x,h:base-z})
+   }
+ }
+ return tiles
+}
+
+export function satelliteLayer(refresh,status,webgl=false,bounds=limits,backdrop={}){
+ const base=new Image();
+ base.onload=refresh;base.src=backdrop.file||'images/straddie-qsat.webp';
+ const [x,z]=local(backdrop.nw||[153.32,-27.32]),[right,bottom]=local(backdrop.se||[153.62,-27.82]);
+ const cache=new Map(),loading=new Set(),failed=new Set();
+ let requestTimer;
+ function request(tile){
+   const {file}=tile;
+   const img=new Image();
+   loading.add(file);img.decoding='async';img.referrerPolicy='no-referrer';
+   img.onload=()=>{loading.delete(file);cache.set(file,{tile,img});refresh()};
+   img.onerror=()=>{
+     loading.delete(file);failed.add(file);refresh();
+     setTimeout(()=>{failed.delete(file);refresh()},30000)
+   };
+   if(webgl&&file.startsWith('https:'))img.crossOrigin='anonymous';
+   img.src=file
+ }
+ return function drawSatellite(ctx,w,h,pixels,view,online){
+   clearTimeout(requestTimer);
+   if(base.naturalWidth)ctx.drawImage(base,x,z,right-x,bottom-z);
+   // Switch before the displayed pixels outgrow each overview, including HiDPI.
+   if(pixels<.04){status('QSat 2017');return}
+   const {ground,screen}=view;
+   const corners=[ground(0,0),ground(w,0),ground(0,h),ground(w,h)];
+   const xs=corners.map(p=>p[0]),zs=corners.map(p=>p[1]);
+   const left=Math.min(...xs),rightEdge=Math.max(...xs),top=Math.min(...zs),bottomEdge=Math.max(...zs);
+   const localGrid=pixels>=.095?full:overview;
+   const aerial=online&&pixels>=.15?aerialGrid(left,top,rightEdge,bottomEdge,pixels,bounds):[];
+   // Keep already-loaded aerial detail on screen while the next zoom level arrives.
+   const previews=aerial.length?[...cache.values()].map(entry=>entry.tile)
+     .filter(t=>t.file.startsWith('https:')&&t.w!==aerial[0].w&&!aerial.some(a=>a.file===t.file))
+     .sort((a,b)=>b.w-a.w):[];
+   const grid=localGrid.concat(previews,aerial),missing=[],remote=[];
+   let visible=0,waiting=false,unavailable=false;
+   for(const t of grid){
+     if(t.x>rightEdge||t.x+t.w<left||t.z>bottomEdge||t.z+t.h<top)continue;
+     const [u,v]=screen(t.x+t.w/2,t.z+t.h/2);
+     const [a,b,c,d]=view.matrix;
+     if(Math.abs(u-w/2)>(w+Math.abs(a)*t.w+Math.abs(c)*t.h)/2||
+        Math.abs(v-h/2)>(h+Math.abs(b)*t.w+Math.abs(d)*t.h)/2)continue;
+     const entry=cache.get(t.file);
+     if(previews.includes(t)){
+       ctx.drawImage(entry.img,t.x,t.z,t.w,t.h);continue
+     }
+     visible++;
+     if(entry){
+       ctx.drawImage(entry.img,t.x,t.z,t.w,t.h);
+       cache.delete(t.file);cache.set(t.file,entry)
+     }else{
+       const live=t.file.startsWith('https:');
+       if(live){
+         if(failed.has(t.file))unavailable=true;else waiting=true
+       }
+       if(!loading.has(t.file)&&!failed.has(t.file)){
+         (live?remote:missing).push({tile:t,distance:Math.hypot(u-w/2,v-h/2)})
+       }
+     }
+   }
+   // Prefer the centre of the current viewport after a fast pan. Retain all
+   // visible tiles, even on large displays, and evict older off-screen images.
+   function load(list){
+     list.sort((a,b)=>a.distance-b.distance);
+     for(const t of list){
+       if(loading.size>=6)break;
+       request(t.tile)
+     }
+   }
+   load(missing);
+   if(remote.length)requestTimer=setTimeout(()=>load(remote),130);
+   status(!aerial.length?'QSat 2017':waiting?'Loading aerial…':unavailable?'Aerial gaps · QSat fallback':'Aerial · © Queensland');
+   while(cache.size>Math.max(24,visible+6))cache.delete(cache.keys().next().value)
+ }
+}
+
+export function basemap(geo,refresh,status=()=>{}){
+ const drawSatellite=satelliteLayer(refresh,status);
  // Replace the simplified Dunwich coast between two shared shoreline nodes.
  const coast=geo.island.land[0].slice(),detail=geo.town.land[0];
  const join=([x,y],a,b)=>Math.abs(x-a)<.00001&&Math.abs(y-b)<.00001;
@@ -20,9 +134,10 @@ export function basemap(geo,refresh){
  const short=[['Dunwich',153.40455,-27.49848],['Little Ship Club',153.40399,-27.49296],['QUAMPI',153.40568,-27.50320],
     ['Mallon St',153.40475,-27.50045],['Ballow Rd',153.40330,-27.49979],['Yabby St',153.40525,-27.49406],
     ['East Coast Rd',153.40502,-27.49575],['Bayly St',153.40350,-27.50225]];
- return function draw(ctx,w,h,scale,view,sat,stations){
+ return function draw(ctx,w,h,scale,view,sat,stations,online=false){
    const {screen,matrix}=view;
    ctx.fillStyle='#134859';ctx.fillRect(0,0,w,h);
+   const pixels=scale*ctx.getTransform().a;
    ctx.save();ctx.transform(...matrix);
    function path(pts){
      ctx.beginPath();for(const [x,z] of pts)ctx.lineTo(x,z)
@@ -30,9 +145,7 @@ export function basemap(geo,refresh){
    for(const ring of land){
      path(ring);ctx.closePath();ctx.fillStyle='#355952';ctx.fill();ctx.lineWidth=3/scale;ctx.strokeStyle='#aec5a2';ctx.stroke()
    }
-   const images=sat&&wide.img.naturalWidth;
-   if(images)ctx.drawImage(wide.img,wide.x,wide.z,wide.w,wide.h);
-   if(sat&&near.img.naturalWidth&&scale>.065)ctx.drawImage(near.img,near.x,near.z,near.w,near.h);
+   if(sat)drawSatellite(ctx,w,h,pixels,view,online);
    if(!sat){
      for(const [key,col] of [['green','#426c50'],['beach','#c0ae82'],['piers','#d5d7c6']]){
        for(const pts of geo.town[key]){path(pts.map(local));ctx.fillStyle=col;ctx.fill()}
@@ -44,6 +157,7 @@ export function basemap(geo,refresh){
      ctx.lineWidth=1/scale;ctx.strokeStyle='#e1fff716';ctx.stroke()
    }
    ctx.lineCap='round';ctx.lineJoin='round';
+   if(sat)ctx.globalAlpha=Math.max(0,Math.min(1,(1.5-scale)/1.1));
    for(const list of scale>.095?[island,town]:[island]){
      for(const {major,pts} of list){
        if(!major&&scale<.17)continue;
@@ -52,7 +166,7 @@ export function basemap(geo,refresh){
      }
    }
    ctx.restore();
-   ctx.fillStyle=sat?'#03172450':'#06243024';ctx.fillRect(0,0,w,h);
+   ctx.fillStyle=sat?'#03172417':'#06243024';ctx.fillRect(0,0,w,h);
    const field=geo.island.places.filter(([name])=>scale<.10||name!=='Dunwich').map(([name,pt])=>[name,...pt]);
    if(scale>=.10)field.push(...short);
    const reserved=stations.filter(p=>p.name).map(p=>screen(p.x,p.z));

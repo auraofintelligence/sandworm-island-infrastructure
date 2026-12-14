@@ -1,3 +1,6 @@
+import {north,south} from './gumpi-boundaries.js';
+import {satelliteLayer} from './tunnel-ground.js?v=shared-aerial';
+import {local,lonLat,projection,trace as traceLine,example} from './tunnel-plan.js';
 /* Draw OpenStreetMap data in a local equirectangular projection. */
 (()=>{
  const ui=document.getElementById('approach-map'), geo=window.GumpiGeography;
@@ -6,23 +9,14 @@
  if(!ctx)return;
  const aqua='#75f7e3',gold='#ffd27c',white='#fffef7',dark='#0a1a22';
  const entry={'#sites':'sites','#loop-map':'loop','#parked':'parked','#landings':'both'};
- const photo=new Image();let mode=entry[location.hash]||'parked',aerial=true;
+ let mode=entry[location.hash]||'parked',aerial=true;
  // Luke Hayes' hand-drawn marks on three reference views. Calibrated to visible road junctions,
  // kept apart from the mapped road centrelines and excluded from length calculations.
  const marks=[[[803,529],[879,527],[945,529]],[[970,536],[997,572],[1008,592],[1012,539],[1004,488],[1015,380]],[[969,479],[1010,373],[1062,281],[1106,214],[1133,193],[1153,128]],[[1055,415],[1071,421],[1070,503],[1060,514]],[[998,626],[996,673],[968,698],[941,720],[879,795]],[[673,781],[766,792],[838,800]],[[1019,698],[1043,801]]].map(line=>line.map(([x,y])=>[153.4049737+(x-987)*.00000852,-27.4935333-(y-540)*.00000757]));
- const circuit=[[833,353],[874,318],[910,268],[953,230],[991,218],[1034,225],[1068,254],[1077,303],[1073,386],[1058,476],[1030,610],[1005,657],[976,703],[934,738],[860,776],[826,772],[785,755],[750,702],[735,636],[728,546],[754,468],[796,394],[833,353]].map(([x,y])=>[153.4069484+(x-987)*.00002418,-27.4977824-(y-540)*.00002147]);
- // Luke's two Google Maps measurements, 13 December 2026. Match the pixel outlines
- // to the displayed areas and viewport centres. These are study areas, not lot lines.
- function studyArea(lon,lat,area,vertices){
-   const twicePixels=vertices.reduce((s,[x,y],i)=>{
-     const [u,v]=vertices[(i+1)%vertices.length];
-     return s+x*v-y*u;
-   },0);
-   const degrees=Math.sqrt(2*area/Math.abs(twicePixels))/111195;
-   return vertices.map(([x,y])=>[lon+(x-987)*degrees/Math.cos(lat*Math.PI/180),lat-(y-540)*degrees]);
- }
- const south=studyArea(153.4075433,-27.4999371,12025.17,[[586,662],[847,658],[848,824],[590,827]]);
- const north=studyArea(153.4074575,-27.4995421,45849.88,[[1026,700],[1465,721],[1472,499],[1347,344],[1295,396],[1235,359],[1253,283],[1049,267],[1032,309]]);
+ const loopPlan=example();
+ const circuit=traceLine(window.THREE,loopPlan).path.map(p=>lonLat([p.x,p.z]));
+ const status=document.querySelector('[data-imagery]');
+ const imagery=satelliteLayer(draw,label=>{if(status.textContent!==label)status.textContent=label});
  const length=path=>path.slice(1).reduce((sum,[x,y],i)=>{
    const [a,b]=path[i],rad=Math.PI/180;
    return sum+6371008.8*rad*Math.hypot((x-a)*Math.cos((y+b)*rad/2),y-b);
@@ -40,7 +34,7 @@
   const cos=Math.cos(cy*Math.PI/180);
   const k=wide?Math.min(w/(.171*cos),h/.137):close?Math.min(w/(.0082*cos),h/.0083):sites?Math.min(w/(.0114*cos),h/.0083):Math.min(w/(.0124*cos),h/.0163);
   const project=([x,y])=>[w/2+(x-cx)*cos*k,h/2+(cy-y)*k];
-  const satellite=aerial&&!wide&&photo.naturalWidth>0;
+  const satellite=aerial;
   const path=pts=>{ctx.beginPath();pts.forEach((xy,i)=>{let [x,y]=project(xy);if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y)})};
   const line=(pts,color,width)=>{path(pts);ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()};
   const dot=(pos,color,r=5)=>{let [x,y]=project(pos);ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.lineWidth=2.5;ctx.strokeStyle=dark;ctx.fillStyle=color;ctx.fill();ctx.stroke()};
@@ -54,7 +48,11 @@
   };
   ctx.fillStyle='#103b4c';ctx.fillRect(0,0,w,h);
   if(satellite){
-    const [x,y]=project([153.38,-27.48]);ctx.drawImage(photo,x,y,.04*k*cos,.04*k);ctx.fillStyle='#00192355';ctx.fillRect(0,0,w,h)
+    const metres=k/111195.08;
+    const view=projection(...local([cx,cy]),w/2,h/2,metres,0,0,1);
+    ctx.save();ctx.transform(...view.matrix);
+    imagery(ctx,w,h,metres*scale,view,!wide);ctx.restore();
+    ctx.fillStyle='#00192322';ctx.fillRect(0,0,w,h)
   }else{
     for(const [group,color] of [['land','#36504b'],['green','#355d4a'],['beach','#9f936a'],['piers','#dfceb1']]){
      for(const pts of data[group]||[]){path(pts);ctx.closePath();ctx.fillStyle=color;ctx.fill()}
@@ -96,7 +94,8 @@
     label([153.40548,-27.49547],'Mitchell Cres',14,1);
     if(w>430)label([153.40405,-27.49311],'Little Ship Club',-3,-21,'center');
   }else if(loop){
-    line(circuit,'#0e1924cc',7);ctx.setLineDash([10,6]);line(circuit,'#fbf8d1',4);ctx.setLineDash([]);
+    line(circuit,dark,8);line(circuit,aqua,4.5);
+    for(const p of loopPlan.points)if(p.name)dot([p.lon,p.lat],aqua,4);
     const a=town.ferries[1][1],b=town.ferries[0][1];
     for(const [name,p] of [['One Mile',a],['Junner Street',b]]){
       dot(p,white,7);
@@ -152,14 +151,14 @@
  function update(){
    for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.route===mode));
    for(const panel of ui.querySelectorAll('[data-story]'))panel.hidden=panel.dataset.story!==mode;
-   toggle.hidden=mode==='island'||!photo.naturalWidth;toggle.textContent=aerial?'Street map':'Satellite';
+   toggle.hidden=false;status.hidden=!aerial;toggle.textContent=aerial?'Street map':'Satellite';
    const areas=mode==='loop'||mode==='sites'?' Luke’s measured outlines cover 12,025.17 square metres south of Mallon Street and 45,849.88 square metres to the north.':'';
    canvas.setAttribute('aria-label',ui.querySelector('[data-story="'+mode+'"] h3').textContent+'.'+areas+' Road descriptions and data sources follow.');
    draw()
  }
  for(const b of buttons)b.onclick=()=>{mode=b.dataset.route;update()};
  toggle.onclick=()=>{aerial=!aerial;update()};
- photo.onload=update;photo.onerror=()=>{aerial=false;update()};photo.src='images/dunwich-qsat.webp';
+
  if(window.ResizeObserver)new ResizeObserver(draw).observe(canvas);else window.addEventListener('resize',draw);
  update()
 })();
