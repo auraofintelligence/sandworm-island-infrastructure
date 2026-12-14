@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 312" width="480" height="312">
+<title>Local catch</title>
+<defs><pattern id="stripes" width="40" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#fcac62"/></pattern></defs>
+<rect width="480" height="312" rx="14" fill="#09252e"/>
+<g stroke="#92ead7" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="#17464e">
+<path d="M24 261V24H456V261Z"/><path d="M13 265H467M42 256V89H438V256" fill="#0d303a"/>
+<rect x="20" y="58" width="440" height="29" fill="#fce8ba" stroke="none"/><rect x="20" y="58" width="440" height="29" fill="url(#stripes)" stroke="none"/><text font-family="system-ui,sans-serif" font-weight="600" font-size="21" fill="#f6f4df" text-anchor="middle" x="240" y="48" stroke="none">Local catch</text>
+<g fill="#ce713f" stroke="#ffd29b"><path d="M63 194V153L86 122H280L303 153V194Z" fill="#1c5562"/><path d="M63 153H303M74 187L98 180L126 188L160 179L183 187L213 179L248 186L294 181" fill="none"/><path d="M88 157L112 170Q149 142 183 170Q149 195 112 174L88 184ZM192 157L213 170Q250 142 282 170Q250 195 213 174L192 184Z"/><path d="M164 166h1M265 166h1" stroke="#09252e" stroke-width="6"/><path d="M323 186H412V195H323ZM340 185V128Q340 109 366 120V139" fill="none"/></g>
+<path d="M63 202H417V258H63Z M58 196H422V207H58Z M182 208V258M299 208V258"/><text font-family="system-ui,sans-serif" font-weight="600" font-size="21" fill="#ffd29b" text-anchor="middle" x="240" y="295" stroke="none">Chilled display and wash bench</text>
+</g></svg>

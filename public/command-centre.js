@@ -22,10 +22,11 @@ const areas={
  gumpi:['Gumpi ferry terminal upgrade','Keep One Mile. Rebuild Junner Street. Try the two-way pod loop from Mallon Street solar parking to both ferries.','Run the Dunwich loop →',trial,'Ferry connections','#8cf1d8',[
  ['ferry','Ferry proposal','The two landings and the case for the upgrade','gumpi.html'],
  ['rail','Stations in 3D','One Mile, Junner Street and Mallon Street',station+'junner'],
- ['loop','Pods & electricity','Swap directions and compare departures',studio+'&service=pods'],
- ['map','Parking & access','Follow the walk from the car park to the ferry','gumpi-access.html'],
+ ['loop','Pods & electricity','Choose two stops and compare energy use',studio+'&service=pods'],
+ ['map','Parking & access','Compare the two Mallon Street parking sites','gumpi-access.html#sites'],
  ['yard','Terminal design','Explore the hall and modular buildings','gumpi-terminal.html'],
- ['cost','Cost & jobs','Compare the packages and local workforce','gumpi-costs.html'],
+ ['book','Time & C-hours','Compare crew time with and without a robot','gumpi-industry.html#time'],
+ ['cost','Jobs & costs','Explore the paid roster and budget','gumpi-costs.html'],
  ['book','Evidence register','Funding, site questions and sources','gumpi-evidence.html']]],
  straddie:['Minjerribah transport','Explore the wider Straddie proposal. Studio resumes your saved map. The construction trial begins in Dunwich.','Open the island map →',studio,'Island simulations','#ffc588',[
  ['map','Tunnel studio','Edit lines, stations and levels',studio],
@@ -40,18 +41,19 @@ const areas={
  ['cut','Utility tunnel in 3D','Fit pipes, power and communications','smbi-services.html'],
  ['rail','Maintenance trolley','Ride the side rail with the service crew','smbi-services.html?view=ride'],
  ['link','Inter-island subway','Passenger loop, Russell line and Coochi spur','smbi-subway.html'],
- ['cost','SMBI economics','Sewerage estimates and repair comparisons','smbi.html'],
+ ['book','Household services','Explore street connections and repairs','smbi.html'],
  ['cost','Cost workbench','Model capital and operating costs','economics.html']]],
  workshop:['Mallon Street North','Explore the assembly shed, test liner inserts and follow the sand from the tunnel face into production.','Open the 3D yard →','mallon-yard.html','Machines & materials','#fdd08a',[
- ['cost','TBM production by size','Simulate Dunwich and SMBI side by side',trial+'&workshop=1'],
- ['yard','TBM assembly shed','Inspect the machine layout in 3D',yard+'view=shed'],
+ ['yard','Tunnel boring machines','Simulate Dunwich and SMBI side by side',trial+'&workshop=1'],
+ ['yard','Machine assembly shed','Inspect the machine layout in 3D',yard+'view=shed'],
  ['cut','In-ground test bed','Try inserts in the supported half tunnel',yard+'study=liners&support=ground&view=test'],
  ['loop','Liner production','Moulds, curing and dispatch',yard+'study=liners&view=yard'],
  ['water','Wet-sand engineering','Ground conditions and cutting systems','wet-sand.html'],
- ['link','Spoil & energy','Explore possible uses for excavated sand','spoil.html'],
- ['book','Local industry','Workshop, orders and learning','gumpi-industry.html']]]
+ ['link','Sand from tunnels','Explore possible uses for excavated sand','spoil.html'],
+ ['book','Local industry','Workshop, orders and learning','gumpi-industry.html'],
+ ['loop','Community time','Robots, voluntary work and C-hours','gumpi-industry.html#time']]]
 };
-const extra=[['Overview','index'],['Workforce','workforce'],['Solar paving','solar-paving'],['Aquaculture','aquaculture'],['Resilience','resilience'],['Extreme Matter Atlas','materials'],['Ownership','ownership'],['Development pathway','pathway'],['Compute & sensorium','sensorium'],['Lateral access','lateral'],['Sources','sources']].map(([title,url])=>['book',title,'Project chapters',url+'.html']);
+const extra=[['Overview','index'],['Workforce','workforce'],['Solar paving','solar-paving'],['Aquaculture','aquaculture'],['Resilience','resilience'],['Building materials','materials'],['Ownership','ownership'],['Development pathway','pathway'],['Sensors and computers','sensorium'],['Side tunnels','lateral'],['Sources','sources']].map(([title,url])=>['book',title,'Project chapters',url+'.html']);
 const map=$('map'),canvas=map.querySelector('canvas'),ctx=canvas.getContext('2d');
 let working,utility;
 try{working=islandDraft(localStorage)}catch{}
@@ -138,7 +140,7 @@ function search(){
  const q=$('search').value.toLowerCase().trim();
  $('results').hidden=!q;$('workspace').hidden=!!q;
  if(!q)return;
- const list=Object.entries(areas).flatMap(([key,set])=>set[6].filter(t=>q.split(/\s+/).every(s=>(key+' '+set[0]+' '+t.slice(1,3).join(' ')).toLowerCase().includes(s))));
+ const list=Object.entries(areas).flatMap(([key,set])=>set[6].filter(t=>q.split(/\s+/).every(s=>(key+' '+set[0]+' '+(t[3].includes('mallon-yard')?'TBM ':'')+t.slice(1,3).join(' ')).toLowerCase().includes(s))));
  list.push(...extra.filter(t=>t[1].toLowerCase().includes(q)));
  $('matches').textContent=list.length?list.length+(list.length===1?' match':' matches'):'No matches · try ferry, water or workshop';
  $('found').replaceChildren(...list.map(tool))

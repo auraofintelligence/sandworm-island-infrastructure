@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 312" width="480" height="312">
+<title>Café</title>
+<defs><pattern id="stripes" width="40" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#fcac62"/></pattern></defs>
+<rect width="480" height="312" rx="14" fill="#09252e"/>
+<g stroke="#92ead7" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="#17464e">
+<path d="M24 261V24H456V261Z"/><path d="M13 265H467M42 256V89H438V256" fill="#0d303a"/>
+<rect x="20" y="58" width="440" height="29" fill="#fce8ba" stroke="none"/><rect x="20" y="58" width="440" height="29" fill="url(#stripes)" stroke="none"/><text font-family="system-ui,sans-serif" font-weight="600" font-size="21" fill="#f6f4df" text-anchor="middle" x="240" y="48" stroke="none">Café</text>
+<g fill="#ce713f" stroke="#ffd29b"><rect x="67" y="107" width="132" height="88" rx="6"/><path d="M67 134H199M80 141H186V184H80Z" fill="#09252e"/><circle cx="87" cy="120" r="6"/><circle cx="109" cy="120" r="6"/><path d="M146 120H182M100 141V151H114V141M151 141V151H165V141M94 162H120V175Q107 193 94 175ZM145 162H171V175Q158 193 145 175Z" fill="#fff2dd"/><path d="M225 186H300V195H225ZM241 185V149Q241 130 264 142V155" fill="none"/><rect x="321" y="100" width="88" height="96" rx="5"/><path d="M331 111H399V184H331Z" fill="#1a414a"/><path d="M332 133H398M332 158H398M343 126V119M355 126V119M380 151V142M370 151V142"/></g>
+<path d="M63 202H417V258H63Z M58 196H422V207H58Z M182 208V258M299 208V258"/><text font-family="system-ui,sans-serif" font-weight="600" font-size="21" fill="#ffd29b" text-anchor="middle" x="240" y="295" stroke="none">Coffee machine, sink and fridge</text>
+</g></svg>

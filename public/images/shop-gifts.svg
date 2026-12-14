@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 312" width="480" height="312">
+<title>Island gifts</title>
+<defs><pattern id="stripes" width="40" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#fcac62"/></pattern></defs>
+<rect width="480" height="312" rx="14" fill="#09252e"/>
+<g stroke="#92ead7" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="#17464e">
+<path d="M24 261V24H456V261Z"/><path d="M13 265H467M42 256V89H438V256" fill="#0d303a"/>
+<rect x="20" y="58" width="440" height="29" fill="#fce8ba" stroke="none"/><rect x="20" y="58" width="440" height="29" fill="url(#stripes)" stroke="none"/><text font-family="system-ui,sans-serif" font-weight="600" font-size="21" fill="#f6f4df" text-anchor="middle" x="240" y="48" stroke="none">Island gifts</text>
+<g fill="#ce713f" stroke="#ffd29b"><path d="M64 138H416M64 184H416"/><path d="M86 137V104H126V137ZM106 104V137M86 115H126M167 137V111H197V137H167M217 137V100H246V137M278 137V109H340V137M309 109V137M278 119H340M360 137V104H390V137M86 183V157H114V183M140 183V150H200V183M170 150V183M226 183V159H261V183M292 183V151H314V183M337 183V154H395V183M366 154V183"/></g>
+<path d="M63 202H417V258H63Z M58 196H422V207H58Z M182 208V258M299 208V258"/><text font-family="system-ui,sans-serif" font-weight="600" font-size="21" fill="#ffd29b" text-anchor="middle" x="240" y="295" stroke="none">Display shelves and stock</text>
+</g></svg>

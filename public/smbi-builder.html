@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SMBI · Tunnel builder</title><link rel="stylesheet" href="smbi-builder.css"><script type="module" src="smbi-builder.js"></script></head>
+<title>SMBI · Tunnel builder</title><link rel="stylesheet" href="smbi-builder.css"><script type="module" src="smbi-builder.js?v=hall2"></script></head>
 <body>
 <header><div><a href="command-centre.html#smbi">Command centre</a> · <a href="smbi.html">← Southern Moreton Bay Islands</a> &nbsp; <a href="smbi-subway.html">Passenger subway ↗</a><h1>Tunnel builder</h1></div>
 <nav><button id="undo">Undo</button><button id="redo">Redo</button><button id="save">Save JSON</button><button id="open">Open</button><input hidden type="file" id="file" accept=".json"></nav></header>
@@ -20,8 +20,8 @@
 <p id="detail"></p>
 <label><input type="checkbox" id="drops" checked> Show candidate service branches</label>
 <div class="row"><button id="miss">Next gap</button><button id="report">Coverage CSV</button></div>
-<button hidden id="takeoff">Start a branch from this main</button><p id="note">Gold dots need review. Zoom in to see address points and straight distances to the nearest span.</p></section>
-<div id="info"><h2>Street mains &amp; branches</h2><p>Tap an address dot to inspect its nearest main and start a branch. In Lay tunnel, tap a dot to snap to it.</p><p>Use Lay tunnel to start on the map or branch from a point. Tap a line to split it. Finish ends the run. Crossings stay separate unless you join them.</p>
+<button hidden id="takeoff">Start a branch from this main</button><p id="note">Orange dots are addresses beyond the selected distance. Zoom in to see address points and straight distances to the nearest span.</p></section>
+<div id="info"><h2>Street mains &amp; branches</h2><p>Select an address dot to inspect its nearest main and start a branch. In Lay tunnel, tap a dot to snap to it.</p><p>Use Lay tunnel to start on the map or branch from a point. Tap a line to split it. Finish ends the run. Crossings stay separate unless you join them.</p>
 <p>Choose a point to change its elevation and equipment. Select a length of tunnel to set its services in 3D.</p></div>
 <div id="node" hidden><h2 id="name"></h2>
 <label>Point name <input id="label" maxlength="60" placeholder="Name this point"></label>

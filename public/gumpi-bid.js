@@ -14,9 +14,24 @@
      for(const el of buttons)el.setAttribute('aria-pressed',String(el.dataset.choice===value));
      for(const el of panels)el.hidden=el.dataset.panel!==value;
    }
-   for(const el of buttons)el.addEventListener('click',()=>show(el.dataset.choice));
+   for(const el of buttons)el.addEventListener("click",()=>{
+     show(el.dataset.choice);
+     const id=el.getAttribute("aria-controls");
+     if(id)history.replaceState(history.state,"","#"+id);
+   });
    const site=new URLSearchParams(location.search).get('lot');
-   show(group.classList.contains('station-gallery')?({mallon:'1',north:'2',junner:'3'}[site]||'0'):'0');
+   function openLinkedPanel(event){
+     const linked=panels.find(panel=>panel.id && panel.id===location.hash.slice(1));
+     if(linked){
+       show(linked.dataset.panel);
+       requestAnimationFrame(()=>group.scrollIntoView({block:"start",behavior:"instant"}));
+     }else if(group.classList.contains("station-gallery")){
+       if(event && location.hash!=="#stations")return;
+       show(({mallon:"1",north:"2",junner:"3"}[site]||"0"));
+     }else if(!event || location.hash==="#"+group.closest("section").id)show("0");
+   }
+   window.addEventListener("hashchange",openLinkedPanel);
+   openLinkedPanel();
  }
 })();
 (()=>{
@@ -70,4 +85,27 @@
   const errors=build.querySelector(':invalid')||report.some(s=>s.includes('exceed'));
   build.querySelector('[role=status]').textContent=report.length?(errors?'':'Sandworm compared with building on site · ')+report.join(' / '):'Enter comparable figures in both columns.';
  });
+})();
+(function communityTime(){
+ const byId=id=>document.getElementById(id);
+ const reset=byId('reset-time');
+ if(!reset)return;
+ const inputs=['manual','assisted','voluntary'].map(byId);
+ const format=n=>n.toLocaleString('en-AU',{maximumFractionDigits:2});
+ const count=n=>format(n)+(n===1?' hour':' hours');
+ function update(){
+   const [manual,assisted,voluntary]=inputs.map(el=>el.validity.valid ? el.valueAsNumber : NaN);
+   const saved=Math.round((manual-assisted)*100)/100;
+   const help='Enter hours of zero or more, with up to two decimal places.';
+   byId('released').textContent=!Number.isFinite(saved)?help:
+     saved===0?'Same crew time either way':saved>0?count(saved)+' freed up':count(-saved)+' extra with the robot';
+   byId('recognised').textContent=Number.isFinite(voluntary)?
+     format(voluntary)+(voluntary===1?' C-hour':' C-hours')+' in this example':help;
+ }
+ for(const el of inputs)el.addEventListener('input',update);
+ reset.addEventListener('click',()=>{
+   for(const el of inputs)el.value=el.defaultValue;
+   update();
+ });
+ update();
 })();

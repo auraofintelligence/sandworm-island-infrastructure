@@ -130,3 +130,14 @@
 #offer .landing-map span{position:absolute;top:28%;right:46%;transform:translateY(-50%);color:white;background:#071b24f2;border:1px solid #9af0de;border-radius:6px;font:600 13px/1.2 system-ui;padding:6px 10px}
 #offer .landing-map span+span{top:70%;right:51%}
 #offer .landing-map span:after{content:'';position:absolute;right:-12px;top:50%;transform:translateY(-50%);background:#96f5dc;border:2px solid #071b24;border-radius:50%;width:9px;height:9px}
+
+.case .choices,.case .choices [data-panel],.case .station-gallery{scroll-margin-top:6rem}
+.case .story-steps,.case .time-trial>div{background:#112e35;border:1px solid #42616a;border-radius:14px;padding:clamp(1rem,3vw,1.6rem)}
+.case .story-steps li{margin-top:.7em}.case .story-steps li::marker{color:var(--sea);font-weight:bold}
+.case .time-trial{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr))}
+.case .time-trial h3{margin:0}.case .time-trial label{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-block:.7rem}
+.case .time-trial input{width:6.4rem;min-height:44px;flex:none;font-size:1rem;background:#081b24;color:white;padding:.5rem;border-radius:.5rem;border:1px solid #80a9ae}
+.case .time-trial output{display:block;margin:1rem 0;font-size:1.2rem;color:var(--sea);font-weight:bold}
+.case .pressbar button{min-height:44px}.case .pressbar button[aria-pressed=true]{box-shadow:inset 0 -4px #247568}
+.case .pressbar button[aria-pressed=true]:hover{color:#062929;background:var(--sea)}
+@media(max-width:420px){.case .time-trial label{display:grid;gap:.35rem}.case .time-trial input{width:100%}}

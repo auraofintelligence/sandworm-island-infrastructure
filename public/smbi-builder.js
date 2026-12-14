@@ -290,7 +290,7 @@ function coverage(){
  $('meter').value=pct/100;
  $('detail').textContent=(addresses.length-hits.length).toLocaleString('en-AU')+' outside range · '+fmt(hits.reduce((a,d)=>a+d.distance,0))+' of potential branches within range';
  $('miss').disabled=!missed.length;$('report').disabled=!drops.length;
- $('note').textContent='Gold dots need review. The distance check counts address records, including possible vacant lots. Branches are straight-line estimates.';
+ $('note').textContent='Orange dots are addresses beyond your chosen distance. They can include vacant lots. The colours tell you nothing about tides or flood risk.';
  redraw()
 }
 $('limit').onchange=()=>{if($('limit').reportValidity())coverage()};

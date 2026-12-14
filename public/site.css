@@ -51,3 +51,6 @@ a{overflow-wrap:anywhere}
 .calculator button.cta[hidden]{display:none}
 
 @media(max-width:780px){.topinner .centre-link{display:block;line-height:1.15;padding-right:0;border:none;font-size:13px;max-width:68px}.topinner{gap:9px}.topinner .brand{min-width:0}}
+
+:focus-visible{outline:3px solid #ffca73;outline-offset:4px;box-shadow:0 0 0 4px #08242c}
+@media(prefers-reduced-motion:reduce){html:focus-within,html,body{scroll-behavior:auto!important}}

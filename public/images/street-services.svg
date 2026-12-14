@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 312" width="480" height="312">
+<title>Street main with separate branches for two homes and a shop</title>
+<defs><pattern id="stripes" width="40" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#fcac62"/></pattern></defs>
+<rect width="480" height="312" rx="14" fill="#09252e"/>
+<g stroke="#92ead7" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="#17464e">
+<text font-family="system-ui,sans-serif" font-weight="600" font-size="21" fill="#f6f4df" text-anchor="middle" x="240" y="38" stroke="none">One street, three connections</text><path d="M15 191H465M89 225V169M239 225V169M389 225V169M25 225H455M25 235H455" stroke="#ffbe72"/><path d="M38 169V116L89 77L140 116V169ZM70 169V130H101V169M338 169V116L389 77L440 116V169ZM371 169V130H401V169M180 169V94H299V169ZM201 169V122H227V169M242 122H282V151H242Z"/><rect x="174" y="82" width="130" height="29" stroke="none" fill="#fff0da"/><rect x="174" y="82" width="130" height="29" stroke="none" fill="url(#stripes)"/><text font-family="system-ui,sans-serif" font-weight="600" font-size="21" fill="#ffcf92" text-anchor="middle" x="240" y="281" stroke="none">Shared pipes and cables</text>
+</g></svg>

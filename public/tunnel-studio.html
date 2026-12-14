@@ -213,7 +213,7 @@
 <footer>In Move, drag a label or sea-level marker across the map. Drag the tunnel dot or profile to change level. Scroll or pinch to zoom.<br><br>Zero is a trial mean sea level (MSL). Heights above zero can be underground beneath dunes. The dashed profile line marks zero. Legacy depths are shown as provisional negative levels. Terrain, seabed and cover are unknown. The vehicle shows the path only.</footer>
 </aside>
 <main id="view" aria-label="Tunnel route editor" tabindex="0">
- <canvas id="ground"></canvas><canvas id="world"></canvas><canvas id="markers"></canvas>
+ <canvas id="ground" aria-hidden="true"></canvas><canvas id="world" aria-label="Proposed tunnel routes. Use the station list in Your route to select a stop."></canvas><canvas id="markers" aria-hidden="true"></canvas>
  <div id="pointActions" class="group" role="group" aria-label="Map editing" hidden>
    <button id="pointEdit">Edit</button>
    <button id="pointDelete">Delete bend</button>

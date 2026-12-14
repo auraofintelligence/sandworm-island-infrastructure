@@ -23,7 +23,7 @@ document.addEventListener('click',e=>{if(!d.contains(e.target)||e.target.closest
       'station-prices':'Station costs', parking:'Parking limits', view:'360° photographs', evening:'Evening demand'},
     'gumpi-terminal.html': {hall:'Passenger hall', layout:'Terminal layout', kit:'Shops',
       power:'Refitting the hall', coast:'Flooding', view:'360° photographs', sequence:'Construction stages'},
-    'gumpi-industry.html': {works:'Local contracts', jobs:'Paid shifts', orders:'Workshop orders', future:'Future technology'},
+    'gumpi-industry.html': {works:'Local contracts', time:'Time and C-hours', jobs:'Paid shifts', orders:'Workshop orders', future:'Future technology'},
     'gumpi-costs.html': {packages:'Work packages', parts:'Robotic fit-out', workforce:'Jobs and income', lifecycle:'Operating costs'},
     'gumpi-evidence.html': {register:'Evidence register', cliff:'Bayly Street cliff', agreement:'Community agreement'}
   };
@@ -54,7 +54,7 @@ document.addEventListener('click',e=>{if(!d.contains(e.target)||e.target.closest
     const item = link(contents, '#' + id, label);
     if (target.matches('details')) item.addEventListener('click', () => { target.open = true; });
   }
-  const tools = menu('Maps & 3D', 'case-tools');
+  const tools = menu('Tools & 3D', 'case-tools');
   link(tools, 'tunnel-studio.html?view=loop', 'Edit the loop · Tunnel Studio');
   link(tools, 'smbi-builder.html', 'SMBI · Household services');
   link(tools, 'smbi-subway.html', 'SMBI · Passenger subway');
@@ -62,9 +62,10 @@ document.addEventListener('click',e=>{if(!d.contains(e.target)||e.target.closest
   const model = link(tools, 'gumpi-stations.html?site=one', '3D stations · One Mile');
   link(tools, 'gumpi-stations.html?site=junner&view=route', 'Junner Street · freight test');
   const parking = link(tools, 'gumpi-access.html#capacity', 'Parking capacity');
-  link(tools, 'gumpi-access.html#station-prices', 'Compare station costs');
+  link(tools, 'gumpi-industry.html#time', 'Time saved and C-hours');
+  link(tools, 'gumpi-terminal.html#kit', 'Compare shop designs');
   link(tools, 'spoil.html#material-form', 'Excavation and materials');
-  link(tools, 'gumpi-costs.html#panel-services', 'Service access costs');
+  link(tools, 'mallon-yard.html?view=shed', 'Machine assembly shed');
   // Use fragments on this page so jumping between calculators keeps unsubmitted edits.
   for (const a of tools.children) {
     if (a.getAttribute('href').startsWith(page + '#')) a.href = a.hash;
@@ -105,6 +106,9 @@ document.addEventListener('click',e=>{if(!d.contains(e.target)||e.target.closest
     const anchor = document.querySelector('.station-gallery [data-panel="' + button.dataset.choice + '"] a.go');
     if (!anchor) continue;
     const site = new URL(anchor.href).searchParams.get('site');
+    const sync=()=>{if(location.hash==='#'+button.getAttribute('aria-controls'))selectStation(site,button.textContent)};
+    sync();
+    window.addEventListener('hashchange',sync);
     button.addEventListener('click', () => selectStation(site, button.textContent));
   }
   document.addEventListener('click', event => {
