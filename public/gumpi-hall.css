@@ -11,3 +11,12 @@
 .case button.hall-blocks[hidden]{display:none}
 @media(min-width:901px){.case .spread:has(>[data-hall-model]){grid-template-columns:minmax(0,1.36fr) minmax(0,1fr);gap:clamp(1rem,3vw,2.5rem)}}
 @media(max-width:490px){.case .hall-tools button{font-size:.8rem;padding:.36rem .32rem}.case [data-hall-model] canvas{aspect-ratio:1.23}}
+
+/* Keep the passage in view when the preceding shop loads on a slow device. */
+@media screen{
+ .case [data-hall-model].hall-pending::before{content:"";display:block;aspect-ratio:1.44;width:100%;margin-top:calc(44px + .65rem);border-radius:12px;background:#153035}
+ .case #power:has([data-hall-model]),.case #kit:has([data-hall-model]){scroll-margin-top:4rem}
+}
+@media screen and (max-width:490px){
+ .case [data-hall-model].hall-pending::before{aspect-ratio:1.23}
+}

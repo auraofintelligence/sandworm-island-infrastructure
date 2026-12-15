@@ -104,7 +104,6 @@ export function hallSection(T,tenant){
    counter(-.82,.65,4.21);
    box(street,blue,-.32,.47,-1.49,5.87,.94,.74);
    box(street,metal,-.32,.98,-1.49,5.93,.08,.8);tap(.04,1.02,-1.71);
-   sign(street,'Coffee',-2.74,2.25,-1.855,1.32,.5,sea);
    box(street,metal,-1.77,1.37,.57,1.32,.58,.56);
    box(street,blue,-1.77,1.39,.845,1.24,.33,.05);
    for(const x of [-2.12,-1.77,-1.42]){
@@ -126,7 +125,6 @@ export function hallSection(T,tenant){
    }
    box(street,metal,0,.52,-1.54,4.83,1.04,.74);
    tap(.83,1.04,-1.72);tap(-.53,1.04,-1.72);
-   sign(street,'Order pick-up',1.1,2.27,-1.864,2.13,.54,sea);
    for(let j=0;j<4;j++)box(street,j%2?sea:light,-2.24,.129+j*.263,-.56,.81,.237,.73)
  }else{
    counter(1.42,.69,2.33);
@@ -227,6 +225,7 @@ const descriptions={
 };
 
 function mount(figure){
+ figure.classList.remove('hall-pending');
  const T=window.THREE,canvas=document.createElement('canvas');
  const key=figure.dataset.hallModel,tenant=key==='parts'?'gifts':key==='repair'?'cafe':key;
  let renderer;
@@ -333,5 +332,5 @@ if(typeof document!=='undefined'){
      observer.unobserve(entry.target);mount(entry.target)
    }
  },{rootMargin:'180px'});
- document.querySelectorAll('[data-hall-model]').forEach(el=>observer.observe(el))
+ document.querySelectorAll('[data-hall-model]').forEach(el=>{el.classList.add('hall-pending');observer.observe(el)})
 }
