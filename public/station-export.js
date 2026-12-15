@@ -1,6 +1,6 @@
-import {examples,layout} from './station-layout.js?v=site';
-import {mapCopy} from './station-map.js?v=site';
-import {newStation,stationReference,exportDesign,fileName,asMarkdown,parseDesign} from './station-design.js?v=site';
+import {examples,layout} from './station-layout.js?v=gallery';
+import {mapCopy} from './station-map.js?v=gallery';
+import {newStation,stationReference,exportDesign,fileName,asMarkdown,parseDesign} from './station-design.js?v=gallery';
 
 // Changes live in this tab. A JSON file is a copy that can travel on its own.
 const drafts=new Map(),copies=[];
@@ -18,13 +18,13 @@ export function openStation({network,title,stations,selected=0},{model=false}={}
  dlg.id='stationWorkshop';dlg.setAttribute('aria-labelledby','swTitle');
  dlg.innerHTML=`
  <div class="sw-top">
-   <div><div class="sw-kicker" id="swPlace"></div><h2 id="swTitle">Design a station</h2></div>
-   <div class="sw-mode"><button id="swModelBtn">Site &amp; 3D</button><button id="swNotesBtn">Ideas &amp; files</button></div>
+   <div><div class="sw-kicker" id="swPlace"></div><h2 id="swTitle">Station designs</h2></div>
+   <div class="sw-mode"><button id="swModelBtn">Explore</button><button id="swNotesBtn">Edit &amp; save</button></div>
    <button id="swClose" aria-label="Close station design">×</button>
  </div>
  <div id="swModel" hidden></div>
  <div class="sw-body">
-   <p>Start with a name. Change the parts, add a space or take one idea away. The map stays as you left it.</p>
+   <p>Change the spaces and connections in your copy. Your route stays as it is.</p>
    <p id="swBrief" hidden></p>
    <div class="sw-grid">
      <label>Station<select id="swPick"></select></label>
@@ -49,10 +49,10 @@ export function openStation({network,title,stations,selected=0},{model=false}={}
    </details>
    <div id="swMap">
      <label><input id="swInclude" type="checkbox"> Include the route markers and any measured outline</label>
-     <p>Leave this off to omit map positions from both files. A 3D sketch keeps its example dimensions.</p>
+     <p>The 3D study keeps its own dimensions.</p>
      <div id="swContext" hidden></div>
    </div>
-   <p>Edits last until this page reloads. Download JSON to keep working on your version. Markdown is a readable copy you can edit anywhere.</p>
+   <p>Download JSON to reopen your design, or Markdown for a readable copy. Unsaved edits clear on reload.</p>
  </div>
  <div class="sw-bottom">
    <div class="sw-actions">
@@ -68,7 +68,7 @@ export function openStation({network,title,stations,selected=0},{model=false}={}
    const whole=['surface','shaft','station'].every(k=>d.units.some(u=>u.id===k));
    show=show&&whole;
    $('ModelBtn').disabled=!whole;
-   $('ModelBtn').title=whole?'Explore the station site and 3D sketch':'Open a whole station to use the 3D view';
+   $('ModelBtn').title=whole?'View the site, entrance concepts and 3D access':'Open a whole station to use the 3D view';
    $('ModelBtn').setAttribute('aria-pressed',show);
    $('NotesBtn').setAttribute('aria-pressed',!show);
    dlg.classList.toggle('in3d',show);
@@ -78,25 +78,28 @@ export function openStation({network,title,stations,selected=0},{model=false}={}
      $('Brief').hidden=!d.model3d;
      if(d.model3d){
        const l=layout(d.model3d);
-       $('Brief').textContent=examples[l.kind].name+' · '+l.width+' × '+l.depth+' m sketch · '+l.length+' m platform. Choose All parts to save the 3D settings. Notes stay separate from the model.'
+       $('Brief').textContent=examples[l.kind].name+' · '+l.width+' × '+l.depth+' m access study · '+l.length+' m platform. Save all parts to include the 3D settings. Notes do not change the model.'
      }return
    }
    scope.value='';
    if(!editor){
      panel.textContent='Preparing the site map…';
      try{
-       const {modelEditor}=await import('./station-3d.js?v=site');
+       const {modelEditor}=await import('./station-3d.js?v=gallery');
        if(!dlg.open||panel.hidden)return;
        editor??=modelEditor(panel,picker)
      }catch(e){
        console.error(e);
-       panel.textContent='Could not load the model. Open Ideas & files to continue.';return
+       panel.textContent='Could not load the map and designs. Open Edit & save to continue.';return
      }
    }
    editor.show(d,entries[+picker.value]?.s??d.mapSketch?.ports[0])
  }
  $('ModelBtn').onclick=()=>displayModel(true);
- $('NotesBtn').onclick=()=>displayModel(false);
+ $('NotesBtn').onclick=()=>{
+   if(!$('Model').hidden)editor?.usePreview();
+   displayModel(false)
+ };
  const names=new Map();
  const entries=stations.map(s=>{
    const occurrence=(names.get(s.name)??0)+1;names.set(s.name,occurrence);

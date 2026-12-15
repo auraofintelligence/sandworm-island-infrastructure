@@ -37,6 +37,24 @@ test('Indoor connections show an interior floor cut without asserting a building
   for(const edit of [{width:11},{depth:9},{above:'art'},{room:3}])
     assert.equal(validModel({...d.model3d,...edit}),false)
 });
+test('Hillside access stays separate from map data and leaves both approaches open',()=>{
+  const d=newStation('SMBI','Russell');
+  d.model3d=example('bank');
+  const copy=parseDesign(JSON.stringify(exportDesign(d,'')));
+  assert.deepEqual(copy,d);
+  assert.ok(!copy.mapSketch);
+  assert.match(asMarkdown(copy),/The slope is illustrative/);
+  for(const edit of [{width:13},{depth:11},{above:'art'},{keep:2},{length:40}])
+    assert.equal(validModel({...d.model3d,...edit}),false);
+  const p=pavilion(T,layout(copy.model3d),copy.station);
+  for(const g of [p.floor,p.hall,p.roof])within(g,-7,7,-6,6);
+  for(const x of [-2.73,1.85]){
+    const path=new T.Box3(new T.Vector3(x-.7,.05,2.1),new T.Vector3(x+.7,2.4,6));
+    for(const g of [p.hall,p.roof])g.traverse(o=>{
+      if(o.isMesh)assert.equal(path.intersectsBox(new T.Box3().setFromObject(o,true)),false)
+    })
+  }
+});
 test('Every compact entrance keeps its roof, walls and paving inside the sketch and leaves both approaches clear',()=>{
   for(let w=10;w<=14;w++)for(let d=10;d<=12;d++){
     const p=pavilion(T,layout(entrance(w,d)),'Amity Village · Library');

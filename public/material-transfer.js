@@ -27,7 +27,8 @@
 
   // Only carry the validated route inputs to other calculators. Keep local jumps on this page.
   const scenario = new URLSearchParams({studio: '1', length, diameter, yield: share});
-  for (const link of document.querySelectorAll('.case-nav a')) {
+  const linksToCarry = [...document.querySelectorAll('.case-nav a'), ...document.querySelectorAll('#site-menu a')];
+  for (const link of linksToCarry) {
     const href = link.getAttribute('href');
     if (/^(?:gumpi-access|gumpi-costs|spoil)\.html(?:[?#]|$)/.test(href)) {
       const params = new URLSearchParams(link.search);

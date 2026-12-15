@@ -1,6 +1,6 @@
 import {profile as passenger} from './station-profile.js';
 import {straddieStations} from './straddie-station-data.js';
-import {openStation} from './station-export.js?v=site';
+import {openStation} from './station-export.js?v=gallery';
 import {excavationPath,installationClock} from './excavation-path.js';
 import {readPilot,yardInputs,supply,launchOrder} from './loop-supply.js?v=north';
 import {north as yardArea} from './gumpi-boundaries.js';

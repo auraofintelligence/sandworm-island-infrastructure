@@ -17,18 +17,20 @@
    for(const el of buttons)el.addEventListener("click",()=>{
      show(el.dataset.choice);
      const id=el.getAttribute("aria-controls");
-     if(id)history.replaceState(history.state,"","#"+id);
+     if(id && location.hash!=="#"+id)history.pushState(history.state,"","#"+id);
    });
    const site=new URLSearchParams(location.search).get('lot');
    function openLinkedPanel(event){
      const linked=panels.find(panel=>panel.id && panel.id===location.hash.slice(1));
      if(linked){
        show(linked.dataset.panel);
-       requestAnimationFrame(()=>group.scrollIntoView({block:"start",behavior:"instant"}));
+       if(!group.classList.contains("design-book"))requestAnimationFrame(()=>group.scrollIntoView({block:"start",behavior:"instant"}));
+     }else if(group.classList.contains("design-book")){
+       if(!event || ["","#top","#kit"].includes(location.hash))show(location.hash==="#kit"?"1":"0");
      }else if(group.classList.contains("station-gallery")){
        if(event && location.hash!=="#stations")return;
        show(({mallon:"1",north:"2",junner:"3"}[site]||"0"));
-     }else if(!event || location.hash==="#"+group.closest("section").id)show("0");
+     }else if(!event || location.hash==="#"+group.closest("section")?.id)show("0");
    }
    window.addEventListener("hashchange",openLinkedPanel);
    openLinkedPanel();

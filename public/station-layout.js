@@ -1,7 +1,9 @@
-// The entrance fits inside a visitor's sketch. No surveyed dimensions are implied.
+// Only the covered entrance can be sized to a measured outline. All studies are illustrative.
 export const examples={
  entry:{name:'Covered entrance',width:14,depth:12,keep:0,room:0,length:24,
     text:'A low hipped roof covers the approach to the stairs and lift. Timber screens shade the windows.'},
+ bank:{name:'Hillside entrance',width:14,depth:12,keep:0,room:0,length:24,
+    text:'A recessed entrance opens onto the lower path. The planted bank rises over the lift and stairs.'},
  indoor:{name:'Indoor connection',width:10,depth:10,keep:0,room:0,length:24,
     text:'Explore a lift and stairs from inside an existing building. The upper floor could be at street level or in a basement.'},
  dune:{name:'Dune shelter',width:18,depth:14,keep:4,room:3,length:24,
@@ -22,19 +24,18 @@ export function entrance(width,depth){
    keep:e.keep,room:e.room,length:e.length,above:'open',below:'open'}
 }
 export function indoor(){
- const {width,depth,keep,room,length}=examples.indoor;
- return {kind:'indoor',width,depth,keep,room,length,above:'open',below:'open'}
+ return example('indoor')
 }
 export function example(kind='tide'){
  const {width,depth,keep,room,length}=examples[kind];
  if(kind==='entry')return entrance(width,depth);
- if(kind==='indoor')return indoor();
+ if(kind==='indoor'||kind==='bank')return {kind,width,depth,keep,room,length,above:'open',below:'open'};
  return {kind,width,depth,keep,room,length,above:'both',below:'art'}
 }
 export function validModel(v){
- if(v?.kind==='entry'||v?.kind==='indoor'){
+ if(['entry','indoor','bank'].includes(v?.kind)){
    const e=examples[v.kind];
-   return ['width','depth'].every(k=>Number.isInteger(v[k])&&v[k]>=10&&v[k]<=e[k])&&
+   return ['width','depth'].every(k=>Number.isInteger(v[k])&&v[k]>=(v.kind==='entry'?10:e[k])&&v[k]<=e[k])&&
      v.keep===e.keep&&v.room===e.room&&v.length===e.length&&v.above==='open'&&v.below==='open'&&
      v.aboveArt===undefined&&v.belowArt===undefined
  }
@@ -55,6 +56,10 @@ export function layout(v){
 }
 export function describeModel(v){
  const l=layout(v);
+ if(v.kind==='bank')return [examples.bank.name+' · access study',
+   examples.bank.text,
+   'The '+l.width+' × '+l.depth+' m section and '+l.length+' m platform are examples.',
+   'The slope is illustrative. Ground levels, drainage and retaining structures need site-specific checks.'];
  if(v.kind==='indoor')return [examples.indoor.name+' · cutaway',
    examples.indoor.text,
    'The '+l.width+' × '+l.depth+' m floor section and '+l.length+' m platform are examples. The surrounding building is omitted.',

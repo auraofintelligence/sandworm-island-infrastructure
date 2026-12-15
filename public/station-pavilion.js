@@ -110,6 +110,58 @@ export function pavilion(T,l,name){
    for(let j=0;j<5;j++)box(frame,j%2?oak:wood,0,.45,.116*(j-2),len,.07,.1);
    for(let j=0;j<3;j++)box(frame,j%2?wood:oak,0,.62+.115*j,-.243,len,.098,.055)
  }
+ if(kind==='bank'){
+   // Section through an imagined slope. Never infer a bank from a station pin.
+   const stone=std(0xc6b494,{side:T.DoubleSide}),earth=std(0x957454,{side:T.DoubleSide}),
+     grass=std(0x66703a,{side:T.DoubleSide}),sage=std(0x98a662,{side:T.DoubleSide});
+   const rear=-D/2,front=4.1,clear=4.25,lintel=3.55;
+   const bed=(x,z)=>4.22+(front-z)*.135+.07*sin(2*z+x)*cos(x);
+   // The deck bears on the two side walls and the back of the lobby.
+   box(hall,stone,0,lintel/2,rear+.19,2*clear,lintel,.38);
+   box(roof,stone,0,lintel+.34,(rear+front)/2,2*clear,.68,front-rear);
+   for(let i=-25;i<=25;i++){
+     const lit=abs(i)===13;
+     box(roof,lit?glow:i%3?wood:warm,i*.166,lintel-.03,(rear+front)/2,.155,.06,front-rear-.03)
+   }
+   // Sliding doors drawn open across both approaches.
+   for(const side of [-1,1]){
+     const edge=t=>clear+1.67*t*t;
+     const height=t=>4.23-3.05*Math.pow(t,.65);
+     const zAt=t=>front+(D/2-front)*t;
+     const wing=(t,u)=>[side*edge(t),height(t)*u,zAt(t)];
+     sheet(hall,stone,wing,30,1);
+     sheet(hall,stone,(t,u)=>[side*(edge(t)+.22*u),height(t),zAt(t)],30,1);
+     sheet(hall,grass,(t,u)=>[side*(edge(t)+.22+(W/2-edge(t)-.22)*u),height(t)-.035,zAt(t)],30,1);
+     sheet(hall,earth,(t,u)=>[side*W/2,height(t)*u,zAt(t)],30,1);
+     sheet(hall,earth,(t,u)=>[side*(edge(1)+(W/2-edge(1))*t),height(1)*u,D/2],1,1);
+     sheet(hall,earth,(t,u)=>[side*W/2,bed(side*W/2,rear+t*(front-rear))*u,rear+t*(front-rear)],18,1);
+     box(hall,stone,side*(clear+.17),2.115,(rear+front)/2,.34,4.23,front-rear);
+     curve(hall,steel,t=>[side*(edge(.96*t)-.12),.94,zAt(.96*t)],.037);
+     for(let i=0;i<=5;i++){
+       const x=side*(edge(.96*i/5)-.12),z=zAt(.96*i/5);
+       rod(hall,steel,[x,.94,z],[x+side*.12,.8,z],.021)
+     }
+     for(const x of [3.65,4.2])box(hall,charcoal,side*x,1.58,2.83,.077,3.16,.11);
+     box(hall,glass,side*3.925,1.55,2.83,.55,3.1,.04);
+     for(let i=0;i<3;i++)box(hall,light,side*3.925,.85+i*.09,2.86,.55,.036,.015)
+   }
+   box(hall,charcoal,0,3.3,2.83,2*clear,.39,.11);
+   sign(roof,name,0,3.88,front+.04,5.5,.46);
+   sheet(roof,earth,(t,u)=>[(t-.5)*W,bed((t-.5)*W,rear)*u,rear],36,1);
+   sheet(roof,grass,(t,u)=>[(t-.5)*W,bed((t-.5)*W,rear+(front-rear)*u),rear+(front-rear)*u],36,28);
+   // A small patch of grasses follows the slope. Batch leaves into a single mesh.
+   const blades=[];
+   for(let i=1;i<=86;i++){
+     const x=6.4*sin(i*2.55),z=rear+.63+(front-rear-1.26)*(i*.618%1),y=bed(x,z)-.1;
+     for(let j=0;j<15;j++){
+       const angle=j*2.4+i*.28,dx=cos(angle),dz=sin(angle),r=.15+(i*j%17)*.022;
+       blades.push(x-.034*dz,y,z+.034*dx,x+.034*dz,y,z-.034*dx,x+r*dx,y+.91-r*1.01,z+r*dz)
+     }
+   }
+   const leaves=new T.BufferGeometry();
+   leaves.setAttribute('position',new T.Float32BufferAttribute(blades,3));leaves.computeVertexNormals();put(roof,leaves,sage);
+   return {floor,hall,roof,bay,above,below,marks,lowMarks}
+ }
  if(kind==='entry'){
    // Only the entrance and its slab. The surrounding land is outside the sketch.
    const x=W/2-.45,z=D/2-.45,opening=3.7,recess=z-1.4;

@@ -1,7 +1,7 @@
 import {sizes} from './pod-service.js?v=pods';
 import {profile} from './station-profile.js';
 import {surface} from './station-surface.js?v=pods';
-import {railway} from './station-rail.js?v=pods';
+import {railway} from './station-rail.js?v=passengers';
 import {platformSite,toRailCamera,junnerLink} from './junner-rail.js?v=pods';
 import {life} from './station-life.js';
 const T=window.THREE, $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];

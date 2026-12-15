@@ -1,5 +1,5 @@
-import {layout} from './station-layout.js?v=site';
-import {pavilion} from './station-pavilion.js?v=site';
+import {layout} from './station-layout.js?v=gallery';
+import {pavilion} from './station-pavilion.js?v=gallery';
 import {grounds} from './station-garden.js';
 import {below} from './station-below.js?v=site';
 import {life} from './station-life.js';
@@ -78,10 +78,10 @@ export function studioScene(canvas){
    const depth=lower?10+Math.max(4,l.room):l.depth;
    // Keep the taller roofs clear of the view controls even when comparing
    // all three concepts on a small plot.
-   const rise=({grove:2.65,tide:1.65,dune:0,entry:0,indoor:0})[l.kind]*clamp((35-l.depth)/16,0,1);
+   const rise=({grove:2.65,tide:1.65,dune:0,entry:0,indoor:0,bank:0})[l.kind]*clamp((35-l.depth)/16,0,1);
    const h=lower?4:well?20.5:section?23:view==='plan'?5:7.1+rise;
    const x=lower?l.centre:section?(Math.min(-l.width/2,l.centre-l.length/2)+Math.max(l.width/2,l.centre+l.length/2))/2:0;
-   const front=l.kind==='entry'||l.kind==='indoor'?.35:1.1;
+   const front=['entry','bank','indoor'].includes(l.kind)?.35:1.1;
    focus.set(x,lower?-10.6:well?-4.8:section?-2.62:view==='plan'?0:1.8+rise*.78,lower?4.3-Math.max(0,l.room-6)/2:section?1:front);
    const horiz=Math.abs(Math.cos(yaw))*width+Math.abs(Math.sin(yaw))*depth;
    const z=Math.abs(Math.sin(yaw))*width+Math.abs(Math.cos(yaw))*depth;
@@ -119,8 +119,8 @@ export function studioScene(canvas){
  }
  function build(model,label){
    const old=l;l=layout(model);
-   const entry=l.kind==='entry'||l.kind==='indoor';
-   if(!old||old.depth!==l.depth||old.width!==l.width){
+   const entry=['entry','bank','indoor'].includes(l.kind);
+   if(!old||old.kind!==l.kind||old.depth!==l.depth||old.width!==l.width){
      release(garden);garden=entry?new T.Group():grounds(T,l);scene.add(garden)
    }
    if(!old||old.length!==l.length||!!old.room!==!!l.room||name!==label){

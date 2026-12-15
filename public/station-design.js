@@ -1,4 +1,4 @@
-import {validModel,describeModel} from './station-layout.js?v=site';
+import {validModel,describeModel} from './station-layout.js?v=gallery';
 
 // The creative brief works without a map. Unknown values remain open.
 const format='sandworm.station.v1';

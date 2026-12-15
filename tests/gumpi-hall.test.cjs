@@ -5,12 +5,37 @@ const path=require('node:path');
 const T=require('../public/three.min.js');
 const {hallSection}=require('../public/gumpi-hall.js');
 
-test('Gumpi hall and industry use local interactive sections throughout',()=>{
- for(const [page,ids] of [['terminal',['gifts','cafe','catch','repair']],['industry',['parts','repair']]]){
-   const html=fs.readFileSync(path.join(__dirname,'../public/gumpi-'+page+'.html'),'utf8');
-   assert.deepEqual([...html.matchAll(/data-hall-model="([^"]+)"/g)].map(m=>m[1]),ids);
-   assert.match(html,/src="three.min.js".*src="gumpi-hall.js"/);
-   assert.doesNotMatch(html,/shop-\w+\.svg|the frame stays|baker sketching/i)
+test('The gallery uses distinct generated images with direct links and no legacy shop viewer',()=>{
+ const read=name=>fs.readFileSync(path.join(__dirname,'../public/',name),'utf8');
+ const hall=read('gumpi-terminal.html');
+ for (const page of [hall,read('gumpi-industry.html')]) {
+   assert.doesNotMatch(page,/data-hall-model|gumpi-hall\.js|three\.min\.js|shop-\w+\.svg|gumpi-passage|walkable service level|service passage|below the hall|under the caf|below Junner/i);
+ }
+ const images=new Set();
+ for(const [id,name] of Object.entries({arrival:'hall',gifts:'makers',cafe:'cafe',catch:'catch'})){
+   const panel=hall.split('id="'+id+'"')[1].split('</figure>')[0];
+   const file='images/gumpi-'+name+'.webp';
+   assert.ok(panel.includes('src="'+file+'"')&&panel.includes('AI concept'),id);
+   const bytes=fs.readFileSync(path.join(__dirname,'../public/',file));
+   assert.equal(bytes.toString('ascii',8,12),'WEBP');
+   images.add(require('node:crypto').createHash('sha256').update(bytes).digest('hex'));
+ }
+ assert.equal(images.size,4);
+ assert.doesNotMatch(read('sensorium.html'),/leak below the hall/);
+ assert.doesNotMatch(read('gumpi-access.html'),/smaller service tunnels/);
+ assert.doesNotMatch(read('station-rail.js'),/Ducts in the crown|1\.514,-\.568/);
+});
+
+test('Reading pages have one menu, direct access to station concepts and a way back',()=>{
+ const dir=path.join(__dirname,'../public');
+ const pages=fs.readdirSync(dir).filter(name=>name.endsWith('.html')).map(name=>fs.readFileSync(path.join(dir,name),'utf8')).filter(html=>html.includes('href="site.css"')&&html.includes('id="main"'));
+ assert.ok(pages.length>=21);
+ for(const page of pages){
+   assert.equal(page.match(/id="site-menu"/g)?.length,1);
+   assert.match(page,/aria-label="Search pages and tools"/);
+   assert.match(page,/service=station3d">Station designs/);
+   assert.match(page,/href="command-centre.html"/);
+   assert.doesNotMatch(page,/class="topbar"|<summary>Explore<\/summary>/);
  }
 });
 

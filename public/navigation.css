@@ -1,0 +1,85 @@
+/* Public reading pages. Maps retain their own workspace controls. */
+:root{--bg:#0e1b22;--panel:#172b34;--ink:#f2f6f6;--muted:#b4c6ce;--gold:#edcb93;--aqua:#8be0d2;--line:#314651;scroll-behavior:auto;scroll-padding-top:5rem}
+body{font:1.025rem/1.56 "Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{width:min(1200px,92%)}
+:focus-visible{outline:3px solid #efb13d;outline-offset:3px}
+.skip:focus{z-index:200}
+.mast{position:sticky;top:0;background:#0d2028;color:#f7fcfb;z-index:60;border-bottom:1px solid #ffffff20}
+.mast>.wrap,.mast nav,.wordmark,.open-menu,.end>.wrap,.end nav,#site-menu form{display:flex;align-items:center;gap:1.25rem}
+.mast>.wrap{min-height:4.25rem;justify-content:space-between}
+.mast .wordmark{font-size:1.25rem;font-weight:650;letter-spacing:-.04em;gap:.55rem}
+.mast nav{border:0;gap:clamp(.85rem,2.05vw,2.25rem);padding:0;flex-wrap:nowrap;position:static;background:none}
+.mast a,.mast .case-nav a,.mast button,.end a{font-weight:500;text-decoration:none;font-size:.94rem;color:inherit;line-height:1.25;border:0}
+.mast nav a,.mast .case-nav a{color:#cedeE3;border-radius:0;box-shadow:none;padding:1.5rem 0;white-space:nowrap}
+.mast nav a[aria-current],.mast nav a:hover{color:white;background:none;box-shadow:inset 0 -3px 0 #92dfcb}
+.mast .centre-return{display:none}
+.mast a:hover,.mast .wordmark:hover,.end a:hover{color:#8fe8d1}
+.mast .open-menu{gap:.65rem;color:#f8fcff;background:none;border-radius:0;cursor:pointer;min-height:44px;padding:.45rem 0 .45rem .3rem;font-family:inherit}
+.open-menu span{display:block;width:19px;height:8px;border-block:1.7px solid currentColor}
+.mast .open-menu:hover{color:#8fe8d1}
+.mast [hidden],#site-menu [hidden],.design-book [hidden]{display:none!important}
+.basic-nav{display:flex;gap:.65rem;flex-wrap:wrap;padding-block:1rem}
+body:has(#site-menu[open]){overflow:hidden}
+#site-menu{width:min(980px,95vw);max-height:90dvh;color:#132d35;background:#fcfbf7;border:none;padding:clamp(1.25rem,4vw,2.3rem);border-radius:14px;color-scheme:light;overscroll-behavior:contain}
+#site-menu::backdrop{background:#041a23b8;backdrop-filter:blur(5px)}
+#site-menu form{justify-content:space-between;margin:0}
+#site-menu h2{font-weight:600;font-size:clamp(1.25rem,3vw,1.7rem);margin:0}
+#site-menu button{border:0;background:none;color:#225b60;padding:.55rem 0;font:inherit;cursor:pointer}
+#site-menu input{margin:1.15rem 0 .3rem;width:100%;font:inherit;background:#fff;border:1px solid #9daeb0;border-radius:7px;padding:.7rem 1rem;color:inherit}
+#site-menu nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 2.2rem;align-items:start}
+#site-menu nav>div{display:grid;align-content:start}
+#site-menu h3{color:#547379;font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;margin:1.5rem 0 .65rem}
+#site-menu a{color:#112e39;font-size:1rem;line-height:1.3;padding:.56rem .2rem;text-decoration:none;display:block}
+#site-menu a:is(:hover,:focus-visible,[aria-current]){color:#006252;text-decoration:underline;text-underline-offset:4px}
+#site-menu .subjects{grid-column:1/-1;grid-template-columns:repeat(3,1fr);column-gap:1.75rem}
+#site-menu .subjects h3{grid-column:1/-1}
+#site-menu .all-tools{margin-top:1.25rem;color:#006456;font-weight:600;border-top:1px solid #bdc9ca;padding-top:1rem}
+main h1,.case .opening h1,.case .tight h1,.case .case-title h1{font-size:clamp(2.2rem,4.3vw,3.6rem);letter-spacing:-.048em;font-weight:600;line-height:1.06;margin:.55rem 0 .95rem}
+main h2,main h3,.case .spread h3{letter-spacing:-.028em;font-weight:600}
+main h2{font-size:clamp(1.45rem,2.7vw,2.05rem)}
+main .eyebrow,.case .eyebrow{color:var(--aqua);font-weight:600;letter-spacing:.11em;font-size:.75rem}
+main .hero,.case .opening,.case .case-title{padding:clamp(1.8rem,4vw,3.2rem) 0}
+main .lede,.case .opening-text>p:not(.eyebrow){font-size:1.08rem;line-height:1.55}
+main .featured,.case .case-strip,.case .review-dates{margin-bottom:1.75rem}
+.case .pressbar button,.case a.go,.case .actions a,.pager a{font-weight:550;border-radius:6px}
+.case .choices [data-panel]{border:0;border-radius:8px;padding:clamp(1rem,2vw,1.5rem)}
+main .topic{background:none;border:none;border-top:1px solid var(--line);border-radius:0;padding:0;margin:0}
+main .topic:last-of-type{border-bottom:1px solid var(--line)}
+main .topic>summary{display:flex;cursor:pointer;list-style:none;justify-content:space-between;align-items:center;gap:1rem;padding:1.1rem .05rem;font-size:clamp(1.04rem,1.7vw,1.25rem);font-weight:550;color:var(--ink);line-height:1.3;letter-spacing:-.018em;background:none}
+main .topic>summary::-webkit-details-marker{display:none}
+main .topic>summary::after{content:"+";font-size:1.45rem;line-height:1;color:var(--aqua);font-weight:400}
+main .topic[open]>summary::after{content:"−"}
+main .topic>summary:hover{color:var(--aqua)}
+main .topic>section{padding:.7rem 0 2rem;margin:0;border:none}
+main .topic-heading{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+main .pager{border:0;padding:1.5rem 0 0}
+main .pager a{border:none;padding:.6rem 0}
+main .pager a:last-child{text-align:right}
+.end{margin-top:2.5rem;border-top:1px solid var(--line);color:var(--muted);font-size:.9rem;padding:1.65rem 0 2.4rem}
+.end>.wrap{flex-wrap:wrap;justify-content:space-between}
+.end nav{gap:.85rem 1.25rem;flex-wrap:wrap}
+.end a{font-size:.9rem}
+@media(max-width:60em){
+ .mast nav{display:none}
+ .mast .centre-return{display:block;margin-left:auto;font-size:.88rem;color:#c9dedf}
+ .mast>.wrap{min-height:3.6rem;gap:1.05rem}
+ .mast .wordmark{font-size:1.1rem;gap:.35rem}
+ .mast .wordmark img{width:29px;height:29px}
+ .mast .open-menu{font-size:.94rem;gap:.45rem}
+ #site-menu nav,#site-menu .subjects{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:38em){
+ .wrap{width:calc(100% - 2rem)}
+ .mast>.wrap{gap:.75rem}
+ .mast .centre-return{font-size:.78rem}
+ #site-menu nav,#site-menu .subjects{display:block}
+ #site-menu .on-page{grid-row:1}
+ #site-menu a{padding-block:.7rem}
+ #site-menu input{margin:.7rem 0}
+ main .hero,.case .opening,.case .case-title{padding:1.6rem 0}
+ main .lede,.case .opening-text>p:not(.eyebrow){font-size:1rem}
+ main .topic>summary{padding:1rem .05rem}
+ .end{margin-top:1rem}
+}
+@media(max-width:23em){.mast .centre-return{display:none}}
+@media print{.mast,.end,.open-menu,.topic>summary:after{display:none!important}}

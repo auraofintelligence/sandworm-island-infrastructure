@@ -2,8 +2,8 @@ import {satelliteLayer} from './tunnel-ground.js?v=complete-aerial';
 import {local,lonLat} from './tunnel-plan.js';
 import {loadParcels,classify,assessment,heightsIn} from './station-parcels.js';
 import {loadContours} from './station-contours.js';
-import {distance,measure,outline,siteNote} from './station-site.js';
-import {entrance} from './station-layout.js?v=site';
+import {distance,measure,outline,siteNote} from './station-site.js?v=gallery';
+import {entrance} from './station-layout.js?v=gallery';
 
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 const bounds=[local([153.21,-27.31]),local([153.63,-27.83])];
@@ -135,7 +135,7 @@ export function siteMap(root,onChange){
    $('readout').textContent=!box?'':box.corners?m(box.width)+' × '+m(box.depth)+' · about '+Math.round(box.area)+' m²':m(box.width)+' along the first edge';
    const note={road:'Overlaps a mapped road reserve.',crossing:'Crosses a mapped lot edge.',lot:'Inside a mapped lot. Its use is unconfirmed.',unknown:'Lot boundaries here are unclear.'};
    $('check').hidden=!box?.corners;
-   $('check').textContent=box?.corners?note[assessment(parcels,box.corners)]+' '+(description.key==='hotel'?'The basement layout cannot be seen from above.':sketch?'The dashed line shows the entrance footprint.':'The example needs 10 m each way. Smaller spaces can still be explored in Ideas & files.'):'';
+   $('check').textContent=box?.corners?note[assessment(parcels,box.corners)]+' '+(description.key==='hotel'?'The basement layout cannot be seen from above.':sketch?'The dashed line shows the covered entrance example.':'The covered entrance needs 10 m each way. Try a smaller space in Edit & save.'):'';
 
    const levels=contours&&box?.corners?heightsIn(contours,box.corners):[];
    const range=levels.length>1?'Contours cross this area from '+levels[0]+' to '+levels.at(-1)+' m AHD.':

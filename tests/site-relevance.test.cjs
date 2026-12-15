@@ -27,8 +27,8 @@ test('Every page has an English language tag, one main heading and text alternat
 
 test('Every Gumpi choice points at the corresponding panel and visual',()=>{
  const expected={
-  'gumpi-terminal.html':{noticeboard:'noticeboard.webp','island-stories':'possible museum display','work-training':'robotics-research.webp','ferry-delays':'kiosk.webp',gifts:'data-hall-model="gifts"',cafe:'data-hall-model="cafe"',catch:'data-hall-model="catch"'},
-  'gumpi-industry.html':{'shop-parts':'data-hall-model="parts"',repairs:'data-hall-model="repair"','solar-roofs':'gumpi-mallon-site.webp',screens:'kiosk.webp'},
+  'gumpi-terminal.html':{noticeboard:'noticeboard.webp','island-stories':'possible museum display','work-training':'robotics-research.webp','ferry-delays':'kiosk.webp',arrival:'gumpi-hall.webp',gifts:'gumpi-makers.webp',cafe:'gumpi-cafe.webp',catch:'gumpi-catch.webp'},
+  'gumpi-industry.html':{'shop-parts':'gumpi-makers.webp',repairs:'gumpi-cafe.webp','solar-roofs':'gumpi-mallon-site.webp',screens:'kiosk.webp'},
   'gumpi-access.html':{'station-view-0':'gumpi-one-site.webp','station-view-1':'gumpi-mallon-site.webp','station-view-2':'gumpi-north-site.webp','station-view-3':'gumpi-junner-site.webp'}
  };
  for(const [file,panels] of Object.entries(expected)){

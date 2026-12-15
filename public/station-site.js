@@ -21,14 +21,14 @@ export function outline({width,depth,corners:[a,b,,d]},model){
 }
 
 const places=[
- [153.38219,-27.645901,'russell','Look at the ferry ramp, the turning area and the parking beside it. Switch on contours to see how the land rises away from the water.'],
- [153.440776603,-27.395412647,'amity','The marker is under trees near the bend in Ballow Street. Compare the small pitched roofs, driveways and gaps between the trees.'],
- [153.403241889,-27.493514634,'one','The idea here includes the public toilet block. Look at the bank behind it and the crossing towards the ferry. How could people still reach the toilets and the boat?'],
- [153.530126709,-27.427004036,'hotel','The hotel’s basement includes a car park and bottle shop. Could a lift and stairs connect that level to the pods? Space and access still need checking.'],
- [153.402146576,-27.503026167,'junner','The marker sits between the shoreline and parking. Trace the way from the ferry past the vehicle queue. The shoreline and terminal may have changed since this photo.'],
- [153.407814832,-27.49909524,'mallon','Compare the trees around the marker with the homes to the west and the clearing to the east. The trial launch yard and the later park and ride may need different approaches.']
+ [153.38219,-27.645901,'russell','The ferry ramp, turning area and parking share this approach. Contours show the rise from the water.'],
+ [153.440776603,-27.395412647,'amity','The marker sits under trees on the Ballow Street bend. Compare the nearby roofs and driveways.'],
+ [153.403241889,-27.493514634,'one','Check the bank behind the public toilet block. How could people reach both the toilets and the ferry?'],
+ [153.530126709,-27.427004036,'hotel','The hotel basement has a car park and bottle shop. Try the basement concept to explore a connection to the pods.'],
+ [153.402146576,-27.503026167,'junner','Trace a path from the ferry past the vehicle queue. The shoreline may have changed since this photo.'],
+ [153.407814832,-27.49909524,'mallon','Homes lie west of the marker, with a clearing to the east. Compare access for the launch yard and later parking.']
 ];
 export function siteNote(p){
  const match=places.find(([x,y])=>distance(local([x,y]),p)<5);
- return match?{key:match[2],text:match[3]}:{key:'',text:'Look for paths, trees and changes in height. Compare the gaps between them with the size and shape of nearby roofs.'}
+ return match?{key:match[2],text:match[3]}:{key:'',text:'Compare nearby paths, trees and roofs. Turn on contours to check the slope.'}
 }

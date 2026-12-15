@@ -214,12 +214,6 @@ export function railway(T, group, site, addPerson, entrance=group,podLength=6) {
   const face=21.21;
   const S=new T.Shape();
   S.moveTo(-70,-45);S.lineTo(20,-45);S.lineTo(20,18);S.lineTo(-70,18);S.closePath();
-  // Ducts in the crown and underfloor services fill the spare circular segments.
-  for(const [h,offset,rad] of [[1.60,0,.217],[1.514,-.568,.142],[1.514,.568,.142],[-1.7,0,.133],[-1.68,.41,.10]]){
-    const Y=footY+h,Z=pz+offset;
-    bar([-halfStop,Y,Z],[face+.022,Y,Z],rad,nickel,cut);
-    bar([face+.023,Y,Z],[face+.035,Y,Z],rad*.84,ink,cut);
-  }
   for(const s of [-1,1]){
     box(face+.025,footY,pz+s*span,.042,ceiling,.045,steel,cut);
     box(face+.025,footY+s*ceiling/2,pz,.045,.057,platformWidth+.04,s>0?strip:line,cut);
