@@ -1,6 +1,6 @@
 import {profile as passenger} from './station-profile.js';
 import {straddieStations} from './straddie-station-data.js';
-import {openStation} from './station-export.js';
+import {openStation} from './station-export.js?v=3d';
 import {excavationPath,installationClock} from './excavation-path.js';
 import {readPilot,yardInputs,supply,launchOrder} from './loop-supply.js?v=north';
 import {north as yardArea} from './gumpi-boundaries.js';
@@ -98,7 +98,7 @@ function designStation(initial=false){
    }
  }
  if(!data.stations.length)return hint('Give a station a name to start a design.');
- openStation(data)
+ openStation(data,initial===true?{model:params.get('service')==='station3d',style:params.get('style')}:{model:true})
 }
 $('stationExport').onclick=$('pointDesign').onclick=designStation;
 $('pointEdit').onclick=()=>{
@@ -1325,7 +1325,7 @@ if(params.get('service')==='stages'){
    $('stShop').scrollIntoView({block:'start'})
  }
 }
-if(params.get('service')==='station')designStation(true);
+if(['station','station3d'].includes(params.get('service')))designStation(true);
 if(params.get('service')==='junctions')junctions.open();
 if(params.get('service')==='flow')beach.open();
 if(params.get('service')==='pods'){if(points.length)fit(points);openService()}

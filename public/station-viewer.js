@@ -65,7 +65,7 @@ function setScene(){
  $('#roofs').hidden=site==='one'||site==='junner'||showArt;
  $('#designs').hidden=site==='junner'||showArt;$('#study').hidden=site!=='junner'||showArt;
  $('#method').hidden=site!=='junner';$('#oneViews').hidden=site!=='one';
- $('#ownStation').href='tunnel-studio.html?service=station&stop='+({one:'one',junner:'junner',north:'mallon',mallon:'mallon'})[site];
+ $('#ownStation').href='tunnel-studio.html?service=station3d&stop='+({one:'one',junner:'junner',north:'mallon',mallon:'mallon'})[site];
  $('#capacity').hidden=site==='one'||site==='junner';$('#capacity').href='gumpi-access.html?lot='+site+'#capacity';
  const art=$('#photo');art.src='images/gumpi-'+site+'-site.webp';art.alt=name+' architectural cutaway concept';$('#original').href=art.src;$('#caption').textContent=site==='one'?'One Mile · 3D view':site==='junner'?'Junner Street · 3D view':site==='mallon'?'South · 300 spaces · 3D view':'North · 492 spaces · 3D view';
  for(let b of all('[data-site]'))b.setAttribute('aria-pressed',b.dataset.site===site);

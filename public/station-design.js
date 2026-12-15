@@ -1,3 +1,5 @@
+import {validModel,describeModel} from './station-layout.js';
+
 // The creative brief works without a map. Unknown values remain open.
 const format='sandworm.station.v1';
 export const unitTypes={
@@ -17,6 +19,15 @@ export function stationReference(title,station){
  return {status:'Unverified sketch. Positions, levels and connections are guesses. No site measurements or simulation results.',
    drawing:title,context:station.context||'',ports:station.ports.map(port=>({...port}))}
 }
+// The 3D model spans all three spaces. A single-part file carries the
+// connections at its edges, without importing or sharing the other spaces.
+function checkModel(d){
+ if(d.model3d==null||!Object.keys(unitTypes).every(id=>d.units.some(u=>u.id===id))){
+   delete d.model3d;
+   return
+ }
+ if(!validModel(d.model3d))throw Error('Check the 3D station settings.')
+}
 export function exportDesign(design,unitId,reference){
  const d=structuredClone(design);
  delete d.mapSketch;
@@ -26,6 +37,7 @@ export function exportDesign(design,unitId,reference){
    // Keep the handover points visible even when the other part is separate.
    d.interfaces=d.interfaces.filter(c=>c.from===unitId||c.to===unitId)
  }
+ checkModel(d);
  if(reference)d.mapSketch=structuredClone(reference);
  return d
 }
@@ -44,6 +56,7 @@ export function parseDesign(text){
      [p.marker,p.next,p.previous].every(v=>v==null||string(v)))))){
     throw Error('Choose a station design JSON file.')
  }
+ checkModel(d);
  return d
 }
 export function fileName(d){
@@ -55,6 +68,10 @@ const note=s=>s.trim()?s.split(/\r\n?|\n/).map(line=>'    '+line).join('\n'):'Op
 export function asMarkdown(d){
  const out=['# '+plain(d.title),plain(d.network)+' · '+plain(d.station),
   'A design to explore. The location, levels and routes are open to change.'];
+ if(d.model3d){
+   out.push('## 3D station sketch',...describeModel(d.model3d),
+    'The 12 m drop from the surface to the platform is illustrative. This sketch includes no site assessment.')
+ }
  for(const u of d.units){
    out.push('## '+plain(u.name),u.parts.map(p=>'- '+plain(p)).join('\n'),
     '### Ideas',note(u.idea),'### Materials and reuse',note(u.materials),'### Connections',note(u.connections))

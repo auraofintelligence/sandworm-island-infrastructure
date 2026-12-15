@@ -1,0 +1,83 @@
+#stationWorkshop .sw-mode{display:flex;align-items:center;gap:5px;margin-left:auto;margin-right:14px}
+#stationWorkshop .sw-mode button{margin:0;width:auto}
+#stationWorkshop .sw-mode button:disabled{opacity:.6}
+#stationWorkshop.in3d{width:min(1620px,97vw);height:96vh;height:96dvh;max-height:96dvh;max-width:97vw}
+#stationWorkshop.in3d .sw-body{display:none}
+#stationWorkshop.in3d .sw-top{padding:11px 18px}
+#stationWorkshop.in3d .sw-bottom{padding:10px 18px}
+#stationWorkshop.in3d .sw-actions{grid-template-columns:minmax(120px,1fr) repeat(3,auto)}
+#stationWorkshop #swModel{min-height:0;flex:1;display:grid;grid-template-columns:clamp(272px,23vw,330px) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+#stationWorkshop .sd-view{position:relative;overflow:hidden;grid-column:2;grid-row:1;background:linear-gradient(155deg,#aecfda,#e0e8dc 45%,#9cc6c8 80%,#7fa7ac)}
+#stationWorkshop #swModel:is([data-view=cut],[data-view=platform],[data-view=bay]) .sd-view{background:radial-gradient(ellipse at 50% 25%,#466169,#162e3a 75%)}
+#stationWorkshop .sd-view canvas{position:absolute;display:block;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-4px}
+#stationWorkshop .sd-view canvas:active{cursor:grabbing}
+#stationWorkshop .sd-controls{overflow:auto;overscroll-behavior:contain;grid-column:1;grid-row:1;padding:15px 16px;scrollbar-width:thin;font-size:14px}
+#stationWorkshop .sd-controls section{display:block;margin:14px 0 0;padding:13px 0 0;border:0;border-top:1px solid #32515a}
+#stationWorkshop .sd-controls p{font-size:13px;line-height:1.5;margin-top:5px;color:#b0cbd1}
+#stationWorkshop #swModel .sd-group+select{font-size:13px;min-height:35px;color:#a5f4e2}
+#stationWorkshop .sd-controls .sd-help{margin-top:13px}
+#stationWorkshop .sd-title,#stationWorkshop [for=sd-pick]{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:15px;font-weight:700;color:#fff5df}
+#stationWorkshop .sd-controls select+.sd-title{margin-top:14px}
+#stationWorkshop .sd-controls strong{float:right;font-weight:650;font-variant-numeric:tabular-nums;color:#97f0da;font-size:inherit}
+#stationWorkshop .sd-designs{display:grid;gap:4px;margin:7px 0}
+#stationWorkshop .sd-designs button{display:flex;align-items:center;justify-content:space-between;text-align:left;padding:6px 10px;min-height:37px;margin:0}
+#stationWorkshop .sd-designs small{line-height:1.4;font-family:inherit;font-weight:500;font-size:12px;opacity:.93}
+#stationWorkshop .sd-controls .sd-check{display:flex;align-items:center;gap:8px;margin-top:11px;cursor:pointer}
+#stationWorkshop #sd-same{width:18px;min-height:0;height:18px;padding:0;accent-color:#95f3d8}
+#stationWorkshop #swModel select{padding:6px 8px;background:#102c38}
+#stationWorkshop .sd-range{margin:7px 0 0}
+#stationWorkshop .sd-title+.sd-range{margin-top:10px}
+#stationWorkshop #swModel .sd-range input{display:block;appearance:auto;width:100%;height:24px;min-height:24px;margin:0;padding:0;border:0;background:none;accent-color:#8de9cf;cursor:pointer;box-shadow:none}
+#stationWorkshop .sd-group{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin-top:6px}
+#stationWorkshop .sd-group button{font-size:12px;padding:4px 1px;min-height:36px;margin:0;border-radius:7px}
+#stationWorkshop .sd-group button:disabled{opacity:.45;cursor:default}
+#stationWorkshop .sd-range+.sd-title{margin-top:8px}
+#stationWorkshop #sd-notes{margin:12px 0;background:#9af2d9;color:#04252b}
+#stationWorkshop .sd-tools{display:flex;align-items:center;gap:1px;padding:4px;border:1px solid #72919480;border-radius:14px;background:#061923f2;box-shadow:0 5px 24px #0a212820;color:#f5fbfa}
+#stationWorkshop .sd-tools button{width:auto;min-width:36px;background:transparent;border:0;margin:0;padding:7px 12px;min-height:37px;white-space:nowrap}
+#stationWorkshop .sd-tools button:disabled{opacity:.5;cursor:default}
+#stationWorkshop .sd-tools button:hover{background:#204451}
+#stationWorkshop .sd-tools button[aria-pressed=true]{background:#98f1d8;color:#092733}
+#stationWorkshop .sd-tools :is(#sd-in,#sd-out){font-size:20px;line-height:1}
+#stationWorkshop .sd-cameras{position:absolute;top:14px;left:50%;transform:translateX(-50%)}
+#stationWorkshop .sd-base{display:flex;align-items:center;justify-content:space-between;position:absolute;bottom:14px;left:14px;right:14px;pointer-events:none}
+#stationWorkshop .sd-base .sd-tools{pointer-events:auto}
+#stationWorkshop #sd-error{position:absolute;left:10%;right:10%;top:40%;padding:12px;color:#fff;background:#102d39;border-radius:10px}
+@media(max-width:950px),(max-height:550px){
+ #stationWorkshop .sd-tools button{font-size:13px;min-width:30px;padding:6px 8px}
+ #stationWorkshop .sd-controls{padding:12px}
+ #stationWorkshop .sd-base{bottom:7px;left:7px;right:7px}
+ #stationWorkshop .sd-cameras{top:7px}
+}
+@media(max-width:735px) and (min-height:480px){
+ #stationWorkshop.in3d{width:100vw;max-width:100vw;max-height:100dvh;height:100dvh;border-radius:0;border:0}
+ #stationWorkshop #swModel{grid-template-columns:minmax(0,1fr);grid-template-rows:clamp(245px,45dvh,600px) minmax(0,1fr)}
+ #stationWorkshop .sd-view{grid-column:1;grid-row:1}
+ #stationWorkshop .sd-controls{grid-row:2;padding:13px 15px 30px}
+ #stationWorkshop.in3d .sw-bottom{display:none}
+ #stationWorkshop .sd-designs{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #stationWorkshop .sd-designs button{padding:7px 3px;display:block;text-align:center;font-size:13px}
+ #stationWorkshop .sd-designs small{display:block;font-size:11px;margin-top:4px}
+ #stationWorkshop .sd-group button{min-height:40px;font-size:14px}
+}
+@media(max-width:610px),(max-height:550px){
+ #stationWorkshop.in3d .sw-top,#stationWorkshop .sw-top{padding:7px 9px;gap:5px}
+ #stationWorkshop .sw-mode{margin-right:1px;flex-shrink:0}
+ #stationWorkshop .sw-mode button{padding:5px 8px;min-height:36px;font-size:13px}
+ #stationWorkshop #swClose{width:34px;min-height:36px;flex:none}
+ #stationWorkshop h2{font-size:17px}
+ #stationWorkshop .sw-kicker{font-size:10px;letter-spacing:.04em}
+ #stationWorkshop .sw-top .sw-kicker{display:none}
+ #stationWorkshop .sd-tools button{min-width:26px;min-height:34px;font-size:12px;padding:5px 6px}
+}
+@media(max-width:380px){
+ #stationWorkshop .sd-tools button{font-size:11px;padding:5px 4px}
+ #stationWorkshop .sw-mode button{font-size:12px;padding:4px}
+ #stationWorkshop .sd-tools{padding:3px}
+}
+@media(max-height:550px) and (min-width:611px){
+ #stationWorkshop.in3d .sw-bottom{display:none}
+ #stationWorkshop #swModel{grid-template-columns:238px minmax(0,1fr)}
+}
+
+#stationWorkshop #swBrief{margin-top:9px;color:#a1f3dd}

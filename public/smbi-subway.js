@@ -2,7 +2,7 @@ import {local,lonLat,projection,tightestBend} from './tunnel-plan.js';
 import {satelliteLayer} from './tunnel-ground.js?smbi=1';
 import {roadIndex,initial,key,model,islands,upgrade,attachRussell,russellReach} from './smbi-passenger.js?russell=1';
 import {smbiStationData} from './smbi-station-data.js';
-import {openStation} from './station-export.js';
+import {openStation} from './station-export.js?v=3d';
 
 const $=id=>document.getElementById(id);
 const km=n=>(n/1000).toFixed(2)+' km',vol=n=>Math.round(n).toLocaleString('en-AU')+' m³';
@@ -263,7 +263,7 @@ function spread(){
 function controls(){
  $('stationExport').onclick=()=>{
    const data=smbiStationData(m,current());
-   if(data)openStation(data)
+   if(data)openStation(data,{model:true,style:'dune'})
  };
  for(const k of ['move','stop','bend'])$(k).onclick=()=>tool(k);
  for(const k of lines)$(k).onclick=()=>{choose(k,0);fit([line()])};
@@ -361,10 +361,10 @@ async function start(){
  m=trial(plan);controls();panel();hint(warning);resize();
  new ResizeObserver(resize).observe(canvas);
  requestAnimationFrame(frame);
- if(params.get('service')==='station'){
+ if(['station','station3d'].includes(params.get('service'))){
    const point=m.main.points.find(p=>p.name);
    const data=point&&smbiStationData(m,point);
-   if(data)openStation(data)
+   if(data)openStation(data,{model:params.get('service')==='station3d',style:params.get('style')||'dune'})
  }
 }
 start().catch(e=>{console.error(e);hint('Could not load the map. Reload to retry. '+e.message)});

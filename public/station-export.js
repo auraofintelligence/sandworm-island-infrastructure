@@ -1,4 +1,5 @@
-import {newStation,stationReference,exportDesign,fileName,asMarkdown,parseDesign} from './station-design.js';
+import {examples,layout} from './station-layout.js';
+import {newStation,stationReference,exportDesign,fileName,asMarkdown,parseDesign} from './station-design.js?v=3d';
 
 // Changes live in this tab. A JSON file is a copy that can travel on its own.
 const drafts=new Map(),copies=[];
@@ -11,16 +12,19 @@ function download(data,ext){
  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)
 }
 
-export function openStation({network,title,stations,selected=0}){
+export function openStation({network,title,stations,selected=0},{model=false,style}={}){
  const dlg=document.createElement('dialog');
  dlg.id='stationWorkshop';dlg.setAttribute('aria-labelledby','swTitle');
  dlg.innerHTML=`
  <div class="sw-top">
    <div><div class="sw-kicker" id="swPlace"></div><h2 id="swTitle">Design a station</h2></div>
+   <div class="sw-mode"><button id="swModelBtn">3D station</button><button id="swNotesBtn">Ideas &amp; files</button></div>
    <button id="swClose" aria-label="Close station design">×</button>
  </div>
+ <div id="swModel" hidden></div>
  <div class="sw-body">
    <p>Start with a name. Change the parts, add a space or take one idea away. The map stays as you left it.</p>
+   <p id="swBrief" hidden></p>
    <div class="sw-grid">
      <label>Station<select id="swPick"></select></label>
      <label>Your design name<input id="swName" type="text" placeholder="Name your version"></label>
@@ -57,7 +61,41 @@ export function openStation({network,title,stations,selected=0}){
    </div><div id="swStatus" role="status"></div>
  </div>`;
  const $=id=>dlg.querySelector('#sw'+id),picker=$('Pick'),status=$('Status'),scope=$('Scope');
- let d,part,reference;
+ let d,part,reference,editor;
+ async function displayModel(show){
+   const panel=$('Model');
+   const whole=['surface','shaft','station'].every(k=>d.units.some(u=>u.id===k));
+   show=show&&whole;
+   $('ModelBtn').disabled=!whole;
+   $('ModelBtn').title=whole?'View and change the model':'Open a whole station to use the 3D view';
+   $('ModelBtn').setAttribute('aria-pressed',show);
+   $('NotesBtn').setAttribute('aria-pressed',!show);
+   dlg.classList.toggle('in3d',show);
+   panel.hidden=!show;
+   if(!show){
+     editor?.hide();
+     $('Brief').hidden=!d.model3d;
+     if(d.model3d){
+       const l=layout(d.model3d);
+       $('Brief').textContent=examples[l.kind].name+' · '+l.width+' × '+l.depth+' m plot · '+l.length+' m platform. Choose All parts to save the 3D settings. Notes stay separate from the model.'
+     }return
+   }
+   scope.value='';
+   if(!editor){
+     panel.textContent='Preparing the 3D station…';
+     try{
+       const {modelEditor}=await import('./station-3d.js?v=1');
+       if(!dlg.open||panel.hidden)return;
+       editor??=modelEditor(panel,picker,style)
+     }catch(e){
+       console.error(e);
+       panel.textContent='Could not load the model. Open Ideas & files to continue.';return
+     }
+   }
+   editor.show(d)
+ }
+ $('ModelBtn').onclick=()=>displayModel(true);
+ $('NotesBtn').onclick=()=>displayModel(false);
  const names=new Map();
  const entries=stations.map(s=>{
    const occurrence=(names.get(s.name)??0)+1;names.set(s.name,occurrence);
@@ -87,7 +125,8 @@ export function openStation({network,title,stations,selected=0}){
        const row=document.createElement('p');row.textContent=text;$('Context').append(row)
      }
    }
-   status.textContent='';parts();show(d.units[0]);scope.value='';$('Interfaces').open=false
+   status.textContent='';parts();show(d.units[0]);scope.value='';$('Interfaces').open=false;
+   if(dlg.open)displayModel(!$('Model').hidden)
  }
  function parts(){
    $('Units').replaceChildren(...d.units.map((u,i)=>{
@@ -163,9 +202,9 @@ export function openStation({network,title,stations,selected=0}){
    }catch{status.textContent='Choose a station design JSON file. Your current design is unchanged.'}
  };
  dlg.addEventListener('keydown',e=>e.stopPropagation());
- dlg.addEventListener('close',()=>dlg.remove(),{once:true});
+ dlg.addEventListener('close',()=>{editor?.dispose();dlg.remove()},{once:true});
  $('Close').onclick=()=>dlg.close();
  picks();picker.value=String(entries[selected]?selected:0);
  if(!entries.length)return;
- select(picker.value);document.body.append(dlg);dlg.showModal()
+ select(picker.value);document.body.append(dlg);dlg.showModal();displayModel(model)
 }

@@ -24,9 +24,15 @@ Run `node --test tests/*.cjs` to check the panorama rules, costing and staffing.
 
 ## Gumpi station viewer
 
-### Station design files
+### Design a station in 3D
 
-Choose **Design a station** in the Command centre, or select a named stop in either passenger map. Start at [Junner Street](https://sandworm-subterranean-systems.auraofintelligence.workers.dev/tunnel-studio?service=station&stop=junner) or [the SMBI passenger map](https://sandworm-subterranean-systems.auraofintelligence.workers.dev/smbi-subway?service=station). Each design starts with a surface, a well with stairs and lift, and an underground station. Rename them, edit the parts and ideas or add spaces. Download all the parts or just one. Edits live in the open page. JSON reopens as a separate copy. Markdown is a readable brief.
+Try the [Dune shelter at Russell](https://sandworm-subterranean-systems.auraofintelligence.workers.dev/smbi-subway?service=station3d&style=dune), the [Tidal hall at One Mile](https://sandworm-subterranean-systems.auraofintelligence.workers.dev/tunnel-studio?start=straddie&service=station3d&stop=one&style=tide) or the [Canopy court at Junner Street](https://sandworm-subterranean-systems.auraofintelligence.workers.dev/tunnel-studio?start=straddie&service=station3d&stop=junner&style=grove). Open any of the three at any named stop on either passenger map. The original Gumpi walkthrough stays separate.
+
+Adjust an example plot and set aside a strip outdoors. Change the platform length and the size of the adjoining underground bay. **Show space** highlights these areas. Try sculptures, seats or a shared table separately on each level. Choose **Keep my dimensions** to compare roofs on the same plot. Drag to turn, scroll or pinch to zoom, and hold Shift while dragging to move. The keyboard also works with arrows, Shift, plus, minus and Home.
+
+Each drawing uses an imaginary plot and a 12 m drop. The surrounding gardens are outside the plot. Space figures measure the rectangles set aside before furniture. Actual site dimensions, clearance, access, geology and capacity still need investigation.
+
+Open **Ideas & files** to describe your surface, well, stairs, lift and platform, or add any other space. These notes travel with the design and do not generate geometry. Edits last until the page reloads. Save **All parts** as JSON to reopen the model as a separate copy, or download Markdown for a readable brief. Only whole-station files carry the optional `model3d` settings.
 
 Files use `sandworm.station.v1`. Each unit has an ID, name, parts, ideas, material notes and connections. Interfaces identify the handover between spaces. A single-unit file keeps the adjacent interface IDs. By default files omit coordinates, levels, line links and simulation results. The optional `mapSketch` carries unverified drawn markers and their individual height references. Straddie groups nearby markers on different lines within 25 m for the picker. SMBI uses its passenger line junctions and a separate trial zero. The sketch leaves every siting and design choice open.
 
