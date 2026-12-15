@@ -1,6 +1,6 @@
 import {profile as passenger} from './station-profile.js';
 import {straddieStations} from './straddie-station-data.js';
-import {openStation} from './station-export.js?v=3d';
+import {openStation} from './station-export.js?v=site';
 import {excavationPath,installationClock} from './excavation-path.js';
 import {readPilot,yardInputs,supply,launchOrder} from './loop-supply.js?v=north';
 import {north as yardArea} from './gumpi-boundaries.js';
@@ -91,14 +91,14 @@ function pointActions(){
 function designStation(initial=false){
  const data=straddieStations(lines,traces,title,active,selected);
  if(initial===true){
-   const requested=({one:'One Mile',junner:'Junner Street',mallon:'Mallon Street Park & Ride'})[params.get('stop')];
+   const requested=({amity:'Amity Village · Library',hotel:'Point Lookout Hotel',one:'One Mile',junner:'Junner Street',mallon:'Mallon Street Park & Ride'})[params.get('stop')];
    if(requested){
      data.selected=data.stations.findIndex(s=>s.name===requested);
-     if(data.selected<0)data.stations.unshift({name:requested,ports:[]})
+     if(data.selected<0)return hint('That stop is missing from this route.')
    }
  }
  if(!data.stations.length)return hint('Give a station a name to start a design.');
- openStation(data,initial===true?{model:params.get('service')==='station3d',style:params.get('style')}:{model:true})
+ openStation(data,initial===true?{model:params.get('service')==='station3d'}:{model:true})
 }
 $('stationExport').onclick=$('pointDesign').onclick=designStation;
 $('pointEdit').onclick=()=>{

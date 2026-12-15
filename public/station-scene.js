@@ -1,7 +1,7 @@
-import {layout} from './station-layout.js';
-import {pavilion} from './station-pavilion.js';
+import {layout} from './station-layout.js?v=site';
+import {pavilion} from './station-pavilion.js?v=site';
 import {grounds} from './station-garden.js';
-import {below} from './station-below.js';
+import {below} from './station-below.js?v=site';
 import {life} from './station-life.js';
 
 // Each assembly owns its meshes and textures. A plot edit leaves the pod fleet
@@ -72,14 +72,17 @@ export function studioScene(canvas){
      dirty=true;return
    }
    const lower=view==='platform',section=view==='cut',all=section||lower;
-   const width=lower?l.length:section?Math.max(l.length,l.width,(l.length+l.keep+l.width)/2):l.width;
+   // Keep the indoor cut centred on the well even on portrait screens.
+   const well=section&&l.kind==='indoor';
+   const width=lower?l.length:well?16:section?Math.max(l.length,l.width,(l.length+l.keep+l.width)/2):l.width;
    const depth=lower?10+Math.max(4,l.room):l.depth;
    // Keep the taller roofs clear of the view controls even when comparing
    // all three concepts on a small plot.
-   const rise=({grove:2.65,tide:1.65,dune:0})[l.kind]*clamp((35-l.depth)/16,0,1);
-   const h=lower?4:section?23:view==='plan'?5:7.1+rise;
+   const rise=({grove:2.65,tide:1.65,dune:0,entry:0,indoor:0})[l.kind]*clamp((35-l.depth)/16,0,1);
+   const h=lower?4:well?20.5:section?23:view==='plan'?5:7.1+rise;
    const x=lower?l.centre:section?(Math.min(-l.width/2,l.centre-l.length/2)+Math.max(l.width/2,l.centre+l.length/2))/2:0;
-   focus.set(x,lower?-10.6:section?-2.62:view==='plan'?0:1.8+rise*.78,lower?4.3-Math.max(0,l.room-6)/2:section?1:1.1);
+   const front=l.kind==='entry'||l.kind==='indoor'?.35:1.1;
+   focus.set(x,lower?-10.6:well?-4.8:section?-2.62:view==='plan'?0:1.8+rise*.78,lower?4.3-Math.max(0,l.room-6)/2:section?1:front);
    const horiz=Math.abs(Math.cos(yaw))*width+Math.abs(Math.sin(yaw))*depth;
    const z=Math.abs(Math.sin(yaw))*width+Math.abs(Math.cos(yaw))*depth;
    const vert=Math.sin(pitch)*z+Math.cos(pitch)*h;
@@ -116,8 +119,9 @@ export function studioScene(canvas){
  }
  function build(model,label){
    const old=l;l=layout(model);
+   const entry=l.kind==='entry'||l.kind==='indoor';
    if(!old||old.depth!==l.depth||old.width!==l.width){
-     release(garden);garden=grounds(T,l);scene.add(garden)
+     release(garden);garden=entry?new T.Group():grounds(T,l);scene.add(garden)
    }
    if(!old||old.length!==l.length||!!old.room!==!!l.room||name!==label){
      release(train?.shaft);release(train?.platform);
@@ -129,9 +133,10 @@ export function studioScene(canvas){
    for(const g of Object.values(shell)){batch(T,g);scene.add(g)}
    crowd=life(T);
    const outside=shell.hall,people=new T.Group();people.position.x=l.centre;shell.bay.add(people);
-   for(const [i,x] of [-2.73,1.85,-1.66].entries())
-     crowd.addPerson(outside,x,0,l.depth/2-.35,x,2.73,i+21);
-   for(let i=0;i<Math.floor(l.span/5);i++)
+   const lanes=entry?[-2.73,1.85]:[-2.73,1.85,-1.66];
+   for(const [i,x] of lanes.entries())
+     crowd.addPerson(outside,x,0,l.depth/2-(entry?.58:.35),x,2.73,i+21);
+   for(let i=0;!entry&&i<Math.floor(l.span/5);i++)
      crowd.addPerson(outside,-l.span*.42,0,l.run*.357+i%3*.71,l.span*.42,l.run*.357+i%3*.71,52+i);
    for(let i=0;i<Math.ceil(l.length/7);i++){
      const x=(i%2?1:-1)*l.length*.39,z=4.45+i%3*.55;

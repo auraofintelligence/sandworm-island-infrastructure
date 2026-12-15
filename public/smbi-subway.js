@@ -2,7 +2,7 @@ import {local,lonLat,projection,tightestBend} from './tunnel-plan.js';
 import {satelliteLayer} from './tunnel-ground.js?smbi=1';
 import {roadIndex,initial,key,model,islands,upgrade,attachRussell,russellReach} from './smbi-passenger.js?russell=1';
 import {smbiStationData} from './smbi-station-data.js';
-import {openStation} from './station-export.js?v=3d';
+import {openStation} from './station-export.js?v=site';
 
 const $=id=>document.getElementById(id);
 const km=n=>(n/1000).toFixed(2)+' km',vol=n=>Math.round(n).toLocaleString('en-AU')+' m³';
@@ -364,7 +364,7 @@ async function start(){
  if(['station','station3d'].includes(params.get('service'))){
    const point=m.main.points.find(p=>p.name);
    const data=point&&smbiStationData(m,point);
-   if(data)openStation(data,{model:params.get('service')==='station3d',style:params.get('style')||'dune'})
+   if(data)openStation(data,{model:params.get('service')==='station3d'})
  }
 }
 start().catch(e=>{console.error(e);hint('Could not load the map. Reload to retry. '+e.message)});

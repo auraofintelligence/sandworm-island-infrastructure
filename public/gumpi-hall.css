@@ -1,0 +1,13 @@
+
+.case [data-hall-model]{margin:0;align-self:start}
+.case [data-hall-model] canvas{display:block;width:100%;height:auto;aspect-ratio:1.44;background:linear-gradient(#93b9bd,#e4ede2 61%,#f5dfbe);border-radius:12px;cursor:grab;touch-action:pan-y}
+.case [data-hall-model] canvas:active{cursor:grabbing}
+.case [data-hall-model] canvas:focus-visible{outline:3px solid #fdbd6b;outline-offset:3px}
+.case .hall-tools{display:flex;gap:.3rem;margin-bottom:.65rem;flex-wrap:wrap}
+.case .hall-tools button{min-height:44px;padding:.3rem .52rem;font-size:.87rem;background:#0d2429;color:#effbee;touch-action:manipulation}
+.case .hall-tools button:last-child{margin-left:auto;background:transparent;border-color:transparent;color:#8ce8d6}
+.case .hall-tools button:hover,.case .hall-tools button[aria-pressed=true]{background:var(--sea);color:#062929}
+.case button.hall-blocks{min-height:44px;background:#ffc880;color:#072c30;font-size:.9rem;margin-top:.65rem}
+.case button.hall-blocks[hidden]{display:none}
+@media(min-width:901px){.case .spread:has(>[data-hall-model]){grid-template-columns:minmax(0,1.36fr) minmax(0,1fr);gap:clamp(1rem,3vw,2.5rem)}}
+@media(max-width:490px){.case .hall-tools button{font-size:.8rem;padding:.36rem .32rem}.case [data-hall-model] canvas{aspect-ratio:1.23}}

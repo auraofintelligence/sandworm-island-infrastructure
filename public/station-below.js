@@ -142,7 +142,7 @@ export function below(T,{name,length,room=0}){
    box(liftX,y+2.6,1.68,2.69,.385,.14,base);
    box(liftX+1.03,y+1.19,1.75,.17,.34,.056,rubber);
    box(liftX+1.03,y+1.21,1.78,.105,.109,.008,ice);
-   sign(shaft,liftX,y+2.61,1.756,1.72,.342,y?'Lift to street':'Lift to pods');
+   sign(shaft,liftX,y+2.61,1.756,1.72,.342,y?'Lift up':'Lift to pods');
    box(liftX,y+2.42,1.78,1.7,.034,.044,glow)
  }
  const lift=moving(shaft,'Glass lift car'),cab=build(lift);

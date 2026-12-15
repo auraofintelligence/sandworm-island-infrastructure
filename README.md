@@ -24,17 +24,25 @@ Run `node --test tests/*.cjs` to check the panorama rules, costing and staffing.
 
 ## Gumpi station viewer
 
-### Design a station in 3D
+### Look around a station site
 
-Try the [Dune shelter at Russell](https://sandworm-subterranean-systems.auraofintelligence.workers.dev/smbi-subway?service=station3d&style=dune), the [Tidal hall at One Mile](https://sandworm-subterranean-systems.auraofintelligence.workers.dev/tunnel-studio?start=straddie&service=station3d&stop=one&style=tide) or the [Canopy court at Junner Street](https://sandworm-subterranean-systems.auraofintelligence.workers.dev/tunnel-studio?start=straddie&service=station3d&stop=junner&style=grove). Open any of the three at any named stop on either passenger map. The original Gumpi walkthrough stays separate.
+Choose [Amity Village](https://sandworm-subterranean-systems.auraofintelligence.workers.dev/tunnel-studio?start=straddie&service=station3d&stop=amity), [One Mile](https://sandworm-subterranean-systems.auraofintelligence.workers.dev/tunnel-studio?start=straddie&service=station3d&stop=one), [Point Lookout Hotel](https://sandworm-subterranean-systems.auraofintelligence.workers.dev/tunnel-studio?start=straddie&service=station3d&stop=hotel) or [Russell](https://sandworm-subterranean-systems.auraofintelligence.workers.dev/smbi-subway?service=station3d). The passenger maps open with an aerial photo of the chosen stop. Old style links also start here. The earlier 3D models still open from saved files.
 
-Adjust an example plot and set aside a strip outdoors. Change the platform length and the size of the adjoining underground bay. **Show space** highlights these areas. Try sculptures, seats or a shared table separately on each level. Choose **Keep my dimensions** to compare roofs on the same plot. Drag to turn, scroll or pinch to zoom, and hold Shift while dragging to move. The keyboard also works with arrows, Shift, plus, minus and Home.
+Check paths, neighbouring roofs and the land between them. Turn on **Contours** to see changes in ground height. The One Mile option includes the toilet block. At the hotel, explore a lift and stairs from the basement car park and bottle shop level. This example omits the rest of the building.
 
-Each drawing uses an imaginary plot and a 12 m drop. The surrounding gardens are outside the plot. Space figures measure the rectangles set aside before furniture. Actual site dimensions, clearance, access, geology and capacity still need investigation.
+Choose **Measure on the map**. Tap the ends of an edge, then tap to one side to set a perpendicular depth. The keyboard also works. Move the centre with the arrow keys and press Enter for each point. Measurements are approximate horizontal distances. The dashed outline is an optional covered entrance sketch, sized in whole metres from 10 × 10 m up to 14 × 12 m. Those limits belong to this model alone. The platform is 24 m long and the drop is 12 m in the two new examples. Site levels, land use, permissions, access and cyclone resilience remain unverified.
+
+The aerial, [lot and road lines](https://spatial-gis.information.qld.gov.au/arcgis/rest/services/PlanningCadastre/QSCF_LandParcelPropertyFramework/MapServer) and [contours](https://www.data.qld.gov.au/dataset/contours-1-metre-queensland-by-area-of-interest) use public grid requests. Only grid bounds go to Queensland services. Adding **imagery=local** to the query uses the offline overview and disables detailed measuring. See [map credits](public/qsat-credits.txt).
+
+### Explore the ferry hall
+
+In the [shop comparison](https://sandworm-subterranean-systems.auraofintelligence.workers.dev/gumpi-terminal#kit), compare three layouts with different frontages and wall positions. Choose **Wall detail** to open and reassemble two blocks. Choose **Below hall** to follow water, air, power and sensor connections through the floor towards the pod lane. These are interactive examples of how parts could change with each business.
+
+### Save your own station
 
 Open **Ideas & files** to describe your surface, well, stairs, lift and platform, or add any other space. These notes travel with the design and do not generate geometry. Edits last until the page reloads. Save **All parts** as JSON to reopen the model as a separate copy, or download Markdown for a readable brief. Only whole-station files carry the optional `model3d` settings.
 
-Files use `sandworm.station.v1`. Each unit has an ID, name, parts, ideas, material notes and connections. Interfaces identify the handover between spaces. A single-unit file keeps the adjacent interface IDs. By default files omit coordinates, levels, line links and simulation results. The optional `mapSketch` carries unverified drawn markers and their individual height references. Straddie groups nearby markers on different lines within 25 m for the picker. SMBI uses its passenger line junctions and a separate trial zero. The sketch leaves every siting and design choice open.
+Files use `sandworm.station.v1`. Each unit has an ID, name, parts, ideas, material notes and connections. Interfaces identify the handover between spaces. A single-unit file keeps the adjacent interface IDs. By default files omit coordinates, levels, line links and simulation results. The optional `mapSketch` carries unverified drawn markers, their individual height references and any measured map outline. Straddie groups nearby markers on different lines within 25 m for the picker. SMBI uses its passenger line junctions and a separate trial zero. The sketch leaves every siting and design choice open.
 
 ### Station viewer
 

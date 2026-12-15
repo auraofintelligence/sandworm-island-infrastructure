@@ -1,4 +1,4 @@
-import {validModel,describeModel} from './station-layout.js';
+import {validModel,describeModel} from './station-layout.js?v=site';
 
 // The creative brief works without a map. Unknown values remain open.
 const format='sandworm.station.v1';
@@ -51,7 +51,7 @@ export function parseDesign(text){
    !list(d.units,u=>u&&named(u.id)&&named(u.name)&&list(u.parts,string)&&[u.idea,u.materials,u.connections].every(string))||
    !d.units.length||new Set(d.units.map(u=>u.id)).size!==d.units.length||
    !list(d.interfaces,c=>c&&[c.from,c.to,c.purpose].every(named))||
-   (ref!=null&&(!named(ref.drawing)||!string(ref.context)||!list(ref.ports,p=>p&&named(p.line)&&
+   (ref!=null&&((ref.siteMeasure!=null&&(!list(ref.siteMeasure,p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite))||![2,3].includes(ref.siteMeasure.length)))||!named(ref.drawing)||!string(ref.context)||!list(ref.ports,p=>p&&named(p.line)&&
      named(p.datum)&&[p.lat,p.lon].every(Number.isFinite)&&(p.levelM===null||Number.isFinite(p.levelM))&&
      [p.marker,p.next,p.previous].every(v=>v==null||string(v)))))){
     throw Error('Choose a station design JSON file.')
@@ -83,6 +83,7 @@ export function asMarkdown(d){
  const ref=d.mapSketch;
  if(ref){
    out.push('## Optional map sketch','These positions, levels and links are guesses.','Drawing · '+plain(ref.drawing),plain(ref.context));
+   if(ref.siteMeasure)out.push('### Map measurement','Two points mark the edge. A third sets the perpendicular depth. All positions are approximate.',ref.siteMeasure.map(([lon,lat])=>'- Latitude '+lat+' · Longitude '+lon).join('\n'));
    for(const p of ref.ports){
      out.push('### '+plain(p.line),plain(p.previous||'Open end')+' ↔ '+plain(p.marker||d.station)+' ↔ '+plain(p.next||'Open end'),
        'Latitude '+p.lat+' · Longitude '+p.lon+' · '+(p.levelM==null?'Level open':p.levelM+' m relative to '+plain(p.datum)))

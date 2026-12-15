@@ -1,5 +1,6 @@
-import {examples,layout} from './station-layout.js';
-import {newStation,stationReference,exportDesign,fileName,asMarkdown,parseDesign} from './station-design.js?v=3d';
+import {examples,layout} from './station-layout.js?v=site';
+import {mapCopy} from './station-map.js?v=site';
+import {newStation,stationReference,exportDesign,fileName,asMarkdown,parseDesign} from './station-design.js?v=site';
 
 // Changes live in this tab. A JSON file is a copy that can travel on its own.
 const drafts=new Map(),copies=[];
@@ -12,13 +13,13 @@ function download(data,ext){
  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)
 }
 
-export function openStation({network,title,stations,selected=0},{model=false,style}={}){
+export function openStation({network,title,stations,selected=0},{model=false}={}){
  const dlg=document.createElement('dialog');
  dlg.id='stationWorkshop';dlg.setAttribute('aria-labelledby','swTitle');
  dlg.innerHTML=`
  <div class="sw-top">
    <div><div class="sw-kicker" id="swPlace"></div><h2 id="swTitle">Design a station</h2></div>
-   <div class="sw-mode"><button id="swModelBtn">3D station</button><button id="swNotesBtn">Ideas &amp; files</button></div>
+   <div class="sw-mode"><button id="swModelBtn">Site &amp; 3D</button><button id="swNotesBtn">Ideas &amp; files</button></div>
    <button id="swClose" aria-label="Close station design">×</button>
  </div>
  <div id="swModel" hidden></div>
@@ -47,8 +48,8 @@ export function openStation({network,title,stations,selected=0},{model=false,sty
      <div id="swRows"></div><button id="swConnect">+ Connect two spaces</button>
    </details>
    <div id="swMap">
-     <label><input id="swInclude" type="checkbox"> Add a copy of the map sketch</label>
-     <p>Locations, levels and line connections are still guesses. Leave this off to keep them out of both files.</p>
+     <label><input id="swInclude" type="checkbox"> Include the route markers and any measured outline</label>
+     <p>Leave this off to omit map positions from both files. A 3D sketch keeps its example dimensions.</p>
      <div id="swContext" hidden></div>
    </div>
    <p>Edits last until this page reloads. Download JSON to keep working on your version. Markdown is a readable copy you can edit anywhere.</p>
@@ -67,7 +68,7 @@ export function openStation({network,title,stations,selected=0},{model=false,sty
    const whole=['surface','shaft','station'].every(k=>d.units.some(u=>u.id===k));
    show=show&&whole;
    $('ModelBtn').disabled=!whole;
-   $('ModelBtn').title=whole?'View and change the model':'Open a whole station to use the 3D view';
+   $('ModelBtn').title=whole?'Explore the station site and 3D sketch':'Open a whole station to use the 3D view';
    $('ModelBtn').setAttribute('aria-pressed',show);
    $('NotesBtn').setAttribute('aria-pressed',!show);
    dlg.classList.toggle('in3d',show);
@@ -77,22 +78,22 @@ export function openStation({network,title,stations,selected=0},{model=false,sty
      $('Brief').hidden=!d.model3d;
      if(d.model3d){
        const l=layout(d.model3d);
-       $('Brief').textContent=examples[l.kind].name+' · '+l.width+' × '+l.depth+' m plot · '+l.length+' m platform. Choose All parts to save the 3D settings. Notes stay separate from the model.'
+       $('Brief').textContent=examples[l.kind].name+' · '+l.width+' × '+l.depth+' m sketch · '+l.length+' m platform. Choose All parts to save the 3D settings. Notes stay separate from the model.'
      }return
    }
    scope.value='';
    if(!editor){
-     panel.textContent='Preparing the 3D station…';
+     panel.textContent='Preparing the site map…';
      try{
-       const {modelEditor}=await import('./station-3d.js?v=1');
+       const {modelEditor}=await import('./station-3d.js?v=site');
        if(!dlg.open||panel.hidden)return;
-       editor??=modelEditor(panel,picker,style)
+       editor??=modelEditor(panel,picker)
      }catch(e){
        console.error(e);
        panel.textContent='Could not load the model. Open Ideas & files to continue.';return
      }
    }
-   editor.show(d)
+   editor.show(d,entries[+picker.value]?.s??d.mapSketch?.ports[0])
  }
  $('ModelBtn').onclick=()=>displayModel(true);
  $('NotesBtn').onclick=()=>displayModel(false);
@@ -187,7 +188,7 @@ export function openStation({network,title,stations,selected=0},{model=false,sty
  $('Include').onchange=()=>$('Context').hidden=!$('Include').checked;
  picker.onchange=()=>select(picker.value);
  for(const ext of ['json','md'])$(ext.toUpperCase()).onclick=()=>{
-   const data=exportDesign(d,scope.value,$('Include').checked?reference:null);
+   const data=exportDesign(d,scope.value,$('Include').checked&&reference?mapCopy(d,reference):null);
    download(data,ext);
    status.textContent='Download requested · '+fileName(data)+'.'+ext
  };

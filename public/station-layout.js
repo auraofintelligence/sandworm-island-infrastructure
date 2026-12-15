@@ -1,6 +1,9 @@
-// Dimensions are choices in a model. They are never derived from the route,
-// its level datum, the number of lines, a land parcel or an aerial photo.
+// The entrance fits inside a visitor's sketch. No surveyed dimensions are implied.
 export const examples={
+ entry:{name:'Covered entrance',width:14,depth:12,keep:0,room:0,length:24,
+    text:'A low hipped roof covers the approach to the stairs and lift. Timber screens shade the windows.'},
+ indoor:{name:'Indoor connection',width:10,depth:10,keep:0,room:0,length:24,
+    text:'Explore a lift and stairs from inside an existing building. The upper floor could be at street level or in a basement.'},
  dune:{name:'Dune shelter',width:18,depth:14,keep:4,room:3,length:24,
     text:'A single folded roof for a small entrance. The timber screen shades a seat beside the stairs.'},
  tide:{name:'Tidal hall',width:30,depth:22,keep:7,room:6,length:36,
@@ -12,11 +15,29 @@ export const uses={open:'Open',seat:'Seats',table:'Table',art:'Art',both:'Art + 
 export const sculptures={dune:'Spectrum fins',tide:'Tidal rings',grove:'Spiral garden'};
 export const limits={width:[16,56],depth:[14,38],length:[24,54],room:[0,12]};
 export const maxStrip=width=>width-13;
+export function entrance(width,depth){
+ if(![width,depth].every(m=>Number.isFinite(m)&&m>=10))throw Error('The entrance sketch needs at least 10 m each way.');
+ const e=examples.entry;
+ return {kind:'entry',width:Math.min(e.width,Math.floor(width)),depth:Math.min(e.depth,Math.floor(depth)),
+   keep:e.keep,room:e.room,length:e.length,above:'open',below:'open'}
+}
+export function indoor(){
+ const {width,depth,keep,room,length}=examples.indoor;
+ return {kind:'indoor',width,depth,keep,room,length,above:'open',below:'open'}
+}
 export function example(kind='tide'){
  const {width,depth,keep,room,length}=examples[kind];
+ if(kind==='entry')return entrance(width,depth);
+ if(kind==='indoor')return indoor();
  return {kind,width,depth,keep,room,length,above:'both',below:'art'}
 }
 export function validModel(v){
+ if(v?.kind==='entry'||v?.kind==='indoor'){
+   const e=examples[v.kind];
+   return ['width','depth'].every(k=>Number.isInteger(v[k])&&v[k]>=10&&v[k]<=e[k])&&
+     v.keep===e.keep&&v.room===e.room&&v.length===e.length&&v.above==='open'&&v.below==='open'&&
+     v.aboveArt===undefined&&v.belowArt===undefined
+ }
  return v!=null&&['above','below'].every(k=>typeof v[k]==='string'&&Object.hasOwn(uses,v[k]))&&Object.hasOwn(examples,v.kind)&&typeof v.kind==='string'&&
    ['aboveArt','belowArt'].every(k=>v[k]===undefined||(typeof v[k]==='string'&&Object.hasOwn(sculptures,v[k])))&&
    Object.entries(limits).every(([k,[lo,hi]])=>Number.isInteger(v[k])&&v[k]>=lo&&v[k]<=hi)&&
@@ -34,6 +55,14 @@ export function layout(v){
 }
 export function describeModel(v){
  const l=layout(v);
+ if(v.kind==='indoor')return [examples.indoor.name+' · cutaway',
+   examples.indoor.text,
+   'The '+l.width+' × '+l.depth+' m floor section and '+l.length+' m platform are examples. The surrounding building is omitted.',
+   'The internal layout, usable floor space and connection are unverified.'];
+ if(v.kind==='entry')return [examples.entry.name+' · surface sketch',
+   'Entrance footprint '+l.width+' × '+l.depth+' m ('+l.groundM2+' m²). '+examples.entry.text,
+   'The '+l.length+' m example platform extends beyond the surface footprint. Its location and connections are unconfirmed.',
+   'A site survey and structural design would be needed to check space and wind exposure.'];
  const idea=k=>uses[l[k]]+(['art','both','work'].includes(l[k])?' ('+sculptures[l[k+'Art']]+')':'');
  return [examples[v.kind].name+' · editable example',
    'Trial plot '+l.width+' × '+l.depth+' m. The surface strip set aside is '+l.keep+' × '+l.depth+' m ('+l.openM2+' m²).',

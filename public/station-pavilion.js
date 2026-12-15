@@ -98,6 +98,9 @@ export function pavilion(T,l,name){
    for(let i=-2;i<=2;i++)box(hall,gold,x+i*.055,.019,(start+end)/2,.03,.014,end-start);
    for(let j=0;j<3;j++)box(hall,gold,x,.019,2.28+j*.08,1.23,.018,.038)
  }
+ // For an existing building, show only a floor cut and the two approaches.
+ // The stair, lift and platform are supplied separately by station-below.
+ if(kind==='indoor')return {floor,hall,roof,bay,above,below,marks,lowMarks};
  function bench(g,x,y,z,len,turn=0){
    const frame=new T.Group();g.add(frame);frame.position.set(x,y,z);frame.rotation.y=turn;
    for(const s of [-1,1]){
@@ -106,6 +109,68 @@ export function pavilion(T,l,name){
    }
    for(let j=0;j<5;j++)box(frame,j%2?oak:wood,0,.45,.116*(j-2),len,.07,.1);
    for(let j=0;j<3;j++)box(frame,j%2?wood:oak,0,.62+.115*j,-.243,len,.098,.055)
+ }
+ if(kind==='entry'){
+   // Only the entrance and its slab. The surrounding land is outside the sketch.
+   const x=W/2-.45,z=D/2-.45,opening=3.7,recess=z-1.4;
+   const base=std(0xc7c5b5),trim=std(0x3b5456),metal=std(0xbcc5bf);
+   function windowWall(w,cx,cz,angle){
+     const g=new T.Group();hall.add(g);g.position.set(cx,0,cz);g.rotation.y=angle;
+     const n=Math.ceil(w/2.6);
+     box(g,base,0,.42,0,w,.84,.22);
+     box(g,trim,0,.85,0,w,.07,.26);
+     box(g,glass,0,2,0,w,2.24,.04);
+     box(g,trim,0,2.66,0,w,.06,.11);
+     box(g,wood,0,3.34,0,w,.46,.17);
+     for(let j=0;j<=n;j++){
+       const u=w*(j/n-.5);
+       box(g,trim,u,1.8,0,.15,3.6,.18);
+       if(j===n)continue;
+       box(g,trim,u+w/(2*n),2,0,.05,2.24,.11);
+       for(let i=0;i<4;i++)box(g,i%2?wood:oak,u+.13+i*.18,2.1,.16,.085,2.44,.15)
+     }
+   }
+   windowWall(2*x,0,-z,pi);
+   for(const s of [-1,1]){
+     windowWall(2*z,s*x,0,s*pi/2);
+     // The front returns frame a clear, level approach to both landings.
+     const width=x-opening;
+     box(hall,warm,s*(opening+width/2),1.8,z,width,3.6,.18);
+     for(let i=.08;i<width;i+=.14)box(hall,wood,s*(opening+i),1.8,z+.13,.094,3.6,.075);
+     for(const j of [recess,z])box(hall,trim,s*opening,1.8,j,.2,3.6,.2);
+     box(hall,glass,s*opening,1.63,(z+recess)/2,.05,3.25,z-recess);
+     box(hall,oak,s*opening,3.4,(z+recess)/2,.21,.34,z-recess);
+     box(roof,trim,0,3.57,s*z,x*2+.22,.28,.24);
+     box(roof,trim,s*x,3.57,0,.24,.28,z*2);
+     box(roof,glow,s*2.17,3.6,z-.83,2.1,.06,.09)
+   }
+   box(roof,wood,0,3.28,z,opening*2,.66,.17);
+   sign(roof,name,0,3.28,z+.17,6.7,.59);
+   // Four metal roof planes, with standing seams clipped at the hips.
+   const X=W/2-.08,Z=D/2-.08,Y=3.9,H=Y+min(X,Z)*.235;
+   const rx=max(0,X-Z),rz=max(0,Z-X);
+   box(roof,wood,0,3.72,0,X*2,.11,Z*2);
+   box(roof,trim,0,3.83,0,X*2+.04,.16,Z*2+.04);
+   const corners=[[-1,1],[1,1],[1,-1],[-1,-1]];
+   for(let i=0;i<4;i++){
+     const [u,v]=corners[i],[j,k]=corners[(i+1)%4];
+     const p=[u*X,Y,v*Z],q=[j*X,Y,k*Z],r=[j*rx,H,k*rz],t=[u*rx,H,v*rz];
+     const triangle=r[0]===t[0]&&r[2]===t[2];
+     const face=new T.BufferGeometry();
+     face.setAttribute('position',new T.Float32BufferAttribute([...p,...q,...r,...t],3));
+     face.setIndex(triangle?[0,1,2]:[0,1,2,0,2,3]);face.computeVertexNormals();
+     put(roof,face,shell);
+     rod(roof,metal,p,t,.055);
+     const n=i%2?Z:X,step=i%2?rz:rx;
+     for(let c=-n+.38;c<n-.18;c+=.4){
+       const f=max(0,abs(c)-step)/(n-step);
+       const top=H-(H-Y)*f;
+       if(i%2)rod(roof,metal,[u*X,Y,c],[u*(rx+(X-rx)*f),top,c],.014);
+       else rod(roof,metal,[c,Y,v*Z],[c,top,v*(rz+(Z-rz)*f)],.014)
+     }
+   }
+   if(rx||rz)rod(roof,metal,[-rx,H,-rz],[rx,H,rz],.058);
+   return {floor,hall,roof,bay,above,below,marks,lowMarks}
  }
  // Low stone plinths, slender facade fins and transparent wind screens.
  const edge=a-.95,back=-b+1.06;

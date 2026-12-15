@@ -81,3 +81,32 @@
 }
 
 #stationWorkshop #swBrief{margin-top:9px;color:#a1f3dd}
+
+#stationWorkshop.in3d .sw-bottom{display:none}
+#stationWorkshop #swModel[data-view=map] .sd-view{background:#12313a}
+#stationWorkshop .sd-controls{min-width:0}
+#stationWorkshop .sd-controls p{font-size:14px;color:#c7d9dc}
+#stationWorkshop .sd-controls details{margin:14px 0 4px;padding:10px 0 4px;border-top:1px solid #32515a}
+#stationWorkshop .sd-controls summary{cursor:pointer;color:#94eed6;font-weight:650}
+#stationWorkshop .sd-layers{display:flex;gap:15px;margin:10px 0 0}
+#stationWorkshop .sd-layers label{display:flex;gap:6px;align-items:center;cursor:pointer;min-height:34px}
+#stationWorkshop .sd-layers input{width:18px;height:18px;accent-color:#98efd6;min-height:0}
+#stationWorkshop #sd-caution,#stationWorkshop #sd-where{color:#ffdb98}
+#stationWorkshop #sd-relief,#stationWorkshop #sd-slope,#stationWorkshop #sd-level-info{color:#a3eaff}
+#stationWorkshop #sd-readout{color:#92f7d9;font-weight:700;font-size:16px;margin:10px 0 5px}
+#stationWorkshop #sd-go,#stationWorkshop #sd-draw:enabled{background:#99efd7;color:#08232f}
+#stationWorkshop #sd-draw:disabled{opacity:.7;cursor:wait}
+#stationWorkshop #sd-notes{background:transparent;border-color:#46727a;color:#9ff7db}
+#stationWorkshop .sd-base{justify-content:flex-end;gap:6px;bottom:32px}
+#stationWorkshop #sd-play{margin-right:auto}
+#stationWorkshop #sd-map-ui p{position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:80%;text-align:center;padding:8px 13px;color:white;font-weight:650;background:#071e29f0;border-radius:10px;pointer-events:none}
+#stationWorkshop #sd-loading{top:18%}
+#stationWorkshop #sd-hint{top:8px}
+#stationWorkshop #sd-credit{position:absolute;bottom:0;right:0;max-width:100%;background:#071e29de;color:#fff;padding:4px 8px;font-size:11px}
+#stationWorkshop .sd-view:has(#sd-hint:not([hidden])) canvas{cursor:crosshair}
+@media(max-width:500px){
+ #stationWorkshop .sd-controls section{margin-top:9px;padding-top:9px}
+ #stationWorkshop .sd-base{bottom:26px}
+ #stationWorkshop #sd-map-ui #sd-hint{font-size:13px;left:auto;right:8px;transform:none}
+ #stationWorkshop #swTitle{font-size:16px}
+}
