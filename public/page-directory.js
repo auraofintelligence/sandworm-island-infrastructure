@@ -16,6 +16,7 @@ export const pageGroups=[
   ['mallon-yard','Mallon North and South construction yards'],['brisbane-2032','Brisbane 2032'],
   ['tbm-control','TBM command centre · 24 cameras'],
   ['tbm-section','TBM side cutaway'],['cutterheads','Cutterhead library'],
+  ['flinders-plant','Flinders sand washing and sorting plant'],
   ['wet-sand','Wet-sand engineering'],['lateral','Side tunnels and access'],
   ['sensorium','Sensors and computers']
  ]],
@@ -40,6 +41,8 @@ export const pages=pageGroups.flatMap(([group,rows])=>rows.map(([file,title])=>(
 
 // Search aliases also work in the article menu without lengthening page titles.
 export const pageKeywords={
+ 'flinders-plant.html':'wash plant sorting graded sand beach courts Sandy Sports Club Flinders headquarters',
+ 'tunnel-studio.html?service=yards':'Industry Court launch bus depot Flinders HQ land sites',
  'island-tour.html':'quick tour highlights',
  'business.html':'TBM build cost price Australian fabrication quote Straddie machine worksheet parts freight supplier',
  'island-tour.html#brisbane':'public tour',

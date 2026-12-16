@@ -1,4 +1,4 @@
-import {attachYards} from './island-yards.js';
+import {attachYards} from './island-yards.js?v=parcels';
 import {drawOffshore,lookout} from './spaceport.js';
 let offshore=false,seabedData;
 import {profile as passenger} from './station-profile.js';
@@ -1424,8 +1424,20 @@ const yards=attachYards(()=>traces,(line,axis)=>{
  if(i<0)return;
  if(i!==active)chooseLine(i);
  setTool('move');angle(0,0);frameArea(axis.x,axis.z,740,740);panel(false)
-},onlineAerial);
-if(params.get('service')==='yards')yards.open(params.get('yard'));
+},onlineAerial,{
+ T,line:r=>lines[traces.indexOf(r)],
+ fits:(r,p)=>allPoints.length-r.points.length+p.points.length<=maxHandles,
+ apply(r,option,axis){
+   const i=traces.indexOf(r);if(i<0)return;
+   resetCut();
+   edit(()=>{
+     active=i;plan=lines[i]=option.plan;selected=option.index;at=0;dir=1
+   });
+   setTool('move');angle(0,0);frameArea(axis.x,axis.z,740,740);panel(false);
+   hint(option.name+' · '+(temporary?'Separate copy':'Draft updated')+' · Undo in Controls')
+ }
+});
+if(params.get('service')==='yards')yards.open(params.get('yard'),params.get('phase'));
 const stages=attachStages(()=>traces,current,junctions,southYard,()=>alignment);
 const launch=params.get('drive');
 if(['both','reverse','forward'].includes(launch))switchDrive(launch);

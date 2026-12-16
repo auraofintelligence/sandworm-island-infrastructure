@@ -19,6 +19,7 @@ const briefs={
  'smbi-services':['Test access for repairs. Check the robot passage, 360° inspection and crew trolley.','lateral sensorium'],
  'smbi-subway':['Explore passenger trips. Verify the island loop, Russell stops and Coochiemudlo option.','mobility spoil'],
  spaceport:['Keep the offshore proposal separate. Check depths, shore connections and study assumptions.','sources mobility'],
+ 'flinders-plant':['Trace the four wash lines. Check the clearing, separate stock routes and court sand hold.','mallon-yard tunnel-studio spoil materials island-tour'],
  'mallon-yard':['Show assembly and delivery. Check both sites, the road, the office footprint and machine clearances.','tbm-section tbm-control workforce materials'],
  'brisbane-2032':['Compare the 1–4.5 m fleets, city network and highway lane cost target. Review three-point wall guides, the branch and merge, and short trips against walking.','mallon-yard tbm-section workforce spoil business smbi-services smbi-subway mobility'],
  'tbm-control':['Show the machine in action. Recheck camera positions when equipment moves.','tbm-section sensorium'],

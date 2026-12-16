@@ -4,9 +4,9 @@
 <title>Tunnel studio · Dunwich and Minjerribah</title>
 <link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="apple-touch-icon" href="sandworm-mark-full.png"><link rel="license" href="licence.html"><link rel="stylesheet" href="tunnel-studio.css?v=sea">
 <link rel="stylesheet" href="station-export.css"><link rel="stylesheet" href="station-3d.css?v=gallery">
-<link rel="stylesheet" href="junctions.css?v=3"><link rel="stylesheet" href="island-yards.css">
+<link rel="stylesheet" href="junctions.css?v=3"><link rel="stylesheet" href="island-yards.css?v=parcels">
 <link rel="stylesheet" href="island-stages.css?v=6">
-<script defer src="three.min.js"></script><script defer src="gumpi-geography.js"></script><script type="module" src="tunnel-studio.js?v=yards1"></script>
+<script defer src="three.min.js"></script><script defer src="gumpi-geography.js"></script><script type="module" src="tunnel-studio.js?v=yards2"></script>
 <script defer src="site-updates.js"></script></head><body>
 <aside id="panel">
 <header><a href="command-centre.html">← Command centre</a> · <a href="gumpi-access.html#loop-map">Ferry map</a> &nbsp; <a href="gumpi-access.html#stations">3D stations</a> · <a id="yardHeader" href="mallon-yard.html">3D yard</a> · <a href="smbi-builder.html">SMBI utilities</a> · <a href="smbi-subway.html">SMBI subway</a><h1>Tunnel studio</h1><p id="title">Dunwich · Minjerribah</p><button id="hide" aria-label="Close controls">×</button></header>
@@ -258,28 +258,27 @@
  <div class="yardSelector">
   <button data-location="hq">Flinders HQ</button>
   <button data-location="depot">Industry Court</button>
+  <button data-location="bus">Bus depot</button>
   <button data-location="mallon">Mallon</button>
  </div>
  <div class="yardBody">
   <div class="yardAtlas">
    <canvas id="yardMap" aria-label="North-up aerial map with the current Studio lines and indicative yard areas"></canvas>
-   <div class="yardLayers"><button data-layer="region">Routes</button><button data-layer="plan">Site plan</button><button data-layer="terrain" id="yardGrid">Heights</button></div>
+   <div class="yardLayers"><button data-layer="region">Routes</button><button data-layer="plan">Site plan</button><button data-layer="lots" id="yardLots">Lots</button><button data-layer="terrain" id="yardGrid">Heights</button></div>
    <div class="yardScale"><b>↑ N</b><button data-zoom="1.3" aria-label="Zoom in on yards">+</button><button data-zoom="0.769231" aria-label="Zoom out from yards">−</button></div>
    <a href="qsat-credits.txt" class="yardCredit"><span id="yardAerial">QSat</span> · © Planet Labs</a>
   </div>
   <div id="yardNotes">
    <strong id="yardRole"></strong>
    <h3 id="yardName"></h3>
-   <p id="yardPurpose"></p>
-   <div id="yardFit">
-    <div class="yardChoices" id="hqSize" role="group" aria-label="HQ footprint">
-     <button data-footprint="full">300 × 220 m</button><button data-footprint="compact">220 × 168 m</button>
-    </div>
-    <div class="yardChoices" id="depotSide" role="group" aria-label="Depot position relative to launch">
-     <button data-side="1">Inland side</button><button data-side="-1">Bay side</button>
-    </div>
-    <p id="yardKey"></p>
+   <div class="yardChoices" id="hqPhase" role="group" aria-label="Flinders site use">
+    <button data-phase="build">Construction</button><button data-phase="club">Sandy Sports Club</button>
    </div>
+   <p id="yardPurpose"></p>
+   <p id="yardKey"></p>
+   <a class="plantLink" id="plantLink" href="flinders-plant.html">Explore the wash plant in 3D →</a>
+   <button id="yardApply"></button>
+   <p id="yardApplyNote"></p>
    <div class="yardReadout"><b id="yardZoomInfo"></b><p id="yardMeasure"></p><p id="yardTest"></p><p id="yardGround"></p></div>
    <details id="yardQuantities"><summary>How much ground would move?</summary>
     <label for="yardCut">Cut diameter · <output id="yardDiameter" for="yardCut"></output></label>
@@ -288,17 +287,25 @@
     <p>Multiply route length by circular cut area, then by an assumed 1.6 dry tonnes per cubic metre. One bore per line, including any overlaps. Excludes stations and extra shafts. This compares whole drives. Only a portion may reach this yard.</p>
    </details>
    <div id="yardReserve">
-    <p>The dashed line measures the gap from the centre of the clearing to the launch. Access and the route for moving machines and rings need study.</p>
-    <p>The centre falls on reserve land. <a href="https://qyac.net.au/wp-content/uploads/2023/08/18-19AnnualReport.pdf#page=11" target="_blank" rel="noopener noreferrer">QYAC’s 2018–19 report</a> lists part of Lot 67 SP104056 at The Pines. Check current reserve boundaries, use and tenure with Quandamooka rights holders before choosing a footprint.</p>
+    <p id="yardSport">Wash beach sand before it goes onto the courts. Rinse, screen and dewater it, then keep each batch separate until tests check grain shape and size, sharp fragments, contaminants and suitability for play. This concept assumes no beach extraction.</p>
+    <p id="yardSand"></p>
+    <p><a href="https://sandysportsclub.com/facilities.html" target="_blank" rel="noopener noreferrer">Sandy Sports Club</a> · <a href="https://www.fivb.com/beach-volleyball/the-game/basic-rules/" target="_blank" rel="noopener noreferrer">Volleyball sand guidance</a> · <a href="gumpi-access.html#evening">Evening ferry connections</a></p>
+    <p><strong>What is here today?</strong> The mapped clearing spans two reserves, Lot 67 SP104056 and Lot 123 SP311721. <a href="https://wetlandinfo.detsi.qld.gov.au/wetlands/assessment/monitoring/point-source-release/sewage-treatment-facilities/dunwich/" target="_blank" rel="noopener noreferrer">Queensland’s 2019 record</a> places the Dunwich wastewater irrigation point inside it. The marker alone cannot tell us where water was applied or whether irrigation continues.</p>
+    <p><a href="https://qyac.net.au/wp-content/uploads/2023/08/18-19AnnualReport.pdf#page=11" target="_blank" rel="noopener noreferrer">QYAC’s 2018–19 report</a> lists part of Lot 67 with The Pines scenic reserve. In 2021, <a href="https://redland.infocouncil.biz/Open/2021/11/CO_20211117_MIN_2278_AT.PDF#page=691" target="_blank" rel="noopener noreferrer">Council voted to seek trusteeship</a> of the irrigation area. Confirm the current boundaries and arrangements with Quandamooka rights holders, Seqwater and Redland City Council. Both uses depend on agreement and assessment of soil and groundwater. A public recreation site needs its own clearance.</p>
+    <p>The <a href="https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Economy/MinesPermitsCurrent/MapServer" target="_blank" rel="noopener noreferrer">current</a> and <a href="https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Economy/MinesPermitsHistoric/MapServer" target="_blank" rel="noopener noreferrer">historical</a> mining lease layers checked showed no overlap with the clearing outline. Ownership and any former handback remain unconfirmed.</p>
    </div>
    <div id="yardLinkNotes" hidden>
-    <p>Compare both sides of the line for a 116 × 84 m depot. The dashed line shows how rings could reach the launch. Check road access and truck turns, then test how the launch bay could become a maintenance siding. Industry Court is the proposed stop name.</p>
-    <p><a href="https://stradbrokeisland.com/stradcrete/" target="_blank" rel="noopener noreferrer">Stradcrete’s listing</a> gives 2 Industrial Drive, Dunwich. Explore local concrete supply and casting trials with the operator. The plant location, capacity and any partnership remain unconfirmed.</p>
+    <p>Lot 137 SL11490 · 110B Dickson Way. The <a href="depot-parcels.json">2022 aerial and lot records</a> place concrete batching equipment on this parcel. Lot 136 at 110A is the neighbouring shed. It is excluded from the area test.</p>
+    <p>A shared launch would need the operator’s agreement and a way to keep concrete deliveries moving. Consider modular assembly at Flinders, ring deliveries here and a smaller maintenance depot after the drive.</p>
+   </div>
+   <div id="busNotes" hidden>
+    <p>Lot 99 SP128334 · 92–94 East Coast Road. <a href="https://www.transitsystems.com.au/operations/queensland" target="_blank" rel="noopener noreferrer">Transit Systems</a> lists this as an operating bus depot. Test an alternative launch here only if bus storage, daily servicing and access can continue or move by agreement.</p>
    </div>
    <div id="yardPilot" hidden><p><a href="mallon-yard.html?site=north&amp;view=wash">Follow sand to the North wash plant →</a></p><p><a href="mallon-yard.html?site=south&amp;view=entry">Inspect South’s first drive →</a></p></div>
    <button id="yardAlign">Inspect route</button>
    <details><summary>Map sources &amp; assumptions</summary>
-    <p>The colours follow your open routes. Blocks test space for buildings and handling. Land availability, vegetation, groundwater, cultural heritage, flight paths and ground conditions still need investigation.</p>
+    <p>The lines follow your Studio draft. Dashed purple shows the open North Link when comparing launches. Trial footprints test space for buildings and handling. Land availability, vegetation, groundwater, cultural heritage, flight paths and ground conditions still need investigation.</p>
+    <p><a href="flinders-footprint.json">Clearing trace and reserve lots</a> · <a href="depot-parcels.json">Plant and bus lots</a> · <a href="qsat-credits.txt">Imagery credits</a>. Queensland parcels © State of Queensland, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Boundaries are indicative. Aerial dates differ.</p>
     <p><a id="yardParcel" href="https://spatial-gis.information.qld.gov.au/" target="_blank" rel="noopener noreferrer">Queensland parcels at this point</a> · <a href="yard-terrain.json">Spot heights</a> at 50 m intervals from the <a href="https://services.ga.gov.au/gis/rest/services/DEM_LiDAR_5m_2025/MapServer" target="_blank" rel="noopener noreferrer">5 m LiDAR grid</a>. Grids extend beyond site boundaries. Vertical datum unconfirmed. Derived from © Commonwealth of Australia (Geoscience Australia), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.</p>
    </details>
   </div>

@@ -1,12 +1,15 @@
-import {local,projection} from './tunnel-plan.js?v=offshore';
+import {readLots,area,sportsAreas,routeOption,launchPoint,plantTarget,busTarget,stripInLot} from './yard-plans.js';
+import {drawHQ,drawDepot} from './yard-drawing.js';
+import {local,lonLat,projection} from './tunnel-plan.js?v=offshore';
 import {satelliteLayer} from './tunnel-ground.js?v=sea';
 import {north,south} from './gumpi-boundaries.js';
 
 // Fixed points in the supplied views, independent of the editable alignments.
 // HQ is the centre of the marked clearing, not the launcher centreline.
 export const sites={
- hq:{name:'Flinders HQ',centre:[153.4243,-27.5063],line:'Flinders loop',span:660,grid:'clearing'},
- depot:{name:'Industry Court',centre:[153.416706936,-27.479806168],line:'North link',span:480,grid:'industry'},
+ hq:{name:'Flinders HQ',centre:[153.4243,-27.5063],line:'Flinders loop',span:856,grid:'clearing'},
+ depot:{name:'Industry Court',centre:[153.416706936,-27.479806168],line:'North link',span:220,grid:'industry'},
+ bus:{name:'Bus depot',centre:lonLat(busTarget),line:'North link',span:210},
  mallon:{name:'Mallon North',centre:[153.409,-27.4993],line:'Dunwich',span:740}
 };
 const $=id=>document.getElementById(id);
@@ -53,93 +56,108 @@ export function yardLoad(drives,diameter){
  return {metres,volume,dry:volume*1.6}
 }
 
-// The pad follows the line. The HQ stays on the nominated clearing, even
-// as the line changes. A depot can be tested on either side of the launch.
-export function yardLayout({site,centre,axis},compact=false,side=1){
- if(!axis||axis.distance>=site.span*.8||site===sites.mallon)return null;
- const hq=site===sites.hq,C=Math.cos(axis.theta),S=Math.sin(axis.theta);
- const offset=(S>0?-1:1)*58*side;
- const hub=hq?centre:[axis.x-S*offset-35*C,axis.z+C*offset-35*S];
- const length=hq?(compact?220:300):116,width=hq?(compact?168:220):84;
- const point=(u,v)=>[hub[0]+u*C-v*S,hub[1]+u*S+v*C];
- const blocks=hq?[[-55,-47,88,47],[48,-47,90,47],[-50,37,96,60],[51,37,83,60]]:
-   [[-24,-14,52,34],[31,-14,40,34],[0,24,102,20]];
- const sx=hq?length/220:1,sz=hq?width/168:1;
- // Keep the ring dispatch apron next to the launch on both layouts.
- const cross=hq?sz:-Math.sign(offset);
- const plots=blocks.map(([x,z,w,d])=>[point(x*sx,z*cross),w*sx,d*sz]);
- const transfer=hq?null:[plots[2][0],point(0,-offset)];
- return {hub,length,width,plots,transfer,hectares:length*width/10000}
-}
-
-export function attachYards(routes,edit,online){
+export function attachYards(routes,edit,online,editor){
  const dialog=$('yardStudy'),canvas=$('yardMap'),ctx=canvas.getContext('2d');
  const buttons=[...dialog.querySelectorAll('[data-location]')];
- let key='hq',mode='plan',zoom=1,study,grid,imagery,frame,compact=false,side=1,layout;
+ let key='hq',mode='plan',zoom=1,study,grid,imagery,frame,club=false;
+ let option,target,lot,strip,axis,land=[],depots=[],estate=[],problem=false;
+ let pan=[0,0],drag,pixels;
  const queue=()=>{if(!frame&&dialog.open)frame=requestAnimationFrame(draw)};
  function showLoad(){
    const diameter=Number($('yardCut').value);
-   const {metres,volume,dry}=yardLoad(study.drives,diameter);
+   const drives=study.drives.map(r=>r===study.route&&option?option.route:r);
+   const {metres,volume,dry}=yardLoad(drives,diameter);
    const amount=n=>n.toLocaleString('en-AU',{maximumSignificantDigits:3});
    $('yardQuantities').hidden=!metres;
    $('yardDiameter').textContent=diameter.toFixed(1)+' m';
-   $('yardQty').textContent=study.drives.map(r=>r.name).join(' + ')+' · '+format(metres)+
+   $('yardQty').textContent=drives.map(r=>r.name).join(' + ')+' · '+format(metres)+
      ' of tunnelling. About '+amount(volume)+' m³ or '+amount(dry)+' dry tonnes before sorting.'
  }
- const showDetail=()=>{
-   const {site,axis,airportGap,route}=study;
-   const hq=key==='hq',depot=key==='depot',data=grid?.[site.grid];
-   layout=yardLayout(study,compact,side);
-   $('yardFit').hidden=!layout||mode!=='plan';
-   $('hqSize').hidden=!hq;$('depotSide').hidden=!depot;
-   for(const b of dialog.querySelectorAll('[data-footprint]'))b.setAttribute('aria-pressed',String((b.dataset.footprint==='compact')===compact));
-   for(const b of dialog.querySelectorAll('[data-side]'))b.setAttribute('aria-pressed',String(Number(b.dataset.side)===side));
-   $('yardKey').textContent=layout?layout.hectares.toFixed(2)+' ha · '+(hq?'① Assembly  ② Ring casting  ③ Wash & stock  ④ Repair shop':'① Assembly & repairs  ② Parts  ③ Ring dispatch'):'';
-   showLoad();
-   $('yardName').textContent=hq?'Flinders loop HQ':depot?'Industry Court depot':'Mallon Street trial';
-   $('yardRole').textContent=hq?'Assembly · Flinders loop & Main Beach':depot?'Launch & depot · North Link':'Dunwich · pilot production';
-   $('yardPurpose').textContent=hq?'Assemble and service machines here. Cast rings in parallel, wash sand and hold tested batches for island projects. Stage the Main Beach drive at the airport junction.':
-     depot?'Launch along North Link toward Myora Park or Yuli-Moopi. Keep a repair bay, parts store and ring dispatch beside the launch, then retain the depot to service the line.':
+ function showDetail(){
+   const {site,centre,airportGap,route}=study;
+   const hq=key==='hq',bus=key==='bus',depot=key==='depot'||bus,after=hq&&club,data=grid?.[site.grid];
+   const coords=depot?bus?busTarget:plantTarget:null;
+   target=hq?launchPoint(centre):coords||centre;
+   const openAxis=closestLaunch(route,target);
+   land=hq?estate:depots;
+   lot=depot?land.find(f=>f.lotplan===(bus?'99SP128334':'137SL11490')):null;
+   option=(depot||after)&&route?routeOption(editor.T,editor.line(route),route,openAxis,coords):null;
+   axis=option?closestLaunch(option.route,target):openAxis;
+   if(axis?.distance>45)axis=null;
+   strip=lot&&axis&&axis.distance<1?stripInLot(lot.ring,target,axis.theta):null;
+   const delta=option?Math.round(option.delta):0;
+   const change=delta===0?'no change to the nearest metre':Math.abs(delta)+' m '+(delta>0?'longer':'shorter');
+   $('yardName').textContent=hq?after?'Sandy Sports Club':'Flinders HQ':bus?'Bus depot':depot?'Industry Court':'Mallon Street trial';
+   $('yardRole').textContent=hq?after?'After construction · Flinders loop':'Construction · Flinders & Main Beach':depot?'North Link · Launch & depot':'Dunwich · pilot production';
+   $('hqPhase').hidden=!hq;
+   $('yardPurpose').textContent=hq?after?
+     'Once the plant moves out, its pad and adjoining yards could host 32 volleyball courts. Step off the Flinders loop at the former launch, change at the clubhouse and walk to the sand.':
+     'Four washing lines share a 204 × 128 m pad. Assemble machines and cast rings nearby. Launch on the Flinders loop and supply Main Beach through Dunwich Airport.':
+     bus?'If the concrete site is unavailable, move the North Link stop to the bus depot. Keep the remaining stops and test a launch in both directions.':
+     depot?'Test a launch and long-term maintenance depot beside the concrete plant. The layout follows the mapped parcel on Industry Court. A supply partnership is optional.':
      'Prove the launch, liner deliveries and spoil handling at Mallon North. Compare the compact South yard before committing to larger sites.';
-   $('yardMeasure').textContent=axis?format(axis.distance)+' from the study point to '+route.name+(hq&&airportGap!=null?' · '+format(airportGap)+' straight to Dunwich Airport on Main Beach':'')+'.':
-     'This draft has no matching route. The reference point stays fixed.';
-   $('yardTest').textContent=layout?'Over 55 m each way, the route bends up to '+axis.miss.toFixed(1)+' m away from the straight launch rails. Check the approach before siting the shed.':'';
-   if(depot&&layout&&!route.loop){
-     const from=route.points[0]?.name,to=route.points.at(-1)?.name;
-     if(axis.distance<.5)$('yardMeasure').textContent='The launch sits on the North Link at Industry Court.';
-     if(from&&to)$('yardMeasure').textContent+=' Along the line, '+format(axis.at)+' to '+from+' and '+format(route.length-axis.at)+' to '+to+'.'
-   }
-   $('yardLinkNotes').hidden=!depot;$('yardReserve').hidden=!hq;$('yardPilot').hidden=key!=='mallon';
-   $('yardZoomInfo').textContent=mode==='region'?'Local routes · study points':mode==='terrain'?'Terrain · spot heights in metres':
-     key==='mallon'?'Mallon study areas · North and South':!layout?'Study point · no nearby alignment':hq?'Trial footprints · gold launch, teal HQ':'Trial footprints · gold launch, teal depot';
-   $('yardGrid').disabled=key==='mallon'||!data;
-   $('yardGround').hidden=key==='mallon';
+   $('yardKey').textContent=hq?(after?'① 32 courts   ② Two shared fields   ③ Clubhouse & change rooms   ④ Cinema lawn':'① Wash & sort   ② Ring casting   ③ Assembly & repairs   ④ Stock bays'):
+     depot&&lot?(bus?'Lot 99 · Bus depot':'Lot 137 · Concrete plant')+' · '+lot.areaM2.toLocaleString('en-AU')+' m²':'';
+   $('plantLink').hidden=!hq;
+   $('plantLink').href='flinders-plant.html'+(after?'#sport':'');
+   $('plantLink').textContent=after?'Follow the court sand in 3D →':'Explore the wash plant in 3D →';
+   $('yardApply').hidden=!option;
+   $('yardApply').disabled=!!option&&!editor.fits(route,option.plan);
+   $('yardApply').textContent=after?'Add sports station to draft':bus?'Try bus diversion in draft':'Try plant alignment in draft';
+   $('yardApplyNote').textContent=option?$('yardApply').disabled?'This draft has too many points to insert this option.':
+     'Preview only · '+change+'. '+(after?'Adds a station and '+(option.plan.points.length-editor.line(route).points.length-1)+' curve points. ':'Moves one stop. ')+ 'Undo restores the draft.':'';
+   $('yardZoomInfo').textContent=mode==='region'?'Local routes · study sites':mode==='terrain'?'Spot heights in metres':
+     hq&&land.length?'About '+(area(land[0].ring)/10000).toFixed(1)+' ha inside the traced edge':
+     depot?'Parcel boundary in mint · trial strip in gold':hq?'Flinders clearing':'North and South study areas';
+   if(!land.length&&key!=='mallon')$('yardZoomInfo').textContent=problem?'Boundary data unavailable. Reopen to retry.':'Loading mapped boundaries…';
+   $('yardMeasure').textContent=depot?strip?
+     'A 12 m wide strip along this heading fits about '+format(strip.length)+' inside the lot. Compare with 55 m for one launch direction or 110 m for both. Existing buildings and setbacks reduce room.':
+     'Check where the open North Link runs in relation to this property.':
+     hq?'The trace includes scattered trees and internal groves. Queensland maps a wastewater irrigation point here. Check current use before planning either phase.':
+     axis?format(axis.distance)+' from the study point to '+route.name+'.':'';
+   $('yardTest').textContent=!openAxis?'No matching line in this draft.':depot?
+     (option?'The dashed line is your current route, '+format(openAxis.distance)+' from the test point. Zoom out to compare. ':'')+
+     (axis?'Across 55 m each way, the curve departs from straight rails by up to '+axis.miss.toFixed(1)+' m.':''):
+     hq?(axis?(after?'Station':'Launch')+' on the Flinders loop. ':'The draft runs away from the proposed site. ')+
+     (airportGap!=null?format(airportGap)+' straight from the clearing centre to the Main Beach junction.':''):'';
+   $('yardLinkNotes').hidden=key!=='depot';$('busNotes').hidden=!bus;
+   $('yardReserve').hidden=!hq;$('yardPilot').hidden=key!=='mallon';
+   const sport=sportsAreas();
+   $('yardSand').textContent=after?'A 400 mm trial depth over '+sport.surface.toLocaleString('en-AU')+' m² of court and field modules takes about '+Math.round(sport.volume).toLocaleString('en-AU')+' m³ of finished sand. This excludes paths, drainage and top-ups.':'';
+   $('yardGrid').hidden=key==='mallon'||bus;
+   $('yardGrid').disabled=!data;
+   $('yardLots').hidden=key==='mallon';
+   $('yardGround').hidden=!data;
    if(data){
      const heights=data.metres.flat(),low=Math.min(...heights),high=Math.max(...heights);
-     $('yardGround').textContent='Ground samples · '+low.toFixed(1)+'–'+high.toFixed(1)+' m across a 200 m square. '+(high-low).toFixed(1)+' m spread.'
-   }else $('yardGround').textContent='Terrain samples unavailable.';
-   $('yardParcel').href=parcel(site);
-   $('yardAlign').disabled=!axis;
-   $('yardAlign').textContent=axis?'Inspect '+route.name+' in Studio':'Route unavailable';
+     $('yardGround').textContent=(hq?'Central grid':'Industry Court grid')+' · '+low.toFixed(1)+'–'+high.toFixed(1)+' m over a 200 m square. '+(high-low).toFixed(1)+' m spread. The grid extends across lot boundaries.'
+   }
+   $('yardParcel').href=parcel({centre:lonLat(depot?target:centre)});
+   $('yardAlign').disabled=!openAxis;
+   $('yardAlign').textContent=openAxis?'Inspect current '+route.name+' in Studio':'Route unavailable';
    for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.location===key));
    for(const b of dialog.querySelectorAll('[data-layer]'))b.setAttribute('aria-pressed',String(b.dataset.layer===mode));
-   queue()
- };
+   for(const b of dialog.querySelectorAll('[data-phase]'))b.setAttribute('aria-pressed',String((b.dataset.phase==='club')===club));
+   showLoad();queue()
+ }
+ function reset(){zoom=1;pan=[0,0]}
  function select(k){
-   key=k;study=yardStudy(routes(),k);zoom=1;
-   if(key==='mallon'&&mode==='terrain')mode='plan';
+   key=k;study=yardStudy(routes(),k);reset();
+   if((key==='mallon'&&mode==='lots')||(!study.site.grid&&mode==='terrain'))mode='plan';
    $('yardNotes').scrollTop=0;showDetail()
  }
  function draw(){
    frame=0;if(!dialog.open)return;
-   const {site,centre,axis,route,airport}=study;
+   const {site,centre,route,airport}=study;
    const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(2,window.devicePixelRatio||1);
    if(!w||!h)return;
    canvas.width=w*d;canvas.height=h*d;ctx.setTransform(d,0,0,d,0,0);
    const region=mode==='region',terrain=mode==='terrain';
    const span=terrain?346:site.span;
-   const [cx,cz]=region?local([153.418,-27.4996]):centre;
-   const scale=zoom*(region?Math.min(w/4230,h/6030):Math.min(w,h)/span);
+   const depot=key==='bus'||key==='depot';
+   const [baseX,baseZ]=region?local([153.418,-27.4996]):terrain?centre:depot?target:key==='hq'?[centre[0]-10,centre[1]-31]:centre;
+   const cx=baseX+pan[0],cz=baseZ+pan[1];
+   const scale=zoom*(region?Math.min(w/4230,h/6030):Math.min(w,h)/span);pixels=scale;
    const view=projection(cx,cz,w/2,h/2,scale,0,0,1),screen=view.screen;
    ctx.fillStyle='#123f49';ctx.fillRect(0,0,w,h);
    ctx.save();ctx.transform(...view.matrix);
@@ -163,16 +181,22 @@ export function attachYards(routes,edit,online){
      ctx.fillStyle=c;ctx.fillText(str,x,y)
    }
    for(const line of routes()){
-     const pp=line.path.map(p=>[p.x,p.z]);
+     const pp=(option&&club&&key==='hq'&&route===line?option.route:line).path.map(p=>[p.x,p.z]);
      ctx.globalAlpha=region||route===line?1:.5;
-     path(pp,'#031c28dc',7);path(pp,line.colour,4);
+     if(option&&depot&&route===line){
+       path(pp,'#1b1036',5,null,[7,6]);path(pp,'#efa8ff',2.6,null,[7,6])
+     }else{path(pp,'#031c28dc',7);path(pp,line.colour,4)}
      for(const p of line.points)if(p.name)dot([p.x,p.z],3.5,line.colour)
    }
    ctx.globalAlpha=1;
+   if(option&&depot){
+     const points=option.route.path.map(p=>[p.x,p.z]);
+     path(points,'#230d39',7);path(points,'#d589ff',4)
+   }
    if(region){
      for(const [k,o] of Object.entries(sites)){
        const p=local(o.centre);dot(p,7,k===key?'#ffc264':'#fff');
-       label(p,o.name,0,-21,k===key?'#ffc264':'#fff')
+       label(p,o.name,k==='depot'?35:k==='bus'?-20:0,k==='bus'?22:-21,k===key?'#ffc264':'#fff')
      }
      if(airport)label([airport.x,airport.z],'Airport · Main Beach',0,21)
    }else if(terrain){
@@ -187,41 +211,50 @@ export function attachYards(routes,edit,online){
        label([0,1].map(j=>pts.reduce((s,p)=>s+p[j],0)/pts.length),i?'South':'North')
      }
    }else{
-     const hq=key==='hq';
-     if(layout){
-       const theta=axis.theta,C=Math.cos(theta),S=Math.sin(theta);
-       function rect([x,z],l,b,gold=false){
-         path([[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,d])=>[x+(a*l*C-d*b*S)/2,z+(a*l*S+d*b*C)/2]),
-           gold?'#ffcf76':'#8ff6de',2,gold?'#ffac39c2':'#126964bf')
-       }
-       const start=[axis.x,axis.z],{hub,length,width,plots}=layout;
-       rect(start,110,12,true);
-       rect(hub,length,width);
-       for(const plot of plots)rect(...plot);
-       path(hq?[centre,start]:layout.transfer,'#fff9cc',2,null,[5,5]);
-       if(scale>(hq ? .37 : .62)){
-         plots.forEach(([p],i)=>label(p,String(i+1),0,0,'#adffea'))
-       }else label(hub,hq?'HQ':'Depot',0,0,'#adffea');
-       dot(start,5,'#ffcc76');label(start,'Launch',hq?34:-36*side,hq?-22:-29*side,'#ffce80')
-     }else{dot(centre,6,'#ffcf78');label(centre,'Study point',0,-21)}
+     const args={centre:depot?target:centre,land,mode,club,axis,path,dot,label,scale};
+     if(depot)drawDepot({...args,lot,strip,bus:key==='bus'});
+     else drawHQ(args)
    }
    const step=[1000,500,200,100,50,20,10].find(k=>k*scale<=w*.24)||10;
    ctx.fillStyle='white';ctx.fillRect(16,h-20,step*scale,3);
    ctx.textAlign='left';ctx.font='bold 12px system-ui';ctx.lineWidth=4;ctx.strokeStyle='#00171b';
    ctx.strokeText(format(step),16,h-32);ctx.fillText(format(step),16,h-32)
  }
- function open(choice='hq'){
+ async function loadData(){
+   problem=false;
+   await Promise.all(['flinders-footprint','depot-parcels','yard-terrain'].map(async file=>{
+     try{
+       const r=await fetch(file+'.json');
+       if(!r.ok)throw Error('Unavailable');
+       const data=await r.json();
+       if(file==='yard-terrain')grid=data;
+       else if(file==='depot-parcels')depots=readLots(data);
+       else estate=readLots(data)
+     }catch{problem=true}
+   }));
+   if(dialog.open)showDetail()
+ }
+ function open(choice='hq',phase='build'){
    if(!imagery)imagery=satelliteLayer(queue,t=>$('yardAerial').textContent=t);
-   dialog.showModal();mode='plan';select(Object.hasOwn(sites,choice)?choice:'hq');
-   if(!grid)fetch('yard-terrain.json').then(r=>r.json()).then(g=>{grid=g;showDetail()}).catch(()=>{})
+   dialog.showModal();mode='plan';club=phase==='club';select(Object.hasOwn(sites,choice)?choice:'hq');
+   if(!grid||!estate.length||!depots.length)loadData()
  }
  for(const b of buttons)b.onclick=()=>select(b.dataset.location);
  $('yardCut').oninput=showLoad;
- for(const b of dialog.querySelectorAll('[data-footprint]'))b.onclick=()=>{compact=b.dataset.footprint==='compact';showDetail()};
- for(const b of dialog.querySelectorAll('[data-side]'))b.onclick=()=>{side=Number(b.dataset.side);showDetail()};
- for(const b of dialog.querySelectorAll('[data-layer]'))b.onclick=()=>{mode=b.dataset.layer;zoom=1;showDetail()};
- for(const b of dialog.querySelectorAll('[data-zoom]'))b.onclick=()=>{zoom=Math.max(.45,Math.min(2,zoom*Number(b.dataset.zoom)));queue()};
- $('yardAlign').onclick=()=>{dialog.close();edit(study.route,study.axis)};
+ for(const b of dialog.querySelectorAll('[data-phase]'))b.onclick=()=>{club=b.dataset.phase==='club';mode='plan';reset();showDetail()};
+ for(const b of dialog.querySelectorAll('[data-layer]'))b.onclick=()=>{mode=b.dataset.layer;reset();showDetail()};
+ for(const b of dialog.querySelectorAll('[data-zoom]'))b.onclick=()=>{zoom=Math.max(.45,Math.min(4,zoom*Number(b.dataset.zoom)));queue()};
+ canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,...pan]};
+ canvas.onpointermove=e=>{
+   if(!drag||!pixels)return;
+   pan=[drag[2]+(drag[0]-e.clientX)/pixels,drag[3]+(drag[1]-e.clientY)/pixels];queue()
+ };
+ canvas.onlostpointercapture=()=>{drag=null};
+ $('yardApply').onclick=()=>{
+   if(!option||!editor.fits(study.route,option.plan))return;
+   dialog.close();editor.apply(study.route,option,axis)
+ };
+ $('yardAlign').onclick=()=>{dialog.close();edit(study.route,closestLaunch(study.route,target))};
  $('closeYards').onclick=()=>dialog.close();
  $('showYards').onclick=$('viewYards').onclick=()=>open();
  new ResizeObserver(queue).observe(canvas);

@@ -1,0 +1,96 @@
+{
+  "type": "FeatureCollection",
+  "sampled": "2026-12-16",
+  "attribution": "Cadastral parcels and addresses © State of Queensland. Outlines transformed to WGS84 and rounded. Road reference © OpenStreetMap contributors. Imagery reference © State of Queensland, Redland LGA 2022, 10 cm.",
+  "sources": {
+    "parcelLicence": "https://creativecommons.org/licenses/by/4.0/",
+    "imageryMetadata": "https://www.data.qld.gov.au/dataset/queensland-imagery-latest-state-program-public-basemap-service",
+    "lots": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/PlanningCadastre/QSCF_LandParcelPropertyFramework/FeatureServer/120",
+    "addresses": "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/PlanningCadastre/QSCF_LandParcelPropertyFramework/FeatureServer/0",
+    "operator": "https://www.transitsystems.com.au/operations/queensland",
+    "office": "https://www.stradbrokebus.com.au/contact",
+    "industryCourt": "https://www.openstreetmap.org/way/42023066",
+    "plantMap": "https://spatial-img.information.qld.gov.au/arcgis/rest/services/Basemaps/LatestStateProgram_AllUsers/ImageServer/exportImage?bbox=153.4152,-27.4812,153.4178,-27.4790&bboxSR=4326&imageSR=4326&size=1024,980&format=jpg&f=image",
+    "busMap": "https://spatial-img.information.qld.gov.au/arcgis/rest/services/Basemaps/LatestStateProgram_AllUsers/ImageServer/exportImage?bbox=153.4115,-27.4823,153.4131,-27.4807&bboxSR=4326&imageSR=4326&size=800,800&format=jpg&f=image"
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "bus",
+        "status": "confirmed",
+        "lotplan": "99SP128334",
+        "address": "92-94 East Coast Road, North Stradbroke Island QLD",
+        "tenure": "Freehold",
+        "areaM2": 3890,
+        "reason": "Transit Systems lists the depot at 92–94 East Coast Road. Queensland address records match this lot and aerial imagery shows buses in the yard."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [153.41190875,-27.48176096],
+            [153.41228425,-27.48191907],
+            [153.41274347,-27.48145244],
+            [153.41245107,-27.48108989],
+            [153.41216777,-27.48127164],
+            [153.41215735,-27.48129133],
+            [153.4122135,-27.4813242],
+            [153.4120896,-27.48149917],
+            [153.41205731,-27.48148029],
+            [153.41190875,-27.48176096]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "neighbour",
+        "status": "candidate",
+        "lotplan": "136SL11785",
+        "address": "110A Dickson Way, North Stradbroke Island QLD",
+        "tenure": "Freehold",
+        "areaM2": 2334,
+        "reason": "A long shed and yard appear on this adjoining lot in the 2022 aerial image. Its operator and any connection to the concrete plant remain unverified."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [153.41628217,-27.47974941],
+            [153.41580358,-27.47997213],
+            [153.4161574,-27.48031646],
+            [153.41651622,-27.48014944],
+            [153.41628217,-27.47974941]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "role": "plant",
+        "status": "candidate",
+        "lotplan": "137SL11490",
+        "address": "110B Dickson Way, North Stradbroke Island QLD",
+        "tenure": "Freehold",
+        "areaM2": 2972,
+        "reason": "The 2022 aerial image shows what appear to be batching equipment and aggregate bays on this lot beside Industry Court."
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [153.41651622,-27.48014944],
+            [153.4161574,-27.48031646],
+            [153.41684108,-27.48098181],
+            [153.41684844,-27.48039156],
+            [153.4166745,-27.48028904],
+            [153.41651622,-27.48014944]
+          ]
+        ]
+      }
+    }
+  ]
+}

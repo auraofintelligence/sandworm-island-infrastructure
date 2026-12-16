@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-16T03:57:04.234Z",
+  "generatedAt": "2026-12-16T06:22:55.034Z",
   "pages": {
     "gumpi": {
       "updated": "2026-12-16T02:19:24.108Z",
@@ -407,13 +407,16 @@
       ]
     },
     "tunnel-studio": {
-      "updated": "2026-12-16T03:56:31.610Z",
-      "digest": "2068cad621ced75e0897a35d2617246bdf73702706a16afbedff588e17fe84ae",
+      "updated": "2026-12-16T06:22:55.034Z",
+      "digest": "7b3090319d537e3d0f4763a7c4ac4b458a9027e238d21273f60a8dbe14487c30",
       "files": [
         "tunnel-studio.html",
         "beach-access.js",
         "beach-lesson.js",
+        "depot-parcels.json",
         "excavation-path.js",
+        "flinders-footprint.json",
+        "flinders-layout.js",
         "gumpi-boundaries.js",
         "gumpi-geography.js",
         "gumpi-geography.md",
@@ -708,6 +711,8 @@
         "tunnel-studio.css",
         "tunnel-studio.js",
         "tunnel-track.js",
+        "yard-drawing.js",
+        "yard-plans.js",
         "yard-terrain.json"
       ]
     },
@@ -1764,6 +1769,20 @@
         "three.min.js"
       ]
     },
+    "flinders-plant": {
+      "updated": "2026-12-16T06:22:55.034Z",
+      "digest": "d29df738d9d662c7b4afa7154d7a1cee19f59654f506a911a0f07224121aceae",
+      "files": [
+        "flinders-plant.html",
+        "flinders-layout.js",
+        "flinders-plant-model.js",
+        "flinders-plant.css",
+        "flinders-plant.js",
+        "mallon-loadout.js",
+        "mallon-wash-plant.js",
+        "three.min.js"
+      ]
+    },
     "wet-sand": {
       "updated": "2026-12-15T12:00:29.655Z",
       "digest": "52e8a1d3a61cb7e23aefd1e161441b1c4077a95ae0ca8f9b82b7fd9bb6cdd405",
@@ -2308,8 +2327,8 @@
       ]
     },
     "command-centre": {
-      "updated": "2026-12-16T03:54:33.323Z",
-      "digest": "5be51a21d03200799be8097d10ff61d4d1f268df9c5aadeb42ea0fe85a1b2110",
+      "updated": "2026-12-16T06:22:55.034Z",
+      "digest": "bcad317cd410ac575a72760b37340ffd30eefa816a789e443fafd1663b226a39",
       "files": [
         "command-centre.html",
         "command-centre.css",
@@ -2587,8 +2606,8 @@
       ]
     },
     "updates": {
-      "updated": "2026-12-16T03:54:33.323Z",
-      "digest": "d76bc1f10bb16233a574627493268e3fa25f3de2f7b6df144b8b7240cce0b27f",
+      "updated": "2026-12-16T06:22:55.034Z",
+      "digest": "a22b121c0eff305132e2a3958df7a562c8f42477e2410e6fbc7304aae23dfece",
       "files": [
         "updates.html",
         "images/amity-jetty.webp",
@@ -2633,8 +2652,8 @@
       ]
     },
     "page-register": {
-      "updated": "2026-12-16T03:54:33.323Z",
-      "digest": "dc6bcea4df4a254bde7e0a0a45c17a6c3244dd5289b8b7f79e87c958939729cf",
+      "updated": "2026-12-16T06:22:55.034Z",
+      "digest": "9bed5bf38083fdcc16db8ab27fc1d77760fedb6084cbc4e828cf7feec8612fe1",
       "files": [
         "page-register.html",
         "images/amity-jetty.webp",
@@ -3013,10 +3032,13 @@
     "gumpi-evidence.html": "f9b1b97c0ca679e177b60cdc0869b129b44713daaeba5f6f87a3286caff82b8f",
     "gumpi-register.csv": "0e52e4874f59e421efc1d320cadf2dc1418b922dd37328cdbdc8b8584723ba83",
     "gumpi-register.js": "cf4c13516afc1fe590577cb2f0eb13c1964bd8b30e2fd880c6e357c1d7dd3ee9",
-    "tunnel-studio.html": "5502e97a6ababb10442cf6a561fa57cbbb5aca181a0064f8fa87d76c18837a43",
+    "tunnel-studio.html": "4c70938db9b05db591a14da5dd43f90ff24d8c9e86e7b352d65142cab8b3c56c",
     "beach-access.js": "448c9f7677d2287c376fb6cdd2c0a01e7862880fd32fa66211f480dc3726d5ac",
     "beach-lesson.js": "c8db3ca0793821b7de397cbe215e4570480fb726bdf74f97304a4abf5814de8b",
+    "depot-parcels.json": "b5cf5f03565c47e151ef0e13428bb74bd2c5859189efd7c597b3d409bcd9d25f",
     "excavation-path.js": "0814475f4a1a08446a811f890c7661f85ee847c36f7eb2a0f17681368a067ce3",
+    "flinders-footprint.json": "015483ae58f705a8592d9aede9345f0915d3d36d194b02900dc4fce1e46be12b",
+    "flinders-layout.js": "cbe0685d47118931317693877016274f2a998d57e4d8119ced69746b7f85ce9d",
     "images/smbi-qsat.jpg": "478ffa5cb89442eeccb8e1da527b49682134d8f6b7bffa2386ad722dd6c32216",
     "images/station-bank.webp": "cb6d4ec2c5899a008c83ec5e1f9a03e55b1acd2f88bc878a406534ff15a3dae8",
     "images/station-coastal.webp": "7a057eacd94dc54363a06e725eb772ec3ed2a3e393e164e18ad47c484c748c05",
@@ -3027,8 +3049,8 @@
     "island-stages.js": "382b359030f5dc51869a88d43ecd70fb4cd8a6591f1096970b9223cc37cb8a8e",
     "island-water-data.js": "0ea43e383a452ae834c2c69ee137ad4e8e3ce0d3c2135333b980e0a5b4b598db",
     "island-water.js": "077f3926344cd3f49fc38d285e95cfa4ccf16e08face9207bb677d5fd2d5e0a7",
-    "island-yards.css": "85a2b6f0a478610a2e057a49f81af4cc91298e679bea2a457b1c3f82465db222",
-    "island-yards.js": "f1c4985ab645db7c248153837f27f39d73ef03f7d947d017d549fc7fd7b31601",
+    "island-yards.css": "453b8f020f6461d93069a67426dad3b9671fd69b43c5d6f23318ba56691ad4cd",
+    "island-yards.js": "af069b326670219f966a34d963309c8f17b9a0bb2c8b135f2f0bde41040b0305",
     "junction-model.js": "286600f5ab3fe19a25e55462d1bf456344a766e2cb3fb49766b6e964c55ce288",
     "junctions.css": "75b20b7b8df22d1a7a3901770ac73632c3042cd1479af9169e44992a05f388cb",
     "junctions.js": "214de41d1a31ff7f0e5bfd190521043f65a00744425c17ef223735583cbca4a5",
@@ -3064,8 +3086,10 @@
     "tunnel-concept.js": "8c33df85ccfa34f239246a08f9262a7b9a56c292441225e6f115381eb0e19368",
     "tunnel-links.js": "23148a9808c845ea050765d5bd9901768bd8614b0388bd7e7ea3ee058fb7c252",
     "tunnel-studio.css": "f93376f894d89530659332010b3f6a036cb6c34854fb84e74785bf9c63687d5c",
-    "tunnel-studio.js": "7e8560a109ff2f317113850c824d44b16398bfedcf22ac8adae1ae712a35227b",
+    "tunnel-studio.js": "b09aa1f3f95c7c7f7da87af63b26145bff4388587c5e9a6edf4fa0212c2c9f07",
     "tunnel-track.js": "bff5330590ca4d1f4e96a7c44f6521eee5d51eff09c0ddcca112321bbd0a5333",
+    "yard-drawing.js": "25097aed71e1b696eb40a515b83bec4855d5c977a52d70093ddf45f7b0d96581",
+    "yard-plans.js": "d9a6f5eb3fde0901ae672bd1e1e0ddf48cb9caf263f164e64b24dfd37697a716",
     "yard-terrain.json": "9e8ee0358f9fc4bcf9523b8d82fdcddd5fd29576d2b6e98b70427822dc047ce2",
     "mobility.html": "1e21d1ad6d45c894abe9fc50a493d0a46048fc1f6b03564c8e5421b2a251cb0a",
     "images/autonomous-mobility.webp": "6e34b575011d73fffaefb2d11adf6ae2d52c69b017f5c39392a3d012d4019813",
@@ -3209,6 +3233,10 @@
     "cutterhead-transport.js": "df25dc09afb6f34e085025aaa5141fbe17e0bd8e48572638f88412320576fbfa",
     "cutterheads.css": "a177be11073da4702cd5fd8f561f7acbfac076948dbf295372a465e1bf23283d",
     "cutterheads.js": "a61594d76fba9464e1f8f2ab3bb2306c967915d0006e5ee2621616e8ddd917c2",
+    "flinders-plant.html": "f0ae839bfb1f6fae036845af6fdbd58ffa0ce6d00b059ef78dac841db52528dd",
+    "flinders-plant-model.js": "9196ab634de893db514ee76704d91f372d256e248da4e0e05ee3a7a915fbaafc",
+    "flinders-plant.css": "c60b3dac821b6ca64a066d0138d7620d15d4912b1a7fcea45708c36bd76c9f61",
+    "flinders-plant.js": "286b34b41a075440e4a3fc1761f551758b69ad741a029b9a2dbfe16b4441e8c3",
     "wet-sand.html": "38669af2c1efb9638ed6b4d0987a119cd16bba18d95e32c79f7e3cd9511d6b32",
     "lateral.html": "51d3d54ee151154b56c58b87a152e3dd3548a903ff2f117920a921ad864118c8",
     "sensorium.html": "6d80c2015a88ac332812b8837f5d94239da2c8c4c402a809d5f7b334d2b781dc",
@@ -3302,13 +3330,13 @@
     "command-centre.css": "f65116ff907c13f60c47587d7aef38559fa71e09d60e2ac3168c00e14700b37b",
     "command-centre.js": "25bd96f3d979b13230f6652569a68d84662d280e23327182dca2a21529e1d26c",
     "images/service-team.webp": "d48fa2c305b31fe02ba47e9d032b97b270608452981b40efaaa63a141476df76",
-    "journey-catalogue.js": "a5fd5ef46d04e986b6178aba93b05ef9b9e1171178819ba7203ac38ed09902ae",
+    "journey-catalogue.js": "caca9d44cc9583dab1f2d48b3e3d9ae209d4ae094c6bec63f199064f6e54b839",
     "journey.css": "7b01ca2a658842d2d1d078b6c85e1413280fc9148d2f2d18ac073ad7c72985e0",
     "journey.js": "68a70604dda74fe52ae138d5fdd2aaf0578e17a39c57419203c553f7686cd629",
-    "page-directory.js": "818dcd5052a6afc5547d6d8d1b286061c6c54cc8aa696842b2d0eee49df35728",
-    "updates.html": "ddc381c4842d828c8eec81908b26dc23a02e71a699c44aaf44b6d2c039601801",
+    "page-directory.js": "0efe58dccca915a1edad361baacb49beb07d8fb7d6e3c19754bd686be01ac192",
+    "updates.html": "2b341ee1223416b1ab144fe088723bd1f694a4d9b29e7082ebe70d7b882cd5e9",
     "register-alerts.js": "0bdfded07e023ddc1e78146d4c88fb71ffdebc5b54771de3b576a65cb37ffdda",
-    "register-model.js": "137373537bb86fac08b5da2c826f6d0cb1371d1324d1a17231f872ff33d02d0c",
+    "register-model.js": "dfa273d4398aa3677188b5db45ccb1e1b45b824c6a5f09ad31338a08745b7901",
     "updates.css": "d6ea222993e6cf74b8389ee6f9b67d0317563f2616fbf6fc74eaca46c1c0cd4b",
     "page-register.html": "dacc9794013386daa2fdb4beea983824a153f53395b1b126ac6e1fba37496f30",
     "page-register.css": "14397be7238c45d76dae7c6b40dd442218d6d44f7870293287b4f9f7705a0840",
@@ -3320,6 +3348,36 @@
     "three-LICENSE.txt": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d"
   },
   "history": [
+    {
+      "at": "2026-12-16T06:22:55.034Z",
+      "pages": [
+        "command-centre",
+        "flinders-plant",
+        "page-register",
+        "tunnel-studio",
+        "updates"
+      ],
+      "files": [
+        "depot-parcels.json",
+        "flinders-footprint.json",
+        "flinders-layout.js",
+        "flinders-plant-model.js",
+        "flinders-plant.css",
+        "flinders-plant.html",
+        "flinders-plant.js",
+        "island-yards.css",
+        "island-yards.js",
+        "journey-catalogue.js",
+        "page-directory.js",
+        "register-model.js",
+        "tunnel-studio.html",
+        "tunnel-studio.js",
+        "updates.html",
+        "yard-drawing.js",
+        "yard-plans.js"
+      ],
+      "message": "Map North Link depot lots and show the Flinders wash plant, Sandy Sports Club and station"
+    },
     {
       "at": "2026-12-16T03:57:04.234Z",
       "pages": [
