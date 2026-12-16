@@ -1,0 +1,16 @@
+#roads,#rideRoad{color:#ffda8d}
+#roadCosts{width:min(415px,96vw);z-index:6;padding:16px;font-size:13px;font-variant-numeric:tabular-nums}
+#roadCosts h2{font-size:20px;line-height:1.1}
+#roadCosts p{margin:9px 0;color:#dce9e7}
+#roadCosts .roadRow{display:flex;justify-content:space-between;gap:4px;align-items:center}
+#roadCosts button{font-size:13px;padding:8px 11px}
+#roadCosts table{width:100%;font-size:clamp(10px,2.74vw,12px);border-collapse:collapse}
+#roadCosts td,#roadCosts th{text-align:right;padding:7px 2px;border-bottom:1px solid #ffffff20}
+#roadCosts td:first-child,#roadCosts th:first-child{text-align:left}
+#roadCosts tr.selected{color:#a2f5dc;background:#104242;font-weight:700}
+#roadCosts #difference{color:#ffda8d;font-weight:700}
+#roadCosts summary{cursor:pointer;color:#a2f5dc;font-weight:700;padding:8px 0}
+#roadCosts label{display:flex;align-items:center;justify-content:space-between;margin:5px 0}
+#roadCosts input{width:95px;background:#0b2e34;border:1px solid #8cb6b4;padding:5px;text-align:right;border-radius:5px}
+#roadCosts small{display:block;font-size:12px;color:#b0c6c9}
+@media(max-width:740px){#roadCosts{right:2vw;top:auto;bottom:6px;max-height:54svh;padding:11px}#rideRoad{padding:5px;font-size:11px}#loadPlayer .loadJump{flex-wrap:wrap}}

@@ -1,0 +1,125 @@
+[
+  {
+    "id": "launch",
+    "title": "Launch prototype",
+    "created": "2026-12-14T17:38:41.941Z",
+    "revisions": [
+      {
+        "edited": "2026-12-15T06:22:53.623Z",
+        "file": "launch-c0e9a4ffd6d2c968a863.json.gz",
+        "hash": "c0e9a4ffd6d2c968a863a47a5bf9e125256592addba98868a41b8afa11859fb0"
+      }
+    ],
+    "status": "current"
+  },
+  {
+    "id": "nested",
+    "title": "Telescopic",
+    "created": "2026-12-15T05:07:28.126Z",
+    "revisions": [
+      {
+        "edited": "2026-12-15T06:22:40.874Z",
+        "file": "nested-41f9e774b46652ed74a5.json.gz",
+        "hash": "41f9e774b46652ed74a5867df27918b9a7713104a8391896b9f072026a7147e9"
+      }
+    ],
+    "status": "current"
+  },
+  {
+    "id": "tandem",
+    "title": "Tandem rings",
+    "created": "2026-12-15T06:38:57.666Z",
+    "revisions": [
+      {
+        "edited": "2026-12-15T06:38:57.666Z",
+        "file": "tandem-b9be349df3bedb369688.json.gz",
+        "hash": "b9be349df3bedb36968889c5eb57cd3d7be9cd76fb2f584826e3a1a673ba6ffd"
+      }
+    ],
+    "status": "current"
+  },
+  {
+    "id": "gravity",
+    "title": "Single-block hoist",
+    "created": "2026-12-15T06:36:39.393Z",
+    "revisions": [
+      {
+        "edited": "2026-12-15T06:37:55.201Z",
+        "file": "gravity-2520d0427cb92fd17cce.json.gz",
+        "hash": "2520d0427cb92fd17cced2f7a748552022bc351cdaf1c3fc837a523d37d29fc1"
+      }
+    ],
+    "status": "retired"
+  },
+  {
+    "id": "bank",
+    "title": "Multi-block battery",
+    "created": "2026-12-15T06:57:26.921Z",
+    "revisions": [
+      {
+        "edited": "2026-12-15T06:58:35.111Z",
+        "file": "bank-c7713fcc53e84e085898.json.gz",
+        "hash": "c7713fcc53e84e085898c4078b3c34e60e3d25d895110c0122d19972877879f9"
+      }
+    ],
+    "status": "current"
+  },
+  {
+    "id": "tower",
+    "title": "Radial tower",
+    "created": "2026-12-15T07:08:10.702Z",
+    "revisions": [
+      {
+        "edited": "2026-12-15T07:09:16.150Z",
+        "file": "tower-ecf7ba2e876973fa77df.json.gz",
+        "hash": "ecf7ba2e876973fa77df58efac06a8b9e2f8dd8a721be336cdfd3fe0270b6951"
+      }
+    ],
+    "status": "current"
+  },
+  {
+    "id": "shaft",
+    "title": "Vertical shafts",
+    "created": "2026-12-15T07:08:50.829Z",
+    "revisions": [
+      {
+        "edited": "2026-12-15T07:09:44.878Z",
+        "file": "shaft-ebc69e413c5c5a23c9ed.json.gz",
+        "hash": "ebc69e413c5c5a23c9ed7da0f983f78d41b1ee3e2c360a47ac79396dfc459220"
+      }
+    ],
+    "status": "current"
+  },
+  {
+    "id": "incline",
+    "title": "Retired incline",
+    "created": "2026-12-15T07:08:37.862Z",
+    "revisions": [
+      {
+        "edited": "2026-12-15T07:09:25.236Z",
+        "file": "incline-03a80547aa39641cb88d.json.gz",
+        "hash": "03a80547aa39641cb88dfa3831b90c069842c6f7611536101ea6ad6364dd9f8c"
+      }
+    ],
+    "status": "retired"
+  },
+  {
+    "id": "sinker",
+    "title": "SMBI shaft sinker",
+    "created": "2026-12-15T07:15:44.629Z",
+    "revisions": [
+      {
+        "edited": "2026-12-15T07:16:22.674Z",
+        "file": "sinker-e3d9496cadd27dd1c37f.json.gz",
+        "hash": "e3d9496cadd27dd1c37f6a2dc7da6456c474a97f7186bee9abe1c3f96dc48dd2"
+      },
+      {
+        "edited": "2026-12-15T07:28:14.648Z",
+        "file": "sinker-3437b6f64771a76b4946.json.gz",
+        "hash": "3437b6f64771a76b49465413b0915eaa54e82313bf19930f83fe1a1e8307cb01",
+        "note": "30 m shaft · adjustable depth study"
+      }
+    ],
+    "status": "current"
+  }
+]

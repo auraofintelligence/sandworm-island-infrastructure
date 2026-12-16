@@ -1,0 +1,50 @@
+const test=require('node:test')
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+const path=require('node:path')
+const {scenes,sceneTypes}=require('../public/journey-catalogue.js')
+const {pages}=require('../public/page-directory.js')
+const {makeSearch}=require('../public/journey.js')
+
+test('Every current HTML page has a single directory entry',()=>{
+ const files=fs.readdirSync(path.join(__dirname,'../public')).filter(f=>f.endsWith('.html')&&f!=='possibilities.html')
+ assert.deepEqual(pages.map(p=>p.href).sort(),files.sort())
+})
+test('Both filters include moving 3D installations and exclude the flat conveyor diagram',()=>{
+ const ids=type=>scenes.filter(s=>sceneTypes(s).includes(type)).map(s=>s.id)
+ for(const type of ['3D','Animation']){
+   for(const id of ['growth','office','handover','shed','launch','boarding','loading','cutaway','lining','face','shafts','gravity','tower','cranes'])assert.ok(ids(type).includes(id),id)
+   assert.ok(!ids(type).includes('belt'))
+ }
+ assert.ok(ids('3D').includes('modules'))
+ for(const s of scenes)assert.ok(sceneTypes(s).includes(s.kind),s.id)
+})
+test('Global search finds each scene, combines aliases and keeps separate tools',t=>{
+ const before=Object.getOwnPropertyDescriptor(globalThis,'location')
+ Object.defineProperty(globalThis,'location',{value:new URL('https://example.test/command-centre.html#pages'),configurable:true})
+ t.after(()=>{if(before)Object.defineProperty(globalThis,'location',before);else delete globalThis.location})
+ const find=makeSearch({workshop:['Workshop',null,null,null,null,null,[
+   ['yard','Factory shortcut','Trial site','mallon-yard?view=yard&study=liners'],
+   ['book','Community time','Volunteers','gumpi-industry.html#time']
+ ]]},[['book','C-hours','Community time','gumpi-industry.html#time']])
+ for(const s of scenes)assert.equal(find(s.title)[0][3],'#scene/'+s.id,s.title)
+ assert.equal(find('factory shortcut')[0][3],'#scene/factory')
+ assert.ok(find('Mallon South campus').some(r=>r[3]==='#scene/yard-south'))
+ assert.equal(find('community time').length,1)
+ assert.equal(find('C-hours volunteers')[0][3],'gumpi-industry.html#time')
+ assert.ok(find('patient capital').some(r=>r[3]==='#scene/forecast'))
+ assert.ok(find('wealth fund').some(r=>r[3]==='#scene/fund'))
+ for(const query of ['Brisbane 2032','4.5m TBM production','1 m continuous manufacture','four metre boring machines']){
+   assert.equal(find(query)[0]?.[3],'brisbane-2032.html',query)
+ }
+ assert.equal(find('???').length,0)
+})
+test('Brisbane has one technical entry and a separate public tour link',()=>{
+ const read=file=>fs.readFileSync(path.join(__dirname,'../public',file),'utf8')
+ const entry=pages.find(p=>p.href==='brisbane-2032.html')
+ assert.equal(entry.title,'Brisbane 2032')
+ assert.equal(entry.group,'Machines and construction')
+ const workshop=read('command-centre.js').split('workshop:[')[1].split('const extra=')[0]
+ assert.ok(workshop.includes("'brisbane-2032.html'"))
+ for(const source of [workshop,read('site.js')])assert.ok(source.includes("'island-tour.html#brisbane'"))
+})

@@ -1,0 +1,78 @@
+/* The tour puts a location tag in the upper left of the media stage.
+   Reserve a separate row for sources before the map or cutaway begins. */
+#stage:has(.tour-land){min-height:clamp(460px,53svh,600px)}
+.tour-land{
+  container:land / size;isolation:isolate;overflow:hidden;
+  background:linear-gradient(165deg,#113d43,#082830 76%);color:var(--foam);
+  font-variant-numeric:tabular-nums;
+}
+.land-body{
+  position:absolute;inset:60px clamp(12px,3cqw,36px) clamp(12px,3cqh,24px);
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto;
+  gap:clamp(10px,2.3cqh,20px);font-size:clamp(14px,min(3.4cqw,3.25cqh),20px);line-height:1.33;
+}
+.land-source{
+  position:absolute;right:clamp(10px,3cqw,25px);top:16px;display:flex;gap:6px;
+}
+.land-source a{
+  padding:6px 9px;border-radius:9px;background:#04252cd9;color:#d6f6ef;
+  font-size:clamp(11px,2cqw,14px);line-height:1.45;font-weight:600;white-space:nowrap;
+}
+.land-source a:hover{color:var(--sun);text-decoration:underline}
+.lot-map,.land-cut,.land-view{
+  display:block;width:100%;height:100%;min-width:0;min-height:0;position:relative;
+  border-radius:14px;overflow:hidden;background:#08222b;
+}
+.land-choices{display:flex;gap:clamp(5px,1cqw,10px)}
+.land-choices button{
+  flex:1 1 0;min-width:0;min-height:clamp(42px,8cqh,55px);background:#123b43;
+  border:1px solid #99e7de65;border-radius:9px;color:white;font-weight:650;padding:5px 2px;
+  font-size:clamp(12px,min(3.55cqw,3.25cqh),18px);line-height:1.2;
+}
+.land-choices button[aria-pressed=true]{color:var(--sea);background:var(--mint)}
+.land-scene{display:grid;gap:clamp(4px,1.25cqh,10px);min-width:0}
+.land-scene small{color:var(--sun);text-transform:uppercase;letter-spacing:.07em;font-weight:720}
+.land-scene strong{
+  font-size:clamp(23px,min(5.45cqw,6.5cqh),47px);letter-spacing:-.038em;line-height:1.09;text-wrap:balance;
+}
+.land-scene span,.land-evidence{max-width:68ch;line-height:1.35;text-wrap:pretty}
+.land-equity .land-body{grid-template-rows:auto auto minmax(0,1fr) auto;gap:clamp(7px,1.6cqh,15px)}
+.land-equity .land-scene strong{font-size:clamp(28px,min(7cqw,8cqh),62px)}
+.land-islands{display:grid;grid-template-rows:repeat(4,1fr);gap:clamp(4px,1cqh,10px)}
+.land-islands>div,.land-header{
+  display:grid;grid-template-columns:35% 38% 27%;align-items:center;text-align:right;padding:0 2.7%;
+}
+.land-islands>div{background:#154349;border:1px solid #add1cc3d;border-radius:8px}
+.land-header{color:#d7f4ed;font-size:.87em;font-weight:650}
+.land-islands span:first-child,.land-header span:first-child{text-align:left}
+.land-islands span:nth-child(2){
+  padding-block:4px;color:var(--mint);font-weight:700;
+  background:linear-gradient(to left,#76d8c682 var(--median),transparent var(--median)) bottom right / 100% 3px no-repeat;
+}
+.land-evidence{font-size:.97em;color:#d4e9e4}
+.land-future .land-body{grid-template-rows:minmax(0,1fr) auto}
+.land-section{display:grid;grid-template-columns:53% minmax(0,1fr);gap:clamp(10px,2.3cqw,28px);min-height:0}
+.land-view{background:#0b2731 url(images/rail-inspection.svg) center/cover}
+.land-section .land-scene{align-self:center}
+.land-section .land-scene strong{font-size:clamp(21px,min(5.6cqw,6.2cqh),44px)}
+@media(max-width:660px){
+  #stage:has(.tour-land){min-height:clamp(480px,60svh,600px)}
+  #stage:has(.land-equity){min-height:clamp(380px,49svh,500px)}
+}
+@container land (max-width:480px){
+  .land-source{top:10px;gap:4px}
+  .land-source a{padding:6px}
+  .land-body{inset-block-start:51px}
+  .land-section{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+}
+@container land (max-width:395px){
+  .land-lot .land-source{flex-direction:column;gap:2px;align-items:end}
+  .land-lot .land-source a{padding:4px 7px}
+  .land-lot .land-body{inset-block-start:70px}
+  .land-lot .land-choices button:nth-child(2){flex-grow:1.24}
+}
+@container land (max-width:320px){
+  .land-header{font-size:11px}
+  .land-islands>div{font-size:13px}
+  .land-choices button{font-size:11.5px}
+}

@@ -35,16 +35,32 @@ export const catalogue=[
 
 // Each inflated pipe gets its own angular interval. Two adjacent intervals
 // meet on a shared tangent, so the physical circles keep at least the trial gap.
-export function pack(services,bore,robot,gap,wall){
+export function pack(services,bore,robot,gap,wall,crew=false){
  const list=services.flatMap(o=>Array.from({length:o.count},()=>({...o,r:o.od/2})));
- const tau=2*Math.PI;
+ // The enclosed crew pod and the patrol take turns on the +X guides.
+ // Put every utility on the -X wall, including supports and coupling bands.
+ const tau=crew?Math.PI:2*Math.PI;
+ if(crew)list.sort((a,b)=>Number(a.family==='Water & drainage')-Number(b.family==='Water & drainage'));
+ const minRadius=crew?Math.max(1350,100+robot+2*gap+120):robot/2;
  function span(o,R){
    const centre=R-wall-o.r;
-   if(centre<o.r+gap/2||centre<o.r+robot/2+gap)return Infinity;
+   if(centre<o.r+gap/2||(!crew&&centre<o.r+robot/2+gap))return Infinity;
    return 2*Math.asin((o.r+gap/2)/centre)
  }
- let lo=robot/2,hi=Math.max(1,lo);
- const sum=R=>list.reduce((v,o)=>v+span(o,R),0);
+ let lo=minRadius,hi=Math.max(1,lo);
+ // Reserve a strip along the split at both ends of the semicircle.
+ function edge(R){
+   if(!crew||!list.length)return 0;
+   let margin=0;
+   for(const o of list){
+     const centre=R-wall-o.r;
+     const reach=o.r+Math.max(100,gap)+Math.min(.09*o.r,.4*gap);
+     if(centre<=reach)return Infinity;
+     margin=Math.max(margin,Math.asin(reach/centre)-span(o,R)/2)
+   }
+   return margin
+ }
+ const sum=R=>list.reduce((v,o)=>v+span(o,R),2*edge(R));
  while(sum(hi)>tau)hi*=2;
  for(let i=0;i<48;i++){
    const m=(lo+hi)/2;
@@ -52,23 +68,16 @@ export function pack(services,bore,robot,gap,wall){
  }
  const radius=Math.max(hi,bore/2),space=(tau-sum(radius))/(list.length||1);
  const wet=list.filter(o=>o.family==='Water & drainage');
- let angle=-Math.PI/2-wet.reduce((v,o)=>v+span(o,radius)+space,0)/2;
+ let angle=crew?Math.PI/2+edge(radius):-Math.PI/2-wet.reduce((v,o)=>v+span(o,radius)+space,0)/2;
  let core=radius;
  for(const o of list){
    const step=span(o,radius)+space,dist=radius-wall-o.r;
    o.a=angle+step/2;o.x=Math.cos(o.a)*dist;o.y=Math.sin(o.a)*dist;angle+=step;
    core=Math.min(core,dist-o.r)
  }
- return {list,required:hi*2,radius,core:2*core,fits:hi<=bore/2+1e-6}
+ return {list,crew,required:hi*2,radius,core:2*core,fits:hi<=bore/2+1e-6}
 }
 
-// Millimetres. Include the outer edges of both rails and the cage roof.
-// Keep the tool carrier on the opposite side of a shared axial passage.
-export function access(crew,robot,gap){
- const robotX=crew?130+gap+robot/2:0;
- const radius=Math.max(crew?Math.hypot(750,750):0,robot?robotX+robot/2:0);
- return {robotX,diameter:2*radius}
-}
 export function options(scenario){
  return catalogue.filter(o=>scenario==='gas'?o.family==='Separate gas study':
    scenario==='dry'?o.family==='Power & lighting'||o.family==='Communications'||o.name==='Spare power duct':

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Island journey · What will our kids inherit? | Sandworm</title>
+<meta name="description" content="Start at the ferry, explore eight proposed Straddie lines and the Southern Moreton Bay Islands, then imagine living reefs, coastal protection and a citywide network under Brisbane.">
+<meta name="theme-color" content="#072c32">
+<link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="apple-touch-icon" href="sandworm-mark-full.png"><link rel="license" href="licence.html">
+<link rel="stylesheet" href="island-tour.css?v=futures1">
+<link rel="stylesheet" href="tour-straddie.css?v=geo5">
+<link rel="stylesheet" href="tour-bay.css?v=qsat1">
+<link rel="stylesheet" href="tour-stories.css?v=range">
+<link rel="stylesheet" href="brisbane-network.css">
+<link rel="stylesheet" href="tour-land.css?v=street2">
+<link rel="stylesheet" href="tour-inspect.css">
+<link rel="preload" as="image" href="images/gumpi-hall.webp">
+<script defer src="site-updates.js"></script><script defer src="three.min.js"></script>
+<script type="module" src="island-tour.js?v=futures1"></script>
+</head>
+<body id="home">
+<header>
+ <a class="brand" href="index.html"><img src="sandworm-mark-full.png" width="34" height="34" alt="">Sandworm</a>
+ <nav><a id="choose" hidden href="#home">Home</a><button id="saved">♡ Saved <span>0</span></button></nav>
+</header>
+<main id="main">
+ <section id="cover">
+  <div class="welcome">
+   <div class="kicker">Minjerribah &nbsp; / &nbsp; Southern Moreton Bay Islands</div>
+   <h1 tabindex="-1">Next stop,<br><em>Straddie.</em></h1>
+   <p>What would you want the next generation to inherit? Start at the ferry, explore a living reef and meet the people who could build both.</p>
+   <div class="start"><a id="ferry" href="#ferry">Start at the ferry <span>→</span></a><a id="resume" hidden></a></div>
+  </div>
+  <div class="tickets">
+   <div class="heading"><h2>Jump into the journey</h2><span>Independent proposal · Concept art</span></div>
+   <div class="routes" id="jump"></div>
+   <noscript>Turn on JavaScript for the tour or <a href="gumpi.html">read the ferry proposal</a>.</noscript>
+  </div>
+ </section>
+ <section id="story" hidden>
+  <div id="trip"><button id="all">All stops</button><div id="progress"></div><span id="count"></span></div>
+  <div class="spread">
+   <div id="stage">
+    <div id="visual"></div>
+    <div class="field360" data-initial="berth" hidden>
+     <div class="sphere-window" tabindex="0"><div class="sphere-picture"></div><div class="sphere-message"></div></div>
+     <select hidden aria-label="Location"><option value="berth">Berth</option><option value="shore">Shore</option><option value="rocks">Rocky shoreline</option></select>
+     <div class="sphere-caption"></div><button data-view="expand" hidden>Expand</button>
+    </div>
+    <span id="tag"></span>
+   </div>
+   <article>
+    <div class="heading"><div class="kicker" id="where"></div><button id="share" aria-label="Copy scene link">Copy link</button><button type="button" id="keep" aria-pressed="false">♡ Save</button></div>
+    <h2 id="title" tabindex="-1"></h2>
+    <p id="line"></p>
+    <div id="switches"></div>
+    <p id="detail" aria-live="polite"></p>
+    <div class="step"><a id="previous" aria-label="Previous stop">←</a><a id="next"></a></div>
+   </article>
+  </div>
+ </section>
+ <section id="finish" hidden>
+  <div class="kicker" id="done"></div><h2 tabindex="-1">What would you<br>show a <em>friend?</em></h2>
+  <p>Return to a favourite scene or copy its link to share.</p>
+  <div id="more"></div><div class="step"><a id="extend" href="#ferry">Start again →</a><a href="#home">Home</a></div>
+ </section>
+</main>
+<footer><span>Sandworm · Independent concept</span><nav><a href="command-centre.html">Technical command centre</a><a href="licence.html" rel="license">Licence</a></nav></footer>
+<dialog id="drawer" aria-labelledby="drawerTitle"><div class="heading"><h2 id="drawerTitle">Your stops</h2><form method="dialog"><button aria-label="Close">×</button></form></div><p id="drawerText"></p><div id="choices"></div></dialog>
+</body></html>

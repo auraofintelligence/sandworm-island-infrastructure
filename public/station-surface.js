@@ -1,9 +1,10 @@
 import {junner} from './junner-site.js?v=pods';
-import {parking} from './station-parking.js';
+import {parking} from './station-parking.js?v=axis';
+import {soil} from './station-north.js';
 import {garden} from './station-trees.js';
 import {oneMile} from './one-site.js';
 
-export function surface(T,g,site,life){
+export function surface(T,g,site,life,station){
  const one=site==='one', north=site==='north', park=!one, PI=Math.PI;
  const {gum,bed,finish}=garden(T,g,4183);
  let seed=4183;
@@ -86,12 +87,20 @@ export function surface(T,g,site,life){
     sand(x1,x2,-16,-14.69,z1,z2);
  }
  if(site==='junner')return junner({T,g,cover,life,slab,b,link,mesh,sand,lawn,tar,paving,pale,solar,beam,oak,cloud,steel,teal,gold,earth,bed,gum,lamp,rng,sign,tex,noise,finish,M,tube});
- sand(-46,46,-18,-16,-32,32);
- sand(-46,46,-16,-3.3,-32,13);
- cover(-46,46,21,32);
- cover(-46,-9,13,21);cover(5.3,46,13,21);
- for(const x of [-46,45]){
-   sand(x,x+1,-14.69,-10.45,13,25.4);sand(x,x+1,-14.69,-10.45,28.94,32)
+ if(north){
+   // The angled bores cross several parking blocks. Cut their shared
+   // underground layer once in parking(), leaving the well open above.
+   for(const a of [[-46,46,-32,13],[-46,46,21,32],[-46,-9,13,21],[5.3,46,13,21]]){
+     sand(a[0],a[1],soil.roof,-3.3,a[2],a[3])
+   }
+ }else{
+   sand(-46,46,-18,-16,-32,32);
+   sand(-46,46,-16,-3.3,-32,13);
+   cover(-46,46,21,32);
+   cover(-46,-9,13,21);cover(5.3,46,13,21);
+   for(const x of [-46,45]){
+     sand(x,x+1,-14.69,-10.45,13,25.4);sand(x,x+1,-14.69,-10.45,28.94,32)
+   }
  }
  if(park){
     sand(-46,46,-3.3,-.15,-32,14);
@@ -111,7 +120,7 @@ export function surface(T,g,site,life){
    bed(x,z,rx*.98,rz*.98,++seed)
  }
  const circulate=one?oneMile({T,g,life,b,link,mesh,lawn,tar,paving,pale,solar,beam,oak,cloud,steel,teal,gold,bed,gum,lamp,rng,sign,tex,noise,M,tube,people,slab,earth,sand}):
- parking({T,g,north,life,slab,b,link,mesh,sand,lawn,tar,paving,pale,solar,beam,oak,cloud,steel,teal,gold,earth,bed,gum,lamp,rng,people});
+ parking({T,g,north,station,life,slab,b,link,mesh,sand,lawn,tar,paving,pale,solar,beam,oak,cloud,steel,teal,gold,earth,bed,gum,lamp,rng,people});
  // Lift lantern and balustrades along the station void
  for(let x of [1.25,4.75])for(let z of [15.45,18.65])b(steel,x,1.97,z,.13,3.94,.13);
  b(glass,3,1.9,18.68,3.46,3.8,.055);b(glass,3,1.9,15.45,3.46,3.8,.055);b(steel,3,3.92,17,3.8,.21,3.55);

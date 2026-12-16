@@ -1,5 +1,7 @@
 import {flow,defaultDig,trialLining} from './tunnel-concept.js';
 import {profile} from './station-profile.js';
+import {stackPitch} from './mallon-stacks.js';
+import {handlingDistance,loadingMinutes,batchCount,saddlePitch,entry} from './mallon-loading.js';
 import {spine} from './mallon-layout.js';
 
 // Two distinct comparisons from the supplied tour, 7:06 and 8:36.
@@ -31,7 +33,7 @@ export function pattern(d){
  })
 }
 export function stockPoint(bay,slot){
- return [27+10*Math.floor(bay/2)+(slot-1)*2.7,bay%2?2.35:-2.35]
+ return [27+10*Math.floor(bay/2)+(slot-1)*2.7,bay%2?2.53:-2.53]
 }
 export const clear=profile.diameter;
 // One twin-strand return belt per drive. Four moving sheaves store eight
@@ -64,7 +66,7 @@ export function design(d){
     throw Error('Choose 1–'+slots+' start sets and a positive finishing time.');
  if(chord>2.43)throw Error('Sector exceeds the 2.43 m cradle. Increase the sector count.');
  const thickness=(od-inner)/2,sag=inner/2*(1-Math.cos(half));
- if(sag+(thickness+.04)*pieces>2.48)throw Error('This stack cannot clear the dispatch frame.');
+ if(sag+thickness+stackPitch({parts,chord,thickness})*(Math.min(3,pieces)-1)>2.48)throw Error('This stack cannot clear the dispatch frame.');
  // Three mould columns share a 9.6 m usable run. Longer rings reduce
  // whole rows even when the area allowance alone would fit more moulds.
  const mouldPitch=Math.max(1.2,width+.10);
@@ -85,7 +87,7 @@ export function design(d){
  const dry=Math.PI*d.diameter**2/4*d.density;
  const wet=d.water==null?null:dry*(1+d.water/100);
  const wetNeed=wet==null?null:wet*bound.target/d.hours;
- const feedPitch=Math.max(chord,d.spacing);
+ const feedPitch=Math.max(chord,d.spacing,batchCount(d)*saddlePitch({width}));
  const inletNeed=feedPitch*demand/60;
  const hold=wet==null||d.inSpeed==null||d.outSpeed==null||d.wetRate==null||d.lead==null?
    'Enter belt and moisture data':!d.inSpeed||!d.outSpeed||!d.wetRate?'Belt stopped':
@@ -136,10 +138,14 @@ function settle(s){
    switch(j.stage){
      case 'mix':enter(j,'cure',p.cure);break;
      case 'cure':enter(j,'ready');break;
-     case 'load':enter(j,d.linerTrial?'waiting':'staged');break;
+     case 'load':
+       if(d.linerTrial)enter(j,'waiting');
+       else if(p.hold)enter(j,'staged');
+       else enter(j,'feed',loadingMinutes(p,stockPoint(j.bay,1)[0],d.inSpeed));
+       break;
      case 'seal':enter(j,'stock');break;
      case 'feed':enter(j,'staged');break;
-     case 'out':s.deliveredKm+=(j.distance+(d.linerTrial?2.35:0))/1000;enter(j,'queue');break;
+     case 'out':s.deliveredKm+=(j.distance+(d.linerTrial?handlingDistance(p):0))/1000;enter(j,'queue');break;
      case 'install':
        active.splice(active.indexOf(j),1);j.finish=t;s.done++;s.history.push(j);break
    }
@@ -165,7 +171,8 @@ function settle(s){
      if((s.shipped||stock.length>=p.reserve)&&stock.length&&!p.hold&&t>=(d.enableAt||0)&&
         t>=(s.freeDeck??0)&&!active.some(j=>['feed','staged'].includes(j.stage))&&
         active.filter(j=>['queue','out'].includes(j.stage)).length<d.machines){
-       enter(stock[0],'feed',2.35/(60*d.inSpeed))
+       const j=stock[0];
+       enter(j,'feed',loadingMinutes(p,stockPoint(j.buffer,j.slot)[0],d.inSpeed))
      }
    }
    const staged=active.filter(j=>j.stage==='staged').sort((a,b)=>a.staged-b.staged||a.id-b.id);
@@ -177,11 +184,13 @@ function settle(s){
      j.returnDistance=(d.returnLead??d.lead)+advance;
      s.firstDispatch??=t;
      s.merge=after(t,p.feedPitch/(60*d.inSpeed),d);
-     s.freeDeck=after(t,Math.min(j.distance,d.paths?spine(d.bays).beds[j.buffer??j.bay][0]+shift+3:p.feedPitch)/(60*d.inSpeed),d);
+     // Keep the lane exclusive until the rear saddle is inside the portal.
+     const clearAt=stockPoint(j.buffer??j.bay,j.slot??1)[0]-entry;
+     s.freeDeck=after(t,Math.min(j.distance,clearAt)/(60*d.inSpeed),d);
      enter(j,'out',j.distance/(60*d.inSpeed))
    }
    // One travelling bridge, one feed point. Keep the next cradle clear.
-   // The bridge can load the next set after the last one clears the shared surface belt.
+   // A trial can load other berths while one trolley is being dispatched.
    if(d.linerTrial&&!active.some(j=>j.stage==='load')){
      const occupied=new Set(active.filter(j=>['waiting','seal','stock','feed'].includes(j.stage)).map(j=>3*j.buffer+j.slot));
      for(const j of active.filter(j=>j.stage==='ready')){
@@ -197,7 +206,7 @@ function settle(s){
        j.buffer=bay;j.slot=slot;j.from=s.bridgeBay??0;j.fromSlot=s.bridgeSlot??1;
        s.bridgeBay=bay;s.bridgeSlot=slot;enter(j,'load',p.load);break
      }
-   }else if(!d.linerTrial&&t>=(s.freeDeck??0)&&!active.some(j=>['load','staged'].includes(j.stage))){
+   }else if(!d.linerTrial&&t>=(s.freeDeck??0)&&!active.some(j=>['load','feed','staged'].includes(j.stage))){
      const ready=active.find(j=>j.stage==='ready');
      if(ready){ready.from=s.bridgeBay??0;s.bridgeBay=ready.bay;enter(ready,'load',p.load)}
    }

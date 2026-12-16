@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Single-block hoist · Machine garden · Sandworm</title>
+<link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="apple-touch-icon" href="sandworm-mark-full.png"><link rel="license" href="licence.html">
+<link rel="stylesheet" href="gravity-battery.css">
+<script defer src="three.min.js"></script>
+<script type="module" src="gravity-battery.js"></script>
+<script defer src="site-updates.js"></script></head>
+<body>
+<header>
+ <a class="brand" href="command-centre.html#workshop"><img src="sandworm-mark-full.png" width="32" height="32" alt="">Sandworm</a>
+ <nav><a href="mallon-yard.html?view=garden&amp;asset=gravity">Machine garden</a><a href="gravity-battery.html">Multi-block battery →</a></nav>
+</header>
+<main>
+ <div class="title"><div><div class="eyebrow">Machine garden &nbsp; / &nbsp; Archived simulation</div>
+ <h1>Single-block hoist</h1></div>
+ <p id="summary">Raise the sand to store energy. Lower it to generate electricity.</p></div>
+ <div class="console">
+  <section id="stand" aria-label="Single-block hoist test stand">
+   <canvas id="tower" tabindex="0" aria-label="3D sand hoist. Drag or use arrow keys to orbit, scroll or use plus and minus to zoom."></canvas>
+   <div id="fallback" hidden><div><span></span></div>Lift position · 2D view</div>
+   <div class="status"><span id="mode" role="status">Ready</span><span id="time">0.0 s</span></div>
+   <div class="viewbar" aria-label="Camera controls">
+    <button data-camera="stand" aria-pressed="true">Full rig</button>
+    <button data-camera="cage" aria-pressed="false">Weight</button>
+    <button data-camera="head" aria-pressed="false">Pulleys</button>
+    <button data-camera="drive" aria-pressed="false">Generator</button>
+   </div>
+   <div class="scale" aria-hidden="true"><span id="top">20 m</span><div id="pointer"></div><span>0 m</span></div>
+   <div class="hint">Drag to orbit · Scroll to zoom · Select Full rig to reset</div>
+   <div class="metrics">
+    <div>Lift height<strong id="position"></strong></div>
+    <div>Speed<strong id="velocity"></strong></div>
+    <div><span id="direction">Electrical power</span><strong id="power"></strong></div>
+   </div>
+  </section>
+  <div class="desk">
+   <section class="control">
+    <div class="row"><h2>Stored energy</h2><span id="percent"></span></div>
+    <div class="energy"><strong id="energy">0.000</strong> kWh</div>
+    <div class="bar"><div id="fill"></div></div>
+    <div class="row"><span id="capacity"></span><span id="available"></span></div>
+    <div class="actions">
+     <button id="charge">↑ Charge</button>
+     <button id="hold">Ⅱ Hold</button>
+     <button id="discharge">↓ Generate</button>
+    </div>
+    <div class="actions secondary">
+     <button id="cycle">Run full cycle</button>
+     <button id="reset">Reset</button>
+     <select id="speed" aria-label="Playback speed"><option value="1">1×</option><option selected value="4">4×</option><option value="10">10×</option><option value="50">50×</option></select>
+    </div>
+    <p id="progress"></p>
+   </section>
+   <section class="balance">
+    <div class="row"><h2>Energy balance</h2><span>kWh</span></div>
+    <div class="ledger">
+     <div>Input<strong id="input"></strong></div>
+     <div>Returned<strong id="returned"></strong></div>
+     <div>Losses<strong id="loss"></strong></div>
+    </div>
+    <div class="row"><span>Full cycle efficiency</span><strong id="efficiency"></strong></div>
+   </section>
+   <section class="trial">
+    <div class="row"><h2>Test settings</h2><button id="defaults">Use example</button></div>
+    <form id="settings">
+     <label>Dry sand (t)<input required type="number" id="tonnes" step="any" value="20"></label>
+     <label>Vertical lift (m)<input required type="number" id="lift" step="any" value="20"></label>
+     <label>Motor efficiency (%)<input required type="number" id="motor" step="any" value="90"></label>
+     <label>Generator efficiency (%)<input required type="number" id="generator" step="any" value="85"></label>
+     <div class="formend"><span id="source"></span><button type="submit" id="apply">Apply &amp; reset</button></div>
+    </form>
+   </section>
+  </div>
+ </div>
+ <details><summary>How the model works</summary>
+  <p>Each tonne raised one metre gains 9,810 joules. Divide by 3,600,000 to convert joules to kWh. Charging draws extra electricity to cover motor losses. The generator returns a fraction of the energy released during descent. The balance covers the entire run, including partial lifts.</p>
+  <p id="example"></p>
+  <p>The moving cage represents the selected dry sand mass. Its travel is scaled to the display tower. The model assumes a maximum speed of 1 m/s, a short ramp at each end, an ideal holding brake and constant conversion efficiencies. Playback speed changes the clock only. Manual stops are instantaneous. Cable and cage mass, inertia, equipment ratings and standby power are excluded.</p>
+  <p>This is a simulated experiment. Changing a test here leaves the yard inventory untouched.</p>
+ </details>
+ <p><a href="licence.html" rel="license">Strange But True Public Source Licence</a></p>
+</main>
+</body></html>

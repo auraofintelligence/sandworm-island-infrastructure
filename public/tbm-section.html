@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TBM side cutaway · Sandworm</title>
+<link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="apple-touch-icon" href="sandworm-mark-full.png"><link rel="license" href="licence.html">
+<link rel="stylesheet" href="tbm-section.css?v=2">
+<script defer src="three.min.js"></script>
+<script type="module" src="tbm-section.js?v=launch2"></script>
+<script defer src="site-updates.js"></script></head>
+<body>
+<header><a class="brand" href="command-centre.html#workshop"><img src="sandworm-mark-full.png" alt="" width="32" height="32">Sandworm</a>
+<nav><a id="control" href="tbm-control.html">24 cameras</a><a id="library" href="cutterheads.html">Cutterheads</a><a id="yard" href="mallon-yard.html?view=launch">3D yard</a></nav></header>
+<main>
+<div class="heading"><div><div class="eyebrow">Mallon Street North &nbsp; / &nbsp; Construction replay</div>
+<h1>TBM side cutaway</h1></div>
+<div class="settings">
+<label for="pattern">Cutterhead</label><select id="pattern"></select>
+<button id="open" aria-pressed="true">Open shield</button>
+<button id="labels" aria-pressed="true">Labels</button>
+<button id="inspect" aria-expanded="false" aria-controls="inspector">Inspect 3D</button>
+</div></div>
+<div id="stagebar" role="group" aria-label="Jump to a stage"></div>
+<div class="viewer">
+<div id="inspector" hidden>
+ <div class="controls">
+  <label class="field">Inspect <select id="area" aria-label="Inspection area"></select></label>
+  <div class="field"><select id="plane" aria-label="Cut from">
+    <option value="">No slice</option><option value="side">From side</option><option value="top">From top</option><option value="front">From front</option>
+    <option value="rear">From rear</option><option value="bottom">From below</option><option value="far">From far side</option>
+  </select><label for="depth">Cut depth</label><input id="depth" type="range" min="-100" max="100" value="0" title="Choose a slice direction and drag to move the cut" disabled></div>
+  <button id="layers" aria-controls="layerlist" aria-expanded="false">Layers ▾</button>
+  <div class="field magnify"><button id="out" aria-label="Zoom out">−</button><output id="scale">1×</output><button id="in" aria-label="Zoom in">+</button></div>
+  <button id="endOn" title="Look towards the cutter from the rear">End-on</button><button id="pan" aria-pressed="false">Pan</button><button id="fit">Reset</button><button id="copyView" title="Copy a local link to this frame, angle and slice">Copy view</button>
+ </div>
+ <div id="layerlist" hidden></div>
+</div>
+<div id="picture">
+ <canvas tabindex="0" id="canvas" aria-label="Side view of the tunnel boring machine. Drag to turn. Use Space to play and arrow keys to step." aria-describedby="story"></canvas>
+ <div id="pins" aria-hidden="true"></div>
+ <div id="inspectHint" hidden>Drag to orbit · Shift-drag to pan · Scroll to zoom · Double-click to centre</div>
+ <div id="status" role="status">Preparing the cutaway…</div>
+</div>
+<div id="systemNote" hidden><strong id="systemTitle"></strong><span id="systemCopy"></span><a id="studySource" href="https://www.fhwa.dot.gov/bridge/tunnel/pubs/nhi09010/tunnel_manual.pdf#page=240" target="_blank" rel="noopener" hidden>FHWA manual ↗</a></div>
+<div id="pushReview" hidden>
+ <label for="push">Push system</label>
+ <select id="push"><option value="tandem">Tandem rings</option><option value="nested">Telescopic</option></select>
+ <div id="strokes" aria-label="Modelled stroke in metres">
+  <label><span id="stage1"></span><meter id="travel1" min="0" max="1" value="0"></meter></label>
+  <label><span id="stage2"></span><meter id="travel2" min="0" max="1" value="0"></meter></label>
+  <label><span id="combined"></span><meter id="travel3" min="0" max="1" value="0"></meter></label>
+ </div>
+ <button id="holdOld">Brace</button><button id="openBay">Clear bay</button><button id="seatNew">Seat</button>
+</div>
+<div class="bar">
+ <button id="play" class="primary">▶ Play</button>
+ <button id="restart" title="Rewind to assembly" aria-label="Rewind to assembly">↺</button>
+ <label for="time">Replay</label><div id="track"><input aria-label="Replay time in seconds" id="time" type="range" min="0" max="582" step=".01" value="0"></div>
+ <output id="clock" for="time">0:00 / 9:42</output>
+ <select aria-label="Playback speed" id="speed"><option value=".1">⅒×</option><option value=".25">¼×</option><option value=".5">½×</option><option selected value="1">1×</option><option value="2">2×</option></select>
+</div>
+</div>
+<div id="work" hidden>
+ <div class="ring-map"><svg id="endview" viewBox="-55 -55 110 110" role="img" aria-label="Ring seen from the rear"></svg></div>
+ <div id="order">
+  <div class="row"><b id="car"></b><span id="load"></span></div>
+  <div class="row" id="segments" role="group" aria-label="Inspect a segment"></div>
+  <div class="row" id="trips"><button data-trip="1">EV 01</button><button data-trip="2">EV 02</button><button id="closeup">Press &amp; bolt</button></div>
+ </div>
+ <div id="joint"></div>
+</div>
+<div class="under">
+<div class="story"><h2 id="name"></h2><p id="story" aria-live="polite"></p></div>
+<div class="tools">
+<div id="focus" role="group" aria-label="Camera focus"><button data-focus="auto" aria-pressed="true">Auto</button><button data-focus="train" aria-pressed="false">Train</button><button data-focus="shield" aria-pressed="false">Shield</button><button data-focus="belt" aria-pressed="false">Belt</button><button data-focus="ev" aria-pressed="false">EV</button><button data-focus="lining" aria-pressed="false">Ring</button></div>
+<div class="turn"><label for="yaw">Rear</label><input id="yaw" type="range" aria-label="View angle in degrees" min="-65" max="55" value="17" step="1"><span>Front</span><button id="reset">Reset view</button></div>
+</div>
+</div>
+<footer><p>Concept replay. Two complete ring builds use the yard’s six-piece trial. Other rings appear in time-lapse. The carrier, arm and joints are illustrative.  The middle of the Dunwich loop is shortened and drawn straight. The two ends represent the same yard. Replay time does not predict production rates.</p>
+<div><a href="tbm-control.html?camera=5">Placement camera ↗</a><a target="_blank" rel="noopener" href="https://about.ita-aites.org/files/WG2_-ITA-REPORT-DesignSegment.pdf#page=21">ITA lining reference ↗</a><a href="tbm-control.html?camera=6&amp;belt=transfer">Belt handover ↗</a><a href="cutterheads.html?view=recovery">Exit cradle ↗</a><a href="business.html#build">Fleet plan ↗</a><a href="licence.html" rel="license" title="Strange But True Public Source Licence">Licence</a></div></footer>
+</main>
+</body>
+</html>

@@ -15,12 +15,25 @@
     group.append(a);
     return a;
   };
+  const shortcut=document.createElement('div');
+  shortcut.className='directory-shortcuts';
+  add(shortcut,'island-tour.html','Island journey');
+  add(shortcut,'command-centre.html#journey','Ferry proposal');
+  add(shortcut,'command-centre.html#scenes','3D & animations');
+  add(shortcut,'command-centre.html#pages','All pages');
+  add(shortcut,'business.html#tracker','Funding tracker');
+  add(shortcut,'updates.html','Update log');
+  add(shortcut,'page-register.html','Page register');
+  search.before(shortcut);
+  const complete = dialog.querySelector('.all-tools');
+  complete.href='command-centre.html#scenes';
+  complete.textContent='Browse every scene →';
   const here = dialog.querySelector('.on-page');
   const tools = dialog.querySelector('nav div:nth-child(2)');
   const named = {
     offer:'Two ferry landings', 'town-loop':'Dunwich loop', 'field-record':'Station sites',
     scope:'Contract scope', 'growth-path':page==='gumpi.html'?'Funding':null,
-    'community-context':'One Mile decisions', 'ferry-songs':'Music by i C. infinity',
+    'island-fund':'Straddie Sovereign Wealth Fund', 'community-context':'One Mile decisions', 'ferry-songs':'Music by i C. infinity',
     loop:'Parking options and capacity', stations:'Passenger stations and trips',
     'build-station':'Station construction', parking:'Parking limits', evening:'Evening journeys',
     hall:'Passenger information', layout:'Site plan and access', power:'Walls and services',
@@ -40,14 +53,14 @@
   } else add(here, '#top', 'Overview');
 
   // Keep the complete article available in print and make each subject directly addressable.
-  const sections = [...main.querySelectorAll(':scope > section')];
+  const sections = [...main.querySelectorAll(':scope > section:not(#related-updates)')];
   for (const [index, section] of sections.entries()) {
     const heading = section.querySelector('h2');
     const label = named[section.id] || heading?.textContent.trim();
     if (!label) continue;
     section.id ||= 'topic-' + (index+1);
     add(here,'#'+section.id,label);
-    if(section.classList.contains('quick-access')) continue;
+    if(section.classList.contains('quick-access') || main.classList.contains('cost-book')) continue;
     const details = document.createElement('details');
     details.className = 'topic';
     const summary = document.createElement('summary');
@@ -94,13 +107,15 @@
     const file=location.pathname.split('/').pop()?.replace(/\.html$/,'')||'index';
     if(a.hash && a.getAttribute('href').startsWith(file+'.html#'))a.setAttribute('href',a.hash);
   }
+  let keywords={};
   function filter(){
     const words=search.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().split(/\s+/);
     let total=0;
     for(const group of dialog.querySelectorAll('nav > div')){
       let count=0;
       for(const a of group.querySelectorAll('a')){
-        const name=(group.querySelector('h3').textContent+' '+a.textContent+' '+a.getAttribute('href')).toLowerCase();
+        const href=a.getAttribute('href');
+        const name=[group.querySelector('h3').textContent,a.textContent,href,keywords[href]].join(' ').toLowerCase();
         a.hidden=!words.every(word=>name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(word));
         if(!a.hidden) count++;
       }
@@ -109,6 +124,17 @@
     }
     dialog.querySelector('[role=status]').hidden=!!total;
   }
+  // Supplement the static chapter links with any new destinations.
+  import('./page-directory.js?v=6').then(({pages,pageKeywords})=>{
+    keywords=pageKeywords;
+    const listed=new Set(Array.from(dialog.querySelectorAll('nav a'),a=>a.getAttribute('href').split(/[?#]/)[0]));
+    const group=dialog.querySelector('nav .subjects');
+    for(const {href,title} of pages)if(!listed.has(href))add(group,href,title);
+    add(group,'island-tour.html#brisbane','Brisbane 2032 · Island journey');
+    add(group,'business.html#tracker','Funding and patient capital · Straddie Sovereign Wealth Fund');
+    add(group,'mallon-yard.html?view=garden','Machine garden · archived models');
+    if(dialog.open)filter();
+  }).catch(()=>{}); // The original HTML links remain available offline.
   search.addEventListener('input',filter);
   search.addEventListener('keydown',e=>{
     if(e.key==='Enter')dialog.querySelector('nav a:not([hidden])')?.click();

@@ -1,0 +1,32 @@
+#gardenCounts{margin:.6rem 0;color:#b3cbd0;font-size:12px}
+#gardenPanel #olderModels,#gardenPanel #assetCopy{padding:4px 8px;font-size:12px}
+#gardenList button{display:flex;align-items:center;line-height:1.25;white-space:normal}
+#gardenList span{margin-left:auto;padding-left:4px;font-size:11px;font-weight:600;opacity:.8}
+#gardenList [data-retired],#assetState{color:#ffcf92}
+#gardenList button:is([aria-pressed=true],:hover) span{color:inherit}
+#gardenHistory{display:grid;gap:5px}
+#gardenHistory time{display:block;font:500 12px/1.6 "Segoe UI",sans-serif;opacity:.87}
+#gardenRecord{padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid #426067}
+#assetState{font-size:11px;font-weight:650}
+#assetState[data-state=Current]{color:#99edd6}
+#assetNote:empty{display:none}
+#assetNote{margin:0 0 7px;color:#f6fffe}
+#gardenRecord label{border-top:1px solid #28444c;padding-top:6px}
+#gardenRecord label span{color:#a6bfc1;font-size:11px}
+#assetRevision,#assetAddress{width:100%}
+#assetActions{margin-top:8px}
+#assetAddress{border:1px solid #47656c;background:#102e38;padding:6px;border-radius:6px}
+#gardenPanel :focus-visible{outline:2px solid #99edd6;outline-offset:1px}
+@media(max-width:750px) and (min-height:591px){
+ #gardenCounts{margin:4px 0}
+ #gardenList button{flex-wrap:wrap}
+ #gardenList button:before{display:none}
+ #gardenRecord{padding-bottom:6px;margin-bottom:5px}
+ #gardenRecord label{margin:3px 0}
+ #gardenPanel #assetCopy{padding:3px 6px}
+}
+@media(max-height:590px){
+ #gardenCounts,#assetActions{flex-wrap:wrap}
+ #gardenList button:before{display:none}
+ #gardenHistory button{white-space:normal}
+}

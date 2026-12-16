@@ -7,6 +7,7 @@ body{font:1.025rem/1.56 "Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antia
 .mast{position:sticky;top:0;background:#0d2028;color:#f7fcfb;z-index:60;border-bottom:1px solid #ffffff20}
 .mast>.wrap,.mast nav,.wordmark,.open-menu,.end>.wrap,.end nav,#site-menu form{display:flex;align-items:center;gap:1.25rem}
 .mast>.wrap{min-height:4.25rem;justify-content:space-between}
+.mast .wordmark img{width:48px;height:48px;flex:none}
 .mast .wordmark{font-size:1.25rem;font-weight:650;letter-spacing:-.04em;gap:.55rem}
 .mast nav{border:0;gap:clamp(.85rem,2.05vw,2.25rem);padding:0;flex-wrap:nowrap;position:static;background:none}
 .mast a,.mast .case-nav a,.mast button,.end a{font-weight:500;text-decoration:none;font-size:.94rem;color:inherit;line-height:1.25;border:0}
@@ -64,7 +65,7 @@ main .pager a:last-child{text-align:right}
  .mast .centre-return{display:block;margin-left:auto;font-size:.88rem;color:#c9dedf}
  .mast>.wrap{min-height:3.6rem;gap:1.05rem}
  .mast .wordmark{font-size:1.1rem;gap:.35rem}
- .mast .wordmark img{width:29px;height:29px}
+ .mast .wordmark img{width:39px;height:39px}
  .mast .open-menu{font-size:.94rem;gap:.45rem}
  #site-menu nav,#site-menu .subjects{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -83,3 +84,5 @@ main .pager a:last-child{text-align:right}
 }
 @media(max-width:23em){.mast .centre-return{display:none}}
 @media print{.mast,.end,.open-menu,.topic>summary:after{display:none!important}}
+
+#site-menu .directory-shortcuts{display:flex;gap:8px 20px;flex-wrap:wrap;margin-top:12px}#site-menu .directory-shortcuts a{color:#066258;font-weight:650;padding:3px 0;font-size:.93rem}

@@ -1,0 +1,31 @@
+.updates{max-width:1010px}
+.updates .intro{padding:clamp(2.2rem,5vw,4rem) 0 2rem}
+.updates .eyebrow{margin:0;color:var(--aqua)}
+.updates h1{font-size:clamp(2.8rem,5vw,4.2rem);margin:.45rem 0 .9rem}
+.updates #site-updates{max-width:64ch;color:var(--muted);margin:0}
+.updates #site-updates+p{margin:.65rem 0 0}
+.updates section:not(#related-updates){display:grid;grid-template-columns:12rem minmax(0,1fr);gap:clamp(1.25rem,4vw,4rem);padding:2.3rem 0}
+.updates #related-updates[hidden]{display:none}
+.updates #related-updates{padding:20px;background:#11313a;border:1px solid var(--line);border-radius:14px;margin:0 0 22px}
+#related-updates summary,#related-updates button{cursor:pointer;font:inherit;color:var(--aqua);font-weight:650}
+#related-updates summary{padding:9px 0;font-size:15px}
+#related-updates details{padding-top:8px}
+#related-updates button,#related-updates a{display:inline-block;padding:6px 10px;margin:4px 5px 3px 0;border:1px solid #54777e;background:#0b222b;font-size:14px;border-radius:8px;text-decoration:none}
+#related-updates a:hover,#related-updates button:hover{border-color:var(--aqua)}
+#related-updates h2{color:#ffcd78;margin-bottom:.4rem}
+.updates .stamp{display:flex;gap:.65rem;align-items:center;align-self:start;margin-top:.35rem;font-size:.93rem;font-weight:650;color:var(--muted)}
+.updates .stamp::before{content:"";height:.58rem;width:.58rem;background:currentColor;border-radius:50%}
+.updates .stamp:has(time){color:var(--aqua)}
+.updates .stamp a{color:inherit;text-decoration:none}
+.updates .stamp a:hover{text-decoration:underline}
+.updates h2{font-size:clamp(1.5rem,3vw,2rem);text-wrap:balance}
+.updates p+h2{margin-top:2rem}
+.updates h3{margin:1.5rem 0 .25rem}
+.updates p,.updates li{margin:0 0 .85rem;text-wrap:pretty}
+.updates ul{padding-left:1.08rem;margin:0}
+.updates li{padding-left:.25rem}
+.updates li::marker{color:var(--aqua)}
+@media(max-width:760px){
+ .updates section:not(#related-updates){grid-template-columns:1fr;gap:1rem;padding:1.5rem 0}
+ .mast .centre-return{display:block}
+}

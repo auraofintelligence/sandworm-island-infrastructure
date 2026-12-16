@@ -60,7 +60,7 @@ export function straddieStart(){
          {"lon":153.50279784989505,"lat":-27.42300193985697,"depth":14,"name":""},
          {"lon":153.51546261825033,"lat":-27.423123138606595,"depth":14,"name":"Adder Rock"},
          {"lon":153.5213544912555,"lat":-27.426383339957173,"depth":14,"name":"Home Beach · Community Hall"},
-         {"lon":153.53012670873514,"lat":-27.427004035901856,"depth":14,"name":"Point Lookout Hotel"},
+         {"lon":153.53012670873514,"lat":-27.427004035901856,"depth":14,"name":"The Straddie Hotel"},
          {"lon":153.53606111491575,"lat":-27.427194791865475,"depth":14,"name":"Meegera Shops"},
          {"lon":153.5426298176208,"lat":-27.434496846386537,"depth":14,"name":"Point Lookout · Gorge Walk"},
          {"lon":153.4743467879132,"lat":-27.470380744243,"depth":14,"name":"Aranarawai Creek"},
@@ -75,7 +75,7 @@ export function straddieStart(){
        "loop": true
      },
      {
-       "name": "Mallon north",
+       "name": "Bummiera line",
        "colour": "#68adff",
        "points": [
          {"lon":153.42921031639446,"lat":-27.493088449135264,"depth":14,"name":"Bummiera · Brown Lake Drive"},
@@ -88,12 +88,12 @@ export function straddieStart(){
        "loop": false
      },
      {
-       "name": "Mallon south",
+       "name": "Airport line",
        "colour": "#ffd856",
        "points": [
          {"lon":153.42681035691768,"lat":-27.5194905775843,"depth":14,"name":"Dunwich Airport"},
          {"lon":153.42560830267385,"lat":-27.51888324431136,"depth":14,"name":""},
-         {"lon":153.41362213665766,"lat":-27.503381049043817,"depth":14,"name":"Brown Lake Walk"},
+         {"lon":153.41362213665766,"lat":-27.503381049043817,"depth":14,"name":"Rainbow Crescent South"},
          {"lon":153.40774200528438,"lat":-27.499775238507475,"depth":14,"name":""},
          {"lon":153.4078221379441,"lat":-27.499098653220923,"depth":14,"name":"Mallon Street Park & Ride"}
        ],
@@ -114,7 +114,7 @@ export function straddieStart(){
          {"lon":153.45305451862694,"lat":-27.45138108902545,"depth":14,"name":"Second Chance · Recycling Centre"},
          {"lon":153.4654046646313,"lat":-27.436451168678577,"depth":14,"name":"East Coast Road"},
          {"lon":153.49977813761845,"lat":-27.441926655632194,"depth":14,"name":"Fishermans Junction"},
-         {"lon":153.54133133697368,"lat":-27.437453224076474,"depth":14,"name":"South Gorge · Surf Club"}
+         {"lon":153.54133133697368,"lat":-27.437453224076474,"depth":14,"name":"Main Beach · Surf Club"}
        ],
        "loop": false
      },
@@ -153,7 +153,7 @@ export function straddieStart(){
        "loop": false
      },
      {
-       "name": "Lookout inland",
+       "name": "Lookout Ridge",
        "colour": "#ff85bb",
        "points": [
          {"lon":153.51232755303909,"lat":-27.422725069754854,"depth":14,"name":"Adder Rock West · Beach Access"},
@@ -168,15 +168,15 @@ export function straddieStart(){
        "loop": false
      },
      {
-       "name": "Lookout coast",
+       "name": "Four Beaches",
        "colour": "#e7ecff",
        "points": [
-         {"lon":153.53013101913206,"lat":-27.42703327500975,"depth":14,"name":"Point Lookout Hotel"},
+         {"lon":153.53013101913206,"lat":-27.42703327500975,"depth":14,"name":"The Straddie Hotel"},
          {"lon":153.53442487453566,"lat":-27.425099629216685,"depth":14,"name":"Cylinder East · Hopewell"},
          {"lon":153.53931326376434,"lat":-27.425392605851997,"depth":14,"name":"Whale Walk"},
          {"lon":153.5427263286519,"lat":-27.42845909433691,"depth":14,"name":"Frenchmans Beach"},
          {"lon":153.5427703675225,"lat":-27.43441628711374,"depth":14,"name":"Point Lookout · Gorge Walk"},
-         {"lon":153.54147120168776,"lat":-27.437267925768065,"depth":14,"name":"South Gorge · Surf Club"}
+         {"lon":153.54147120168776,"lat":-27.437267925768065,"depth":14,"name":"Main Beach · Surf Club"}
        ],
        "loop": false
      },
@@ -197,3 +197,25 @@ export function straddieStart(){
 
 // Current reference for the ferry map, Studio and yard. Always return an editable copy.
 export function gumpiLoop(){return straddieStart().lines.find(line=>line.name==='Dunwich')}
+
+// Apply only the old defaults in working copies. Keep personalised labels,
+// the archived V11 file and all stations, bends and platform levels intact.
+export function islandLabels(project){
+ for(const line of project.lines){
+   const has=name=>line.points.some(p=>p.name===name);
+   if(line.name==='Mallon north'&&has('Bummiera · Brown Lake Drive'))line.name='Bummiera line';
+   if(line.name==='Mallon south'&&has('Dunwich Airport'))line.name='Airport line';
+   if(line.name==='Lookout inland'&&has('Yarrong Ridge'))line.name='Lookout Ridge';
+   if(line.name==='Lookout coast'&&has('Whale Walk'))line.name='Four Beaches';
+   for(const p of line.points){
+     // Keep the same transfer name on both platforms at each landmark.
+     if(p.name==='Point Lookout Hotel'&&Math.abs(p.lon-153.53013)<.002&&Math.abs(p.lat+27.42702)<.002)
+       p.name='The Straddie Hotel';
+     if(p.name==='South Gorge · Surf Club'&&Math.abs(p.lon-153.5414)<.002&&Math.abs(p.lat+27.43736)<.002)
+       p.name='Main Beach · Surf Club';
+     if(p.name==='Brown Lake Walk'&&Math.abs(p.lon-153.413622)<.00001&&Math.abs(p.lat+27.503381)<.00001)
+       p.name='Rainbow Crescent South'
+   }
+ }
+ return project
+}

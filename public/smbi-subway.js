@@ -1,3 +1,4 @@
+import {bayAerial,lineColours as colors} from './smbi-map.js';
 import {local,lonLat,projection,tightestBend} from './tunnel-plan.js';
 import {satelliteLayer} from './tunnel-ground.js?smbi=1';
 import {roadIndex,initial,key,model,islands,upgrade,attachRussell,russellReach} from './smbi-passenger.js?russell=1';
@@ -7,7 +8,6 @@ import {openStation} from './station-export.js?v=gallery';
 const $=id=>document.getElementById(id);
 const km=n=>(n/1000).toFixed(2)+' km',vol=n=>Math.round(n).toLocaleString('en-AU')+' m³';
 const clock=t=>Math.floor(Math.round(t)/60)+'∶'+String(Math.round(t)%60).padStart(2,'0');
-const colors={russell:'#dfa6ff',main:'#63f6da',spur:'#ffb55c'};
 const text=(id,t)=>$(id).textContent=t;
 const press=(id,v)=>$(id).setAttribute('aria-pressed',String(v));
 const el=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;return e};
@@ -18,9 +18,7 @@ const lines=['main','russell','spur'];
 let addresses;
 let last=0,t=0,roads,plan,m,drag,pinch;
 const undo=[],redo=[],touches=new Map();
-const satellite=satelliteLayer(()=>dirty=true,status=>text('credit',status+' · © Planet Labs · Map credits'),false,bounds,{
- file:'images/smbi-qsat.jpg',nw:[153.235,-27.505],se:[153.475,-27.745]
-});
+const satellite=satelliteLayer(()=>dirty=true,status=>text('credit',status+' · © Planet Labs · Map credits'),false,bounds,bayAerial);
 const params=new URLSearchParams(location.search);
 const online=params.get('imagery')!=='local';
 const line=()=>m[tab],current=()=>line().points[selected];

@@ -13,7 +13,18 @@ test('Only the spherical viewer can reference panorama files, including in share
   const banned=[...photos.map(([,file])=>file),'gumpi-site.webp'];
   for (const name of fs.readdirSync(root,{recursive:true})){
     if(!/\.(html|css|js|json|xml|md)$/i.test(name)||name==='gumpi-360.js')continue;
-    const text=read(name);
+    let text=read(name);
+    if(name==='page-history.json'){
+      // The update register indexes actual source filenames as plain text.
+      // Keep checking all editorial fields and reject links or embeds there.
+      const record=JSON.parse(text);
+      for(const item of [...Object.values(record.pages),...record.history]){
+        assert.ok(item.files.every(path=>/^[a-zA-Z0-9_./ -]+$/.test(path)));
+        delete item.files
+      }
+      delete record.digests;
+      text=JSON.stringify(record)
+    }
     for (const file of banned)assert.equal(text.includes(file),false,name+' displays '+file+' outside the viewer');
     assert.doesNotMatch(text,/(?:360-\d+|[\w-]+-360)\.(?:jpe?g|webp|png)/i,name);
   }

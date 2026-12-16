@@ -1,5 +1,5 @@
 import {example,examples} from './station-layout.js?v=gallery';
-import {siteMap} from './station-map.js?v=gallery';
+import {siteMap} from './station-map.js?v=sea';
 import {studioScene} from './station-scene.js?v=gallery';
 
 // The illustrations are generic references. Only the separate measuring tool

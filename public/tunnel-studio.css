@@ -187,3 +187,6 @@ dialog p{margin:10px 0}dialog p:last-child{margin-bottom:0}dialog label{margin:1
 #stationExport{width:100%;color:var(--mint);border-color:#49877f;margin:6px 0}
 #pointActions{max-width:calc(100% - 2 * var(--pad));flex-wrap:wrap}#pointDesign{color:var(--mint)}
 #pilotClearance{color:#ffdc98}
+
+#openSea{position:absolute;right:var(--pad);bottom:82px;font-weight:700;padding:10px 14px;color:#132427;background:#ffda96;border-radius:12px}
+@media(max-width:535px){.places button{font-size:12px;padding-inline:6px}.places{max-width:calc(100% - 18px);overflow-x:auto}#openSea{bottom:132px;font-size:12px;padding:8px 10px}}

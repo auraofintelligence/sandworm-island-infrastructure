@@ -1,0 +1,197 @@
+import {scenes,sceneTypes} from './journey-catalogue.js?v=5'
+import {pageGroups,pages,pageKeywords} from './page-directory.js?v=6'
+
+const byId=new Map(scenes.map(s=>[s.id,s]))
+const groups=[...new Set(scenes.map(s=>s.group))]
+const $=id=>document.getElementById(id)
+const route=s=>'#scene/'+s.id
+const memory='sandworm.journey.1'
+const seen=new Set()
+let latest,active
+try{
+ const data=typeof window==='undefined'?null:JSON.parse(localStorage.getItem(memory))
+ for(const id of data?.seen||[])if(byId.has(id))seen.add(id)
+ latest=byId.get(data?.last)
+}catch{}
+function remember(s){
+ latest=s
+ seen.add(s.id)
+ try{localStorage.setItem(memory,JSON.stringify({last:s.id,seen:[...seen]}))}catch{}
+}
+// Content comes only from the local catalogue. Hashes select known entries.
+function link(href,title,meta='',klass=''){
+ return '<a class="'+klass+'" href="'+href+'"><span>'+title+(meta?'<small>'+meta+'</small>':'')+'</span><i aria-hidden="true">→</i></a>'
+}
+function intro(){
+ const ferry=byId.get('ferry')
+ const choices=ferry.next.map((id,i)=>{
+  const s=byId.get(id)
+  return '<a class="fork" href="'+route(s)+'"><span class="branch">'+('0'+(i+1))+'</span><span><b>'+s.title+'</b><small>'+s.description+'</small></span><i aria-hidden="true">→</i></a>'
+ }).join('')
+ const paths=[
+   ['yard','workshop','Build the tunnel','Mallon North and South, the TBM and lining'],
+   ['reuse','materials','Follow the sand','From the tunnel to reusable products'],
+   ['tracker','island-work','Follow the money','Funding, costs and patient capital']
+ ]
+ return '<div class="openingGrid"><section class="leadImage">'+
+  '<div><div class="kicker">Dunwich &nbsp; / &nbsp; Start here</div><h2>Gumpi ferry<br>terminal upgrade</h2>'+
+  '<p>Keep One Mile, rebuild Junner Street and connect the two landings by underground pod.</p>'+
+  '<a class="start" href="'+route(ferry)+'">Explore the ferry proposal <i>→</i></a></div></section>'+
+  '<section class="forks"><h2>Where would you go first?</h2>'+choices+
+  '<div class="visited">'+(latest?link(route(latest),'Resume · '+latest.title,seen.size+' of '+scenes.length+' scenes visited')+'<button type="button" id="clearJourney" title="Clear your visited scenes on this device">Clear progress</button>' :
+   link('#scenes','See all '+scenes.length+' scenes','Choose any 3D model, animation or study'))+'</div></section></div>'+
+  '<div class="jumpHeading"><h2>Jump ahead</h2><a href="#pages">All '+pages.length+' pages →</a></div>'+
+  '<div class="shortPaths">'+paths.map(([id,image,title,desc])=>'<a href="'+route(byId.get(id))+'"><img alt="" src="images/'+image+'.webp"><span><b>'+title+'</b><small>'+desc+'</small></span><i>→</i></a>').join('')+'</div>'
+}
+const posters=['gumpi-hall','station-inside','smbi-qsat','workshop','tunnels','materials','point-lookout','island-work']
+const types=['3D','Animation','360°','Map','Study']
+function collection(filter){
+ const chosen=types.find(kind=>encodeURIComponent(kind)===filter||kind===filter)
+ const list=chosen?scenes.filter(s=>sceneTypes(s).includes(chosen)):scenes
+ const menu=['All',...types].map((kind,i)=>'<a href="#scenes'+(i?'/'+encodeURIComponent(kind):'')+'"'+((chosen||'All')===kind?' aria-current="true"':'')+'>'+kind+'</a>').join('')
+ return '<div class="collectionHeading"><h2>'+list.length+(chosen?' matching':'')+' scenes</h2><nav aria-label="Scene type">'+menu+'</nav></div>'+
+  '<div class="shelves">'+groups.map((group,i)=>{
+   const items=list.filter(s=>s.group===group)
+   if(!items.length)return ''
+   const img=posters[i]||'tunnels'
+   return '<section><div class="shelfTop"><img alt="" loading="lazy" src="images/'+img+(img==='smbi-qsat'?'.jpg':'.webp')+'"><h2>'+group+'</h2></div>'+
+    items.map(s=>'<a class="sceneRow" href="'+route(s)+'"><span>'+s.title+'</span><small>'+(chosen||s.kind)+'</small><i aria-hidden="true">'+(seen.has(s.id)?'✓':'→')+'</i></a>').join('')+'</section>'
+  }).join('')+'</div>'
+}
+function directory(){
+ return '<div class="collectionHeading"><h2>'+pages.length+' pages</h2><nav aria-label="Page tools">'+
+  '<a href="page-register.html">Page register</a><a href="updates.html">Update log</a><a href="#scenes">Browse '+scenes.length+' scenes →</a></nav></div><div class="shelves directories">'+
+ pageGroups.map(([title,rows])=>'<section><h2>'+title+'</h2>'+rows.map(([file,label])=>link(file+'.html',label)).join('')+'</section>').join('')+'</div>'
+}
+function viewKey(url){
+ const u=new URL(url,location.href)
+ u.searchParams.sort()
+ return u.pathname.replace(/\.html$/,'')+u.search+u.hash
+}
+function prepareFrame(frame){
+ const doc=frame.contentDocument
+ if(!doc||!doc.body||!frame.isConnected)return
+ doc.querySelector('.direct-journey')?.remove()
+ const refresh=()=>{
+   const url=doc.location.href
+   if(!url.startsWith(location.origin+'/'))return
+   $('openOriginal').href=url
+ }
+ refresh()
+ frame.contentWindow.addEventListener('hashchange',refresh)
+ // Keep in-page controls working. A journey destination replaces the active
+ // viewer, while a link out to another chapter leaves the viewer altogether.
+ doc.addEventListener('click',e=>{
+   const a=e.target.closest?.('a[href]')
+   if(!a||e.defaultPrevented||e.button||e.metaKey||e.shiftKey||e.altKey||e.ctrlKey||a.hasAttribute('download')||a.target==='_blank')return
+   const u=new URL(a.getAttribute('href'),doc.baseURI)
+   if(u.origin!==location.origin)return
+   if(a.getAttribute('href').startsWith('#')&&!active?.href.startsWith('business.html'))return
+   const destination=scenes.find(s=>viewKey(s.href)===viewKey(u))
+   if(destination&&destination!==active){
+     e.preventDefault()
+     location.hash=route(destination)
+   }else if(u.pathname!==doc.location.pathname){
+     e.preventDefault()
+     location.assign(u.href)
+   }
+ })
+}
+function player(scene){
+ const host=$('player')
+ if(scene===active)return
+ // The business case, allocation and cash register share the same input fields.
+ // Keep the document mounted when switching between those stops.
+ const reuse=active?.href.startsWith('business.html')&&scene.href.startsWith('business.html')&&$('stage')?.querySelector('iframe')
+ const from=Object.hasOwn(history.state||{},'journeyFrom')?history.state.journeyFrom:active?.id
+ active=scene
+ if(!from||from===scene.id)history.replaceState({journeyFrom:null},'')
+ else history.replaceState({journeyFrom:from},'')
+ remember(scene)
+ document.title=scene.title+' · Sandworm command centre'
+ const back=byId.get(from)
+ if(!reuse)host.innerHTML='<div class="playerBar"></div><div id="stage"></div><nav class="nextChoices" aria-label="Where next?"></nav>'
+ host.querySelector('.playerBar').innerHTML='<a class="homeJourney" href="#journey" aria-label="Explore projects"><img width="27" height="27" src="sandworm-mark-full.png" alt="">Explore</a>'+
+   (back&&back!==scene?'<button type="button" id="journeyBack" aria-label="Back to '+back.title+'">‹ Back</button>':'')+
+   '<div class="where"><small>'+scene.group+'</small><strong>'+scene.title+'</strong></div>'+
+   '<a href="#scenes">All scenes</a><a id="openOriginal" href="'+scene.href+'" title="View this page outside the command centre">Full page ↗</a>'
+ host.querySelector('.nextChoices').innerHTML='<b>Where next?</b>'+
+   scene.next.map(id=>link(route(byId.get(id)),byId.get(id).title)).join('')
+ if($('journeyBack'))$('journeyBack').onclick=()=>history.back()
+ const full=$('openOriginal')
+ // Viewers can change their URL with replaceState, e.g. a garden revision.
+ const syncLink=()=>{
+   const u=$('stage').querySelector('iframe')?.contentDocument?.location?.href
+   if(u?.startsWith(location.origin+'/'))full.href=u
+ }
+ for(const event of ['pointerdown','click','focus','contextmenu'])full.addEventListener(event,syncLink)
+ if(reuse){
+   reuse.title=scene.title
+   const u=new URL(scene.href,location.href)
+   const win=reuse.contentWindow
+   if(win.location.pathname.replace(/\.html$/,'')===u.pathname.replace(/\.html$/,'')){
+     win.history.replaceState(win.history.state,'',win.location.pathname+u.hash)
+     if(u.hash)win.document.getElementById(u.hash.slice(1))?.scrollIntoView()
+     else win.scrollTo(0,0)
+     syncLink()
+   }else reuse.contentWindow.location.replace(u.href)
+   return
+ }
+ const frame=document.createElement('iframe')
+ frame.title=scene.title
+ frame.allowFullscreen=true
+ frame.addEventListener('load',()=>prepareFrame(frame))
+ frame.src=scene.href
+ $('stage').append(frame)
+}
+export function display(view){
+ const [section,id]=view.split('/')
+ const scene=section==='scene'?byId.get(id):null
+ const host=$('player')
+ document.body.classList.toggle('playing',!!scene)
+ host.hidden=!scene
+ if(scene){player(scene);return}
+ active=null
+ host.replaceChildren()
+ document.title='Command centre · Sandworm'
+ const panel=$('explore')
+ panel.hidden=!['pages','journey','scenes','scene'].includes(section)
+ panel.innerHTML=panel.hidden?'':section==='pages'?directory():section==='scenes'?collection(id):intro()
+ const clear=$('clearJourney')
+ if(clear)clear.onclick=()=>{
+   try{localStorage.removeItem(memory)}catch{}
+   seen.clear()
+   latest=null
+   panel.innerHTML=intro()
+   panel.querySelector('.start').focus({preventScroll:true})
+ }
+}
+const words=value=>value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()
+export function makeSearch(areas,extra){
+ const rows=new Map()
+ function add(item,context=''){
+   const [,name,description,href]=item
+   const key=viewKey(href)
+   const text=words([name,description,href,context].join(' '))
+   const prior=rows.get(key)
+   if(prior)prior.text+=' '+text
+   else rows.set(key,{item,text,title:words(name)})
+ }
+ for(const s of scenes){
+   const key=viewKey(s.href)
+   add(['cut',s.title,s.group+' · '+s.kind,s.href],s.id+' '+sceneTypes(s).join(' ')+' '+s.description+(s.href.includes('mallon-yard')?' TBM workshop':''))
+   rows.get(key).item[3]=route(s)
+ }
+ for(const [key,set] of Object.entries(areas)){
+   for(const t of set[6])add(t,key+' '+set[0])
+ }
+ for(const e of extra)add(e)
+ for(const p of pages)add(['book',p.title,p.group,p.href],pageKeywords[p.href])
+ return query=>{
+   const q=words(query)
+   if(!q)return []
+   const match=q.split(' ')
+   const score=r=>r.title===q?0:r.title.startsWith(q)?1:r.title.includes(q)?2:3
+   return [...rows.values()].filter(r=>match.every(w=>r.text.includes(w))).sort((a,b)=>score(a)-score(b)).map(r=>r.item)
+ }
+}

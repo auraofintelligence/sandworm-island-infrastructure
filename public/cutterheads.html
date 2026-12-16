@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cutterhead library · Sandworm</title>
+<link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="apple-touch-icon" href="sandworm-mark-full.png"><link rel="license" href="licence.html"><link rel="stylesheet" href="cutterheads.css">
+<script src="three.min.js" defer></script>
+<script type="module" src="cutterheads.js"></script>
+<script defer src="site-updates.js"></script></head>
+<body>
+<header><a id="back" href="tbm-control.html"><img src="sandworm-mark-full.png" width="32" height="32" alt="">TBM command centre</a><a href="command-centre.html#scenes">3D &amp; animations</a><a href="tbm-section.html">Launch and return ↗</a><a id="yard" href="mallon-yard.html">Mallon North ↗</a><a href="licence.html" rel="license" title="Strange But True Public Source Licence">Licence</a></header>
+<main>
+<div class="top"><h1>Cutterhead library</h1><button id="add">+ Add reference</button></div>
+<div class="work">
+<div>
+<div class="plate">
+<canvas id="heads" tabindex="0" aria-label="Illustrative cutterheads. Drag to turn or use the arrow keys."></canvas>
+<p id="error" hidden>3D needs WebGL. Open the project sources to see the machines.</p>
+<div class="tools"><button id="front">Front</button><button id="side">Oblique</button><button id="detail" aria-pressed="false">Detail</button><button id="spin" aria-pressed="false">Rotate</button></div>
+<span id="scale">Illustrative geometry · equal display size</span>
+</div>
+<div id="captions"></div>
+<div class="scenes" id="scenes">
+<button id="transport" aria-pressed="false">Road trailer</button>
+<button id="recovery" aria-pressed="false">Exit cradle</button>
+<button id="train" aria-pressed="false">Cutaway</button>
+</div>
+<div class="scenes" id="stages" hidden aria-label="Illustrative recovery positions">
+<button id="raised" aria-pressed="true">1 · Emerging</button>
+<button id="lower" aria-pressed="false">2 · On the bed</button>
+<button id="level" aria-pressed="false">3 · Level</button>
+</div>
+<p id="scene-note"></p>
+</div>
+<aside><label for="choose">Reference</label><select id="choose"></select>
+<label for="compare">Compare with</label><select id="compare"><option value="">Single view</option></select>
+<div id="notes"></div>
+<button id="export">Save collection · JSON</button>
+<label id="open">Open JSON<input type="file" id="file" accept="application/json,.json"></label>
+<p class="small">Your notes and photos stay in this browser. Save a copy to take them elsewhere.</p>
+<output id="status" role="status"></output>
+</aside>
+</div>
+<details><summary>Reading the models</summary>
+<p>These are original studies of the openings and tool arrangements visible on different cutterheads. Each reference links to its source. The models share a display diameter so you can compare the faces directly. Choose Detail to see the tools on one face. Road trailer shows the delivery at Morgan’s in San Antonio. Exit cradle follows a different machine coming up at an angle. The two scenes use an illustrative scale. Actual dimensions, internal parts and performance require engineering data.</p>
+<p>Add a source link or paste a screenshot into the form. The library stores a compressed copy of the image with your notes and includes it in the JSON file. Choose the closest illustrative layout. The source and notes travel with your saved collection. A model can represent several machines.</p>
+</details>
+</main>
+<dialog id="entry" aria-labelledby="new-title">
+<form id="form"><div class="top"><h2 id="new-title">Add a reference</h2><button type="button" id="cancel">Close</button></div>
+<label for="name">Machine or design</label><input id="name" required maxlength="85" pattern=".*\S.*">
+<label for="url">Source link or photo</label><input id="url" type="url" maxlength="1000" placeholder="https://" pattern="https?://.+" title="Use an https or http address">
+<label for="photo" id="photoLabel">Choose or paste a photo</label><input id="photo" type="file" accept="image/jpeg,image/png,image/webp">
+<div id="preview" hidden><img alt="Selected reference"><button type="button" id="discard">Remove photo</button></div>
+<label for="pattern">Closest illustrative face</label><select id="pattern"></select>
+<label for="note">What stands out?</label><textarea id="note" rows="3" maxlength="500" required></textarea>
+<output role="status" id="issue"></output><button id="keep">Keep in this browser</button>
+</form>
+</dialog>
+</body>
+</html>

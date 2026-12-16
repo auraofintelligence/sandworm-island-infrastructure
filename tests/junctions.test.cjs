@@ -31,7 +31,7 @@ test('All ten interchanges keep the actual line ports and provisional level diff
  assert.equal(Math.round(edge.block.length),2485);
  const m=g.hubs.find(h=>h.name.startsWith('Mallon'));
  assert.equal(m.span,8);
- assert.deepEqual(m.ports.map(p=>p.name),['Dunwich','Mallon north','Mallon south']);
+ assert.deepEqual(m.ports.map(p=>p.name),['Dunwich','Bummiera line','Airport line']);
  assert.equal(g.hubs.find(h=>h.name.endsWith('Gorge Walk')).ports.length,4)
 });
 test('Same parties reach every destination under all three designs. Junction counts include both directions',()=>{

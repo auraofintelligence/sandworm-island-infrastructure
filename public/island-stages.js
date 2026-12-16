@@ -1,4 +1,5 @@
-import {cutLoop,readPilot,supply,yardInputs} from './loop-supply.js?v=north';
+import {yardVariant} from './mallon-route.js';
+import {cutLoop,readPilot,supply,yardInputs,yardHref} from './loop-supply.js?v=routes2';
 import {machine} from './tunnel-concept.js';
 import {roadLinks} from './stage-roads.js';
 import {junctionGraph,shortest} from './junction-model.js?v=12';
@@ -19,7 +20,7 @@ function choices(id,items,selected){
  $(id).replaceChildren(...items.map(([key,label])=>new Option(label,String(key))));
  if(selected!=null)$(id).value=String(selected)
 }
-export function attachStages(routes,current,junctions){
+export function attachStages(routes,current,junctions,southYard=false,alignment=()=>null){
  const box=dialog('stages','stTitle',`
  <div class="stTop"><div><small id="stKicker">Community simulation</small><h2 id="stTitle">Island connections</h2></div>
  <a id="stBid" href="command-centre.html">Command centre ↗</a><button id="stVote" class="go">Vote on priorities</button><button id="stClose" aria-label="Close island connections">×</button></div>
@@ -38,7 +39,7 @@ export function attachStages(routes,current,junctions){
  <div class="stRouteBox"><div id="stRoute"></div><small id="stStreetCredit" hidden>Violet · surface roads<br>© OpenStreetMap contributors</small></div></div>
  <div class="stData">
  <div id="stPlant" hidden>
- <div class="stAcross"><h3>Mallon Street North · liner supply</h3><b id="stOrderSize"></b></div>
+ <div class="stAcross"><h3>Mallon Street ${southYard?'South':'North'} · liner supply</h3><b id="stOrderSize"></b></div>
  <p id="stSource"></p>
  <div class="stLaunch" id="stLaunch">
  <button value="reverse"></button><button value="both" aria-pressed="true"></button><button value="forward"></button>
@@ -59,7 +60,7 @@ export function attachStages(routes,current,junctions){
  <table><thead><tr><th>Shared supply &amp; drives</th><th>Rings / shift</th><th>m / shift</th></tr></thead><tbody id="stLimits"></tbody></table>
  <p id="stTiming"></p>
  <p>The installation time is an editable example. The cutter keeps up unless a cutting limit is entered in Excavate. The return belt shares its capacity across both drives. Staging beyond the roller berths needs extra space and handling.</p>
- <div class="stAcross"><button id="stReload">Reload yard settings</button><a href="mallon-yard.html" target="_blank" rel="noopener">Open Mallon 3D yard ↗</a></div>
+ <div class="stAcross"><button id="stReload">Reload yard settings</button><a id="stYardLink" target="_blank" rel="noopener">Open Mallon 3D yard ↗</a></div>
  </details>
  <details id="stPilotOrder"><summary>Section timing</summary><div id="stStops"></div></details>
  </div>
@@ -182,7 +183,7 @@ export function attachStages(routes,current,junctions){
  });
  function loadYard(){
    let saved;
-   try{saved=readPilot(localStorage)}catch{}
+   try{saved=readPilot(localStorage,southYard,yardVariant(current().lines.find(line=>line.name==='Dunwich')||{points:[]}))}catch{}
    savedPilot=!!saved;modified=false;
    inputs=yardInputs(plan.trialLength,dig,saved);
    for(const [key,el] of plantFields)el.value=inputs[key]??'';
@@ -419,7 +420,8 @@ export function attachStages(routes,current,junctions){
    box.classList.toggle('pilot',training);
    if(empty)return;
    const stations=graph.stops.filter(s=>s.edges.length&&(!pilot||s.edges.some(e=>e.block.line===pilot)));
-   const home=stations.find(s=>s.name.startsWith('Mallon Street'))||stations[0];
+   $('stYardLink').href=yardHref(southYard,null,null,alignment());
+   const home=(southYard&&stations.find(s=>s.name==='Mallon Street South'))||stations.find(s=>s.name.startsWith('Mallon Street'))||stations[0];
    const yards=stations.map(s=>[s.id,s.name]).sort((a,b)=>a[1].localeCompare(b[1]));
    choices('stYard',yards,pilot?home.id:reset?home.id:trialYard??home.id);
    if(training){

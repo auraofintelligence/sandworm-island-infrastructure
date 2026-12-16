@@ -25,7 +25,7 @@ test('Entrance follows the sketch without rounding up or assuming all of a large
     assert.equal(validModel({...d.model3d,...edit}),false)
 });
 test('Indoor connections show an interior floor cut without asserting a building or a basement',()=>{
-  const d=newStation('Straddie','Point Lookout Hotel');
+  const d=newStation('Straddie','The Straddie Hotel');
   d.model3d=indoor();
   assert.deepEqual(example('indoor'),d.model3d);
   assert.deepEqual(parseDesign(JSON.stringify(exportDesign(d,''))),d);

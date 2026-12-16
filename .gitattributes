@@ -1,0 +1,11 @@
+* text=auto eol=lf
+*.gz binary
+*.webp binary
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.ico binary
+*.glb binary
+*.woff2 binary
+*.pdf binary
+*.csv text eol=crlf

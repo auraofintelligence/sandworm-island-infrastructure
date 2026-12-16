@@ -1,6 +1,7 @@
-import {islandDraft} from './island-draft.js';
+import {display,makeSearch} from './journey.js?v=9';
+import {islandDraft} from './island-draft.js?v=3';
 import {validate,key as mainsKey} from './smbi-network.js';
-import {straddieStart} from './straddie-start.js';
+import {straddieStart} from './straddie-start.js?v=13';
 import {trace,local,projection} from './tunnel-plan.js';
 import {satelliteLayer} from './tunnel-ground.js';
 import {segments,streets} from './smbi-coverage.js';
@@ -22,8 +23,9 @@ const areas={
  gumpi:['Gumpi ferry terminal upgrade','Try the two-way loop from Mallon Street to One Mile and Junner Street.','Run the Dunwich loop →',trial,'Ferry connections','#8cf1d8',[
  ['ferry','Ferry proposal','The two landings and the case for the upgrade','gumpi.html'],
  ['rail','Stations in 3D','One Mile, Junner Street and Mallon Street',station+'junner'],
+ ['yard','Campus journey','From the ferry upgrade to the 24-hour factory at Mallon North',yard+'view=growth'],
  ['yard','Ferry hall & shops','Waiting hall, local makers, café and seafood','gumpi-terminal.html'],
- ['yard','Design a station','Compare entrances with the Junner Street map',studio+'&stop=junner&service=station3d'],
+ ['yard','Junner Street station design','Compare entrances with the Junner Street map',studio+'&stop=junner&service=station3d'],
  ['loop','Pods & electricity','Choose two stops and compare energy use',studio+'&service=pods'],
  ['map','Parking & access','Compare the two Mallon Street parking sites','gumpi-access.html#sites'],
  ['book','Time & C-hours','Compare crew time with and without a robot','gumpi-industry.html#time'],
@@ -31,7 +33,8 @@ const areas={
  ['book','Evidence register','Funding, site questions and sources','gumpi-evidence.html']]],
  straddie:['Minjerribah transport','Explore the wider Straddie proposal. Studio resumes your saved map. The construction trial begins in Dunwich.','Open the island map →',studio,'Island simulations','#ffc588',[
  ['map','Tunnel studio','Edit lines, stations and levels',studio],
- ['yard','Design a station','See the site and compare three entrances',studio+'&service=station3d'],
+ ['yard','Straddie station design','See the site and compare three entrances',studio+'&service=station3d'],
+ ['link','Spaceport island','Point Lookout, seabed and future Hyperloop links','spaceport.html'],
  ['loop','Build order & sand','Dunwich first, then community priorities',trial],
  ['link','Junctions','Compare changing pods with merging lines',studio+'&service=junctions'],
  ['rail','Island flow','Beach access, campsites and peak demand',studio+'&service=flow'],
@@ -43,16 +46,35 @@ const areas={
  ['cut','Utility tunnel in 3D','Fit pipes, power and communications','smbi-services.html'],
  ['rail','Maintenance trolley','Ride the side rail with the service crew','smbi-services.html?view=ride'],
  ['link','Inter-island subway','Passenger loop, Russell line and Coochi spur','smbi-subway.html'],
- ['yard','Design a station','Compare entrance designs and local ground levels','smbi-subway.html?service=station3d'],
+ ['yard','Bay island station design','Compare entrance designs and local ground levels','smbi-subway.html?service=station3d'],
  ['book','Household services','Explore street connections and repairs','smbi.html'],
  ['cost','Cost workbench','Model capital and operating costs','economics.html']]],
- workshop:['Mallon Street North','Explore the assembly shed, test liner inserts and follow the sand from the tunnel face into production.','Open the 3D yard →','mallon-yard.html','Machines & materials','#fdd08a',[
+ workshop:['Mallon Street yards','Compare the proposed factory layouts at Mallon North and South. Follow a wall segment underground and the sand back to the yard.','Open Mallon North →',yard+'view=site','Machines & materials','#fdd08a',[
+ ['yard','Mallon North yard','See the northern factory campus and the sand reuse areas',yard+'view=site'],
+ ['yard','Mallon South yard','Compare the same factory on the smaller southern site',yard+'site=south&view=site'],
+ ['yard','Campus journey','Visit the office, moulds, TBM shed and machine garden. Watch the launch and follow the sand back to the workshop.',yard+'view=growth'],
+ ['yard','Factory command office','Air-conditioned office over three 40 ft bays with three desks, a kitchen and separate staff entry',yard+'view=office'],
+ ['loop','Shift handover','See the day and night shifts in the 24-hour command centre',yard+'view=office&room=handover'],
+ ['yard','Brisbane 2032','Explore citywide tunnels, personal rail pods and fleets from 1 to 4.5 m','brisbane-2032.html'],
+ ['loop','Brisbane 2032 · Island journey','See the proposal in the public tour','island-tour.html#brisbane'],
+ ['cost','TBM build costs','Compare Australian fabrication quotes, island assembly and first or repeat machines','business.html#machine-cost'],
+ ['cost','Sandworm business plan','Prove Dunwich, sell machines abroad and fund Straddie','business.html'],
+ ['cost','Funding and patient capital','Track cash received, costs and returns to the Straddie Sovereign Wealth Fund','business.html#tracker'],
+ ['cut','Cutterhead library','Compare designs and keep your own references','cutterheads.html'],
+ ['yard','TBM command centre','24 cameras · tunnel, yard and side cutaway','tbm-control.html'],
+ ['cut','TBM side cutaway','Inspect launch, lining and recovery','tbm-section.html'],
+ ['yard','Machine garden','Compare parked prototypes and inspect archived revisions',yard+'view=garden'],
+ ['cost','Gravity battery','Compare gravity storage towers and shafts','gravity-battery.html'],
+ ['cost','Island power overnight','Estimate overnight storage and inspect SMBI bore logs','smbi-shafts.html'],
+ ['link','On-site sand reuse','Tunnel walls, reef modules, buildings and gravity storage',yard+'view=products'],
  ['yard','Tunnel boring machines','Simulate Dunwich and SMBI side by side',trial+'&workshop=1'],
- ['yard','Machine assembly shed','Inspect the machine layout in 3D',yard+'view=shed'],
+ ['yard','Machine assembly shed','Watch the tandem TBM come together on its launch rails',yard+'view=shed'],
+ ['loop','Launch from the yard','Follow the cutter from the shed into the dive',yard+'view=launch'],
+ ['cut','TBM module bench','Separate the five assemblies to inspect the full machine',yard+'view=modules'],
  ['cut','In-ground test bed','Try inserts in the supported half tunnel',yard+'study=liners&support=ground&view=test'],
  ['loop','Liner production','Moulds, curing and dispatch',yard+'study=liners&view=yard'],
  ['water','Wet-sand engineering','Ground conditions and cutting systems','wet-sand.html'],
- ['link','Sand from tunnels','Explore possible uses for excavated sand','spoil.html'],
+ ['link','Sand from tunnels','Explore living reefs, surf, wave energy and island workshops','spoil.html'],
  ['book','Local industry','Workshop, orders and learning','gumpi-industry.html'],
  ['loop','Community time','Robots, voluntary work and C-hours','gumpi-industry.html#time']]]
 };
@@ -64,7 +86,7 @@ try{working=islandDraft(localStorage)}catch{}
 try{utility=validate(JSON.parse(localStorage.getItem(mainsKey)))}catch{}
 const routes=(working||straddieStart()).lines.map(l=>({...l,...trace(window.THREE,l)}));
 const layer=satelliteLayer(draw,()=>{}),bay=new Image();
-bay.onload=draw;bay.src='images/smbi-qsat.jpg';
+bay.onload=draw;
 let area,mains=utility?segments(utility):null;
 function draw(){
  if(!area||area==='workshop'||!map.clientWidth)return;
@@ -120,15 +142,31 @@ function tool([icon,title,detail,url]){
  const a=document.createElement('a');a.className='tool';a.href=url;
  a.innerHTML='<span class="icon"><canvas width="48" height="48" aria-hidden="true"></canvas></span><span><b></b><small></small></span>';
  const brush=a.querySelector('canvas').getContext('2d');
- brush.scale(2,2);brush.lineWidth=1.8;brush.strokeStyle=areas[area][5];brush.lineCap=brush.lineJoin='round';brush.stroke(new Path2D(icons[icon]));
+ brush.scale(2,2);brush.lineWidth=1.8;brush.strokeStyle=areas[area]?.[5]||'#8cf1d8';brush.lineCap=brush.lineJoin='round';brush.stroke(new Path2D(icons[icon]));
  a.querySelector('b').textContent=title;a.querySelector('small').textContent=detail;
  return a
 }
+const lookup=makeSearch(areas,extra);
 function show(){
- const hash=location.hash.slice(1);
- area=Object.hasOwn(areas,hash)?hash:'gumpi';
+ const hash=location.hash.slice(1),key=hash.split('/')[0];
+ area=Object.hasOwn(areas,hash)?hash:null;
+ const view=area||(['scenes','pages','scene'].includes(key)?hash:'journey');
+ $('search').value='';
+ display(view);
+ const tab=view.split('/')[0];
+ for(const a of $('tabs').children)if(a.hash==='#'+tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+ $('centreTitle').textContent=tab==='scenes'?'3D & animations':tab==='pages'?'All pages':'Command centre';
+ search();
+ window.scrollTo(0,0);
+ if(!area){
+   document.documentElement.style.setProperty('--accent','#8cf1d8');
+   return
+ }
  const [title,desc,cta,url,group,colour,items]=areas[area];
- for(const a of $('tabs').children)if(a.hash==='#'+area)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+ if(area==='smbi'&&!bay.src){
+   bay.src='images/smbi-qsat.jpg';
+   if(!mains)fetch('smbi-roads.json').then(r=>r.json()).then(data=>{mains=segments(streets(data));draw()}).catch(()=>{if(area==='smbi')$('tag').textContent='Street data unavailable'});
+ }
  document.documentElement.style.setProperty('--accent',colour);
  $('title').textContent=title;$('description').textContent=desc;
  $('launch').textContent=cta;$('launch').href=url;$('group').textContent=group;
@@ -138,14 +176,13 @@ function show(){
  map.style.backgroundImage=photo?'url(images/workshop.webp)':'';
  for(const el of [canvas,$('north'),$('credit'),$('pins')])el.hidden=photo;
  if(photo)$('tag').textContent='Workshop concept';
- $('search').value='';search();draw()
+ draw()
 }
 function search(){
  const q=$('search').value.toLowerCase().trim();
- $('results').hidden=!q;$('workspace').hidden=!!q;
+ $('results').hidden=!q;$('workspace').hidden=!!q||!area;$('explore').hidden=!!q||!!area;
  if(!q)return;
- const list=Object.entries(areas).flatMap(([key,set])=>set[6].filter(t=>q.split(/\s+/).every(s=>(key+' '+set[0]+' '+(t[3].includes('mallon-yard')?'TBM ':'')+t.slice(1,3).join(' ')).toLowerCase().includes(s))));
- list.push(...extra.filter(t=>t[1].toLowerCase().includes(q)));
+ const list=lookup(q);
  $('matches').textContent=list.length?list.length+(list.length===1?' match':' matches'):'No matches · try ferry, water or workshop';
  $('found').replaceChildren(...list.map(tool))
 }
@@ -155,4 +192,3 @@ $('tabs').onclick=e=>{if(e.target.closest('a')){$('search').value='';search()}};
 window.addEventListener('hashchange',show);
 new ResizeObserver(draw).observe(map);
 show();
-if(!mains)fetch('smbi-roads.json').then(r=>r.json()).then(data=>{mains=segments(streets(data));draw()}).catch(()=>{if(area==='smbi')$('tag').textContent='Street data unavailable'});

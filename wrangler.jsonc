@@ -6,5 +6,8 @@
     "not_found_handling": "404-page"
   },
   "workers_dev": true,
-  "preview_urls": false
+  "preview_urls": false,
+  "build": {
+    "command": "node scripts/page-history.mjs"
+  }
 }

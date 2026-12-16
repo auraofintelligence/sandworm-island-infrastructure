@@ -3,6 +3,11 @@ const rad=Math.PI/180,m=6371008.8*rad,east=m*Math.cos(27.5*rad);
 export const local=([lon,lat])=>[(lon-153.404)*east,(-27.498-lat)*m];
 export const lonLat=([x,z])=>[153.404+x/east,-27.498-z/m];
 export const limits=[local([153.364,-27.363]),local([153.583,-27.761])];
+// Keep imagery and water layers at their actual coverage. The editor and
+// saved routes can extend farther east and north across the Coral Sea.
+const west=153.364,eastEdge=154.40,north=-26.85,south=-27.761;
+export const studyLimits=[local([west,north]),local([eastEdge,south])];
+export const inStudy=(lon,lat)=>Number.isFinite(lon)&&lon>=west&&lon<=eastEdge&&Number.isFinite(lat)&&lat>=south&&lat<=north;
 // Digitised from the north-up Studio screenshot. Positions are approximate.
 // Depths are trial values retained from the earlier profile.
 export function example(){
@@ -41,8 +46,8 @@ export function tightestBend({path,loop}){
 }
 export function valid(plan){
  return plan&&typeof plan.loop==='boolean'&&Array.isArray(plan.points)&&plan.points.length<=250&&(!plan.loop||plan.points.length>=3)&&
- plan.points.every(p=>p&&Number.isFinite(p.lon)&&p.lon>=153.364&&p.lon<=153.583&&Number.isFinite(p.lat)&&
- p.lat>=-27.761&&p.lat<=-27.363&&Number.isInteger(p.depth)&&p.depth>=-300&&p.depth<=100&&(p.levelSet===undefined||p.levelSet===true)&&typeof p.name==='string'&&p.name.length<=32);
+ plan.points.every(p=>p&&inStudy(p.lon,p.lat)&&
+ Number.isInteger(p.depth)&&p.depth>=-300&&p.depth<=100&&(p.levelSet===undefined||p.levelSet===true)&&typeof p.name==='string'&&p.name.length<=32);
 }
 export function projection(cx,cz,px,py,scale,yaw,pitch,exag){
  const co=Math.cos(yaw),si=Math.sin(yaw),c=Math.cos(pitch),s=Math.sin(pitch);

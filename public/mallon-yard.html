@@ -1,13 +1,22 @@
 <!doctype html>
 <html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mallon Street North · Mobile construction yard</title>
-<link rel="icon" href="sandworm-mark.png"><link rel="stylesheet" href="mallon-yard.css?v=3">
-<script defer src="three.min.js"></script><script type="module" src="mallon-yard.js?v=4"></script></head>
+<link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="apple-touch-icon" href="sandworm-mark-full.png"><link rel="license" href="licence.html"><link rel="stylesheet" href="mallon-yard.css?v=9">
+<link rel="stylesheet" href="mallon-garden.css?v=2">
+<link rel="stylesheet" href="mallon-tour.css?v=9">
+<link rel="stylesheet" href="mallon-road.css"><script defer src="site-updates.js"></script><script src="tour-frame.js"></script><script defer src="three.min.js"></script><script type="module" src="mallon-yard.js?v=24"></script></head>
 <body>
 <canvas id="scene" aria-label="Temporary 3D yard. Drag to orbit and scroll or pinch to zoom."></canvas>
-<header><div><a href="command-centre.html#workshop">Command centre</a> · <a href="tunnel-studio.html?service=excavate">← Tunnel Studio</a> · <a href="smbi-builder.html">SMBI builder →</a>
-<h1>Mallon Street North</h1><p id="phase">Dunwich loop · temporary pilot yard</p></div>
-<nav><button id="study">Liner trial</button><button id="move">Reposition</button><button id="clear">Pack up</button><a id="nextSite" hidden href="gumpi-stations.html?site=north">Park &amp; ride →</a><button id="expand">Scale up</button><button id="setup">Production</button></nav></header>
+<header><div><a href="command-centre.html#workshop">Command centre</a> · <a id="studioMap" href="tunnel-studio.html?service=excavate">← Tunnel Studio</a> · <a href="smbi-builder.html">SMBI builder →</a> · <a href="licence.html" rel="license" title="Strange But True Public Source Licence">Licence</a>
+<div id="siteTitle"><h1>Mallon Street North</h1><a id="otherSite" href="mallon-yard.html?site=south&amp;view=site">Compare South →</a></div><p id="phase">Dunwich loop · temporary pilot yard</p>
+<p id="replayNote">Six-piece trial · Two stacks of three · Production paused</p></div>
+<nav><a id="feeds" href="tbm-control.html">24 cameras</a><button id="study">Liner trial</button><button id="routes">Route options</button><a id="layoutMode" href="mallon-yard.html?layout=free">Free layout</a><button id="move">Reposition</button><button id="aerial" hidden>Before works</button><button id="after" hidden>After works</button><button id="clear">Pack up</button><a id="nextSite" hidden href="gumpi-stations.html?site=north">Park &amp; ride →</a><button id="expand">Scale up</button><button id="setup">Production</button></nav></header>
+<dialog id="routeChoices" aria-labelledby="routeHeading">
+ <div class="tour-row"><h2 id="routeHeading">Where should the loop stop?</h2><button id="closeRoutes" aria-label="Close route options">×</button></div>
+ <p class="routeIntro">Compare station options before a vote. Each preview keeps the assembly shed on its launch rails and leaves your Studio draft intact.</p>
+ <div id="routeCards"></div>
+ <div class="routeFoot"><span id="routeBasis"></span><a id="editChoice">Edit selected line in Studio →</a></div>
+ </dialog>
 <aside id="settings" hidden>
 <button id="close" aria-label="Close production settings">×</button>
 <h2>Production run</h2>
@@ -22,15 +31,16 @@
 <p id="compare"></p>
 <label>Finish &amp; check (min/set)<input type="number" min=".01" max="1440" id="finishMin"></label>
 <label>Start buffer (sets)<input type="number" min="1" max="72" step="1" id="reserve"></label>
-<p>Three roller berths per bank. One finishing crew fits seals and checks one stack at a time. The first dispatch waits for the start buffer. These are editable trial assumptions.</p>
+<p>Each bank has three roller berths. The finishing station fits seals and checks one set at a time. For a six-piece ring, powered rollers load two stacks of three onto the electric trolley. Dispatch waits for the start buffer.</p>
 <p><a href="https://www.youtube.com/watch?v=nV07jqwCy0A&amp;t=426s" target="_blank" rel="noopener">Tour · cross-section</a> · <a href="https://www.youtube.com/watch?v=nV07jqwCy0A&amp;t=516s" target="_blank" rel="noopener">Displayed liner</a> · <a href="https://www.youtube.com/watch?v=nV07jqwCy0A&amp;t=579s" target="_blank" rel="noopener">Ring diagram</a></p>
 </fieldset>
-<fieldset><legend>Two conveyor lines</legend>
-<p>Replace example values with operating data. Blank belt or water inputs hold finished stock at the yard.</p>
-<label>Water (% of dry mass)<input type="number" id="water" min="0" max="1000"></label>
-<label>Transfer to face (m)<input type="number" id="lead" min="1" max="100000"></label>
-<label>Segments in (m/s)<input type="number" id="inSpeed" min="0" max="100"></label>
-<label>Min cradle pitch (m)<input type="number" id="spacing" required min="0" max="1000"></label>
+<fieldset><legend>Lining trolley and spoil belt</legend>
+<p>Replace example values with operating data. Blank transport or water inputs hold finished stock at the yard.</p>
+<label>Total water (% of dry mass)<input type="number" id="water" min="0" max="1000"></label>
+<p>Include moisture already in the sand. Count any extra water reaching the belt once.</p>
+ <label>Transfer to face (m)<input type="number" id="lead" min="1" max="100000"></label>
+<label>Loaded trolley (m/s)<input type="number" id="inSpeed" min="0" max="100"></label>
+<label>Min trolley spacing (m)<input type="number" id="spacing" required min="0" max="1000"></label>
 <label>Wet spoil out (m/s)<input type="number" id="outSpeed" min="0" max="100"></label>
 <label>Wet capacity (t/h)<input type="number" id="wetRate" min="0" max="1000000"></label>
 <button type="button" id="nearest">Calculate from Mallon depth</button><p id="need"></p>
@@ -61,10 +71,10 @@
 <p id="routing"></p><label>Hoist min per piece<input type="number" id="pick" min=".01" max="1440" required></label>
 <p>Each bank has three 9.6 m rows of moulds. Each mould takes 2.7 m across and at least 1.2 m along the row, allowing 100 mm beyond the ring width. One ring per batch. Curing continues off shift. A release timer is a scenario assumption, not a strength test.</p>
 </fieldset>
-<fieldset><legend>Conveyor energy · optional</legend>
-<label>Feed kWh per set-km<input type="number" id="inPower" min="0"></label>
+<fieldset><legend>Transport energy · optional</legend>
+<label>Trolley kWh per set-km<input type="number" id="inPower" min="0"></label>
 <label>Return kWh per wet t-km<input type="number" id="outPower" min="0"></label>
-<label>Base kW, both belts<input type="number" id="basePower" min="0"></label>
+<label>Base kW, trolley and belt<input type="number" id="basePower" min="0"></label>
 <label>Electricity AUD/kWh<input type="number" id="tariff" min="0"></label>
 <p>Use incremental loaded energy above base power. Base runs in scheduled time from first dispatch to final spoil. Lifts and transfers need separate allowances.</p>
 </fieldset><fieldset><legend>Measured inputs</legend>
@@ -75,7 +85,7 @@
 <button type="submit" id="apply">Apply</button>
 <p id="feedback"></p>
 </form>
-<details><summary>Scope and assumptions</summary><p>One separator, one mixer and one gantry feed the lining conveyor. Recovery is an assumed split of dry solids on receipt. A blank sand recipe leaves all recovered feed unassigned. External supply covers startup. Each 67 m³ bunker is a temporary buffer. Excess is a requirement for storage or removal, with no destination or removal capacity assumed. The model flags it and continues. One shared inbound merge with one buffered set per drive. Each set is carried on the conveyor. Belt travel grows with the mean installed distance per drive. The return line’s capacity limits cutting. No stockpile at the face. Material is counted continuously during installation. The vertical return cassette uses four moving sheaves with 6 m travel. Its 48 m of belt allow 24 m of advance. The trial assumes immediate replenishment and equal advance across drives. The assembly rig illustrates handling and fastening. Its motions do not validate installation clearances or bolt loads.</p>
+<details><summary>Scope and assumptions</summary><p>One separator, one mixer and one gantry supply the roller berths. Recovery is an assumed split of dry solids on receipt. A blank sand recipe leaves all recovered feed unassigned. External supply covers startup. Each 67 m³ bunker is a temporary buffer. Excess needs on-site processing or storage. The trial assumes no extra capacity. The model flags it and continues. Trolleys share one inbound lane with one buffered set per drive. Travel grows with the mean installed distance per drive. The spoil belt’s capacity limits cutting. No stockpile at the face. Material is counted continuously during installation. The vertical return cassette uses four moving sheaves with 6 m travel. Its 48 m of belt allow 24 m of advance. The trial assumes immediate replenishment and equal advance across drives. The assembly rig illustrates handling and fastening. Its motions do not validate installation clearances or bolt loads.</p>
 <p>The pilot uses a study outline. Aprons include circulation. Access, trees, utilities, foundations, power, maintenance, mix supply, testing, plant separation and engineering clearances require separate checks. Regional product displays have no assumed output.</p></details>
 </aside>
 <aside id="records" hidden>
@@ -89,8 +99,35 @@
  <label>Grout (kg per m of tunnel)<input id="grout" type="number" min="0" step="any" placeholder="Optional"></label>
  <div id="sandFlow"></div>
  <p>Binder and grout are optional import estimates. A dash means no quantity was entered. The figures count material booked at the start of each pour. The mix and local sand would need testing.</p>
+ <details id="allocation">
+  <summary>Plan on-site uses for recovered sand</summary>
+  <p><a href="spoil.html#per-metre">What would it take to save A$100 per metre?</a></p>
+  <p>Wall segments come first. Set aside dry sand for every ring still to pour. Only sand already back at the yard counts.</p>
+  <div id="sandReserve"></div>
+  <p>Choose a share of the remaining sand for each product. Leave a box blank to skip it.</p>
+  <div class="uses">
+   <label>Reef modules (%)<input type="number" min="0" max="100" step="any" inputmode="decimal"><span></span></label>
+   <label>Sandbags (%)<input type="number" min="0" max="100" step="any" inputmode="decimal"><span></span></label>
+   <label>Bus stop shelters (%)<input type="number" min="0" max="100" step="any" inputmode="decimal"><span></span></label>
+   <label>Station buildings (%)<input type="number" min="0" max="100" step="any" inputmode="decimal"><span></span></label>
+   <label>Gravity battery weights (%)<input id="weightShare" type="number" min="0" max="100" step="any" inputmode="decimal"><span></span></label>
+   <label>Path pavers (%)<input type="number" min="0" max="100" step="any" inputmode="decimal"><span></span></label>
+   <label>Other use (%)<input type="number" min="0" max="100" step="any" inputmode="decimal"><span></span></label>
+  </div>
+  <p id="sandWarning" role="status" hidden></p>
+  <div id="sandPlan"></div>
+  <p>This plan leaves the production run and bin levels unchanged. Test the sand for each use and check approvals, especially for reef modules.</p>
+  <h4>Gravity battery</h4>
+  <label>Vertical lift (m)<input id="weightLift" type="number" min="0" step="any" inputmode="decimal" placeholder="Optional"></label>
+  <div id="weightEnergy"></div>
+  <a id="runGravity" href="gravity-battery.html">Run gravity battery demo →</a>
+  <p>Solar panels could generate electricity to lift the weights. Raising the allocated sand stores energy. The figure is for one lift, before losses. It does not predict electrical output.</p>
+  <h4>Other material to treat on site</h4>
+  <div id="siteTreatment"></div>
+  <p>Keep both streams separate from the recovered sand. Clean and test each for reuse on site. The trial assumes no discharge and leaves treatment yields open.</p>
+ </details>
 </section>
-<details><summary>Production and conveyor totals</summary><div id="counts"></div>
+<details><summary>Production and transport totals</summary><div id="counts"></div>
 <p id="balance"></p></details>
 <button id="download">Download ring log · CSV</button>
 <h3>In progress</h3><div id="jobs"></div>
@@ -102,8 +139,8 @@
 <div id="assemblyTools">
  <label>Hoist over <select id="modulePick"><option>Cutter</option><option>Shield</option><option selected>Thrust</option><option>Erector</option><option>Conveyors</option></select></label>
  <button id="cover" aria-pressed="false">Show tent</button>
- <button id="nose">Cutter detail</button>
- <label>Separate modules <input id="separate" type="range" min="0" max="100" value="35"></label>
+ <button id="nose">Cutter detail</button><button id="toShed">Assembly shed →</button>
+ <label>Separate modules <input id="separate" type="range" min="0" max="100" value="0"></label>
 </div>
 <div id="laneTools">
  <select id="foundation" aria-label="Test bed support"><option value="raised">Raised frame</option><option value="ground">In ground</option></select>
@@ -115,24 +152,137 @@
 </div>
 <p id="reading" aria-live="polite"></p><p id="supportNote" hidden></p>
 </section>
+<section id="gardenPanel" hidden aria-label="Machine garden">
+ <div class="gardenRow"><h2>Machine garden</h2><button id="lineup">Side by side</button></div>
+ <div class="gardenRow" id="gardenCounts"><span id="gardenSummary"></span>
+  <button id="olderModels" aria-controls="gardenHistory gardenList" aria-pressed="false">Past models</button>
+ </div>
+ <p id="gardenStatus" role="status"></p>
+ <div id="gardenRecord" hidden>
+  <div class="gardenRow" aria-live="polite"><strong id="assetName"></strong><span id="assetState"></span></div>
+  <p id="assetNote"></p>
+  <div class="gardenRow">Created <time id="assetCreated"></time></div>
+  <div class="gardenRow">Latest model edit <time id="assetEdited"></time></div>
+  <label for="assetRevision">Revision history <span>Brisbane time</span></label>
+  <select id="assetRevision" aria-label="Archived revision"></select>
+  <div class="gardenRow" id="assetActions">
+   <button id="assetCopy" aria-live="polite">Copy link</button>
+   <a id="assetPermalink" title="Open this exact revision"></a>
+   <a id="assetDownload" download title="Compressed Three.js scene (.json.gz)">Download ↓</a>
+  </div>
+  <input id="assetAddress" readonly hidden aria-label="Copy this revision link">
+  <a id="assetExplore"></a>
+ </div>
+ <div id="gardenList" aria-label="Inspect a machine"></div>
+ <div id="gardenHistory" hidden aria-label="Retired models and superseded revisions"></div>
+</section>
+<div id="gardenTags" hidden></div>
 <section id="launchPanel" hidden aria-label="Try a tunnel launch">
+ <div class="launchRow"><b id="shedName">Assembly &amp; launch</b><button id="canopy" aria-pressed="true">Show roof</button></div>
+ <p id="relocation">Same rails · 0 m cross-yard move</p>
  <div class="launchRow"><b id="launchStep">Assemble the machine</b><button id="overview">Wide view</button></div>
  <div class="launchRow"><button id="roll">Play</button><input type="range" id="dive" aria-label="Assembly and launch progress" min="0" max="1000" value="0"></div>
+ <div class="launchRow"><button id="sideLaunch" aria-pressed="false">Side cutaway</button><button type="button" id="watchSand" aria-pressed="false">Follow sand</button></div>
+ <div id="sandStock" hidden>
+  <b id="sandPhase"></b>
+  <div>Sand hopper <strong id="sandFill"></strong></div>
+  <progress id="sandGauge" aria-label="Hopper fill"></progress>
+  <span id="sandLedger"></span>
+  <small>First drive · Simulated in-place volume. Sand may expand once loose.</small>
+ </div>
  <label for="heads">Launch preview</label>
  <select id="heads"><option value="both">Two machines · opposite ways</option><option value="reverse">One · towards Yuli-Moopi</option><option value="forward">One · towards QUAMPI</option></select>
  <p id="machineNote" role="status"></p>
+ <div class="launchRow"><button id="inspectModules">Module bench</button><button id="gardenFromLaunch">Machine Garden</button></div>
+ <a href="tbm-section.html?stage=launch">Full replay · lining and return ↗</a>
+ <p id="parkStatus" role="status" hidden></p>
  <button id="matchHeads" hidden></button>
- <details><summary>Move and turn the launch pad</summary>
- <label>East of hub (m)<input id="padEast" type="number" step="1" min="-240" max="240"></label>
- <label>North of hub (m)<input id="padNorth" type="number" step="1" min="-240" max="240" value="0"></label>
- <label>Turn <output id="degrees">0°</output><input type="range" id="padAngle" min="-180" max="180" value="0"></label>
- <p id="padNote"></p><p>Try the first part of the dive. Moving the pad leaves the route, station levels and production clock unchanged.</p>
+ <details><summary>Move the shed and launch together</summary>
+ <label>East of hub (m)<input id="padEast" type="number" step="0.01" min="-240" max="240"></label>
+ <label>North of hub (m)<input id="padNorth" type="number" step="0.01" min="-240" max="240" value="0"></label>
+ <label>Turn from map line <output id="degrees">0°</output><input type="range" id="padAngle" min="-180" max="180" value="0"></label>
+ <p>Manual offsets change the preview only.</p>
  </details>
+ <div class="launchRow"><p id="padNote" role="status"></p><button type="button" id="padReset">Align to loop</button></div>
  <div class="launchRow"><button id="toStock">Sand &amp; imports</button><a id="toMap" href="tunnel-studio.html?service=excavate">Run the loop →</a></div>
 </section>
-<div id="badge"><b id="pace"></b><span id="capacityLine"></span><span id="store"></span><span id="limit"></span><span id="clock"></span><button id="follow">Next lift →</button><button id="audit">Material ledger →</button></div>
-<footer><p id="caption" role="status"></p>
-<nav id="cameras"><button data-view="site">Site</button><button data-view="yard">Yard</button><button data-view="launch">Launch</button><button data-view="shed">TBM shed</button><button data-view="test">Test bed</button><button data-view="batch">Process</button><button data-view="cure">Moulds</button><button data-view="stock">Stacks</button><button data-view="dispatch">Belts</button><button data-view="face">Face</button><button data-view="liner">Liner</button><button data-view="ring">Ring</button><button data-view="products" id="products" hidden>Products</button></nav>
+<div id="badge"><b id="pace"></b><span id="capacityLine"></span><span id="store"></span><span id="limit"></span><span id="clock"></span>
+<div id="liftActions"><button id="follow">Next lift →</button><button id="loadDemo" title="Follow both stacks from the gantry to the TBM">Follow a ring</button></div>
+<button id="audit">Material ledger →</button></div>
+<div id="campusPins" hidden></div>
+<section id="story" hidden aria-label="Campus growth">
+ <div class="tour-row"><b id="chapterNumber"></b><span>Proposed sequence</span></div>
+ <h2 id="chapterName" aria-live="polite"></h2>
+ <div id="chapterList" role="group" aria-label="Campus chapters"></div>
+ <p id="why"></p>
+ <div id="scaleNote"></div>
+ <div id="decisions">
+ <div><b>Principle</b><span id="ideal"></span></div>
+ <div><b>Funding</b><span id="money"></span></div>
+ <div><b>On site</b><span id="motion"></span></div>
+ </div>
+ <div id="stageControls" hidden><label><span id="stageCue">Replay</span><input type="range" id="stageScrub" aria-label="Chapter replay" min="0" max="1500" step="1" value="0"></label></div>
+ <div class="tour-row" id="chapterLinks"><button id="visit"></button><a id="explore" rel="noopener"></a></div>
+ <a id="cashLine" href="business.html#tracker"></a>
+ <div id="storyPlayer"><div class="tour-row"><button id="previousStop">← Back</button><button id="autoTour">Play journey</button><button id="nextStop">Next →</button></div>
+ <progress id="tourProgress" value="0" max="15" aria-label="Time to next chapter" hidden></progress></div>
+</section>
+<aside id="roadCosts" hidden aria-labelledby="roadTitle">
+ <div class="roadRow"><h2 id="roadTitle">Lay the EV road</h2><button id="closeRoad" aria-label="Close road costs">Close ×</button></div>
+ <p>Switch the approach surface. The same rubber-tyred EV carries two stacks of three with 4° negative camber in this model.</p>
+ <div class="roadRow"><button data-surface="gravel">Gravel</button><button data-surface="asphalt">Asphalt</button><button data-surface="panels">Precast slabs</button></div>
+ <p id="roadSummary"></p>
+ <strong>Example installed costs · AUD</strong>
+ <table aria-label="Separate road and rail scenarios"><thead><tr><th>Surface</th><th>Approach</th><th>1 km</th><th>Loop</th></tr></thead><tbody id="roadOptions"></tbody></table>
+ <p id="difference" role="status"></p>
+ <details><summary>Edit rates and tunnel width</summary>
+  <label>Gravel · $/m² <input type="number" min="0" step="any" id="cost-gravel"></label>
+  <label>Asphalt · $/m² <input type="number" min="0" step="any" id="cost-asphalt"></label>
+  <label>Precast slabs · $/m² <input type="number" min="0" step="any" id="cost-panels"></label>
+  <label>Rail pair · $/track metre <input type="number" min="0" step="any" id="cost-rail"></label>
+  <label>Tunnel pricing width · m <input type="number" min=".01" step="any" id="cost-width"></label>
+  <button id="roadReset">Reset examples</button>
+ </details>
+ <small>Illustrative rates only. Compare one running surface on a prepared base. The columns are separate distances. Rail is a cost comparison only. Excludes groundworks, drainage, launch cradle, vehicles and upkeep. Tunnel fit, loads and tyre wear still need trials.</small>
+</aside>
+<footer>
+<section id="placement" aria-label="Move campus equipment" hidden>
+ <div class="tour-row">
+ <select id="movePart" aria-label="Equipment to reposition">
+  <option value="hub">Factory + parts shop</option>
+  <option value="office">Office</option>
+  <option value="garden">Machine Garden</option>
+  <option value="launch">TBM shed + launch</option>
+ </select>
+ <label id="placeAngle" hidden>Turn <input id="mapAngle" type="range" min="-180" max="180" step="1" value="0"><output id="mapDegrees" for="mapAngle">0°</output></label>
+ <div id="nudge"><button data-step="-1,0" aria-label="West one metre">←</button><button data-step="0,-1" aria-label="North one metre">↑</button><button data-step="0,1" aria-label="South one metre">↓</button><button data-step="1,0" aria-label="East one metre">→</button></div>
+ <button id="placeDefault">Reset position</button>
+ <button id="placeDone">Done</button>
+ </div>
+ <div class="tour-row"><span id="placementHint" role="status"></span><a id="editMap" href="tunnel-studio.html?start=straddie&amp;view=loop">Edit loop →</a></div>
+</section>
+<section id="shiftPanel" hidden aria-label="Office shift simulation">
+ <div id="roomList" role="group" aria-label="Office cameras"></div>
+ <div class="tour-row" id="shiftStatus"><strong id="watchName"></strong><span id="brief"></span></div>
+ <div class="tour-row" id="shiftControls">
+ <button id="shiftPlay">Pause</button>
+ <output id="officeClock" for="shiftTime"></output>
+ <input id="shiftTime" aria-label="Time of day in Brisbane" type="range" min="0" max="1439" step="1">
+ <div id="shiftJumps" role="group" aria-label="Start a shift change"></div>
+ <button id="shiftRepeat" aria-pressed="false">Loop change</button>
+ </div>
+ <div class="tour-row" id="rosterNote"><span>24/7/365 example · Three 8-hour shifts · 15 min overlap · Yard clock paused</span><a href="tbm-control.html">24 cameras →</a></div>
+</section>
+<p id="caption" role="status"></p>
+<nav id="loadPlayer" hidden aria-label="Trolley loading replay">
+ <div><strong id="loadStep" role="status"></strong>
+  <div class="loadJump"><button id="loadGantry">Gantry</button><button id="loadEV">Trolley</button><button id="loadLaunch" hidden>Launch</button><button id="loadEntry" hidden>Approach</button><button id="loadDock" hidden>TBM</button><button id="rideRoad" hidden>Road costs</button><button id="exitLoading">Exit replay</button></div>
+ </div>
+ <div><button id="playLoading">Pause</button><label for="loadingTime">Loading replay</label>
+  <input id="loadingTime" type="range" min="0" max="36" step=".01" value="0">
+  <output id="loadElapsed" for="loadingTime">0 / 36 s</output></div>
+</nav>
+<nav id="cameras"><button data-view="site">Site</button><button data-view="yard">Factory</button><button data-view="entry" hidden>First tunnel</button><button id="roads" hidden>Road &amp; costs</button><button data-view="growth">Campus journey</button><button data-view="office">Office &amp; shifts</button><button data-view="products" id="products">Reuse</button><button data-view="shed">TBM shed</button><button data-view="launch">Launch</button><button data-view="garden">Machine garden</button><button data-view="modules">Module bench</button><button data-view="test">Test bed</button><button data-view="batch">Process</button><button data-view="cure">Moulds</button><button data-view="stock">Stacks</button><button data-view="dispatch">Dispatch</button><button data-view="face">Face</button><button data-view="liner">Liner</button><button data-view="ring">Ring</button></nav>
 <nav id="play"><button id="pause">Ⅱ Pause</button><button id="speed">1 min/s</button><button id="next">Next</button><button id="hour">+1 h</button><button id="day">+1 d</button></nav><nav id="zoom"><button id="bay">Bank 1</button><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button></nav></footer>
 <a id="credit" href="qsat-credits.txt">Queensland imagery · © Planet Labs</a>
 </body></html>

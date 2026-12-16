@@ -179,8 +179,11 @@ export function basemap(geo,refresh,status=()=>{}){
      }
      const step=10**Math.ceil(Math.log10(43/scale));
      ctx.beginPath();
-     for(let x=-5500;x<=24000;x+=step) {ctx.moveTo(x,-18000);ctx.lineTo(x,31000)}
-     for(let z=-18000;z<=31000;z+=step){ctx.moveTo(-5500,z);ctx.lineTo(24000,z)}
+     const points=[[0,0],[w,0],[0,h],[w,h]].map(([x,y])=>view.ground(x,y));
+     const [l,t]=[0,1].map(i=>Math.floor(Math.min(...points.map(p=>p[i]))/step)*step);
+     const [r,b]=[0,1].map(i=>Math.max(...points.map(p=>p[i])));
+     for(let x=l;x<=r;x+=step){ctx.moveTo(x,t);ctx.lineTo(x,b)}
+     for(let z=t;z<=b;z+=step){ctx.moveTo(l,z);ctx.lineTo(r,z)}
      ctx.lineWidth=1/scale;ctx.strokeStyle='#e1fff716';ctx.stroke()
    }
    ctx.lineCap='round';ctx.lineJoin='round';

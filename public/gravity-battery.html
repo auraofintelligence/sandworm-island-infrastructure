@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gravity battery · Sandworm</title>
+<link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="apple-touch-icon" href="sandworm-mark-full.png"><link rel="license" href="licence.html">
+<link rel="stylesheet" href="gravity-battery.css">
+<link rel="stylesheet" href="gravity-options.css">
+<link rel="stylesheet" href="station-study.css">
+<script type="module" src="station-study.js"></script>
+<script defer src="three.min.js"></script>
+<script type="module" src="gravity-plant.js"></script>
+<script defer src="site-updates.js"></script></head>
+<body class="bank">
+<header>
+ <a class="brand" href="command-centre.html#workshop"><img src="sandworm-mark-full.png" width="32" height="32" alt="">Sandworm</a>
+ <nav><a href="#stations">Straddie stations ↓</a><a href="smbi-shafts.html#overnight">Overnight sizing</a><a href="gravity-hoist.html">Single hoist</a><a id="garden" href="mallon-yard.html?view=garden">Machine garden</a></nav>
+</header>
+<main>
+ <div class="title"><div><div class="eyebrow">Mallon Street North &nbsp; / &nbsp; Simulation</div>
+ <h1>Gravity battery</h1></div>
+ <p id="summary">Raise the sand to store energy. Lower it to generate electricity.</p></div>
+ <div class="systems" role="group" aria-label="Storage layout">
+  <button data-layout="tower"><svg viewBox="0 0 32 32"><path d="M11 29h10m-8 0 1-20h4l1 20m-6-1 6-7-5-6 4-6M2 10l14-7 14 7M2 10h28M5 10v8m22-8v5M3 18h4v6H3zM25 15h4v6h-4z"/></svg>Radial tower</button>
+  <button data-layout="shaft"><svg viewBox="0 0 32 32"><path d="M1 8h30M3 8v21m26-21v21M16 8v21M6 7a4 4 0 0 1 8 0m4 0a4 4 0 0 1 8 0M10 8v8m12-8v13M7 16h6v6H7zM19 21h6v6h-6z"/></svg>Vertical shafts</button>
+  <a href="smbi-shafts.html#rig" class="shaft-link"><svg viewBox="0 0 32 32"><path d="M1 10h30M7 10V4h18v6M12 4v16h8V4M9 20h14l-5 6h-4zM8 13v16m16-16v16"/></svg>SMBI shaft study ↗</a>
+  <button data-layout="bank"><svg viewBox="0 0 32 32"><path d="M3 29V4h26v25M3 8h26M3 29h26M7 23h7v6H7zm0-6h7v6H7zm11-4h7v6h-7zM21.5 8v5"/></svg>Yard cranes</button>
+ </div>
+ <div class="console">
+  <section id="stand" aria-label="Gravity battery test stand">
+   <canvas id="tower" tabindex="0" aria-label="Gravity battery cutaway. Drag or use arrow keys to orbit, scroll or use plus and minus to zoom."></canvas>
+   <div id="plan" hidden aria-label="Block positions from the front"></div>
+   <div class="status"><span id="mode" role="status">Ready</span><span id="time">0.0 s</span></div>
+   <div class="viewbar" aria-label="Camera controls">
+    <button data-camera="stand" aria-pressed="true">Full rig</button>
+    <button data-camera="cage" aria-pressed="false">Follow</button>
+    <button data-camera="head" aria-pressed="false">Cranes</button>
+    <button data-camera="drive" aria-pressed="false">Side</button>
+   </div>
+   <div id="lanes" aria-label="Follow an individual crane"></div>
+   <div class="hint">Select a crane to follow its load · Drag to orbit · Scroll to zoom</div>
+   <div class="metrics">
+    <div><span id="positionLabel">Upper deck</span><strong id="position"></strong></div>
+    <div><span id="motionLabel">On hoists</span><strong id="velocity"></strong></div>
+    <div><span id="direction">Electrical power</span><strong id="power"></strong></div>
+   </div>
+  </section>
+  <div class="desk">
+   <section class="control">
+    <div class="row"><h2>Stored energy</h2><span id="percent"></span></div>
+    <div class="energy"><strong id="energy">0.000</strong> kWh</div>
+    <div class="bar"><div id="fill"></div></div>
+    <div class="row"><span id="capacity"></span><span id="available"></span></div>
+    <div class="actions">
+     <button id="charge">↑ Charge</button>
+     <button id="hold">Ⅱ Hold</button>
+     <button id="discharge">↓ Generate</button>
+    </div>
+    <div class="actions secondary">
+     <button id="cycle">Run full cycle</button>
+     <button id="reset">Reset</button>
+     <select id="speed" aria-label="Playback speed"><option value="1">1×</option><option value="4">4×</option><option selected value="10">10×</option><option value="20">20×</option><option value="50">50×</option></select>
+    </div>
+    <p id="progress"></p>
+   </section>
+   <section class="balance">
+    <div class="row"><h2>Energy balance</h2><span>kWh</span></div>
+    <div class="ledger">
+     <div>Motor input<strong id="input"></strong></div>
+     <div>Regen output<strong id="returned"></strong></div>
+     <div>Losses<strong id="loss"></strong></div>
+    </div>
+    <div class="row"><span>Net cycle efficiency</span><strong id="efficiency"></strong></div>
+   </section>
+   <section class="trial">
+    <div class="row"><h2>Test settings</h2><button id="defaults">Use example</button></div>
+    <form id="settings">
+     <label>Total dry sand (t)<input required type="number" id="tonnes" step="any" value="480"></label>
+     <label>Vertical rise (m)<input required type="number" id="lift" step="any" value="20"></label>
+     <label>Motor efficiency (%)<input required type="number" id="motor" step="any" value="90"></label>
+     <label>Generator efficiency (%)<input required type="number" id="generator" step="any" value="85"></label>
+     <div class="formend"><span id="source"></span><button type="submit" id="apply">Apply &amp; reset</button></div>
+    </form>
+   </section>
+  </div>
+ </div>
+ <section class="comparison">
+  <div class="row"><h2>Same mass, same rise</h2><a href="#routing">Solar &amp; grid ↓</a></div>
+  <p id="principle"></p>
+  <table aria-label="Energy and time per complete cycle">
+   <thead><tr><th>Layout</th><th>Stored<span>kWh</span></th><th>Net in<span>kWh</span></th><th>Net out<span>kWh</span></th><th>Cycle<span>min</span></th></tr></thead>
+   <tbody id="comparison"></tbody>
+  </table>
+  <p>Cycle times use the speeds and delays in this simulation. A level tunnel on its own adds no gravitational storage.</p>
+ </section>
+ <section id="routing" class="comparison">
+  <div class="row"><h2>Solar &amp; grid</h2><span>Live power · kW</span></div>
+  <p>Solar supplies the site first. Surplus solar can power a lift. The grid supplies any shortfall and takes any surplus. The controls above set the motion.</p>
+  <div class="sources">
+   <label>Solar supply <output id="pvRead"></output><input id="pv" type="range" min="0" max="3000" step="10" value="800"></label>
+   <label>Site demand <output id="loadRead"></output><input id="demand" type="range" min="0" max="3000" step="10" value="350"></label>
+  </div>
+  <div class="routing">
+   <div><span>Solar to site</span><b id="direct"></b></div>
+   <div><span>Solar to lift</span><b id="toLift"></b></div>
+   <div><span>Battery to site</span><b id="toSite"></b></div>
+   <div><span id="gridLabel">Grid</span><b id="grid"></b></div>
+  </div>
+  <p id="balanceNote"></p>
+ </section>
+ <section class="comparison" id="stations" aria-labelledby="stationHeading">
+  <div class="eyebrow">Straddie · Station storage study</div>
+  <h2 id="stationHeading">Which stations could store the most?</h2>
+  <p>Higher ground gives a weight more room to fall when the platform level stays the same. Compare a bank of dedicated storage shafts beside each proposed station. Passengers and lifts use separate space.</p>
+  <div id="stationTotals" aria-live="polite">Loading the terrain samples…</div>
+  <p id="stationScale"></p>
+  <div id="stationPicks" role="group" aria-label="Compare three high sites"></div>
+  <div id="stationFocus">
+   <div>
+    <h3 id="stationName"></h3>
+    <p id="stationRoute"></p>
+    <p id="stationMath"></p>
+    <p id="stationCycle"></p>
+   </div>
+   <form id="stationGround">
+    <label for="stationMetres">Test a different ground level (m)</label>
+    <div><input type="number" id="stationMetres" step="any" required>
+     <button>Use level</button><button type="button" id="clearGround">Restore</button></div>
+    <p id="stationSample"></p>
+   </form>
+  </div>
+  <details id="stationSettings">
+   <summary>Change the weights, shaft space and losses</summary>
+   <p>These settings apply to every station in this comparison. Changes stay here until you reset or reload the page.</p>
+   <form id="stationInputs"></form>
+  </details>
+  <div class="stationFind">
+   <label>Find a station or line<input type="search" id="stationSearch" placeholder="Station or route name"></label>
+   <label>Rank by<select id="stationOrder"><option value="kwh">Most electricity</option><option value="ground">Highest ground</option><option value="name">Station name</option></select></label>
+   <span id="stationCount" role="status"></span>
+  </div>
+  <p>Select any station to check its levels above. Shared stops count once. A dash means we need a ground level.</p>
+  <div class="stationScroll" tabindex="0" role="region" aria-label="Station energy comparison">
+   <table>
+    <thead><tr><th scope="col">Station</th><th scope="col">Ground<span>m</span></th><th scope="col">Platform<span>m</span></th><th scope="col">Depth<span>m</span></th><th scope="col">Travel<span>m</span></th><th scope="col">Delivered<span>kWh</span></th></tr></thead>
+    <tbody id="stationRows"></tbody>
+   </table>
+  </div>
+  <p id="stationData"></p>
+  <p>The <a href="tunnel-studio.html?start=original">V11 map</a> gives trial platform levels relative to mean sea level. We use the first named marker at each station. The comparison treats the ground and platform height references as equivalent for an initial estimate. The locations and levels need survey checks.</p>
+  <p>Stored kWh = tonnes × 9.81 × travel in metres ÷ 3,600. Charging divides stored energy by motor efficiency. Generation multiplies it by generator efficiency. This estimates one full discharge. It excludes power for controls and cooling, housing and cable mass, shaft construction, site area and groundwater. Land access, safety and cost remain open.</p>
+ </section>
+ <details><summary>How the model works</summary>
+  <p>Each tonne raised one metre stores 9,810 joules. The radial tower moves blocks from six outer stacks to six raised inner stacks. The yard uses the same sequence on straight tracks. The shaft system suspends six equal weights, with staggered starts.</p>
+  <p id="example"></p>
+  <p>Stored energy includes raised blocks on the hooks. A block clears its seat before sliding across. This briefly raises stored energy above the settled capacity at the last transfer. The motors draw power for every lift, including unseating a block. Every loaded descent generates power, including the short set-down. The energy balance totals both flows. Net cycle efficiency compares electricity delivered during discharge with electricity consumed during charging.</p>
+  <p>The display represents a 20 m rise. Changing the rise rescales vertical travel. Maximum speeds are 1 m/s for loaded lifts, 2.5 m/s for empty hooks and 1.8 m/s for crane trolleys. Each complete cycle includes an eight-second hold. The simulation uses gradual starts and stops with instantaneous manual holds and reversals. It assumes constant efficiencies and ideal brakes.</p>
+  <p>These figures exclude horizontal and idle power, cable and vehicle mass, load limits, wind, excavation and groundwater. The comparisons illustrate energy and time. Site suitability and costs would need separate study.</p>
+  <p>This is a simulated experiment. Changing a test here leaves the yard inventory untouched.</p>
+ </details>
+ <p><a href="licence.html" rel="license">Strange But True Public Source Licence</a></p>
+</main>
+</body></html>

@@ -2,11 +2,10 @@ import {satelliteLayer} from './tunnel-ground.js?v=complete-aerial';
 import {local,lonLat} from './tunnel-plan.js';
 import {loadParcels,classify,assessment,heightsIn} from './station-parcels.js';
 import {loadContours} from './station-contours.js';
-import {distance,measure,outline,siteNote} from './station-site.js?v=gallery';
+import {distance,measure,outline,siteNote,stationBounds,stationPin} from './station-site.js?v=offshore';
 import {entrance} from './station-layout.js?v=gallery';
 
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
-const bounds=[local([153.21,-27.31]),local([153.63,-27.83])];
 const backup={file:'images/smbi-qsat.jpg',nw:[153.235,-27.505],se:[153.475,-27.745]};
 const mint='#9dfadf',gold='#ffd083',ink='#061f2b';
 const m=n=>n.toFixed(1)+' m';
@@ -26,6 +25,7 @@ export function mapCopy(d,reference){
 }
 export function siteMap(root,onChange){
  const $=id=>root.querySelector('#sd-'+id),map=$('map'),ctx=map.getContext('2d');
+ const aerialLabel=map.getAttribute('aria-label');
  const online=new URLSearchParams(location.search).get('imagery')!=='local';
  let w=0,h=0,cx,cz,scale,initial,pin,active=false,controller,parcels,contours,layer,imagery,frame,points=[],sketch=null;
  let drawing=false,hover,lotState,levelState,description,ready=false,dead=false;
@@ -48,6 +48,15 @@ export function siteMap(root,onChange){
  function borders(colour,width){
    ctx.strokeStyle='#03182199';ctx.lineWidth=width+1.8;ctx.stroke();
    ctx.strokeStyle=colour;ctx.lineWidth=width;ctx.stroke()
+ }
+ function planningGrid(){
+   const [left,top]=ground(0,0),[right,bottom]=ground(w,h);
+   const step=[2,5,10,20,50,100].find(n=>n*scale>=32)||100;
+   ctx.beginPath();
+   for(let x=Math.ceil(left/step)*step;x<=right;x+=step)path([[x,top],[x,bottom]]);
+   for(let z=Math.ceil(top/step)*step;z<=bottom;z+=step)path([[left,z],[right,z]]);
+   ctx.strokeStyle='#8be9ff38';ctx.lineWidth=1;ctx.stroke();
+   label(w/2,26,'Offshore grid · '+step+' m',mint,12)
  }
  function landscape(){
    if(parcels&&$('lots').checked){
@@ -80,11 +89,13 @@ export function siteMap(root,onChange){
    if(map.width!==width||map.height!==height){map.width=width;map.height=height}
    ctx.setTransform(dpr,0,0,dpr,0,0);
    ctx.fillStyle='#183943';ctx.fillRect(0,0,w,h);
-   ctx.save();
-   ctx.translate(w/2,h/2);ctx.scale(scale,scale);ctx.translate(-cx,-cz);
-   layer(ctx,w,h,scale,{ground,screen:(x,z)=>screen([x,z]),matrix:[scale,0,0,scale,0,0]},online);
-   ctx.restore();
-   landscape();
+   if(layer){
+     ctx.save();
+     ctx.translate(w/2,h/2);ctx.scale(scale,scale);ctx.translate(-cx,-cz);
+     layer(ctx,w,h,scale,{ground,screen:(x,z)=>screen([x,z]),matrix:[scale,0,0,scale,0,0]},online);
+     ctx.restore();
+     landscape()
+   }else planningGrid();
    const [px,py]=screen(pin);
    ctx.beginPath();ctx.arc(px,py,10,0,Math.PI*2);borders(gold,3);
    ctx.beginPath();ctx.arc(px,py,2.5,0,Math.PI*2);ctx.fillStyle=gold;ctx.fill();
@@ -121,7 +132,7 @@ export function siteMap(root,onChange){
    const kind=classify(parcels,pin);
    $('where').textContent=lotState||({road:'Trial stop in a mapped road reserve',lot:'Trial stop within a mapped lot',unknown:'No confirmed parcel at the marker'})[kind];
    $('level-info').textContent=levelState||'Blue lines are 1 m apart in height. Closer lines mean steeper ground. Heights use the Australian Height Datum (AHD).';
-   $('level-info').hidden=!$('levels').checked;
+   $('level-info').hidden=!layer||!$('levels').checked;
    const box=measure(points);
    sketch=description.key!=='hotel'&&!drawing&&box?.width>=10&&box?.depth>=10?entrance(box.width,box.depth):null;
    $('go').hidden=!sketch;
@@ -229,21 +240,39 @@ export function siteMap(root,onChange){
    if(drawing)begin();
    controller?.abort();pointers.clear();
    const {lon,lat}=site||{};
-   pin=lon>=153.21&&lon<=153.63&&lat>=-27.83&&lat<=-27.31?local([lon,lat]):null;
+   pin=stationPin(lon,lat);
    active=!!pin;
+   description=pin?siteNote(pin):null;
+   const offshore=description?.key==='offshore';
+   map.setAttribute('aria-label',offshore?'Offshore planning grid. No aerial imagery. Drag or use the arrow keys to pan. Plus and minus zoom.':aerialLabel);
+   for(const selector of ['.sd-layers','#sd-site details','.sd-gallery'])root.querySelector(selector).hidden=offshore;
+   root.querySelector('.sd-view').style.gridRowEnd=offshore?'gallery-end':'';
+   $('credit').hidden=$('draw').hidden=offshore;
+   $('loading').hidden=offshore;
+   $('loading').textContent='Loading aerial detail…';
+   $('credit').textContent='Map credits';
    if(!pin){ctx.clearRect(0,0,map.width,map.height);return null;}
-   description=siteNote(pin);$('context').textContent=description.text;
+   $('context').textContent=description.text;
+   imagery='';ready=false;parcels=contours=null;
+   if(offshore){
+     // No images, parcel requests, elevation requests or automatic building
+     // footprints. Retain the user's original imported sketch for export.
+     layer=null;points=[];surface.delete(d);
+     lotState='Offshore planning grid · no imagery';
+     levelState='No height data';
+     centre();status();
+     return description
+   }
    const old=surface.get(d);
    if(!old||distance(old.pin,pin)>.1){
      const saved=d.mapSketch?.siteMeasure?.map(local);
      points=saved&&saved.every(p=>distance(p,pin)<500)?saved:[];
      surface.set(d,{pin,points})
    }else points=old.points;
-   imagery='';ready=false;parcels=contours=null;
    lotState=online?'Checking mapped lots…':'Lot lines offline';
    levelState=online?'Loading heights…':'Heights offline';
    const area=d.network==='SMBI'?backup:{};
-   layer=satelliteLayer(schedule,aerial,false,bounds,area);
+   layer=satelliteLayer(schedule,aerial,false,stationBounds,area);
    centre();status();
    if(online){
      controller=new AbortController();

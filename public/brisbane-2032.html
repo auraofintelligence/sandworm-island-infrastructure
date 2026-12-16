@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#06282d">
+<title>Brisbane 2032 | Sandworm</title>
+<meta name="description" content="Explore a citywide Brisbane network with 1 to 4.5 m machines and personal rail pods. Test cabin space, local demand and service frequency. Compare short trips with walking and model continuous tunnel boring machine production for Brisbane 2032.">
+<link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="apple-touch-icon" href="sandworm-mark-full.png"><link rel="license" href="licence.html">
+<link rel="stylesheet" href="brisbane-2032.css?v=branch1"><link rel="stylesheet" href="brisbane-junction.css"><link rel="stylesheet" href="brisbane-fleet.css?v=threefleets">
+<script defer src="site-updates.js"></script><script defer src="three.min.js"></script><script type="module" src="brisbane-2032.js?v=threefleets"></script>
+<link rel="stylesheet" href="brisbane-network.css"><link rel="stylesheet" href="brisbane-benchmark.css">
+<script type="module" src="brisbane-study.js"></script></head>
+<body>
+<a href="#main" class="skip">Skip to study</a>
+<header><a class="brand" href="index.html"><img src="sandworm-mark-full.png" alt="" width="36" height="36">Sandworm</a>
+<nav><a href="island-tour.html#brisbane">Island journey</a><a href="command-centre.html#pages">Command centre</a><a href="updates.html">Update log ↗</a></nav></header>
+<main id="main">
+<div class="lead">
+ <figure><img src="images/brisbane-shopping.webp" alt="A personal rail pod with a passenger, a grocery tote and a travel bag." fetchpriority="high"><figcaption>Personal rail pod · AI concept</figcaption></figure>
+ <div><div class="kicker">Brisbane 2032 &nbsp; / &nbsp; Independent concept</div>
+ <h1>Underneath <br>Brisbane.</h1>
+ <p>What if many crews could dig at once? A network of main lines, neighbourhood links and smaller service tunnels could grow across the city, well beyond the Games.</p>
+ <div class="actions"><a href="#network">Explore the network ↓</a><a href="#fleet">Run the TBM factory ↓</a></div>
+ </div>
+</div>
+<nav class="contents" aria-label="Study sections"><a href="#network">City map</a><a href="#benchmark">Highway target</a><a href="#fit">Pod fit</a><a href="#service">Local demand</a><a href="#junction">Split &amp; merge</a><a href="#trip">Walk or ride?</a><a href="#places">Brisbane sites</a><a href="#fleet">Fleet to 2032</a></nav>
+<section id="network">
+ <div class="net-title"><div class="kicker">Brisbane · Hypothetical network</div>
+ <h2>Many sizes, one city</h2>
+ <p>Turn on a layer or tap a suburb. The lines join suburb centres to explore the scale of the idea. A crossing alone doesn’t connect two lines.</p></div>
+ <div class="net-study"><div id="cityStudy"></div>
+ <div><h3 id="networkTitle">Excavation by fleet</h3>
+ <table><thead><tr><th>Cut</th><th>Links</th><th>Length</th><th>Ground removed</th></tr></thead><tbody id="networkRows"></tbody></table>
+ <p id="networkBasis"></p>
+ <a id="carry-distance" href="#benchmark">Try the highway comparison ↓</a>
+ <details class="math"><summary>Where are the points from?</summary>
+ <p>We rounded the reference points from <a href="https://data.brisbane.qld.gov.au/explore/dataset/suburb-boundaries/" target="_blank" rel="noopener">Brisbane City Council’s Suburb Boundaries</a> to six decimals (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). The <a href="qsat-credits.txt">2017 QSat image</a> predates recent development.</p>
+ <p>We drew the links for discussion. Each counts one straight bore between two suburb points. Volume equals circular cut area times distance. The calculation excludes grades, bends, extra bores, junctions, stations and construction losses. The service lines are separate. Their length is excluded from the passenger cost comparison.</p>
+ <p>These points are placeholders for testing travel patterns. Choose actual corridors with communities and compare demand, ground, access and operating costs before sizing each link. The map extends beyond 2032.</p></details>
+ </div></div>
+</section>
+<section id="fit">
+ <div class="kicker">Small branches &nbsp; / &nbsp; Trial geometry</div>
+ <h2>How much room does a pod need?</h2>
+ <p>A single pod can use space across the centre. Two need a gap between their flat sides. The guides stay on the lining at the top, side and bottom. There’s no central rail or service line.</p>
+ <div class="study">
+  <div class="viewer" id="pods">
+   <div class="mode">
+    <div role="group" aria-label="View pods"><button id="front" aria-pressed="true">Measured section</button><button id="orbit" aria-pressed="false">Inspect in 3D</button></div>
+    <span id="bore"></span>
+   </div>
+   <div id="drawing"></div><div id="model" hidden></div><div id="modelNote" hidden>Drag to turn · Roller selects the top, side or bottom. Cutaway keeps the guides visible when the wall is hidden.</div>
+   <div class="legend" id="key"><span>● Three wall contacts per pod</span><span id="trial">┈ Inside space requested</span></div>
+  </div>
+  <div id="settings">
+   <div class="row"><strong>Cut diameter</strong><button id="reset">Reset fit</button></div>
+   <div id="cuts" role="group" aria-label="Cut diameter"></div>
+   <div class="mode"><div role="group" aria-label="Pods in section"><button id="auto">Suggest</button><button id="one">One reversible</button><button id="two">Two pods</button></div></div>
+   <div id="adjust"></div>
+   <div id="answer" role="status"></div>
+   <div class="row fit-links"><button id="alternative" hidden></button><a href="#service">Test local demand ↓</a></div>
+  </div>
+ </div>
+ <div class="figures" id="metrics"></div>
+ <p class="trial-note">The box measures interior space. Even when the seat fits, rider comfort, access, air flow and evacuation still need testing.</p>
+ <details class="math"><summary>What fits, and what still needs a test?</summary>
+ <p>The 3 m trial reserves 120 mm of lining and a 30 mm gap all round. All Brisbane sizes share that provisional allowance. A 4.5 m cut leaves 4.2 m inside in this study. The outer space around a cabin includes the wall hardware and movement allowance.</p>
+ <p>The dotted box is your requested interior. A seat in the model needs 560 × 991 mm. Its dimensions alone tell us nothing about a rider’s headroom or ability to board. All four corners must clear the 40 mm shell. For one pod, the model moves the flat face across the centre in 1% steps of shell radius, up to a trial limit of 65%. You can change that shape. A wider single pod may need replacing to add a second. A smaller cabin needs its own seating and boarding checks.</p>
+ <p>Each dot marks one contact in cross-section. The pod has a set at each end, with room for one bag behind the seat in the 3 m example. Test the rollers under load, the full cabin through bends, doors at a widened stop and movement if one guide fails. The centre gap in a pair is empty passing clearance. A stalled rider still needs an independent rescue plan.</p>
+ <p>Air has to move around both pods as they pass. The percentage counts their shells before guides or other equipment. Test pressure pulses, noise, heat and smoke in a closed rig with instrumented passes, blocked openings and power loss. A geometric fit alone cannot establish passenger safety.</p>
+ </details>
+</section>
+<section id="service">
+ <div class="kicker">Branch planning &nbsp; / &nbsp; Trial assumptions</div>
+ <h2>How often would people ride?</h2>
+ <p>A quiet link could run on request. A regular departure might matter more if people are changing from a bus. Try both with the same cabin space. Change the example population and see which cut to investigate first.</p>
+ <div class="demand-grid">
+  <div id="serviceInputs">
+   <div class="row"><strong>One link</strong><button id="resetDemand">Reset example</button></div>
+   <div class="pick" id="serviceLengths" role="group" aria-label="Branch length"></div>
+   <div id="usage"></div>
+   <div class="pick" role="group" aria-label="Dispatch">
+    <button id="request">On request</button><button id="clock">Timetable</button>
+   </div>
+   <div id="timetable"></div>
+   <strong>Investment allowance</strong>
+   <div class="pick" role="group" aria-label="Pod and guide sets funded in this example">
+    <button id="fundOne">One pod and guides</button><button id="fundTwo">Up to two sets</button>
+   </div>
+  </div>
+  <div id="comparison">
+   <div id="flows"></div>
+   <div id="alternatives"></div>
+   <div id="starting" role="status"></div>
+   <div class="actions"><button id="inspectStart" hidden></button><button id="buildStart" hidden></button><a href="#fit">Edit the cabin ↑</a></div>
+  </div>
+ </div>
+ <details class="math"><summary>How does the model pick a starting point?</summary>
+ <p>These are editable examples. Multiply the local population by the share taking one ride during the hour. Split those rides between the two ends. Fractional results are average rates. A crowd arriving together may still queue.</p>
+ <p>Each pod has one seat. A round trip includes 20 seconds at each end, even on an empty return. Two pods run on separate walls, half a cycle apart. A timetable runs at the chosen interval or as fast as the cycle allows. On request, the model matches return riders where possible and only runs enough trips to cover the busier end, up to capacity. The average departure interval gives no guarantee of waiting time.</p>
+ <p>We check the seven cuts against your cabin dimensions, guide allowance and shell shape. Among layouts that meet demand, the timetable and the investment limit, we show the smallest cut, favouring fewer pods in a tie. The investment limit counts pod and guide sets. Costs for the bore, stations, power and operation still need local quotes. Excavation assumes a straight, circular cut.</p>
+ </details>
+</section>
+<section id="junction"></section>
+<section id="trip">
+ <div class="kicker">The last hill &nbsp; / &nbsp; Door to door</div>
+ <h2>Would you beat the walk?</h2>
+ <div class="split">
+  <figure><img loading="lazy" src="images/brisbane-plaza.webp" alt="A bright, shaded subtropical plaza at a proposed interchange."><figcaption>AI concept · Hypothetical interchange</figcaption></figure>
+  <div>
+   <p>Compare a walk with the fastest continuous service on the layout above. This timing assumes no queue. Try the same distance with a second hop.</p>
+   <div class="pick" id="distances" role="group" aria-label="Link length"></div>
+   <div class="checks"><label><input id="change" type="checkbox"> Change halfway</label><label><input id="ready" type="checkbox"> First pod waiting</label></div>
+   <div id="times" role="status"></div>
+  </div>
+ </div>
+ <details class="math"><summary>How the trip is timed</summary>
+ <p>One reversible seat on each selected wall. The two cars start at opposite ends and reverse on their own guides. A 30 km/h limit, 1 m/s² acceleration and braking, and 20 seconds at each end set the interval. A random arrival waits half that interval on average, with no queue. A waiting pod only removes the first wait.</p>
+ <p>Allow 45 seconds total to reach and leave the platforms. A change adds another 45 seconds and a fresh wait on a separate link. Walking assumes the same length at 1.25 m/s on level ground. Check slopes, heat, passenger needs and waiting crowds on site. No allowance here for junction delays.</p></details>
+</section>
+<section id="places">
+ <div class="kicker">Real places &nbsp; / &nbsp; Hypothetical routes</div>
+ <h2>Where would the next branch help?</h2>
+ <p>Try the 4 and 4.5 m machines on longer corridors. Use smaller machines to reach the last stop. For every branch, ask who would still use it in 2033.</p>
+ <div class="sites">
+  <article><b>Herston → Victoria Park</b><p>Try a short climb from the busway towards the proposed stadium. Time the walk in shade and a surface shuttle first. Keep the mass arrival route available on event days.</p><a href="https://www.delivering2032.com.au/delivery-updates/brisbane-stadium-location-locked-in" target="_blank" rel="noopener">Stadium location ↗</a></article>
+  <article><b>Chandler → sports venues</b><p>Trace a route between the aquatic centre and velodrome. Would a covered path serve more people with bags, chairs and sports gear? Test boarding and a companion travelling together.</p><a href="https://sleemansports.com.au/plan-your-visit/faqs" target="_blank" rel="noopener">Sleeman Sports Complex ↗</a></article>
+  <article><b>Birkdale → precinct services</b><p>Try a separate utility crossing from the road frontage. Compare a small bore with laying ducts while road works are open. Leave connections for future uses.</p><a href="https://www.redland.qld.gov.au/Project-updates/Birkdale-Community-Precinct/About-Birkdale-Community-Precinct" target="_blank" rel="noopener">Birkdale Community Precinct ↗</a></article>
+ </div>
+ <details class="math"><summary>What could the Bay Islands prove first?</summary>
+ <p>The Southern Moreton Bay Islands (SMBI) <a href="smbi-services.html">service concept</a> proposes a 3.3 m cut for a 3 m clear bore. Its <a href="smbi-subway.html">passenger proposal</a> uses a 5 m cut. First measure real progress, joint sealing and cost per metre on a utility pilot. Those tests are still proposed.</p>
+ <p>Use a separate closed track for passenger trials. Compare step-free boarding, room for mobility devices and companions, retrieval and emergency communication against a larger car. Preserve a step-free alternative throughout. Check the <a href="https://www.infrastructure.gov.au/infrastructure-transport-vehicles/transport-accessibility/transport-disability-standards" target="_blank" rel="noopener">transport accessibility standards ↗</a> and the scope of <a href="https://crossriverrail.qld.gov.au/news/critical-safety-systems-undergo-rigorous-tests-beneath-brisbane/" target="_blank" rel="noopener">Brisbane tunnel systems testing ↗</a>.</p>
+ </details>
+</section>
+<div class="factory">
+ <div id="fleetScale"></div>
+ <div><div class="kicker">1–4.5 m cuts &nbsp; / &nbsp; Three fleets</div>
+ <h2>Keep the factory moving</h2>
+ <p>Start with a pilot. While one crew digs, another builds the next machine. Book the next launch site, lining supply and spoil destination before the machine leaves the shed.</p>
+ <p>Use <a href="https://www.olympics.com/ioc/news/brisbane-2032-marks-six-years-to-go-with-omega-countdown-clock-unveiling-and-community-celebrations" target="_blank" rel="noopener">23 July 2032 ↗</a> as a deadline. This independent study has no Games commission or approved routes.</p></div>
+</div>
+<section id="fleet"></section>
+<section id="benchmark"></section>
+<aside>For context, <a href="https://crossriverrail.qld.gov.au/construction/guide-to-tunnelling/" target="_blank" rel="noopener">Cross River Rail ↗</a> describes peak days up to 30 m. <a href="https://www.sydneymetro.info/article/tbm-eileen-completes-first-historic-breakthrough-sydney-metro-western-sydney-airport" target="_blank" rel="noopener">Sydney Metro ↗</a> reported an average of 120 m a week on one drive. Sandworm’s 15 m per day is a trial assumption for different machines and ground.</aside>
+</main>
+<footer><a href="island-tour.html#brisbane">← Island journey</a><a href="mallon-yard.html">Mallon yard →</a><a href="licence.html" rel="license">Strange But True Public Source Licence</a></footer>
+</body>
+</html>

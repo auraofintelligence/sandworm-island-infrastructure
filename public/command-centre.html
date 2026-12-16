@@ -3,19 +3,24 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Command centre · Sandworm</title>
-<link rel="icon" href="sandworm-mark.png"><link rel="stylesheet" href="command-centre.css?v=gallery">
-<script defer src="three.min.js"></script><script type="module" src="command-centre.js?v=gallery"></script>
-</head>
+<link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="apple-touch-icon" href="sandworm-mark-full.png"><link rel="license" href="licence.html"><link rel="stylesheet" href="command-centre.css?v=gallery">
+<link rel="stylesheet" href="journey.css?v=2">
+<link rel="stylesheet" href="tour-link.css?v=island">
+<script defer src="three.min.js"></script><script type="module" src="command-centre.js?v=journey9"></script>
+<script defer src="site-updates.js"></script></head>
 <body>
-<header><a class="brand" href="index.html"><img src="sandworm-mark.png" width="38" height="38" alt="">Sandworm</a>
-<span>Moreton Bay</span><a href="gumpi.html">Ferry proposal ↗</a></header>
+<header class="centre-header"><a class="brand" href="index.html"><img src="sandworm-mark-full.png" width="48" height="48" alt="">Sandworm</a>
+<span>Minjerribah &amp; Moreton Bay</span>
+<a class="quick-tour" href="island-tour.html"><strong>Island journey</strong> <small>Maps, machines &amp; community</small></a>
+<nav class="shortcuts" aria-label="Quick links"><a id="scene/garden" href="#scene/garden">Machine garden</a><a id="scene/tracker" href="#scene/tracker">Funding tracker</a></nav></header>
 <main>
-<div class="top"><h1>Command centre</h1>
+<div class="top"><h1 id="centreTitle">Command centre</h1>
 <label class="find"><span aria-hidden="true" class="glass"></span>
-<input type="search" id="search" aria-label="Find a tool or topic" placeholder="Find a tool or topic" autocomplete="off"></label></div>
+<input type="search" id="search" aria-label="Find a tool or topic" placeholder="Find a scene, page or tool" autocomplete="off"></label></div>
 <nav id="tabs" aria-label="Projects">
-<a id="gumpi" href="#gumpi">Gumpi</a><a id="straddie" href="#straddie">Straddie</a><a id="smbi" href="#smbi">SMBI</a><a id="workshop" href="#workshop">Workshop</a>
+<a id="journey" href="#journey">Explore</a><a id="scenes" href="#scenes">3D &amp; animations</a><a id="pages" href="#pages">All pages</a><a id="gumpi" href="#gumpi">Gumpi</a><a id="straddie" href="#straddie">Straddie</a><a id="smbi" href="#smbi">SMBI</a><a id="workshop" href="#workshop">Workshop</a>
 </nav>
+<section id="explore" hidden aria-label="Explore projects"></section>
 <div id="workspace">
 <section id="feature">
 <div id="map"><canvas aria-hidden="true"></canvas><div id="pins"></div>
@@ -26,6 +31,8 @@
 <section id="tools"><h2 id="group">Explore Gumpi</h2><div id="links"></div></section>
 </div>
 <section id="results" hidden><h2 id="matches" aria-live="polite"></h2><div id="found"></div></section>
-<noscript><a href="gumpi.html">Ferry proposal</a> · <a href="smbi-builder.html">Household services</a> · <a href="tunnel-studio.html">Studio</a> · <a href="mallon-yard.html">Yard</a></noscript>
-<footer><a href="index.html">Project overview</a><a href="sources.html">Sources &amp; maps</a><a href="gumpi.html#ferry-songs">Music by i C. infinity</a><a href="licence.html">Licence</a><span>Independent proposals · Concept maps</span></footer>
-</main></body></html>
+<noscript><a href="updates.html">Update log</a> · <a href="gumpi.html">Ferry proposal</a> · <a href="smbi-builder.html">Household services</a> · <a href="tunnel-studio.html">Studio</a> · <a href="mallon-yard.html">Yard</a></noscript>
+<footer><a href="index.html">Project overview</a><a href="page-register.html">Page register</a><a href="sources.html">Sources &amp; maps</a><a href="https://github.com/auraofintelligence/sandworm-island-infrastructure" target="_blank" rel="noopener noreferrer">Source on GitHub ↗</a><a href="gumpi.html#ferry-songs">Music by i C. infinity</a><a href="licence.html" rel="license">Strange But True Public Source Licence</a><span>Independent proposals · Concept maps</span></footer>
+</main>
+<section id="player" aria-label="Scene viewer" hidden></section>
+</body></html>

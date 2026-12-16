@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Island power overnight · Sandworm</title>
+<link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="apple-touch-icon" href="sandworm-mark-full.png"><link rel="license" href="licence.html">
+<link rel="stylesheet" href="gravity-battery.css">
+<link rel="stylesheet" href="smbi-shafts.css">
+<script defer src="three.min.js"></script>
+<script type="module" src="smbi-shafts.js"></script>
+<script defer src="site-updates.js"></script></head>
+<body>
+<header>
+ <a class="brand" href="command-centre.html#workshop"><img src="sandworm-mark-full.png" width="32" height="32" alt="">Sandworm</a>
+ <nav><a href="#rig">Shaft study ↓</a><a href="gravity-battery.html?layout=shaft">Gravity battery ↗</a><a href="licence.html" rel="license" title="Strange But True Public Source Licence">Licence</a></nav>
+</header>
+<main>
+<section id="overnight" aria-labelledby="title">
+ <div class="title"><div><div class="eyebrow">Southern Moreton Bay &nbsp; / &nbsp; Energy study</div>
+ <h1 id="title">Island power overnight</h1></div>
+ <select id="area" aria-label="Island or group"></select></div>
+ <div class="study">
+  <article class="demand panel">
+   <div class="row"><h2>Demand over 24 hours · MW</h2><span class="tag">Regional estimate</span></div>
+   <div class="principal"><strong id="night">—</strong> MWh overnight</div>
+   <p id="shareNote"></p>
+   <figure>
+    <svg id="curve" viewBox="0 0 600 184" role="img" aria-label="Power over 24 hours"></svg>
+    <figcaption><span>Daytime</span><span>Overnight · 6 pm to 6 am</span></figcaption>
+   </figure>
+   <div class="stats">
+    <div>Daily energy<strong id="daily"></strong></div>
+    <div>Night average<strong id="average"></strong></div>
+    <div>Highest night ½ h<strong id="peak"></strong></div>
+   </div>
+   <p id="scope"></p>
+  </article>
+  <article class="panel sizing">
+   <div class="row"><h2>Gravity storage</h2><span id="efficiency"></span></div>
+   <div class="principal"><strong id="target">—</strong> MWh deliverable</div>
+   <p id="margin"></p>
+   <div class="balance">
+    <div>Stored at height <strong id="stored"></strong></div>
+    <div>Charge from empty <strong id="full"></strong></div>
+    <div>Refill after one typical night <strong id="refill"></strong></div>
+   </div>
+   <div class="option"><div><h3>Large bank · 6 × 80 t</h3><p id="bankDetail"></p></div><strong id="bank"></strong></div>
+   <div class="option"><div><h3>SMBI bore · 1.5 m clear</h3><p id="smallDetail"></p></div><strong id="small"></strong></div>
+   <p>Counts cover energy only. Peak output, site conditions and mechanical limits need separate checks.</p>
+  </article>
+ </div>
+ <article class="panel settings">
+  <div class="row"><h2>Shaft depth and travel</h2><button id="defaults">Reset assumptions</button></div>
+  <div class="dimensions">
+   <label>Drilled depth (m)<input type="number" id="depth" min="8" step="any" required value="30"></label>
+   <label>Sand weight length (m)<input type="number" id="length" min=".1" step="any" required value="5"></label>
+   <label>End clearances (m)<input type="number" id="clearance" min=".1" step="any" required value="3"></label>
+   <div>Usable drop<strong id="drop"></strong></div>
+  </div>
+  <p id="geometry"></p>
+  <div id="controls"></div>
+  <div class="actionsRow"><a href="#rig">Inspect local bore logs ↓</a><a id="runBank" href="gravity-battery.html?layout=shaft">Run this drop in 3D ↗</a></div>
+ </article>
+ <details id="method">
+  <summary>Check the estimates, sources and limits</summary>
+  <p>The four Southern Moreton Bay Islands (SMBI) use 2021 occupied private dwellings as a proxy for households. See the ABS figures for <span id="census"></span>. We assume households account for 80% of total electricity use. There is no automatic growth allowance. Change the demand slider to test growth, seasonal variation or lower consumption.</p>
+  <p><a target="_blank" rel="noopener" href="https://www.energex.com.au/__data/assets/pdf_file/0015/1002192/North-Stradbroke-Island-Final-Project-Assessment-Report.pdf#page=7">Energex’s Straddie assessment</a> reports about 2,200 connections in Dunwich, Amity Point and Point Lookout. Households represent about 90% of customers and 55% of energy supplied. Other North Stradbroke Island loads outside this supply area are excluded.</p>
+  <p>The <a target="_blank" rel="noopener" href="https://www.legislation.gov.au/F2026L00643/asmade/2026-05-29/text/original/epub/OEBPS/document_1/document_1.html">Australian Energy Regulator’s 2026–27 Energex benchmark, sections 5 and 6</a>, provides 4,600 kWh per home per year and two half-hourly profiles. We scale the residential and small-business patterns separately to their shares of daily energy. All other loads follow the small-business pattern. The figures are proxies for typical use. Local meter data, holiday demand, rooftop solar, existing batteries, extreme weather and network losses can change the result. Confirm with interval data before sizing equipment.</p>
+  <p>Each weight stores mass in tonnes × 9.81 × usable travel in metres ÷ 3,600 kWh. Multiply by generator efficiency to find delivered kWh. Divide by both efficiencies to convert the required output to charging energy. Extra capacity adds a percentage of one night’s consumption. The daily refill assumes it remains unused. Counts round up to whole units and assume one full descent per night, no intermediate charging, no pumping, friction beyond the stated efficiencies, cable losses or standby loads.</p>
+  <p>The reference bank uses six 80 t weights in larger shafts with the same usable drop. Its dimensions are unspecified. The SMBI example assumes a dry shaft and counts only sand in a 1.2 m diameter cylinder at 1.6 t/m³. Subtract the weight length and total clearances from drilled depth. These are illustrative assumptions. No site depth or material suitability is implied.</p>
+ </details>
+</section>
+<section id="rig" aria-labelledby="studyTitle">
+ <div class="title"><div><div class="eyebrow">SMBI &nbsp; / &nbsp; Vertical boring concept</div><h2 id="studyTitle">SMBI shaft study</h2></div>
+ <a href="#overnight">Overnight sizing ↑</a></div>
+ <div class="console">
+  <div id="stand">
+   <canvas id="tower" tabindex="0" aria-label="Vertical shaft cutaway. Drag to orbit, Shift-drag to pan, scroll to zoom."></canvas>
+   <div class="status"><span id="mode">Cutaway</span></div>
+   <div class="viewbar"><button data-camera="stand" aria-pressed="true">Full shaft</button><button data-camera="cage" aria-pressed="false">Cutter</button><button data-camera="head" aria-pressed="false">Surface</button></div>
+   <p id="unavailable" hidden>3D requires WebGL. The overnight calculator and bore logs are still available.</p>
+   <div class="hint">Drag to orbit · Shift-drag to pan · Scroll to zoom · Double-click to reset</div>
+   <div class="playback"><button id="cycle">Play</button><label for="cut">Cutter depth</label><input id="cut" type="range" min="0" max="30" step="0.1" value="0"><output id="metres" for="cut">0 m</output></div>
+  </div>
+  <aside class="desk">
+   <section>
+    <div class="row"><h2>Local bore reports</h2><span>14 records</span></div>
+    <div class="choose">
+     <label>Island<select id="location"></select></label>
+     <label>Bore number<select id="bore"></select></label>
+    </div>
+    <div class="stats"><div>First rock logged<strong id="rock"></strong></div><div>Log ends at<strong id="bottom"></strong></div></div>
+    <p id="strata"></p><a id="report" target="_blank" rel="noopener">Read bore report ↗</a>
+    <button id="useDepth">Test this depth</button>
+    <p class="credit">Adapted from Queensland Government bore reports © State of Queensland, 2026 · <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+   </section>
+   <section>
+    <h2>What the logs tell us</h2>
+    <p>Ten logs first mention rock at 17–30 m, sometimes soft or weathered. Four are inconclusive. Coffee rock and hard sand are excluded. A thin rock layer can sit above clay. Confirm strength, continuity and groundwater conditions with site investigations.</p>
+    <p>The 1.8 m cutter leaves a 1.5 m lined opening. The animation follows the scenario depth, independent of the bore log. Timing and strata are illustrative.<span id="compression" hidden> Full shaft compresses travel beyond 60 m. Cutter follows the actual depth.</span></p>
+   </section>
+   <section>
+    <h2>Battery or water well?</h2>
+    <p>Assess each use separately before excavation. A well needs evidence of sustainable yield, water quality, salinity and aquifer protection. Check <a target="_blank" rel="noopener" href="https://www.business.qld.gov.au/industries/mining-energy-water/water/bores-drilling/construction-approvals">Queensland approvals</a> and <a target="_blank" rel="noopener" href="https://www.business.qld.gov.au/industries/mining-energy-water/water/bores-drilling/licensing">driller licensing</a>.</p>
+   </section>
+  </aside>
+ </div>
+ <div class="foot"><a href="mallon-yard.html?view=garden&amp;asset=sinker">Machine garden ↗</a><a href="smbi-services.html">Service tunnels ↗</a></div>
+</section>
+</main>
+</body></html>

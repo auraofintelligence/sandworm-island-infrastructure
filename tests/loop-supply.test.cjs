@@ -5,13 +5,39 @@ const {trace}=require('../public/tunnel-plan.js');
 const {straddieStart}=require('../public/straddie-start.js');
 const {junctionGraph}=require('../public/junction-model.js');
 const {programme,progress,cuttingDay,loopCheck,fleetTrial}=require('../public/stage-model.js');
-const {supply,yardInputs,cutLoop,readPilot,launchOrder}=require('../public/loop-supply.js');
+const {supply,yardInputs,cutLoop,readPilot,launchOrder,yardHref}=require('../public/loop-supply.js');
 const map=straddieStart(),line=map.lines.find(l=>l.name==='Dunwich');
 const r=trace(T,line);
 const g=junctionGraph([{...r,name:line.name,points:r.anchors.map((a,i)=>({...a,name:line.points[i].name}))}]);
 const home=g.stops.find(s=>s.name.startsWith('Mallon'));
 const plan=programme(g,[],home,'demand'),d=yardInputs(plan.length,map.dig);
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-5,[a,b].join(' vs '));
+test('Studio returns to the selected Mallon site with the exact order and isolated pilot settings',()=>{
+ const order=launchOrder(supply(d,1,12));
+ const store={
+   'mallon.loop.pilot':JSON.stringify({...d,bays:6}),
+   'mallon.south.pilot':JSON.stringify({...d,bays:2}),
+   'mallon.south.v1.':JSON.stringify({pilot:[{d:{...d,bays:4}}],chosen:[0]})
+ };
+ const storage={getItem:key=>store[key]};
+ for(const south of [false,true]){
+   assert.equal(readPilot(storage,south).bays,south?2:6);
+   for(const mode of [undefined,'forward','reverse']){
+     const url=new URL(yardHref(south,order,mode),'https://example.test/');
+     assert.equal(url.pathname,'/mallon-yard.html');
+     assert.equal(url.searchParams.get('site'),south?'south':null);
+     assert.equal(url.searchParams.get('view'),mode?'launch':null);
+     assert.equal(url.searchParams.get('drive'),mode??null);
+     assert.equal(url.hash.slice(1),String(order))
+   }
+ }
+ delete store['mallon.south.pilot'];
+ assert.equal(readPilot(storage,true).bays,4);
+ delete store['mallon.south.v1.'];
+ assert.equal(readPilot(storage,true),null);
+ assert.equal(yardHref(false),'mallon-yard.html');
+ assert.equal(yardHref(true),'mallon-yard.html?site=south')
+});
 test('The selected pilot supplies plant settings, the drawing supplies the ring order',()=>{
  const saved={...d,batchRate:3,metres:700,width:2,advance:1};
  const store={getItem:key=>key==='mallon.shared.v1.'?JSON.stringify({pilot:[{d:saved}],chosen:[0]}):null};

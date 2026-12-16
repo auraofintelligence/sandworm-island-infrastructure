@@ -1,0 +1,94 @@
+main{max-width:1190px;padding-bottom:32px}
+header{max-width:1190px}
+.title{align-items:center}
+#area{min-width:225px;color:var(--mint);background:#112933}
+.study{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(360px,1fr);gap:15px}
+.panel{padding:20px 23px;background:#0f232d;border:1px solid var(--line);border-radius:14px;min-width:0}
+.demand{background:linear-gradient(145deg,#142e39,#0e212b 70%);display:flex;flex-direction:column}
+h2{font-size:18px}
+h3{margin:0 0 4px;font-size:14px}
+.principal{font-size:17px;color:#c7e3ec;margin-top:10px}
+.principal strong{font-weight:640;font-size:clamp(36px,4.2vw,54px);letter-spacing:-.045em;color:var(--mint);line-height:1.16}
+.sizing .principal strong{color:#fff}
+.tag{font-size:12px;color:#b5d5e5}
+figure{margin:12px 0 18px;flex:1;display:flex;flex-direction:column;justify-content:center}
+svg{width:100%;fill:var(--muted);font:13px system-ui,sans-serif;overflow:visible}
+figcaption{display:flex;justify-content:center;gap:24px;color:var(--muted);font-size:12px;margin-top:6px}
+figcaption span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--mint);margin-right:6px}
+figcaption span:first-child:before{background:var(--gold)}
+.stats{display:flex;gap:18px;border-top:1px solid var(--line);padding:15px 0 11px;color:var(--muted);font-size:13px}
+.stats div{flex:1}
+.stats strong,.dimensions strong{display:block;font-size:clamp(17px,1.7vw,23px);font-weight:600;color:#f3fafb;letter-spacing:-.025em}
+#scope,.sizing>p:last-child,.credit{font-size:12px}
+#scope{min-height:2.8em}
+.balance{padding:15px 0;color:#bed3de;font-size:14px}
+.balance div,.option,.actionsRow,.foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.balance div+div{margin-top:6px}
+.balance strong{color:white;font-weight:600}
+.option{border-top:1px solid var(--line);padding:14px 0}
+.option strong{font-size:clamp(17px,1.7vw,23px);text-align:right;letter-spacing:-.03em;color:var(--gold);line-height:1.22;font-weight:650}
+.option p{font-size:12px}
+.settings{margin-top:15px}
+.dimensions,#controls{display:grid;gap:20px;align-items:center;margin:13px 0}
+.dimensions{grid-template-columns:repeat(4,minmax(0,1fr));font-size:13px;color:var(--muted)}
+.dimensions strong{color:var(--mint);margin-top:6px}
+#controls{grid-template-columns:repeat(5,minmax(0,1fr));padding-top:16px;border-top:1px solid var(--line);margin-top:16px}
+#controls output{float:right;color:var(--mint);font-weight:600}
+input:invalid{outline:1px solid #ee944a}
+input[type=range]{accent-color:var(--mint);padding:0;cursor:pointer;height:23px;margin:7px 0 0}
+.actionsRow,.foot{font-size:13px}
+#studyTitle{font-size:clamp(25px,3vw,34px);letter-spacing:-.035em}
+#rig{border-top:1px solid var(--line)}
+#stand{min-height:635px}
+#tower{height:calc(100% - 88px)}
+.playback{display:flex;align-items:center;position:absolute;bottom:0;width:100%;gap:12px;padding:15px;background:#10242d;border-top:1px solid var(--line)}
+.playback button{min-width:80px}
+.playback input{flex:1;margin:0}
+.playback output{min-width:63px;text-align:right}
+#unavailable{margin:40% 10%;text-align:center}
+.choose{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:13px 0}
+.choose select{display:block;width:100%;margin-top:6px}
+.desk p{margin:7px 0 0;line-height:1.5}
+.desk #strata{margin:0 0 7px}
+.desk section>a{font-size:13px}
+.desk .row span{white-space:nowrap}
+.desk .credit{margin-top:12px}
+#useDepth{display:block;margin-top:10px;font-size:13px;padding:8px 12px}
+.foot{padding:15px 0}
+@media(max-width:1020px){
+ .panel{padding:16px}
+ #controls{grid-template-columns:repeat(3,1fr)}
+ .stats{gap:10px}
+ .stats div{font-size:12px}
+ .viewbar{top:16px}
+}
+@media(max-width:820px){
+ .study{grid-template-columns:minmax(0,1fr)}
+ #area{margin-top:12px;width:100%}
+ #stand{min-height:0;height:520px}
+ #scope{min-height:0}
+ #rig .title{display:flex}
+ .dimensions{grid-template-columns:1fr 1fr;gap:10px}
+ .option strong{font-size:21px}
+ #controls{grid-template-columns:1fr 1fr;gap:10px 14px}
+ .stats strong{font-size:18px}
+ #tower{height:calc(100% - 69px)}
+}
+@media(max-width:555px){
+ .panel{padding:15px 13px}
+ h2{font-size:16px}
+ .tag,#efficiency{font-size:11px}
+ .principal{font-size:15px}
+ .stats strong{font-size:16px}
+ .stats div{font-size:11px}
+ .option strong{font-size:17px;max-width:44%}
+ .playback{gap:7px;padding:10px}
+ .playback label{font-size:11px}
+ .playback button{min-width:66px}
+ .actionsRow,.foot,#rig .title a{font-size:12px}
+ .viewbar{top:10px;display:flex}
+ .brand{gap:2px}
+ nav{font-size:11px}
+ svg{font-size:16px}
+ figcaption{font-size:11px}
+}

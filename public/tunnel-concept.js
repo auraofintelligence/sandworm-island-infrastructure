@@ -1,4 +1,4 @@
-import {valid,example} from './tunnel-plan.js?v=10';
+import {valid,example} from './tunnel-plan.js?v=offshore';
 
 export const colours=['#37e5c0','#ff805d','#68adff','#ffd856','#df8dff','#9bea62','#ff85bb','#e7ecff','#fa4357','#9088ff','#dec294','#6ae0ff'];
 export const maxLines=12,maxHandles=600,fileLimit=256*1024;

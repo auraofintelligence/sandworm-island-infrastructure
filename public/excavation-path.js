@@ -1,12 +1,19 @@
 // Route distances always start at the first editable point. Excavation distances
 // start at the launch site. Keep the two measures separate, including at the seam.
-export function excavationPath(route){
+export function excavationPath(route,southAt=null,northAt=null){
  const {points,path,length,loop}=route;
- const hub=points.findIndex(p=>/^Mallon Street(?: North)?(?: Park & Ride)?$/i.test(p.name));
- const index=hub<0?0:hub,origin=points[index]?.at??0;
- const name=hub<0?points[0]?.name||'First point':'Mallon Street North';
- const split=path.findIndex(n=>n.at===origin);
- const ordered=loop&&origin>0?[...path.slice(split),...path.slice(1,split+1)]:path;
+ const northIndex=points.findIndex(p=>/^Mallon Street(?: North)?(?: Park & Ride)?$/i.test(p.name));
+ const southIndex=points.findIndex(p=>p.name==='Mallon Street South');
+ const projected=at=>loop&&Number.isFinite(at)&&at>=0&&at<length;
+ const hub=northIndex>=0||southIndex>=0;
+ const south=hub&&(projected(southAt)||northIndex<0&&!projected(northAt));
+ const index=hub?(south?southIndex:northIndex):0;
+ const origin=index<0?(south?southAt:northAt):points[index]?.at??0;
+ const name=south?'Mallon Street South':!hub?points[0]?.name||'First point':'Mallon Street North';
+ // A works yard without a stop starts between editable points. Split that span for replay only,
+ // preserving the drawn route length and the order across the seam.
+ const start=loop&&origin>0?route.sample(origin):null;
+ const ordered=start?[start,...path.filter(p=>p.at>origin),...path.filter(p=>p.at>0&&p.at<origin),start]:path;
  function drive(dir){
    const nodes=dir>0?ordered:ordered.slice().reverse();
    const limit=loop?length:dir>0?length-origin:origin;
@@ -47,7 +54,7 @@ export function excavationPath(route){
    if(mode==='both')return [face(forward,first),face(reverse,total-first)];
    return [face(mode==='reverse'?reverse:forward,total)]
  }
- return {index,origin,name,hub:hub>=0,forward,reverse,faces}
+ return {index,origin,name,hub,south,marker:index<0?route.sample(origin):null,forward,reverse,faces}
 }
 
 // In the pilot the clock starts when casting begins. Count only installed

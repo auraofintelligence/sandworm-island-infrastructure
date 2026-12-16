@@ -4,6 +4,7 @@ const T=require('../public/three.min.js');
 const {straddieStart,gumpiLoop}=require('../public/straddie-start.js');
 const {initialLine}=require('../public/island-draft.js');
 const {trace}=require('../public/tunnel-plan.js');
+const {mallonSouthAxis}=require('../public/station-axis.js');
 const {yardInputs,supply}=require('../public/loop-supply.js');
 const {excavationPath,installationClock}=require('../public/excavation-path.js');
 
@@ -69,6 +70,29 @@ function checkTrail(f,start){
  }
  near(drawn+gap(previous,f.point),f.distance)
 }
+test('The South yard starts on the loop between editable points, then closes both ways without skipping a span',()=>{
+ const r=route(),original=structuredClone(r.path),axis=mallonSouthAxis(T);
+ const cut=excavationPath(r,axis.at);
+ assert.equal(cut.name,'Mallon Street South');
+ assert.equal(cut.index,-1);
+ assert.ok(!r.points.some(p=>p.at===cut.origin));
+ near(cut.marker.x,axis.x);near(cut.marker.z,axis.z);near(cut.marker.d,axis.depth);
+ assert.equal(cut.forward.via,'QUAMPI');
+ assert.equal(cut.reverse.via,'Mallon Street Park & Ride');
+ for(const mode of ['forward','reverse']){
+   const [start]=cut.faces(0,mode);
+   near(gap(start.point,cut.marker),0);
+   const sign=mode==='forward'?1:-1;
+   assert.ok(sign*(start.next.z-start.point.z)>0);
+   for(const d of [35,656,r.length-4,r.length]){
+     const [face]=cut.faces(d,mode);
+     checkTrail(face,cut.marker);
+     if(d===r.length)near(gap(face.point,cut.marker),0)
+   }
+ }
+ assert.deepEqual(r.path,original)
+});
+
 test('Both directions cross One Mile and close back at Mallon without a chord',()=>{
  const r=route(),cut=excavationPath(r),start=r.points[cut.index];
  for(const mode of ['forward','reverse']){

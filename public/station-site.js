@@ -1,6 +1,18 @@
-import {local} from './tunnel-plan.js';
+import {local,lonLat,inStudy} from './tunnel-plan.js?v=offshore';
 
 export const distance=([a,b],[x,y])=>Math.hypot(a-x,b-y);
+// Keep the original Straddie and SMBI imagery extent separate from the
+// larger drawing area. The station editor also opens standalone sketches.
+export const stationBounds=[local([153.21,-27.31]),local([153.63,-27.83])];
+function mapped([x,z]){
+ const [[west,north],[east,south]]=stationBounds;
+ return x>=west&&x<=east&&z>=north&&z<=south
+}
+export function stationPin(lon,lat){
+ if(!Number.isFinite(lon)||!Number.isFinite(lat))return null;
+ const p=local([lon,lat]);
+ return mapped(p)||inStudy(lon,lat)?p:null
+}
 export function measure(points){
  const [a,b,c]=points;
  if(!a||!b)return null;
@@ -29,6 +41,10 @@ const places=[
  [153.407814832,-27.49909524,'mallon','Homes lie west of the marker, with a clearing to the east. Compare access for the launch yard and later parking.']
 ];
 export function siteNote(p){
+ if(!mapped(p)){
+   const [lon,lat]=lonLat(p);
+   return {key:'offshore',text:'Draft marker at '+Math.abs(lat).toFixed(5)+'° S, '+lon.toFixed(5)+'° E. The grid shows approximate distances. No site survey, parcel lines or seabed levels are available here.'}
+ }
  const match=places.find(([x,y])=>distance(local([x,y]),p)<5);
  return match?{key:match[2],text:match[3]}:{key:'',text:'Compare nearby paths, trees and roofs. Turn on contours to check the slope.'}
 }

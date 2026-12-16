@@ -130,9 +130,8 @@
 #crew-lab .cr-warn{color:var(--gold)}
 #crew-lab .cr-number{display:block;font-size:clamp(1.12rem,2.5vw,1.48rem);font-weight:700;letter-spacing:-.02em;line-height:1.25}
 #crew-lab .cr-metric{background:var(--bg);border-left:3px solid var(--aqua);padding:.85rem;min-width:0}
-#crew-lab .cr-fold{display:block;cursor:pointer;color:var(--ink);font-weight:700}
-#crew-lab .cr-fold:before{content:'+ ';color:var(--aqua)}
-#crew-lab details[open]>.cr-fold:before{content:'− '}
+#crew-lab .cr-fold{display:block;color:var(--ink);font-weight:700}
+
 #crew-lab [hidden]{display:none!important}
 @media print{#crew-lab .cr-btn{display:none}#crew-lab .cr-box{break-inside:avoid}}
 `;
@@ -251,8 +250,8 @@
     field(normBlock,state,'fullTimeHours','Paid hours in a full-time month');
     summary=node(host,'div','cr-box');
     summary.setAttribute('aria-live','polite');
-    const details=node(host,'details','cr-box');
-    node(details,'summary','cr-fold','Follow the construction payments');
+    const details=node(host,'div','cr-box');
+    node(details,'h3','cr-fold','Follow the construction payments');
     node(details,'p','cr-note','Trace the priced work in Australian dollars. Use payroll, invoices and ownership records. Split each payment once, including the island share of supplier earnings. Exclude unspent reserves from retained earnings.');
     const grid=node(details,'div','cr-grid cr-wide');
     for (const [key,label] of Object.entries(incomeLabels)) field(grid,state.income,key,label+' ($)');

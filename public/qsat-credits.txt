@@ -1,4 +1,4 @@
-Minjerribah and SMBI aerial and satellite maps
+Minjerribah, SMBI and Brisbane aerial and satellite maps
 
 Queensland imagery, Latest State Program (all users)
 Includes material © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development); © Planet Labs Netherlands B.V. reproduced under licence from Planet and Geoplex, all rights reserved, 2026.
@@ -7,6 +7,8 @@ The online aerial layer is available for non-commercial use under CC BY-NC. Capt
 https://spatial-img.information.qld.gov.au/arcgis/rest/services/Basemaps/LatestStateProgram_AllUsers/ImageServer/info/iteminfo
 
 QSat offline mosaic
+
+The Brisbane map uses images/brisbane-qsat.webp, a 2,040 × 1,860 pixel extract from the Queensland QSat mosaic. It covers 152.87–153.21° E and 27.32–27.63° S in geographic WGS 84 (EPSG:4326). Queensland’s image service reprojected the mosaic and resampled it to 6,000 pixels per degree. The export was converted to WebP. The basemap dates from July to September 2017 and is shared under the source’s CC BY-SA licence. Proposed routes and locations overlaid by Sandworm are separate from the satellite imagery.
 
 The SMBI passenger map uses a geographic QSat overview (153.235–153.475° E, 27.505–27.745° S) requested from the same Queensland satellite service.
 

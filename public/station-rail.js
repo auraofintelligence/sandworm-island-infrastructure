@@ -1,15 +1,16 @@
 import {berthState} from './pod-service.js?v=pods';
 import {profile} from './station-profile.js';
 import {junner} from './junner-path.js?v=pods';
+import {landing as northLanding,passageWidth} from './station-north.js';
 // The rail, lift and platform are modelled in metres in the station's local frame.
 export function railway(T, group, site, addPerson, entrance=group,podLength=6) {
-  const crossTown=site==='junner';
+  const crossTown=site==='junner',north=site==='north';
   const [station, direction, accent, accent2, code] = {
     one:    ['ONE MILE', 'Stradbroke Flyer   /   Jetty', 0x048897, 0x022f44, '01'],
 
     junner: ['JUNNER STREET', 'SeaLink   /   Passenger hall', 0xb76a2c, 0x213543, '02'],
     mallon: ['MALLON STREET', 'Solar parking   /   Town', 0x598755, 0x203f37, '03']
-  }[site];
+  }[north?'mallon':site];
   const y = profile.deck, z = profile.trackZ, tau = Math.PI * 2;
   const boxG = new T.BoxGeometry(), cylG = new T.CylinderGeometry(1,1,1,12);
   let seed=947;
@@ -96,7 +97,8 @@ export function railway(T, group, site, addPerson, entrance=group,podLength=6) {
   const r=diameter/2, span=platformWidth/2, pz=z-spacing;
   const trackY=y+trainHeight/2-carrier, footY=y+floorDrop;
   const halfStop=26.5, edge=z-(trainWidth/2+.055);
-  const landing=crossTown?junner.landing:0, access=crossTown?junner.passageWidth/2+.05:6.25;
+  const landing=crossTown?junner.landing:north?northLanding:0;
+  const access=crossTown?junner.passageWidth/2+.05:north?passageWidth/2:6.25;
   const porcelain=mat(0xdce3dd,.5),concrete=mat(0x899698,.3),seal=mat(0x182c34,.29),azure=mat(0x0c4953,.55);
   const openings=[-15.41,-4.27,4.27,15.41];
   // The two tubes join only at the boarding doors. Each face uses real metres,

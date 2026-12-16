@@ -2,7 +2,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {initial,encode,concept}=require('../public/tunnel-concept.js');
 const {readHash,shareHash}=require('../public/tunnel-links.js');
-const {pack,access,options}=require('../public/smbi-corridor.js');
+const {pack,options}=require('../public/smbi-corridor.js');
 const {split,blank,addNode,end,measure,merge,validate,connect}=require('../public/smbi-network.js');
 test('Compressed links, existing links and local snapshots retain full precision',async()=>{
  const p=initial();p.title='Island 🚇';p.lines[0].points[0].lat=-27.49288892000243;
@@ -31,14 +31,15 @@ test('Service dimensions and robot or crew clearances for all arrangements',()=>
  assert.equal(all.find(o=>o.name==='Stormwater').od,343);
  assert.equal(all.find(o=>o.name==='Grid feeder').od,140.9);
  assert.equal(pack(all,1500,400,25,45).list.length,22);
- assert.equal(pack(all,1500,access(true,400,25).diameter,25,45).fits,false);
+ assert.equal(pack(all,1500,400,25,45,true).fits,false);
  assert.ok(pack([],300,0,0,0).fits);
  for(const scenario of ['dry','wet','gas','all'])for(const crew of [true,false]){
-   const lanes=access(crew,400,25),p=pack(options(scenario),3000,lanes.diameter,25,45);
+   const p=pack(options(scenario),3000,400,25,45,crew);
    assert.ok(p.fits);
    for(const a of p.list){
      assert.ok(Math.hypot(a.x,a.y)+a.r<=p.radius-45+1e-6);
-     assert.ok(Math.hypot(a.x,a.y)-a.r>=lanes.diameter/2+25-1e-6);
+     if(crew)assert.ok(a.x+a.r+Math.min(.09*a.r,10)<=-100+1e-6);
+     else assert.ok(Math.hypot(a.x,a.y)-a.r>=200+25-1e-6);
      for(const b of p.list)if(a!==b)assert.ok(Math.hypot(a.x-b.x,a.y-b.y)>=a.r+b.r+25-1e-6)
    }
  }

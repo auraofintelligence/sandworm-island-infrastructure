@@ -1,13 +1,13 @@
-import {straddieStart} from './straddie-start.js?v=12';
+import {straddieStart,islandLabels} from './straddie-start.js?v=13';
 import {concept,loadDraft} from './tunnel-concept.js?v=10';
 
 // A dedicated autosave keeps the former standalone Studio draft recoverable.
 export const islandKey='sandworm.straddie.v11';
 export function islandDraft(storage){
  const saved=storage.getItem(islandKey);
- if(saved)return concept(JSON.parse(saved));
+ if(saved)return islandLabels(concept(JSON.parse(saved)));
  const prior=loadDraft(storage);
- return prior?.title===straddieStart().title||prior?.lines.some(l=>l.name==='Adder Rock link')?prior:null
+ return prior?.title===straddieStart().title||prior?.lines.some(l=>l.name==='Adder Rock link')?islandLabels(prior):null
 }
 export function initialLine(data,params){
  const name=params.get('view')==='adder-link'?'Adder Rock link':

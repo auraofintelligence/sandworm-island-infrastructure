@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TBM command centre · Mallon Street North</title>
+<link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="apple-touch-icon" href="sandworm-mark-full.png"><link rel="license" href="licence.html">
+<link rel="stylesheet" href="tbm-control.css?v=24cams">
+<link rel="stylesheet" href="tbm-console.css">
+<script defer src="three.min.js"></script>
+<script type="module" src="tbm-control.js?v=launch2"></script>
+<script defer src="site-updates.js"></script></head>
+<body>
+<header><a href="command-centre.html#workshop"><img src="sandworm-mark-full.png" width="32" height="32" alt="">Sandworm</a>
+<nav><a id="section" href="tbm-section.html">Side cutaway</a><a id="heads" href="cutterheads.html">Cutterheads</a><a href="mallon-yard.html" id="yard">3D yard</a><a href="mallon-yard.html?view=products" id="reuse">Sand reuse</a></nav></header>
+<main>
+<div class="title"><div><p class="kicker">Mallon Street North · Construction simulation</p>
+<h1>TBM command centre</h1></div><button id="about">How this works</button></div>
+<div id="machines" hidden aria-label="Simulated tunnel boring machines"></div>
+<p hidden id="padInfo">Controller · L1 / R1 cameras · Cross play or pause · Circle wall · Square zoom · Triangle reset</p>
+<section id="desk" aria-label="Simulated cameras">
+<div id="monitor">
+<div class="glass">
+<canvas id="screen" aria-label="Selected 3D camera" aria-describedby="detail"></canvas>
+<div class="tag"><span id="tag">CAM 01</span><span id="state">Simulation</span></div>
+<p role="status" id="loading">Preparing the camera views…</p>
+</div>
+<div class="bar">
+<button id="prev" aria-label="Previous camera">←</button><button id="next" aria-label="Next camera">→</button>
+<button id="play">Pause</button><button id="tour" aria-pressed="true">Tour</button>
+<label for="seek" id="time">0 s</label><input id="seek" type="range" min="0" max="163" value="0" step=".05" aria-label="Replay time in seconds">
+<button id="zoom" aria-label="Zoom in">＋</button><button id="reset" aria-label="Restore original view">1×</button>
+</div>
+<div class="copy" aria-live="polite"><div id="belt-views" role="group" aria-label="Conveyor angles" hidden></div><div id="axial" hidden></div><h2 id="title">Behind the machine</h2><p id="detail">Follow the lining in and the sand out.</p><a id="cycle" hidden href="tbm-section.html?stage=lining">Watch the EV unload and the ring close →</a><a id="extension" hidden href="business.html#belt">See how the belt extends →</a></div>
+</div>
+<section id="signals" aria-labelledby="signals-title">
+<div class="pair"><h2 id="signals-title">Machine signals</h2><p>Synthetic readings · 0–100</p></div>
+<div class="banks">
+<figure><figcaption>Cutter face sensors</figcaption>
+<canvas id="cutter" role="img" aria-label="Twelve simulated cutter face signals"></canvas></figure>
+<figure><figcaption>Hydraulic cylinders</figcaption>
+<canvas id="hydraulics" role="img" aria-label="Eight simulated hydraulic signals"></canvas></figure>
+</div>
+<div class="history"><p>Mean · 12 s <span>Face</span><span>Hydraulics</span></p>
+<canvas id="trend" role="img" aria-label="Simulated signal history"></canvas></div>
+</section>
+<aside aria-labelledby="feeds-title"><div class="pair"><h2 id="feeds-title">24 cameras</h2><button id="wall" aria-pressed="false">Camera wall</button></div>
+<div id="angles" role="group" aria-label="Camera previews"></div>
+</aside>
+</section>
+<footer><a href="business.html">How the fleet could fund Straddie →</a><a href="licence.html" rel="license" title="Strange But True Public Source Licence">Licence</a><span id="model"></span><span>Fully automated trial · No people underground</span></footer>
+<noscript>Turn on JavaScript to explore the three-dimensional views.</noscript>
+</main>
+<dialog id="info" aria-labelledby="infoTitle"><form method="dialog"><button aria-label="Close">×</button></form>
+<h2 id="infoTitle">A surface control room</h2>
+<p>Could a tunnel boring machine (TBM) dig and line a tunnel while everyone stays above ground? The trial assumes machines can deliver and fit each piece, extend the conveyor and check its fixings. How to recover from a jam remotely is still open.</p>
+<p>Choose any of 24 simulated cameras or open the camera wall. Tunnel covers cameras 01–09 and Yard covers 10–13. Cutaway brings together the 11 new angles from launch to recovery. Choose Lining to compare the pickup rig with the cutaway. Previews refresh in turn.</p>
+<p>The tour runs for 163 seconds on the replay clock. Cameras 01–13 cover the first 75 seconds. Cameras 02–05 play at 0.4× speed so you can follow the carrier and pickup arm. Cameras 14–24 each add an eight-second clip. Select one to replay that part of the cutaway.</p>
+<p>The cutaway uses a fixed six-segment ring. Follow the electric vehicle, overhead trolley and staging saddle, then watch the rotary carriage seat the final segment. The <a href="tbm-section.html?stage=lining">full side view</a> shows two ring cycles.</p>
+<p>The yard runs its own production clock. In a multi-machine trial, each TBM has a separate simulated signal history. The machines share the same illustrative pickup sequence and surface yard.</p>
+<p>The left screen groups twelve sensors into four quarters of the cutter face. Compare the average and highest reading in each quarter. On the right, each hydraulic bar has a matching column. Brighter squares show stronger signals, with the newest row at the bottom.</p>
+<p>In camera 03, a green cross shows how a pickup pin could line up with a wall segment. Camera 04 shows three black and white targets on the frame. Cameras could use those fixed points to measure position and angle as the segment moves. The cutterhead dial and illuminated switches illustrate automatic operation.</p>
+<p>For a compatible PlayStation controller, press a button to connect. L1 and R1 change cameras. Cross plays or pauses, Circle switches the wall, Square zooms and Triangle resets the view. Options restarts the tour. These buttons only control the simulation.</p>
+<p>Pause or drag the replay to compare the two lines. All readings use a made-up scale from 0 to 100. They carry no physical units or safety limits.</p>
+<p>Camera 06 follows a short machine belt feeding a longer tunnel conveyor. A <a target="_blank" rel="noopener" href="https://www.robbinstbm.com/wp-content/uploads/2020/06/NAT2020_TEO_Gonzalez.pdf#page=8">Robbins project</a> describes that arrangement. <a target="_blank" rel="noopener" href="https://x.com/boringcompany/status/2085893054678831187">The Boring Company confirms</a> the upper loaded run has more rollers than the lower empty return. Camera 08 shows one possible mounting. The shared hangers, alternate return supports, clearance and transfer location are Sandworm assumptions.</p>
+<p>Wet sand returns overhead. At the surface a tipper could move it within the site. The <a href="mallon-yard.html?view=allocation" id="ledger">yard ledger</a> tracks the sand available for new tunnel walls and other uses.</p>
+<details><summary>Reference footage and assumptions</summary>
+<p>The <a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=1aoYMFkGcaE">construction footage</a> inspired the views. Camera positions, fixings, the loading bay and the temporary lines are illustrative. Nothing here sets out a finished passenger tunnel.</p>
+<p>The Boring Company describes <a target="_blank" rel="noopener" href="https://www.boringcompany.com/prufrock">remote operation</a> and <a target="_blank" rel="noopener" href="https://www.boringcompany.com/projects/r-d-tunnels">tests at its PT6 tunnel</a>. Its <a target="_blank" rel="noopener" href="https://www.boringcompany.com/series-d">September 2026 update</a> reports a demonstration of one full ring with nobody underground. A complete drive would also need to handle breakdowns and maintenance. Compare <a href="spoil.html#per-metre">costs per finished metre</a>.</p>
+<p>The <a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=1aoYMFkGcaE&amp;t=440s">targets at 7:20</a> resemble <a target="_blank" rel="noopener" href="https://april.eecs.umich.edu/software/apriltag">visual positioning markers</a>. The exact type and role are unclear. The simulation uses illustrative targets.</p>
+<p>In <a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=FnbJQwTy0go&amp;t=2834s">Farzad’s tour</a>, the team explains the two jobs behind the machine. They discuss <a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=FnbJQwTy0go&amp;t=3058s">five truckloads</a> during a typical push and <a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=FnbJQwTy0go&amp;t=3182s">a fast push in soft ground</a> separately. Neither figure predicts production here.</p>
+<p id="motion"></p>
+</details>
+</dialog>
+</body></html>

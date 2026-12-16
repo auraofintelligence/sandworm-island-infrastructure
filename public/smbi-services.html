@@ -1,12 +1,14 @@
 <!doctype html>
 <html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SMBI · Utility tunnel study</title><link rel="stylesheet" href="mallon-yard.css">
-<link rel="stylesheet" href="smbi-services.css"><script defer src="three.min.js"></script><script type="module" src="smbi-services.js"></script></head>
+<link rel="stylesheet" href="smbi-services.css"><script defer src="three.min.js"></script><script type="module" src="smbi-services.js?v=pod"></script><link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="apple-touch-icon" href="sandworm-mark-full.png"><link rel="license" href="licence.html">
+<script src="tour-frame.js"></script>
+<script defer src="site-updates.js"></script></head>
 <body>
 <canvas id="scene" aria-label="Service tunnel. Drag to orbit, scroll to zoom or select a pipe to identify it."></canvas>
-<header><div><a href="command-centre.html#smbi">Command centre</a> · <a id="builder" href="smbi-builder.html">← Tunnel builder</a> · <a href="smbi.html">Southern Moreton Bay Islands</a>
+<header><div><a href="command-centre.html#smbi">Command centre</a> · <a id="builder" href="smbi-builder.html">← Tunnel builder</a> · <a href="smbi.html">Southern Moreton Bay Islands</a> · <a href="smbi-shafts.html#rig">Vertical shafts</a>
 <h1>Service tunnels</h1></div>
-<nav><button id="cut">Cutaway</button><button id="end">Section</button><button id="ride">Side rail</button></nav></header>
+<nav><button id="cut">Cutaway</button><button id="end">Section</button><button id="ride">Crew pod</button></nav></header>
 <section id="controls" aria-label="Utility comparison">
 <div class="controlsHead">
 <select id="scenario" aria-label="Service selection">
@@ -16,9 +18,11 @@
 <button hidden type="button" id="applySpan">Save section to this span</button><p id="spanInfo" role="status"></p>
 <h2>Who needs access?</h2>
 <label class="choice"><input type="checkbox" id="bot" checked>Inspection robot · routine work</label>
-<label class="choice"><input type="checkbox" id="crew" checked>Side rail · two seated people &amp; tools</label>
-<div id="travel"><button type="button" id="play">Run trolley</button><input aria-label="Trolley position" type="range" min="0" max="1000" value="550" id="position"></div>
-<p id="safety">Concept only. Human entry needs separate engineering for access, evacuation, ventilation, fire, isolation and rescue.</p>
+<label class="choice"><input type="checkbox" id="crew" checked>Enclosed pod · two seats &amp; tools</label>
+<div id="travel"><button type="button" id="play">Run pod</button><input aria-label="Crew pod position" type="range" min="0" max="1000" value="550" id="position"></div>
+<button type="button" id="scan" aria-pressed="false">Inspect the crew rail in 360°</button>
+<p id="scanNote" hidden>The camera robot takes a separate turn on the same rail. Drag to look around. This simulation stops at a damp joint for review. It cannot diagnose a leak.</p>
+<p id="safety">The cabin stays closed during travel. Air supply, seals, fire protection, emergency exits and rescue still need engineering and testing.</p>
 <div class="dimensions"><label>Clear Ø (m)<input id="bore" type="number" value="3" min=".3" max="8" required></label>
 <label>Robot Ø (mm)<input id="robot" type="number" value="400" min="0" max="2500" required></label></div>
 <p id="results" role="status"></p>
@@ -41,9 +45,12 @@
 <details><summary>Dimensions and sources</summary>
 <p>PE sizes use outside diameter. Stormwater uses mean body diameter. Electrical and telecom ducts use the published upper body diameters including ovality. Edit any outside diameter (OD) in mm. Custom sizes are trial envelopes.</p>
 <p><a href="https://www.vinidex.com.au/app/uploads/pdf/Vinidex-PE-Pipe-Capability-Matrix.pdf" target="_blank" rel="noopener">Vinidex PE100</a> · <a href="https://www.vinidex.com.au/app/uploads/pdf/VIN331-StormPRO-Installation-Guide.pdf#page=3" target="_blank" rel="noopener">StormPRO</a> · <a href="https://triunderground.com.au/products/conduit/" target="_blank" rel="noopener">Tri Underground power and telecom</a> · <a href="https://www.vinidex.com.au/app/uploads/pdf/VINTECH049-Vinidex-PE100-Yellow-Stripe-Technical-Datasheet.pdf" target="_blank" rel="noopener">Gas PE</a></p>
-<p>The rail option reserves a central circle around a trial 880 × 1,500 mm side rail and cage envelope and a separate robot lane. The robot alone runs on centre. The gap applies between services, around the reserved circle and between the two lanes. The trolley travels within the displayed sample. It does not simulate braking or passenger safety. The model places services around one perimeter and shows the smallest diameter for this arrangement. It excludes joint bulges, insulation, support loads, bends, grades, cable heat, fire separation and working clearances. Colours identify services in this view. Sockets, walls and cables are illustrative.</p>
+<p>The crew option puts all utilities on one wall. The enclosed pod and camera robot take turns on the opposite side. This trial reserves at least 2.7 m clear diameter for the cabin, with its flat face 100 mm off centre and 120 mm around the curved side for guides and movement. The compact robot-only option uses the full circumference for pipes. The gap sets spacing between pipe bodies. The model checks straight sections only. It excludes joint bulges, insulation, support loads, bends, grades, cable heat, fire separation and working clearances. Colours identify services in this view. Sockets, walls and cables are illustrative.</p>
 <p>For overhead networks, the model reserves underground ducts for cables. Lights, antennas and other endpoints remain on the surface. Gas is a separate corridor comparison.</p></details>
+<p><a href="licence.html" rel="license" title="Strange But True Public Source Licence">Licence</a></p>
 </form>
 </section>
 <div id="legend"><strong id="selection"></strong><span id="guide">Select a service to trace it · Drag to orbit</span></div>
+<button type="button" id="inspectionView" hidden>Show robot</button>
+<div id="issue" hidden role="status"></div>
 </body></html>

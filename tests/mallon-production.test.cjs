@@ -131,7 +131,10 @@ test('The full pilot installs 21,828 pieces and returns its final wet load',()=>
  const a=ledger(s);
  assert.equal(s.done,3638);assert.equal(a.installed,21828);assert.equal(a.inTransit,0);
  near(a.recovered,s.reuse+a.surplus);near(a.received,s.plan.wet*pilot.metres);
- near(a.setKm,s.history.reduce((v,j)=>v+j.distance+2.35,0)/1000)
+ // Three pieces travel from each roller berth. Only the front stack
+ // travels the extra saddle pitch as the empty rear bay indexes in.
+ const handling=(2.53+5.03+s.plan.width+.14)/2;
+ near(a.setKm,s.history.reduce((v,j)=>v+j.distance+handling,0)/1000)
 });
 test('Return cassette pays out two belt metres per metre advanced',()=>{
  assert.equal(cassette(0).left,24);

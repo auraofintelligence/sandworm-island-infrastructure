@@ -1,0 +1,80 @@
+#junction{container-type:inline-size;scroll-margin-top:64px}
+#junction .bj-shell{min-width:0;line-height:1.43}
+#junction :is(p,h2){margin:0}
+#junction p{color:#cde1dd;font-size:clamp(15px,1.7cqw,18px);max-width:78ch;text-wrap:pretty}
+#junction h2+p,#junction details p{margin-top:10px}
+#junction :is(button,input){font:inherit;min-width:0;box-sizing:border-box;cursor:pointer}
+#junction button{
+  border:1px solid var(--edge);color:inherit;background:#0e353c;
+  min-height:42px;border-radius:10px;padding:9px 15px;font-size:15px;font-weight:670;
+}
+#junction button:hover{border-color:var(--mint)}
+#junction :is(button,input,summary):focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+#junction .bj-controls{display:flex;gap:8px;flex-wrap:wrap;margin:19px 0 14px}
+#junction .bj-controls [aria-pressed=true],#junction #bj-play{background:var(--mint);color:var(--sea)}
+#junction .bj-window{
+  display:grid;grid-template-columns:minmax(0,1.75fr) minmax(255px,1fr);
+  grid-template-areas:"plan section" "guides timeline" "guides steps" "guides note";
+  gap:14px 24px;align-items:center;padding:clamp(16px,2.5cqw,30px);border-radius:18px;background:#05232a;
+}
+#junction .bj-bottom{display:contents}
+#junction .bj-section{grid-area:section}
+#junction .bj-plan{grid-area:plan}
+#junction .bj-guides{grid-area:guides}
+#junction .bj-heading{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px}
+#junction .bj-window b,#junction #bj-state{font-size:clamp(14px,1.7cqw,17px)}
+#junction #bj-state{color:var(--sun);font-weight:650}
+#junction #bj-state.bj-locked{color:var(--mint)}
+#junction svg{width:100%;display:block;margin-top:8px;overflow:visible;stroke-linecap:round;stroke-linejoin:round}
+#junction svg text{font-size:22px;font-weight:620;fill:#c3dcd8}
+#junction .bj-section svg{max-height:22cqw;margin-inline:auto}
+#junction .bj-chamber{fill:#103840}
+#junction .bj-liner{fill:none;stroke:#527377;stroke-width:13px}
+#junction .bj-mint{color:var(--mint)}
+#junction .bj-gold{color:var(--sun);fill:var(--sun)}
+#junction .bj-fixed,#junction .bj-tongue,#junction .bj-far{fill:none;stroke:#7c9da0;stroke-width:5px}
+#junction .bj-tongue{stroke:var(--mint);stroke-width:7px}
+#junction .bj-terminals{fill:#e7fff6;stroke:#1c5254;stroke-width:2.5px}
+#junction .bj-far{stroke:#e4af55}
+#junction .bj-contact{fill:#f5fff8;stroke:#05232a;stroke-width:4px}
+#junction #bj-hold text{fill:#ffc1a3}
+#junction .bj-guides svg{max-height:255px}
+#junction .bj-guides .bj-fixed{stroke-width:8px}
+#junction .bj-guides .bj-tongue{stroke-width:10px}
+#junction .bj-timeline{grid-area:timeline;display:flex;gap:14px;align-items:center;align-self:end}
+#junction #bj-play{min-width:92px}
+#junction #bj-time{flex:1;height:36px;accent-color:var(--mint);margin:0}
+#junction .bj-stages{grid-area:steps;display:flex;flex-wrap:wrap;gap:6px}
+#junction .bj-stages button{padding:8px 10px;font-size:14px;min-height:38px}
+#junction .bj-stages [aria-pressed=true]{border-color:var(--mint);color:var(--mint);background:#1d5050}
+#junction #bj-caption{grid-area:note;align-self:start;min-height:4.4em;font-size:clamp(15px,1.65cqw,17px)}
+#junction details{margin-top:20px;border-top:1px solid var(--edge);padding:15px 0}
+#junction summary{color:var(--mint);font-size:17px;font-weight:670;cursor:pointer}
+@container (width < 780px){
+  #junction .bj-window{
+    grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:14px 12px;
+    grid-template-areas:"plan plan" "section guides" "timeline timeline" "steps steps" "note note";
+  }
+  #junction .bj-section svg{max-height:none}
+  #junction .bj-guides svg{max-height:none}
+  #junction #bj-caption{min-height:2.9em}
+  #junction .bj-stages button{flex:auto}
+}
+@container (width < 520px){
+  #junction .bj-window{padding:13px;gap:12px 8px}
+  #junction .bj-window b,#junction #bj-state{font-size:13px}
+  #junction button{padding:8px 11px;font-size:14px}
+  #junction .bj-controls{gap:5px}
+  #junction .bj-controls button{flex:auto}
+  #junction .bj-plan text{font-size:29px}
+  #junction .bj-guides text{font-size:28px;letter-spacing:-1px}
+  #junction .bj-stages button{font-size:13px;padding:7px 8px}
+  #junction .bj-guides .bj-fixed{stroke-width:10px}
+  #junction .bj-guides .bj-tongue{stroke-width:12px}
+}
+@container (width < 365px){
+  #junction .bj-window{padding:10px}
+  #junction .bj-controls button{padding-inline:6px;font-size:13px}
+  #junction .bj-window b,#junction #bj-state{font-size:12px}
+  #junction #bj-caption{font-size:14px}
+}

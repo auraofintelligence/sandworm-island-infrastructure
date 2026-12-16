@@ -21,8 +21,8 @@ test('Straddie starts with independent editable copies and round-trips all 104 p
  assert.deepEqual(straddieStart(),map);
  assert.equal(map.lines[1].points[3].name,'Flinders Beach Community');
  assert.equal(map.lines[1].points[15].name,'Aranarawai Creek');
- assert.deepEqual(map.lines.filter(l=>l.points.some(p=>p.name==='Point Lookout Hotel')).map(l=>l.name),
-   ['Flinders loop','Lookout coast']);
+ assert.deepEqual(map.lines.filter(l=>l.points.some(p=>p.name==='The Straddie Hotel')).map(l=>l.name),
+   ['Flinders loop','Four Beaches']);
  assert.equal(map.lines[6].points[0].name,'Adder Rock West · Beach Access');
  assert.equal(map.lines[1].points[10].name,'Adder Rock');
  const link=map.lines[8];

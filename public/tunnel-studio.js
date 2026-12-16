@@ -1,26 +1,32 @@
+import {drawOffshore,lookout} from './spaceport.js';
+let offshore=false,seabedData;
 import {profile as passenger} from './station-profile.js';
 import {straddieStations} from './straddie-station-data.js';
-import {openStation} from './station-export.js?v=gallery';
-import {excavationPath,installationClock} from './excavation-path.js';
-import {readPilot,yardInputs,supply,launchOrder} from './loop-supply.js?v=north';
-import {north as yardArea} from './gumpi-boundaries.js';
-import {islandKey,islandDraft,initialLine} from './island-draft.js?v=2';
-import {straddieStart,gumpiLoop} from './straddie-start.js?v=12';
+import {openStation} from './station-export.js?v=sea';
+import {excavationPath,installationClock} from './excavation-path.js?v=3';
+import {readPilot,yardHref,yardInputs,supply,launchOrder} from './loop-supply.js?v=routes2';
+import {north,south} from './gumpi-boundaries.js';
+import {mallonAxis,mallonSouthAxis} from './station-axis.js?v=4';
+import {alignmentChoice,mallonStudy,moveMallonStop,yardVariant,northOnly} from './mallon-route.js?v=5';
+import {alignmentName} from './mallon-options.js?v=3';
+import {islandKey,islandDraft,initialLine} from './island-draft.js?v=3';
+import {straddieStart,gumpiLoop,islandLabels} from './straddie-start.js?v=13';
 import {attachJunctions} from './junctions.js?v=5';
-import {attachStages} from './island-stages.js?v=8';
+import {attachStages} from './island-stages.js?v=11';
 import {attachWater} from './island-water.js';
 import {attachLesson} from './beach-lesson.js?v=2';
-import {shareHash,readHash} from './tunnel-links.js?v=10';
+import {shareHash,readHash} from './tunnel-links.js?v=offshore';
 import {sizes,service,podBend,shuttlePosition} from './pod-service.js?v=3';
-import {local,lonLat,limits,projection,trace,nearest,tightestBend} from './tunnel-plan.js?v=10';
-import {basemap} from './tunnel-ground.js?v=complete-aerial';
+import {local,lonLat,studyLimits,projection,trace,nearest,tightestBend} from './tunnel-plan.js?v=offshore';
+import {basemap} from './tunnel-ground.js?v=sea';
 import {trackView} from './tunnel-track.js?v=11';
-import {concept,loadDraft,colours,maxLines,maxHandles,fileLimit,takeoff,ranges,production,machine,schedule,flow,trialLining} from './tunnel-concept.js?v=10';
+import {concept,loadDraft,colours,maxLines,maxHandles,fileLimit,takeoff,ranges,production,machine,schedule,flow,trialLining} from './tunnel-concept.js?v=offshore';
 const T=window.THREE,$=id=>document.getElementById(id),view=$('view'),pad=$('markers');
 const map=$('ground').getContext('2d'),ctx=pad.getContext('2d'),chart=$('profile').getContext('2d');
 const scene=trackView(T,$('world')),key=islandKey,rad=Math.PI/180;
-const [min,max]=limits,clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
+const [min,max]=studyLimits,clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 const params=new URLSearchParams(location.search),onlineAerial=params.get('imagery')!=='local';
+let alignment=params.has('alignment')?alignmentChoice(params.get('alignment')):null;
 function startingMap(){const data=straddieStart();data.active=0;data.dig.all=false;return data}
 let stored=false,temporary=false,projectData=startingMap(),badLink=false;
 try{const draft=islandDraft(localStorage);if(draft){projectData=draft;stored=true}}catch{}
@@ -36,6 +42,22 @@ else if(!badLink&&params.get('start')==='original'){
  try{const prior=loadDraft(localStorage);if(prior){temporary=true;projectData=prior}}catch{}
 }
 if(!shared&&!temporary)projectData.active=initialLine(projectData,params);
+if(alignment){
+ temporary=true;
+ projectData=mallonStudy(T,projectData,alignment)??mallonStudy(T,startingMap(),alignment)
+}
+const mallonStops=projectData.lines.find(l=>l.name==='Dunwich')?.points.filter(p=>p.name.startsWith('Mallon'))??[];
+const onlySouth=mallonStops.length===1&&mallonStops[0].name==='Mallon Street South';
+const southYard=alignment==='south'||!northOnly(alignment)&&(params.has('site')?params.get('site')==='south':onlySouth);
+const yardName=southYard?'Mallon South':'Mallon North';
+if(southYard){
+ $('launchMode').querySelector('[value="both"]').remove();
+ $('launchMode').value='forward';
+ $('launchMode').setAttribute('aria-label','Launch from Mallon Street South');
+ $('pilotInfo').querySelector('b').textContent='Mallon Street South';
+ $('yardLink').textContent=yardName+' · 3D conveyor yard →';
+ $('yardHeader').textContent='3D yard · South'
+}
 let {lines,active,title,dig}=projectData,plan=lines[active],traces=[],allPoints=[],mint=plan.colour;
 let selected=plan.points.length?0:-1,tool='move',sat=true,w,h,scale=.4,cx=0,cz=0,yaw=0,pitch=0,exag=1;
 let route,cam,points,run=!matchMedia('(prefers-reduced-motion:reduce)').matches,speed=1,at=0,dir=1,frame,old=0,dirty=true,geometry=true,timer;
@@ -91,9 +113,9 @@ function pointActions(){
 function designStation(initial=false){
  const data=straddieStations(lines,traces,title,active,selected);
  if(initial===true){
-   const requested=({amity:'Amity Village · Library',hotel:'Point Lookout Hotel',one:'One Mile',junner:'Junner Street',mallon:'Mallon Street Park & Ride'})[params.get('stop')];
+   const requested=({amity:'Amity Village · Library',hotel:'The Straddie Hotel',one:'One Mile',junner:'Junner Street',mallon:'Mallon Street Park & Ride'})[params.get('stop')];
    if(requested){
-     data.selected=data.stations.findIndex(s=>s.name===requested);
+     data.selected=data.stations.findIndex(s=>s.name===(params.get('stop')==='mallon'&&cut.hub&&cut.index>=0?points[cut.index].name:requested));
      if(data.selected<0)return hint('That stop is missing from this route.')
    }
  }
@@ -143,7 +165,7 @@ function newLine(origin){
    const start=origin?[{lon:origin.lon,lat:origin.lat,depth:origin.depth,name:origin.name}]:[];
    plan={name:'Line '+number,colour,loop:false,points:start};active=lines.push(plan)-1;selected=start.length-1;at=0;dir=1
  });
- if(origin)island();
+ if(origin&&!offshore){if(origin.lon>153.583||origin.lat>-27.363)openSea();else island()}
  setTool('stop');panel(false);
  hint(origin?'Start point copied. Tap the next stop or choose a destination in Controls.':'Tap the map to start '+plan.name+'.')
 }
@@ -273,15 +295,16 @@ function controls(){
  $('depthRange').textContent=n?signed(-Math.max(...points.map(p=>p.d)))+' to '+signed(-Math.min(...points.map(p=>p.d)))+' m':'';
  $('play').textContent=run&&route.length?'Ⅱ Pause':digging?'▶ Dig':'▶ Play';
  $('scale').textContent='Height ×'+exag;$('scale').hidden=$('depthLegend').hidden=!pitch;
- $('sat').setAttribute('aria-pressed',sat);$('geo').setAttribute('aria-pressed',!sat);$('credit').hidden=!sat;
+ $('sat').setAttribute('aria-pressed',sat&&!offshore);$('geo').setAttribute('aria-pressed',!sat&&!offshore);$('credit').hidden=!sat||offshore;
  $('tilt').setAttribute('aria-pressed',!!pitch);$('tilt').textContent=pitch?'Top down':'View 3D';
  if(!p)return;
- const model={'One Mile':'one','Junner Street':'junner','Mallon Street Park & Ride':'north'}[p.name];
+ const model={'One Mile':'one','Junner Street':'junner','Mallon Street Park & Ride':'north','Mallon Street North':'north','Mallon Street South':'south'}[p.name];
  $('sevenMilePlan').hidden=p.name!=='7-Mile';
  $('stationModel').hidden=!model;
  if(model){
-   $('stationModel').href=model==='north'?'gumpi-access.html?lot=north#stations':'gumpi-stations.html?site='+model;
-   $('stationModel').textContent=model==='north'?'Compare Mallon stations →':'Open '+p.name+' in 3D →'
+   const mallon=model==='north'||model==='south';
+   $('stationModel').href=mallon?'gumpi-access.html?lot='+model+'#stations':'gumpi-stations.html?site='+model;
+   $('stationModel').textContent=mallon?'Compare Mallon stations →':'Open '+p.name+' in 3D →'
  }
  const number=plan.points.slice(0,selected+1).filter(v=>!!v.name===!!p.name).length;
  $('kind').textContent=(p.name?'Station':'Bend')+' · '+number+' / '+(p.name?count:n-count);
@@ -304,7 +327,7 @@ function podResults(){
      const target=$(id),old=target.selectedOptions[0]?.text;
      target.replaceChildren(...stops.map((p,i)=>new Option(stops.some((a,j)=>j!==i&&a.name===p.name)?p.name+' · stop '+(i+1):p.name,String(i))));
      const prior=Array.from(target.options).findIndex(o=>o.text===old);
-     const preferred=stops.findIndex(p=>p.name===(id==='pickup'?'Mallon Street Park & Ride':'Junner Street'));
+     const preferred=id==='pickup'?stops.findIndex(p=>p===points[cut.index]||cut.index<0&&p.name.startsWith('Mallon Street')):stops.findIndex(p=>p.name==='Junner Street');
      target.selectedIndex=prior>=0?prior:preferred>=0?preferred:Math.min(stops.length-1,id==='pickup'?0:1);
    }
  }
@@ -417,8 +440,13 @@ function retrace(){
    return {...r,name:l.name,colour:l.colour,points:r.anchors.map((p,i)=>({...p,name:l.points[i].name,levelSet:l.points[i].levelSet}))}
  });
  route=traces[active];points=route.points;allPoints=traces.flatMap(t=>t.points);
+ const axis=route.loop&&plan.name==='Dunwich'?(southYard?mallonSouthAxis:mallonAxis)(T,plan):null;
+ cut=excavationPath(route,southYard?axis?.at:null,southYard?null:axis?.at);
+ $('alignmentInfo').hidden=!(alignment&&axis&&cut.hub);
+ if(!$('alignmentInfo').hidden)$('alignmentInfo').textContent=alignmentName[alignment]+' · '+distance(route.length)+'. '+
+   (alignment==='shared-north'?'Drag the loop stop or a bend. Select the Bummiera line or Airport line to adjust its approach. ':'Drag a stop or bend to test a change. ')+
+   'Use as draft updates the line in the yard.';
  showBendRadius();podResults();beach.rebuild();water.rebuild();
- cut=excavationPath(route);
  if(digging){run=false;dug=Math.min(dug,route.length);prepareCut();syncPlayback()}
  at=clamp(at,0,route.length);updateTakeoff();refresh(true)
 }
@@ -435,7 +463,8 @@ function resize(){
  const resized=w!==view.clientWidth||h!==view.clientHeight;
  w=view.clientWidth;h=view.clientHeight;const d=Math.min(2,devicePixelRatio);
  for(const c of [map,ctx]){c.canvas.width=w*d;c.canvas.height=h*d;c.setTransform(d,0,0,d,0,0)}
- if(resized&&digging&&cut?.hub&&route.loop&&!yaw&&!pitch)fit(points);
+ if(resized&&offshore)openSea();
+ else if(resized&&digging&&cut?.hub&&route.loop&&!yaw&&!pitch)fit(points);
  refresh(true)
 }
 function focus(x,z){cx=clamp(x,min[0],max[0]);cz=clamp(z,min[1],max[1]);refresh()}
@@ -470,20 +499,35 @@ function angle(turn,tilt){
  yaw=turn*rad;pitch=tilt*rad;$('turn').value=turn;$('pitch').value=tilt;
  $('north').style.transform='rotate('+Math.atan2(Math.sin(yaw),Math.cos(yaw)*Math.cos(pitch))/rad+'deg)';refresh();controls()
 }
-function island(){angle(0,0);frameArea(...local([153.47,-27.565]),17700,40200)}
+function leaveSea(){
+ offshore=false;$('coast').setAttribute('aria-pressed','false');$('openSea').hidden=true;
+ $('seaCredit').hidden=true;$('credit').hidden=!sat;
+ $('sat').setAttribute('aria-pressed',sat);$('geo').setAttribute('aria-pressed',!sat)
+}
+function openSea(){
+ offshore=true;angle(0,0);panel(false);
+ $('coast').setAttribute('aria-pressed','true');$('openSea').hidden=false;
+ $('sat').setAttribute('aria-pressed','false');$('geo').setAttribute('aria-pressed','false');
+ $('seaCredit').hidden=false;$('credit').hidden=true;
+ const [east,south]=local(lookout);
+ frameArea(east+20600,south-18200,w<550?55000:62000,w<550?60000:64000);
+ if(!seabedData)import('./offshore-depth.js').then(module=>{seabedData=module;refresh()}).catch(()=>hint('Seabed grid unavailable. The route editor is still available.'));
+}
+$('coast').onclick=()=>offshore?island():openSea();
+function island(){leaveSea();angle(0,0);frameArea(...local([153.47,-27.565]),17700,40200)}
 function frameTown(){
  if(pitch)frameArea(...local([153.40465,-27.4971]),1040,1180);
  else frameArea(...local([153.40455,-27.4964]),1040,1390)
 }
-function town(){angle(0,0);if(digging&&cut.hub&&route.loop)fit(points);else frameTown()}
-$('town').onclick=town;$('island').onclick=island;$('fit').onclick=()=>{fit();panel(false)};
+function town(){leaveSea();angle(0,0);if(digging&&cut.hub&&route.loop)fit(points);else frameTown()}
+$('town').onclick=town;$('island').onclick=island;$('fit').onclick=()=>{leaveSea();fit();panel(false)};
 $('turn').oninput=$('pitch').oninput=()=>angle(+$('turn').value,+$('pitch').value);
 $('north').onclick=()=>angle(0,+$('pitch').value);
 $('tilt').onclick=()=>angle(+$('turn').value,pitch?0:43);
 $('scale').onclick=()=>{exag=exag===6?1:exag===1?3:6;controls();refresh(true)};
 $('surface').onchange=()=>refresh();
-$('sat').onclick=()=>{sat=true;angle(+$('turn').value,0)};
-$('geo').onclick=()=>{sat=false;controls();refresh()};
+$('sat').onclick=()=>{leaveSea();sat=true;angle(+$('turn').value,0)};
+$('geo').onclick=()=>{leaveSea();sat=false;controls();refresh()};
 function project(){return projection(cx,cz,w/2,h/2,scale,yaw,pitch,exag)}
 function zoom(k,x=w/2,y=h/2){
  const [a,b]=project().ground(x,y);scale=clamp(scale*k,.002,16);
@@ -575,7 +619,7 @@ function add(x,y){
  const before=points[i-1],after=points[i%points.length];
  const depth=snap?Math.round(near.point.d):before&&after&&(plan.loop||i<points.length)?Math.round((before.d+after.d)/2):before?.d??0;
  const [a,b]=snap?[near.point.x,near.point.z]:m.ground(x,y),[lon,lat]=lonLat([a,b]);
- if(a<min[0]||a>max[0]||b<min[1]||b>max[1])return hint('Place points inside the Straddie study area.');
+ if(a<min[0]||a>max[0]||b<min[1]||b>max[1])return hint('Place points inside the regional study area.');
  if(points.some(p=>Math.hypot(p.x-a,p.z-b)<2))return hint('Choose a spot farther from the existing point.');
  edit(()=>{
    selected=i;plan.points.splice(i,0,{lon,lat,depth,name:tool==='stop'?'Station '+(1+plan.points.filter(p=>p.name).length):''});
@@ -585,6 +629,7 @@ function add(x,y){
 }
 let drag,pinch,labels=[];
 const fingers=new Map();
+const regionalView=()=>offshore&&scale<.014;
 function hit(x,y){
  if(tool==='move'){
    const label=labels.find(t=>x>=t.x&&x<=t.x+t.w&&Math.abs(y-t.y)<=14);
@@ -592,6 +637,7 @@ function hit(x,y){
  }
  const m=project();let best=(matchMedia('(pointer:coarse)').matches?24:16),result={i:-1};
  points.forEach((p,i)=>{
+   if(regionalView()&&p.x<19000)return;
    const pixelsPerMetre=scale*exag*Math.sin(pitch);
    for(const d of Math.abs(p.d)*pixelsPerMetre>10?[0,p.d]:[0]){
      const [a,b]=m.screen(p.x,p.z,d),dist=Math.hypot(a-x,b-y);
@@ -640,7 +686,10 @@ pad.onpointermove=e=>{
  const nx=clamp(drag.a+u-a,min[0],max[0]),nz=clamp(drag.b+v-b,min[1],max[1]);
  if(points.some((p,k)=>k!==i&&Math.hypot(p.x-nx,p.z-nz)<2))return;
  const [lon,lat]=lonLat([nx,nz]);
- Object.assign(plan.points[i],{lon,lat});retrace();controls()
+ const point=plan.points[i];
+ if(plan.name==='Dunwich'&&point.name.startsWith('Mallon Street'))moveMallonStop(lines,point,lon,lat);
+ else Object.assign(point,{lon,lat});
+ retrace();controls()
 };
 function finish(e){
  if(!fingers.delete(e.pointerId))return;
@@ -741,15 +790,23 @@ function finishProfile(e){
 }
 graph.onpointerup=graph.onpointercancel=graph.onlostpointercapture=finishProfile;
 function backdrop(){
- cam=project();drawMap(map,w,h,scale,cam,sat,allPoints,onlineAerial);
+ cam=project();drawMap(map,w,h,scale,cam,sat&&!offshore,allPoints,onlineAerial);
+ if(offshore&&seabedData){
+   map.save();map.transform(...cam.matrix);seabedData.seabed(map);map.restore();
+   drawOffshore(map,cam,w,h,seabedData)
+ }
  water.draw(map,cam,line,dot);
- if(digging&&cut.hub&&scale>.1){
-   const area=yardArea.map(p=>cam.screen(...local(p)));
-   line(map,[...area,area[0]],gold,1.6,[5,4]);map.fillStyle='#ffcc6324';map.fill()
+ if((digging||alignment&&plan.name==='Dunwich')&&cut.hub&&scale>.1){
+   for(const boundary of [north,south]){
+     const area=boundary.map(p=>cam.screen(...local(p))),chosen=(boundary===south)===cut.south;
+     line(map,[...area,area[0]],chosen?gold:'#8edbd8',chosen?1.8:1.2,[5,4]);
+     map.fillStyle=chosen?'#ffcc6324':'#8edbd818';map.fill()
+   }
  }
  for(const t of traces){
    if(t===route)continue;
    const path=t.path.map(p=>cam.screen(p.x,p.z,p.d));
+   if(regionalView()){line(map,path,t.colour,1.4);continue}
    line(map,path,'#052931a8',Math.max(11,scale*5+3));
    if(!scene)line(map,path,t.colour,6);
    for(const p of t.points){
@@ -763,8 +820,12 @@ function backdrop(){
    line(map,surface,'#052931de',8);line(map,surface,'#e0fff8',4.5)
  }
  const below=route.path.map(p=>cam.screen(p.x,p.z,p.d));
- line(map,below,'#052931a8',Math.max(11,scale*5+3));
- if(!scene)line(map,below,mint,6);
+ $('world').style.visibility=regionalView()?'hidden':'';
+ if(regionalView())line(map,below,mint,1.7);
+ else{
+   line(map,below,'#052931a8',Math.max(11,scale*5+3));
+   if(!scene)line(map,below,mint,6)
+ }
  scene?.setup(geometry?traces:null,w,h,cx,cz,scale,yaw,pitch,exag);
  geometry=false;
  const span=112/scale,base=10**Math.floor(Math.log10(span)),unit=base*(span/base>=5?5:span/base>=2?2:1);
@@ -784,10 +845,15 @@ function markers(p,faces){
    if(!scene)dot(ctx,...head,9,gold,dark,2)
  }
  const nodes=points.map((node,i)=>({node,i,xz:cam.screen(node.x,node.z),under:cam.screen(node.x,node.z,node.d)}));
+ if(digging&&cut.marker){
+   const {x,z,d}=cut.marker;
+   nodes.push({node:{...cut.marker,name:cut.name},i:-1,xz:cam.screen(x,z),under:cam.screen(x,z,d)})
+ }
  nodes.sort((a,b)=>Number(a.i!==selected)-Number(b.i!==selected)||Number(!!b.node.name)-Number(!!a.node.name));
  const cluster=scale<.065&&points.length>1;
  for(const {node,i,xz:[x,y],under:[a,b]} of nodes){
    if(x<-100||x>w+100||Math.max(b,y)<-40||Math.min(b,y)>h+40)continue;
+   if(regionalView()&&node.x<19000)continue;
    const active=selected===i,col=active?gold:mint;
    if(Math.abs(b-y)>10){line(ctx,[[x,y],[a,b]],'#05212a',4);line(ctx,[[x,y],[a,b]],node.name?col:'#d4fff0',1.8,node.name?[]:[3,5]);dot(ctx,a,b,5,col,dark)}
    if(active)dot(ctx,x,y,16,'#ffcf7633',gold,1.5);
@@ -797,7 +863,7 @@ function markers(p,faces){
    if(cluster&&scale<.026&&route.length*scale<110)continue;
    const launch=digging&&cut.hub&&i===cut.index;
    if(launch)dot(ctx,x,y,15,'transparent',gold,2);
-   const title=launch?'Mallon Street North · Start':(node.name||'Bend')+(active?' · '+signed(-node.d)+' m MSL':'');
+   const title=launch?cut.name+' · Start':(node.name||'Bend')+(active?' · '+signed(-node.d)+' m MSL':'');
    ctx.font='bold '+(w<480?12:13)+'px Segoe UI, sans-serif';ctx.textBaseline='middle';ctx.textAlign='center';
    const width=Math.min(218,Math.ceil(ctx.measureText(title).width)+20);
    if(!active&&cluster&&labels.length&&Math.hypot(x-labels[0].x,y-33-labels[0].y)<115)continue;
@@ -815,7 +881,7 @@ function markers(p,faces){
    ctx.beginPath();ctx.roundRect(left,cy-13,width,26,8);ctx.fillStyle='#061925f5';ctx.fill();ctx.lineWidth=1;ctx.strokeStyle=col;ctx.stroke();
    ctx.fillStyle=active?gold:'#f4fcff';ctx.fillText(title,left+width/2,cy+.3,width-10)
  }
- if(p&&!scene&&!digging)dot(ctx,...cam.screen(p.x,p.z,p.d),6,gold,dark);
+ if(p&&!scene&&!digging&&!regionalView())dot(ctx,...cam.screen(p.x,p.z,p.d),6,gold,dark);
 }
 function draw(time){
  frame=0;if(document.hidden)return;
@@ -874,7 +940,7 @@ function draw(time){
      }
    }
  }
- scene?.render(faces,fleet,+$('podLength').value);markers(fleet[0]?.[0],faces);
+ if(!regionalView())scene?.render(faces,fleet,+$('podLength').value);markers(fleet[0]?.[0],faces);
  if(!digging)beach.draw(ctx,cam,dot);
  if(!scene)for(const [node] of fleet.slice(1))dot(ctx,...cam.screen(node.x,node.z,node.d),6,gold,dark);
  if(route.length){
@@ -903,13 +969,24 @@ function prepareCut(){
  }
  if(!pilot)return;
  const mode=$('launchMode').value,drives=mode==='both'?2:1;
+ $('pilotHeading').hidden=plan.name!=='Dunwich';
+ $('editAlignment').hidden=!alignment||$('pilotHeading').hidden;
+ if(!$('pilotHeading').hidden){
+   // The same 42 m chord as the launch rails, measured in route order.
+   const end=d=>route.sample((cut.origin+d+route.length)%route.length);
+   const before=end(-21),after=end(21);
+   const degrees=Math.atan2(after.x-before.x,before.z-after.z)/rad;
+   const heading=offset=>((degrees+offset+360)%360).toFixed(1)+'°';
+   const headingText=mode==='both'?heading(0)+' / '+heading(180):heading(mode==='reverse'?180:0);
+   $('pilotHeading').textContent=alignmentName[alignment||'original']+' · '+distance(route.length)+' · Launch '+headingText+' true'
+ }
  stages.launch=mode;
- const choice=$('launchMode').options;
- choice[1].textContent='One via '+(cut.reverse.via||'reverse');
- choice[2].textContent='One via '+(cut.forward.via||'forward');
+ for(const choice of $('launchMode').options){
+   if(choice.value!=='both')choice.textContent='One via '+(cut[choice.value].via||choice.value)
+ }
  const inputs=new URLSearchParams({metres:route.length,scope:'line',machines:drives});
  for(const k of ['diameter','density','yield','cutRate','freezeRate','lineRate','haulRate','sortRate'])if(dig[k]!=null)inputs.set(k,dig[k]);
- $('launchLink').href='mallon-yard.html?view=launch&drive='+mode+'#'+inputs;
+ $('launchLink').href=yardHref(southYard,inputs,mode,alignment);
  try{
    if(!dig.diameter)throw Error('Enter a cut diameter.');
    const trial=stages.trial;
@@ -918,13 +995,13 @@ function prepareCut(){
      result=drives===2?trial.pair:trial.single
    }else{
      let saved;
-     try{saved=readPilot(localStorage)}catch{}
+     try{saved=readPilot(localStorage,southYard,yardVariant(plan))}catch{}
      const data=yardInputs(route.length,dig,saved);
      const install=data.lineRate>0?+(60*data.width/data.lineRate).toFixed(3):12;
      result=supply(data,drives,install,1)
    }
    clock=installationClock(result);
-   $('launchLink').href='mallon-yard.html?view=launch&drive='+mode+'#'+launchOrder(result);
+   $('launchLink').href=yardHref(southYard,launchOrder(result),mode,alignment);
    const bore=result.order.inner;
    $('pilotClearance').textContent=bore===passenger.diameter?'':('Yard lining · '+fmt.format(Math.round(bore*1000))+' mm inside. Passenger station · '+fmt.format(passenger.diameter*1000)+' mm. These examples use different sizes.');
    $('pilotClock').textContent=fmt.format(result.p.rings)+' rings · '+result.start+' ready before launch · '+result.days+' days including preparation. Lowest capacity · '+clock.limit+'.'+(result.extra?' Extra stock needs space outside the 3D yard.':'')
@@ -934,6 +1011,7 @@ function prepareCut(){
  cutTime=clock?.timeAt(dug)||0
 }
 function switchDrive(mode){
+ if(southYard&&mode==='both')mode='forward';
  $('launchMode').value=mode;stages.launch=mode;
  if(digging&&route.loop&&cut.hub){
    run=false;dug=cutTime=0;prepareCut();updateTakeoff();syncPlayback();controls();start()
@@ -972,6 +1050,18 @@ function setExcavation(enabled){
  }else $('materials').open=false
 }
 $('digMode').onclick=()=>setExcavation(!digging);
+function editAlignment(){
+ setExcavation(false);run=false;setTool('move');angle(0,0);
+ if(cut.index>=0)select(cut.index);
+ const anchors=points.filter(p=>p.name.startsWith('Mallon Street'));
+ if(anchors.length){
+   const x=anchors.reduce((sum,p)=>sum+p.x,0)/anchors.length,z=anchors.reduce((sum,p)=>sum+p.z,0)/anchors.length;
+   frameArea(x,z,650,540)
+ }else fit(points);
+ panel(!modeQuery.matches);
+ $('copyBox').scrollIntoView({block:'nearest'})
+}
+$('editAlignment').onclick=editAlignment;
 $('endDig').onclick=openService;
 $('editDig').onclick=showInputs;
 function paceFactor(){
@@ -1046,9 +1136,23 @@ $('prufrock').onclick=()=>{
 };
 function renderPlant(metres,invalid){
  const f=flow(dig),plant=f.plant;
- $('yardLink').href='mallon-yard.html#'+new URLSearchParams({...dig,metres,scope:dig.all?'network':'line'});
- if(digging&&clock&&!dig.all)$('yardLink').href=$('launchLink').href.replace(/\?view=launch&drive=\w+/,'');
+ const order=digging&&clock&&!dig.all?$('launchLink').hash.slice(1):new URLSearchParams({...dig,metres,scope:dig.all?'network':'line'});
+ $('yardLink').href=yardHref(southYard,order,null,alignment);
  $('yardHeader').href=digging&&clock?$('launchLink').href:$('yardLink').href;
+ const compare=new URL(location.href);
+ compare.searchParams.set('site',southYard?'north':'south');
+ const alternative=northOnly(alignment)||alignment==='south';
+ if(alternative)compare.searchParams.set('alignment',southYard?'north':'south');
+ compare.searchParams.set('service','excavate');
+ const drive=$('launchMode').value;
+ compare.searchParams.set('drive',!southYard&&drive==='both'?'forward':drive);
+ $('compareYard').href=compare.href;
+ $('compareYard').textContent='Compare Mallon '+(southYard?'North':'South')+(alternative?' only →':' on this map →');
+ const choices=new URL('mallon-yard.html',location.href);
+ choices.searchParams.set('site',southYard?'south':'north');
+ if(alignment)choices.searchParams.set('alignment',alignment);
+ choices.searchParams.set('options','1');
+ $('compareRoutes').href=choices.href;
  $('plant').hidden=!plant;$('delivery').hidden=!plant?.delivered;
  const show=(x,u='')=>x==null?'—':x.toLocaleString('en-AU',{maximumFractionDigits:2})+(u?' '+u:'');
  const row=(box,label,value)=>{
@@ -1164,7 +1268,7 @@ $('materials').ontoggle=()=>{
 };
 $('cut').oninput=$('yield').oninput=$('scope').onchange=readInputs;
 function startConcept(data,asCopy){
- ({active,lines,title,dig}=data);temporary=asCopy;
+ ({active,lines,title,dig}=islandLabels(data));temporary=asCopy;
  plan=lines[active];selected=plan.points.length?0:-1;at=old=0;dir=1;
  resetCut();
  for(const key of Object.keys(ranges))$(key).value=dig[key]??(fillDefaults[key]??'');
@@ -1227,7 +1331,9 @@ $('download').onclick=()=>{
 $('import').onclick=()=>$('file').click();
 function resetURL(){
  const url=new URL(location.href);
- url.hash='';url.searchParams.delete('start');
+ url.hash='';url.searchParams.delete('start');url.searchParams.delete('alignment');
+ if(alignment)url.searchParams.set('site',southYard?'south':'north');
+ alignment=null;
  history.replaceState(null,'',url.pathname+url.search)
 }
 $('file').onchange=async()=>{
@@ -1247,9 +1353,10 @@ $('olderDraft').onclick=()=>{
  location.assign('?start=previous')
 };
 $('useCopy').onclick=()=>{
+ try{concept(current())}catch{hint('This copy exceeds the map limits. Check point counts and locations before saving.',true);return}
  if(stored&&!confirm('Replace this browser’s saved draft with this copy? Download your existing draft first if you want to keep both.'))return;
  try{localStorage.setItem(key,JSON.stringify(current()))}catch{panel(false);hint('Storage is unavailable. Download a JSON file instead.');return}
- resetURL();temporary=false;save();controls()
+ resetURL();temporary=false;retrace();save();controls()
 };
 $('returnDraft').onclick=()=>{
  resetURL();let draft;
@@ -1311,7 +1418,7 @@ const junctions=attachJunctions(()=>traces,({line,index})=>{
 if(!shared&&((params.get('view')==='adder-link'&&plan.name==='Adder Rock link')||(params.get('view')==='loop'&&points.length))){
  angle(0,0);fit(points);panel(false)
 }
-const stages=attachStages(()=>traces,current,junctions);
+const stages=attachStages(()=>traces,current,junctions,southYard,()=>alignment);
 const launch=params.get('drive');
 if(['both','reverse','forward'].includes(launch))switchDrive(launch);
 $('stages').addEventListener('close',()=>{
@@ -1330,4 +1437,6 @@ if(params.get('service')==='junctions')junctions.open();
 if(params.get('service')==='flow')beach.open();
 if(params.get('service')==='pods'){if(points.length)fit(points);openService()}
 if(['excavate','lining'].includes(params.get('service'))){if(points.length)fit(points);setExcavation(true)}
+if(alignment&&!params.has('service'))editAlignment();
+if(params.get('view')==='spaceport')openSea();
 new ResizeObserver(resize).observe(view);

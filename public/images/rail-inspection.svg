@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" width="640" height="480" role="img" aria-labelledby="label">
+<title id="label">An inspection robot points a camera towards water dripping from a blue pipe inside a service tunnel</title>
+<defs>
+  <radialGradient id="shell"><stop stop-color="#285267"/><stop offset="1" stop-color="#071f2c"/></radialGradient>
+  <linearGradient id="pipe" x2="0" y2="1"><stop stop-color="#11728e"/><stop offset=".28" stop-color="#5cc8eb"/><stop offset="1" stop-color="#0b5d91"/></linearGradient>
+  <linearGradient id="beam" x2=".8" y2="1"><stop stop-color="#b0fcff" stop-opacity=".5"/><stop offset="1" stop-color="#b0fcff" stop-opacity=".03"/></linearGradient>
+  <g id="roller"><circle r="14" fill="#93a6aa"/><circle r="7" fill="#244451"/></g>
+</defs>
+<rect width="640" height="480" fill="url(#shell)"/>
+<path d="M0 65H640M0 221H640M0 256H640M0 414H640" fill="none" stroke="#456775" stroke-width="24"/>
+<path d="M0 65H640" stroke="#eda453" stroke-width="16"/>
+<path d="M0 221H640M0 256H640" stroke="#64b4ab" stroke-width="12"/>
+<path d="M62 0V480M555 0V480" stroke="#8ea4a5" stroke-width="18"/>
+<rect y="110" width="640" height="57" fill="url(#pipe)"/>
+<rect x="185" y="102" width="58" height="72" rx="5" fill="#bccfcd"/>
+<path d="M194 102V174M234 102V174" stroke="#567586" stroke-width="8"/>
+<path d="M211 169L237 169 419 220 374 248Z" fill="url(#beam)"/>
+<g fill="#87e9ff" stroke="#d0faff" stroke-width="2">
+ <path d="M218 174Q197 204 218 205Q238 203 218 174M226 221Q208 246 226 246Q245 245 226 221M209 279Q196 300 209 300Q223 298 209 279"/>
+</g>
+<path d="M0 372H640" stroke="#c2d0ca" stroke-width="18"/><path d="M0 390H640" stroke="#587780" stroke-width="18"/>
+<path d="M395 223V288" stroke="#d9eae7" stroke-width="16"/>
+<circle cx="395" cy="221" r="34" fill="#f7faf0"/>
+<rect x="360" y="204" width="70" height="34" rx="16" fill="#09212c"/>
+<circle cx="378" cy="221" r="12" fill="#608e95"/><circle cx="375" cy="218" r="6" fill="#a3fffb"/>
+<rect x="279" y="276" width="212" height="67" rx="9" fill="#e8eee7"/>
+<rect x="290" y="290" width="41" height="20" rx="7" fill="#3d646f"/><path d="M378 295H472" stroke="#eca948" stroke-width="13"/>
+<rect x="268" y="319" width="232" height="44" rx="22" fill="#071a22"/>
+<use href="#roller" x="293" y="341"/><use href="#roller" x="330" y="341"/><use href="#roller" x="367" y="341"/>
+<use href="#roller" x="404" y="341"/><use href="#roller" x="441" y="341"/><use href="#roller" x="478" y="341"/>
+</svg>

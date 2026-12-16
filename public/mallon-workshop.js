@@ -1,15 +1,18 @@
-import {fits,spine} from './mallon-layout.js';
+import {northSite,spine} from './mallon-layout.js?v=2';
 import {profile} from './station-profile.js';
+import {shedMachine} from './mallon-shed-machine.js';
 
 // Separate, demountable pilot equipment. Coordinates in metres relative to the transfer hub.
 export const apron={width:52,depth:34,area:52*34};
-export function workshopSite(x,z,bays,regional=false){
+export function workshopSite(x,z,bays,regional=false,siteLayout=northSite){
  const {width,height}=spine(bays),w=apron.width/2,h=apron.depth/2;
  for(const sign of [1,-1]){
    const dz=-sign*(height/2+h);
-   for(let shift=0;shift<=width-apron.width;shift++){
+   // One or two banks are narrower than the shed apron. Test the
+   // left-aligned position once, still checking the entire rectangle.
+   for(let shift=0;shift<=Math.max(0,width-apron.width);shift++){
      const dx=w-8+shift;
-     if(regional||fits(x+dx,z+dz,w,h))return {dx,dz,sign}
+     if(regional||siteLayout.fits(x+dx,z+dz,w,h))return {dx,dz,sign}
    }
  }
  return null
@@ -52,13 +55,18 @@ export function gauge(radius,insert,drop){
 }
 
 export function workshop(T,parent,site,d,p,kit){
- const pi=Math.PI,r=d.inner/2,R=d.outer/2,D=d.diameter/2;
+ const pi=Math.PI,r=d.inner/2,R=d.outer/2;
  const options=inserts(p,r);
  const group=(parent,x=0,y=0,z=0)=>{
    const g=new T.Group();parent.add(g);g.position.set(x,y,z);return g
  };
  const root=group(parent,site.dx,0,site.dz);
- root.rotation.y=site.sign===1?0:pi;
+ const yaw=(site.shopYaw||0)+(site.sign===1?0:pi);
+ root.rotation.y=yaw;
+ // The apron offset is already in yard axes. Rotate only its local
+ // coordinates, applying the same transform to the shell and the section.
+ const lane=new T.Vector2(Math.cos(yaw),-Math.sin(yaw));
+ const point=(x,z)=>[site.dx+x*lane.x-z*lane.y,site.dz+x*lane.y+z*lane.x];
  const mat=(color,metalness=.13)=>new T.MeshStandardMaterial({color,metalness,roughness:.55,side:T.DoubleSide});
  const steel=mat(0x243f50,.38),iron=mat(0x647986,.48),al=mat(0xc2d4d9,.38),gold=mat(0xffa311),
   white=mat(0xf7f7ee),blue=mat(0x09719c),red=mat(0xc72e24),mint=mat(0x18bca4),
@@ -112,10 +120,10 @@ export function workshop(T,parent,site,d,p,kit){
  slabPart(plug,0,10,length,2*R);
  batch(pad);
  const floor=group(root,0,0,-6),cover=group(floor);
+ floor.name='Parts shop and test lane';cover.name='Fabrication tent';
  block(floor,iron,0,.025,0,42,.05,18);
  for(const s of [-1,1]){
-   block(floor,gold,0,.055,s*3.8,41,.01,.1);
-   block(floor,al,0,.13,s*1.15,35,.16,.19);
+   block(floor,gold,0,.055,s*2.73,41,.01,.1);
    block(cover,white,0,3.3,s*9,42,6.6,.07);
    block(cover,steel,0,.48,s*9.05,42,.88,.08);
    for(let i=-21;i<=21;i+=3){
@@ -132,7 +140,7 @@ export function workshop(T,parent,site,d,p,kit){
    for(let x=-21;x<=21;x+=3)
      rod(cover,al,[x,a,b],[x,c,e],.075)
  }
- label(cover,'01   TBM  /  ASSEMBLY',-21.08,8.18,0,9,-pi/2);
+ label(cover,'01   FABRICATION',-21.08,8.18,0,9,-pi/2);
  block(cover,steel,-20.98,8.18,0,.12,1.5,10);
  // Store, fabrication jigs, drawing office and controls lab all face the same build axis.
  for(let i=0;i<4;i++){
@@ -164,84 +172,77 @@ export function workshop(T,parent,site,d,p,kit){
      }
    }
  }
- // Bridge hoist above the jig. The roof can be hidden independently.
- for(const s of [-1,1]){
-   for(let x=-18;x<=18;x+=12)block(floor,steel,x,3.7,4.97*s,.25,7.3,.25);
-   block(floor,steel,0,7.45,s*4.97,36.5,.31,.24)
+ // The stockroom benches project to z = -3.36. Run the crane just
+ // inside them, keeping a clear sight line down the front of the jig.
+ const ways=[-3.06,4.97];
+ for(const z of ways){
+   for(const x of [-18,0,18])block(floor,steel,x,3.675,z,.25,7.25,.25);
+   block(floor,steel,0,7.45,z,36.5,.31,.24)
  }
  const bridge=group(floor);
- block(bridge,gold,0,7.84,0,.55,.51,10.45);
+ bridge.name='Assembly hoist';
+ block(bridge,gold,0,7.84,(ways[0]+ways[1])/2,.55,.51,ways[1]-ways[0]+.52);
  block(bridge,black,0,7.43,0,.7,.41,1.18);
- for(const s of [-1,1])block(bridge,gold,0,7.75,s*4.97,1.25,.28,.58);
- const cables=[-1,1].map(s=>block(bridge,steel,0,7,s*.23,.05,1,.05));
- const bar=block(bridge,gold,0,6.59,0,.36,.23,.74);
- const modules=[],axis=D+.64;
- function moduleAt(x,len,radius){
-   const g=group(floor,x,axis,0);
-   modules.push({g,x});
-   for(const k of [-1,1]){
-     const u=k*len*.31;
-     block(g,steel,u,-axis+.27,0,.28,.23,3.28);
-     for(const s of [-1,1])rod(g,red,[u,-axis+.32,1.4*s],[u,-radius*.87,radius*.47*s],.135)
-   }
-   return g
+ for(const z of ways)block(bridge,gold,0,7.75,z,1.25,.28,.58);
+ const bar=block(bridge,gold,0,5.42,0,.36,.23,.74);
+ bar.name='Hoist spreader';
+ const cableBottom=bar.position.y+.115,cableTop=7.43-.205;
+ for(const side of [-1,1])block(bridge,steel,0,(cableBottom+cableTop)/2,side*.23,.05,cableTop-cableBottom,.05);
+
+ const machine=shedMachine(T),{axis,radius:unit,groups}=machine;
+ floor.add(machine.model);
+ block(floor,steel,-10,5.28,-4.76,10,1.57,.14);
+ label(floor,'PARTS   /   TEST BENCH',-10,5.28,-4.68,9.9);
+ // The workshop has its own long bed. Each moving saddle runs along
+ // the top of the bed in the radius units of its assembly.
+ const rail=.08;
+ block(floor,steel,0,.05+unit*rail/2,0,36,unit*rail,3.24);
+ for(const side of [-1,1])block(floor,gold,0,.05+unit*rail/2,side*1.625,36,.06,.01);
+ function cradle(i,x,z,w,d,top){
+   const jig=groups[i];
+   block(jig,iron,x,rail+.019,z,w,.038,d);
+   block(jig,red,x,(top+rail+.02)/2,z,w*.67,top-rail-.056,d*.84);
+   block(jig,black,x,top-.009,z,w,.018,d)
  }
- function axle(g,m,x,len,radius){
-   return rod(g,m,[x-len/2,0,0],[x+len/2,0,0],radius)
- }
- function hoop(g,m,x,radius,t){
-   const o=add(g,new T.TorusGeometry(radius,t,10,80),m,x,0,0);
-   o.rotation.y=pi/2;return o
- }
- // Cutter cassette, drive and shield, exposed thrust assembly, erector, belt backup.
- const nose=moduleAt(-8.4,1.2,D),shield=moduleAt(-5.55,4.5,D*.97),
-   thrust=moduleAt(-1.65,3.3,D*.91),erector=moduleAt(1.2,2.4,D*.86),tail=moduleAt(6.3,7.8,D*.68);
- axle(nose,steel,.24,.72,.94*D);
- const wheel=group(nose);axle(wheel,black,-.18,.21,.986*D);
- hoop(wheel,gold,-.32,.95*D,D*.05);
- hoop(wheel,iron,-.32,.62*D,D*.04);
- for(let i=0;i<12;i++){
-   const arm=group(wheel);arm.rotation.x=i*pi/6;
-   block(arm,i%2?red:gold,-.36,.55*D,0,.17,.81*D,.116*D);
-   for(let j=0;j<5;j++){
-     block(arm,al,-.485,D*(.26+.15*j),D*(j%2?.04:-.04),.11,D*.096,D*.11);
-     block(arm,steel,-.555,D*(.26+.15*j),D*(j%2?.04:-.04),.04,D*.035,D*.101)
-   }
-   rod(arm,al,[-.42,.95*D,0],[-.31,.95*D,0],D*.022)
-   batch(arm)
- }
- axle(wheel,red,-.4,.23,.235*D);axle(wheel,al,-.54,.09,.149*D);
- axle(shield,white,0,4.46,D*.965);
- for(const x of [-2.03,-1.75,1.8,2.09])axle(shield,blue,x,.21,D*.97);
- for(const s of [-1,1]){
-   axle(shield,iron,2.21*s,.06,.87*D);
-   axle(shield,steel,2.24*s,.015,.54*D);
-   hoop(thrust,steel,s*1.48,.82*D,.085*D);
-   hoop(erector,blue,s*.91,D*.77,.086*D)
- }
- axle(thrust,iron,0,3.3,D*.36);
- for(let i=0;i<16;i++){
-   const a=i*pi/8,y=D*.82*Math.cos(a),z=D*.82*Math.sin(a);
-   rod(thrust,gold,[-1.57,y,z],[.38,y,z],D*.069);
-   rod(thrust,al,[.38,y,z],[1.57,y,z],D*.044);
-   if(i%2)rod(erector,steel,[-.91,y*.94,z*.94],[.91,y*.94,z*.94],D*.04)
- }
- hoop(erector,gold,0,D*.71,.065*D);
- rod(erector,al,[0,0,0],[0,.7*D,0],.12*D);
- block(erector,gold,0,.02*D,0,.79,D*.17,D*.53);
- for(const s of [-1,1]){
-   block(tail,blue,0,-D*.63,s*D*.36,7.8,.16,.16);
-   for(let x=-3.6;x<=3.6;x+=1.2){
-     block(tail,iron,x,0,s*D*.36,.105,1.25*D,.1);
-     rod(tail,al,[x,-D*.59,s*D*.36],[x+1,D*.56,s*D*.36],.036)
-   }
-   block(tail,steel,0,D*.58*s,0,7.78,.14,D*.73);
-   for(let i=0;i<22;i++){
-     const x=-3.68+i*.35;
-     rod(tail,s===1?black:al,[x,D*.58*s+.1,-D*.34],[x,D*.58*s+.1,D*.34],.08)
+ cradle(0,.054,0,.126,.71,.24);
+ for(const x of [.435,1.237])cradle(1,x,0,.155,.96,.249);
+ // Support the transfer outlet on the two upper rail flanges. The
+ // trolley wheels run below these flanges.
+ block(groups[4],iron,4.56,1.7275,0,.14,.039,.70);
+ for(const side of [-1,1]){
+   cradle(2,3.202,.15*side,.12,.20,.25378);
+   // Pick up the erector just aft of the extended thrust shoes, so the
+   // slides stay supported when the slew bearing is separated.
+   cradle(3,3.343,.226*side,.064,.10,1.03311);
+   cradle(3,3.66,.32*side,.395,.12,.456);
+   const z=.6*side;
+   block(groups[4],al,8.23,.657,z,8.58,.026,.09);
+   block(groups[4],steel,8.23,.613,z,8.58,.062,.045);
+   for(let i=0;i<12;i++){
+     const x=4.24+i*.72;
+     block(groups[4],iron,x,.106,z,.23,.052,.22);
+     block(groups[4],steel,x,.357,z,.092,.45,.091);
+     block(groups[4],gold,x,.543,side*.648,.08,.031,.005)
    }
  }
- for(const g of [cover,floor,...modules.map(m=>m.g)])batch(g);
+ // The full exploded assembly is an inspection overlay only. In the
+ // campus view this bench holds components, never a second working TBM.
+ const racks=group(floor);racks.name='Fabrication stock';
+ for(let i=0;i<6;i++){
+   const x=-14+i*5.5;
+   block(racks,steel,x,.47,0,4.3,.18,3);
+   for(const s of [-1,1]){
+     const base=.05+unit*rail;
+     block(racks,gold,x,(base+.38)/2,s*1.2,4.24,.38-base,.16);
+     block(racks,iron,x,.77,s*1.49,4.24,.54,.08)
+   }
+   for(let j=-2;j<=2;j++){
+     const z=j*.54;
+     rod(racks,i%2?al:blue,[x-1.9,.795,z],[x+1.9,.795,z],.235);
+     rod(racks,black,[x+1.9,.795,z],[x+1.915,.795,z],.175)
+   }
+ }
+ for(const g of [cover,floor,racks,...groups])batch(g);
 
  // Open half-tunnel. Local +Z points towards the entrance, along the same
  // axis as the production liner geometry. The dashed arc completes the gauge.
@@ -401,20 +402,30 @@ export function workshop(T,parent,site,d,p,kit){
  const returnOutline=outline.clone();bed.add(returnOutline);
  // Support the deck from the lowest point of the invert.
  const supports=Array.from({length:11},(_,i)=>block(bed,iron,0,0,(i-5)*length/11,.17,1,.2));
+ const [cx,cz]=point(0,10);
  return {
-   options,length,
-   opening:{x:site.dx,z:site.dz+10*site.sign,halfLength:end,radius:R},
+   options,length,point,
+   opening:{x:cx,z:cz,halfLength:end,radius:R,axis:lane},
+   clip(sx,sz){
+     return new T.Plane(new T.Vector3(lane.x,0,lane.y),end+.045-(sx+cx)*lane.x-(sz+cz)*lane.y)
+   },
+   camera(key){
+     const [x,y,z,angle,tilt,extent]=this.cameras[key];
+     const [dx,dz]=point(x,z);
+     return [dx,y,dz,angle+yaw,tilt,extent]
+   },
    // Local view presets rotate with the apron if the opposite edge is used.
    cameras:{
-     shed:[0,2,-6,-.56,.49,30],
+     shed:[-1.8,2.3,-6,-.54,.42,24.5],
      tent:[-2,4,-6,-1.07,.43,38],
-     cutter:[-9,axis,-6,-1.34,.22,Math.max(6,3.7*D)],
+     cutter:[machine.pose(0,0).cutter,axis,-6,-1.34,.22,7.6],
      test:[-2,R*.7,10,-.78,.34,20],
      section:[-end,R+.34,10,-pi/2,0,Math.max(5,3.4*R)]
    },
    pose(view,separate,roof,insert,drop,travel,station=2,inGround=false){
      const section=view==='section',test=section||view==='test',shop=['shed','cutter'].includes(view);
-     cover.visible=!shop||roof;
+     cover.visible=shop?roof:view!=='yard';
+     machine.model.visible=shop;racks.visible=!shop;
      front.visible=!(section&&inGround);
      trestles.visible=plug.visible=!inGround;bedding.visible=inGround;
      bed.position.y=inGround?0:R+.34;
@@ -424,16 +435,13 @@ export function workshop(T,parent,site,d,p,kit){
      this.cameras.test[1]=inGround?-.45:R*.7;
      this.cameras.test[4]=inGround?.57:.34;
      this.cameras.test[5]=inGround?23:20;
-     modules.forEach(({g,x},i)=>g.position.x=x+(i-2)*3*(shop?separate:0));
-     bridge.position.x=modules[station].g.position.x;
-     const hook=axis+D*[1,.97,.91,.86,.68][station]+.16;
-     bar.position.y=hook;
-     for(const cable of cables){
-       cable.position.y=(7.34+hook)/2;cable.scale.y=7.34-hook
-     }
+     const pose=machine.pose(shop?separate:0,station);
+     bridge.position.x=pose.hoist;
+     this.cameras.cutter[0]=pose.cutter;
+     this.machineLabel='Inspection model · '+machine.model.name+' · '+pose.length.toFixed(1)+' m';
      arc.visible=test;
      for(const [key,{deck,article}] of Object.entries(mounts)){
-       deck.visible=key===insert;deck.position.y=-drop;
+       deck.visible=key===insert&&(key!=='walk'||test);deck.position.y=-drop;
        article.position.z=(.5-travel)*(length-options[key].length);
        if(mounts[key].back)mounts[key].back.position.z=-article.position.z
      }

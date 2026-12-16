@@ -1,0 +1,65 @@
+#stations{scroll-margin:12px}
+#stations h2{font-size:clamp(22px,2.8vw,34px);line-height:1.15;letter-spacing:-.035em;margin-top:8px}
+#stations p{font-size:14px;line-height:1.52;max-width:103ch}
+#stationTotals,#stationPicks,#stationInputs,#stationFocus,.stationFind{display:grid;gap:12px}
+#stationTotals{grid-template-columns:repeat(4,1fr);margin:22px 0 12px}
+#stationTotals div{border-left:2px solid var(--line);padding-left:14px;color:#bed0d2;font-size:13px}
+#stationTotals strong{display:block;color:var(--mint);font-size:clamp(19px,2.3vw,31px);letter-spacing:-.03em}
+#stationPicks{grid-template-columns:repeat(3,1fr);margin:22px 0 12px}
+#stationPicks button{background:#162f3c;display:flex;flex-direction:column;align-items:start;text-align:left;gap:3px;padding:14px 16px}
+#stationPicks button[aria-pressed=true]{background:#1c4848;border-color:var(--mint)}
+#stationPicks span{font-size:16px}
+#stationPicks small{font-size:13px;font-weight:450;color:#bed3d9}
+#stationPicks strong{color:var(--gold);font-size:21px;letter-spacing:-.025em}
+#stationFocus{grid-template-columns:1.5fr 1fr;align-items:center;background:#0a1a21;padding:16px;border-radius:12px}
+#stationName{font-size:19px;margin:0}
+#stationCycle{color:var(--mint);font-weight:650}
+#stationGround{display:block;min-width:0}
+#stationGround div{display:flex;gap:6px;align-items:stretch;margin-top:6px}
+#stationGround input{min-width:0;flex:1}
+#stationGround input,#stationGround button{margin:0;padding:8px}
+#stationGround button{white-space:nowrap}
+#stationGround button:first-of-type,#stationInputs button:first-of-type{background:var(--mint);color:#05242b}
+#stationGround p{font-size:12px}
+#stationSettings{padding:15px 0;margin-bottom:12px;border-bottom:1px solid var(--line)}
+#stationInputs{grid-template-columns:repeat(5,1fr)}
+#stationInputs p{grid-column:1/-1;margin:0}
+#stationInputs button:last-of-type{grid-column:span 2}
+.stationFind{grid-template-columns:minmax(130px,1fr) minmax(135px,.55fr) 1fr;align-items:end}
+#stations label,.stationFind span{font-size:13px;color:#c6dbdf}
+.stationFind select,.stationFind input{display:block;width:100%;font-size:15px;height:42px;margin-top:4px}
+.stationFind span{text-align:right;padding:10px}
+.stationScroll{overflow:auto;max-height:62vh;margin-top:10px}
+.stationScroll:focus-visible{outline:2px solid var(--mint)}
+.stationScroll table{margin:0}
+.stationScroll thead th{position:sticky;top:0;background:#16323f;z-index:1}
+.stationScroll tbody button[aria-pressed=true]{color:var(--mint);text-decoration:underline}
+.stationScroll tbody td:last-child{background:linear-gradient(90deg,#1c5356 var(--yield),transparent var(--yield));color:#e9fff7;font-weight:700}
+.stationScroll tbody tr:hover{background:#1a3944}
+.stationScroll tbody tr:has([aria-pressed=true]){background:#15383d}
+@media(max-width:900px){
+ #stationFocus{grid-template-columns:1fr}
+ #stationGround{max-width:410px}
+ #stationInputs{grid-template-columns:repeat(3,1fr)}
+ #stationTotals{grid-template-columns:repeat(2,1fr)}
+ #stationPicks button{padding:10px}
+}
+@media(max-width:680px){
+ .bank header{height:auto;min-height:65px}
+ .bank header nav{flex-wrap:wrap;gap:5px 10px;justify-content:flex-end}
+ #stationInputs{grid-template-columns:repeat(2,1fr)}
+ #stationPicks{grid-template-columns:1fr;gap:7px}
+ #stationPicks button{display:grid;grid-template-columns:1fr auto;align-items:center}
+ #stationPicks strong{grid-column:2;grid-row:1/3;font-size:16px}
+ #stationPicks span{font-size:14px}
+ #stationPicks small{font-size:11px}
+ #stationFocus{padding:13px}
+ .stationFind{grid-template-columns:1fr 1fr;gap:5px}
+ .stationFind span{grid-column:1/-1;padding:3px 0;text-align:left}
+ .stationFind select,.stationFind input{font-size:13px}
+ .stationScroll th,.stationScroll td,.stationScroll button{font-size:12px;padding:8px 3px}
+ .stationScroll th:first-child{min-width:105px;max-width:none}
+ .stationScroll button{padding:0}
+ .stationScroll tbody span{font-size:10px}
+ .stationScroll :is(th,td):nth-child(3),.stationScroll :is(th,td):nth-child(4){display:none}
+}

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spaceport island · Point Lookout</title>
+<link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="apple-touch-icon" href="sandworm-mark-full.png"><link rel="license" href="licence.html">
+<link rel="stylesheet" href="spaceport.css">
+<script type="module" src="spaceport-study.js"></script>
+<script defer src="site-updates.js"></script></head>
+<body>
+<header><a href="command-centre.html#straddie"><img src="sandworm-mark-full.png" alt="" width="34" height="34">Sandworm</a>
+<a href="tunnel-studio.html?start=straddie&amp;view=spaceport">Tunnel Studio ↗</a></header>
+<main>
+<p class="eyebrow">Coral Sea · Long-term possibility</p>
+<h1>Spaceport island</h1>
+<nav aria-label="Island study">
+<a id="water" href="#water">Seabed</a><a id="shape" href="#shape">Island shape</a><a id="links" href="#links">Hyperloop links</a>
+</nav>
+<div class="spread">
+<figure>
+<canvas id="map" aria-label="Depth map from Point Lookout to the offshore sketch. Choose a point to sample approximate water depth."></canvas>
+<canvas hidden id="network" aria-label="Possible regional connections"></canvas>
+<figcaption id="legend"><span><i></i>40 km minimum</span><span><i></i>Original sketch</span><span><i></i>Island idea</span></figcaption>
+<figcaption hidden id="credit">Regional markers only · <a href="https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-land/" target="_blank" rel="noopener">Natural Earth</a></figcaption>
+</figure>
+<div class="story">
+<section id="panel-water">
+<p class="eyebrow">At the end of the white line</p>
+<h2>About <span id="marked">255</span> m deep</h2>
+<p>Where could the city’s excavated sand go? One idea is a spaceport island. This sketch reaches 40.45 km from Point Lookout, about 34° east of north. The site is open.</p>
+<div id="depths" aria-label="Distances along the same bearing"></div>
+<p class="quiet">Select a distance to compare NOAA and Geoscience Australia. Tap the map for a NOAA depth. Darker blue means deeper water.</p>
+<output id="sample" aria-live="polite"></output>
+<a class="forward" href="#shape">See the island idea →</a>
+</section>
+<section id="panel-shape" hidden>
+<p class="eyebrow">One possible outline</p>
+<h2>A third barrier island</h2>
+<p>A long ocean beach curves south from a broad headland. Small inlets face Moreton Island. The shape borrows from Moreton and Straddie and keeps the whole shoreline beyond 40 km.</p>
+<output id="area"></output>
+<p>After local reuse, how much suitable sand would be left? Compare possible sites against the depth, currents and habitats at each one. The 40 km minimum leaves the location open.</p>
+<details><summary>How much material?</summary>
+<p id="prism"></p>
+<p>Only tested material could count towards that volume. The seafloor, currents, waves, habitats and effects on Country need investigation before deciding whether an island belongs here.</p>
+</details>
+<a class="forward" href="#links">Explore possible connections →</a>
+</section>
+<section id="panel-links" hidden>
+<p class="eyebrow">Separate regional study</p>
+<h2>Where could it connect?</h2>
+<p>Choose destinations to sketch a future network. The lines radiate from a point inside the island sketch. An island and its foundations would have to come first.</p>
+<div id="places"></div>
+<p id="chosen" role="status"></p>
+<button id="save">Save my links</button> <button id="clear">Clear</button>
+<p class="quiet">These ideas stay separate from the island pod routes. Tunnel paths, portals and levels are open.</p>
+</section>
+<details id="evidence"><summary>Map sources and limits</summary>
+<p>The white line and red outline are approximate reconstructions of Luke Hayes’s sketch, using <a href="https://www.legislation.qld.gov.au/view/whole/html/inforce/2026-05-01/sl-2019-0076" target="_blank" rel="noopener">Queensland’s Point Lookout shoreline reference</a>. The 40 km arc is a minimum distance. No site has been chosen.</p>
+<p><a href="https://coastwatch.pfeg.noaa.gov/erddap/griddap/ETOPO_2022_v1_15s.html" target="_blank" rel="noopener">NOAA NCEI, ETOPO 2022</a> · 15 arc seconds. Each value comes from the nearest cell, roughly 410 × 460 m. Heights are relative to EGM2008. Use for regional comparisons only. No survey, tide correction or navigation guidance.</p>
+<p>The three cross-checks use <a href="https://services.ga.gov.au/gis/rest/services/Bathymetry_Topography/MapServer/0" target="_blank" rel="noopener">Geoscience Australia’s 2009 grid</a>. The models agree near the sketch but differ by 186 m at 50 km. Shading alone cannot identify the shelf edge.</p>
+<p><a href="https://www.ga.gov.au/scientific-topics/marine-and-coastal/seabed/knowledge/seabed-characteristics" target="_blank" rel="noopener">Geoscience Australia · seabed characteristics</a></p>
+</details>
+</div></div>
+<footer><a href="pathway.html#next-machine">From the first machine to a city →</a><a href="licence.html" rel="license" title="Strange But True Public Source Licence">Licence</a><span>Depth model · NOAA ETOPO 2022</span></footer>
+</main></body></html>

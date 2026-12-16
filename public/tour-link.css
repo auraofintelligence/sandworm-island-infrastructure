@@ -1,0 +1,31 @@
+/* Shared entry point for the overview and the technical command centre. */
+.quick-tour{
+ display:inline-grid;grid-template-columns:auto auto auto;align-items:center;gap:.65em;
+ padding:.7em 1em;min-height:44px;max-width:100%;line-height:1.25;
+ background:var(--aqua,var(--accent));color:#06241e;border-radius:8px;text-decoration:none;
+}
+.quick-tour::before{
+ content:"";width:0;height:0;
+ border-block:.4em solid transparent;border-left:.62em solid currentColor;
+}
+.quick-tour small{border-left:1px solid #06241e55;padding-left:.75em;font-size:.87em;font-weight:550}
+.quick-tour:hover{background:white;color:#06241e}
+.quick-tour:focus-visible{outline:3px solid #edcb93;outline-offset:4px}
+.hero #site-updates{width:auto}
+header .quick-tour{margin-left:auto}
+header .quick-tour+.shortcuts{margin-left:0}
+@media(max-width:1000px){header>.brand+span{display:none}}
+@media(max-width:840px){
+ header .quick-tour{grid-template-columns:auto auto;gap:0 .6em;padding:.42em .92em}
+ header .quick-tour::before{grid-row:span 2}
+ header .quick-tour small{padding:0;border:0}
+}
+@media(max-width:640px){
+ .centre-header{display:grid;grid-template-columns:auto minmax(0,1fr);padding-block:10px;gap:8px}
+ header .quick-tour+.shortcuts{grid-column:1/-1;width:100%;flex-direction:row;justify-content:space-between;font-size:13px}
+}
+@media(max-width:420px){
+ .hero .quick-tour{grid-template-columns:auto auto;gap:.15em .75em}
+ .hero .quick-tour::before{grid-row:span 2}
+ .hero .quick-tour small{padding:0;border:0}
+}

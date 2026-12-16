@@ -1,6 +1,8 @@
 import {validate,key,measure} from './smbi-network.js';
-import {options,pack,access} from './smbi-corridor.js';
-import {maintenance} from './smbi-rail.js';
+import {options,pack} from './smbi-corridor.js?v=pod';
+import {crewPod} from './smbi-crew.js';
+import {maintenance} from './smbi-rail.js?v=pod';
+import {railInspector,inspectionSite,crawlerCamera} from './smbi-inspection.js?v=pod';
 const T=window.THREE,$=id=>document.getElementById(id),canvas=$('scene');
 const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(2,devicePixelRatio));
@@ -13,6 +15,24 @@ let yaw=1.02,tilt=.28,zoom=1,mode='cut',services,selection,layout,shell,cart,L,p
 const inputs=[...document.querySelectorAll('#sizes input[type=number]')];
 for(const el of inputs)el.step='any';
 const params=new URLSearchParams(location.search),link=params.get('run');
+const quick=window.parent!==window&&params.has('quick');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const switchView=$('inspectionView'),issue=$('issue');
+switchView.style.cssText='position:absolute;z-index:4;padding:8px 13px;background:#062d35ef;color:#effefe;border:1px solid #88d7ce;border-radius:20px;cursor:pointer;font:650 13px/1.25 system-ui';
+issue.style.cssText='position:absolute;z-index:3;padding:6px 10px;background:#08242cf5;color:#fff2ce;border:1px solid #ffcb70;border-radius:8px;pointer-events:none;white-space:nowrap;font:650 13px/1.3 system-ui';
+const lamp=new T.PointLight(0xb9f2ff,0,1800,2);
+scene.add(lamp);
+let crawler,crawlerTravel=0,inspector,leak,aimLens,outside=false,seconds=0;
+const scanInside=()=>mode==='scan'&&!outside;
+function display(node,show){
+ node.hidden=!show;
+ node.style.setProperty('display',show?'block':'none','important')
+}
+if(quick){
+ $('guide').hidden=true;
+ $('legend').style.cssText='left:12px;bottom:14px;max-width:68%;transform:none;padding:6px 11px;background:#052b31ee;border-radius:10px';
+ $('selection').setAttribute('role','status');
+}
 if(link&&Number(link)>0&&Number(link)<=1e6){
  $('length').defaultValue=link;
  $('builder').textContent='← Return to network'
@@ -63,16 +83,16 @@ function mesh(parent,geo,color,x=0,y=0,z=0){
  const m=new T.Mesh(geo,new T.MeshStandardMaterial({color,side:T.DoubleSide}));
  m.position.set(x,y,z);parent.add(m);return m
 }
-function geometry(d,lanes){
+function geometry(d){
  root.traverse(m=>{m.geometry?.dispose();m.material?.dispose()});root.clear();
- const R=layout.radius,cut=mode!=='end',alpha=cut?1.46:0;
- L=mode==='end'?R*.55:Math.max($('crew').checked?6700:0,3.65*R);
+ const {radius:R,crew}=layout,cut=mode!=='end'&&!scanInside(),alpha=cut?(crew?Math.PI/2:1.46):0;
+ L=crew?Math.max(7600,3.65*R):mode==='end'?R*.55:3.65*R;
  shell=new T.Group();root.add(shell);
  const shape=new T.Shape(),end=2*Math.PI-alpha;
  shape.absarc(0,0,R*1.065,alpha,end,false);shape.absarc(0,0,R,end,alpha,true);shape.closePath();
  mesh(shell,new T.ExtrudeGeometry(shape,{depth:L,curveSegments:64,bevelEnabled:false}),0x425b6a,0,0,-L/2);
  for(let j=0;j<=6;j++){
-   const ring=mesh(shell,new T.TorusGeometry(R*.993,R*.009,8,96,end-alpha),0x99b4b9,0,0,L*(j/6-.5));
+   const ring=mesh(shell,new T.TorusGeometry(R*(crew?1.01:.993),R*.009,8,96,end-alpha),0x99b4b9,0,0,L*(j/6-.5));
    ring.rotation.z=alpha
  }
  if(cut)for(const a of [alpha,end])mesh(shell,new T.BoxGeometry(R*.027,R*.022,L),0x9af5ec,R*1.03*Math.cos(a),R*1.03*Math.sin(a)).rotation.z=a;
@@ -103,7 +123,7 @@ function geometry(d,lanes){
  // The inner frame leaves the service bodies clear. Tie it to the
  // shell through angular gaps between neighbouring pipes.
  const mount=layout.core/2-Math.min(12,d.gap*.5),tie=Math.min(9,d.gap*.4);
- if((d.robot||$('crew').checked)&&tie>0){
+ if(!crew&&d.robot&&tie>0){
    for(let j=-2;j<=2;j++){
      const z=j*L/6;
      const frame=mesh(shell,new T.TorusGeometry(mount,tie,8,96,end-alpha),0x758d96,0,0,z);
@@ -119,32 +139,129 @@ function geometry(d,lanes){
      }
    }
  }
- cart=maintenance(T,root,L,$('crew').checked,d.robot,lanes.robotX,mount,layout.core,d.gap);
+ const transport=new T.Group();root.add(transport);
+ // The camera patrol and pod use the same guide on separate runs.
+ cart=crew?crewPod(T,transport,R,L):maintenance(T,transport,L,d.robot,mount);
+ inspector=mode==='scan'?railInspector(T,transport,cart):null;
+ // In a robot-only cutaway the empty crew carriage has no visible parts.
+ // Move the crawler along its guide and keep its lens inside the section.
+ crawler=quick&&params.get('quick')==='1'&&!$('crew').checked&&cut&&transport.children.find(m=>m.isGroup&&m!==cart);
+ leak=inspector||crawler?inspectionSite(T,pipes,!!crawler):null;
+ aimLens=crawler&&leak?crawlerCamera(T,crawler):null;
+ const crewDemo=quick&&params.get('view')==='ride';
+ display(switchView,!!inspector||crewDemo);
+ switchView.textContent=crewDemo?(mode==='end'?'Ride along':'End view'):outside?'360° camera':'Show robot';
+ if(crewDemo){switchView.style.top='12px';switchView.style.right='12px'}
+ lamp.intensity=leak?380000:0;
+ lamp.visible=!!leak;
+ scene.fog=scanInside()?new T.FogExp2(0x072631,.00032):null;
+ if(crawler){
+   const box=new T.Box3().setFromObject(crawler);
+   const overhang=Math.max(box.max.z-crawler.position.z,crawler.position.z-box.min.z);
+   crawlerTravel=Math.max(0,L-2*(overhang+d.gap))
+ }
  if(!layout.fits)mesh(root,new T.TorusGeometry(d.bore*500,10,8,96),0xff5631,0,0,L/2+10)
 }
 function draw(){
  if(!shell)return;
- const small=innerWidth<=880,w=small?innerWidth:innerWidth-402,h=Math.max(100,small?innerHeight*.54-111:innerHeight-155);
- if(canvas.clientWidth!==w||Math.abs(canvas.clientHeight-h)>1)renderer.setSize(w,h);
- canvas.style.left=small?'0':'402px';canvas.style.top=small?'65px':'85px';
- camera.aspect=w/h;camera.updateProjectionMatrix();
- const R=layout.radius,dist=zoom*(mode==='end'?4.1*R:mode==='ride'?5200:3.55*Math.hypot(1.08*R,L/2))*Math.max(mode==='cut'?.8:1,1/camera.aspect);
- cart.position.z=mode==='end'?0:($('position').value/1000-.5)*(L-2680);
- const target=mode==='ride'?cart.position:new T.Vector3();
- camera.position.set(Math.sin(yaw)*Math.cos(tilt),Math.sin(tilt),Math.cos(yaw)*Math.cos(tilt)).multiplyScalar(dist).add(target);
- camera.lookAt(target);
+ const small=innerWidth<=880,w=Math.max(1,quick||small?innerWidth:innerWidth-402);
+ const h=quick?Math.max(1,innerHeight):Math.max(100,small?innerHeight*.54-111:innerHeight-155);
+ const ratio=renderer.getPixelRatio();
+ if(canvas.width!==Math.floor(w*ratio)||canvas.height!==Math.floor(h*ratio))renderer.setSize(w,h);
+ canvas.style.left=quick||small?'0':'402px';canvas.style.top=quick?'0':small?'65px':'85px';
+ camera.aspect=w/h;
+ // Cut away the near camera pedestal inside the virtual panorama.
+ camera.near=scanInside()?265:1;
+ camera.fov=scanInside()?Math.min(100,64*Math.max(1,.92/camera.aspect))*Math.min(1.3,Math.max(.45,zoom)):34;
+ camera.updateProjectionMatrix();
+ const R=layout.radius;
+ let dist=zoom*(mode==='end'?4.1*R:mode==='ride'?5200:3.55*Math.hypot(1.08*R,L/2))*Math.max(mode==='cut'?.8:1,1/camera.aspect);
+ const travel=L-(cart.userData.length||0)-160;
+ cart.position.z=mode==='end'?travel/2:($('position').value/1000-.5)*travel;
+ cart.userData.roll?.(cart.position.z);
+ if(crawler)crawler.position.z=($('position').value/1000-.5)*crawlerTravel;
+ const progress=$('position').value/1000;
+ const eye=inspector?.move(progress,outside);
+ const target=new T.Vector3();
+ if(mode==='ride'){
+   target.set(.32*R,75,cart.position.z);
+   dist=zoom*Math.max(4.45*R,(2.55*R+4050)/camera.aspect)
+ }
+ if(mode==='end'&&layout.crew){
+   target.z=L/2;
+   dist=zoom*4.18*R*Math.max(1,1/camera.aspect)
+ }
+ const direction=new T.Vector3(Math.sin(yaw)*Math.cos(tilt),Math.sin(tilt),Math.cos(yaw)*Math.cos(tilt));
+ if(crawler&&leak){
+   // Approach the leak nose first. Hold enough space for the articulated
+   // camera and keep both the drip and inspection vehicle in the shot.
+   crawler.position.z=-580+440*progress*progress*(3-2*progress);
+   aimLens(leak.point);
+   target.set(-165,-161,(-140+crawler.position.z)*.37+135);
+   dist=zoom*Math.max(1940,2600/camera.aspect);
+   lamp.position.copy(crawler.position).add(new T.Vector3(-95,31,283));
+ }else if(inspector){
+   target.set(inspector.rig.position.x,-145,eye.z*.60);
+   dist=zoom*Math.max(3670,4370/camera.aspect);
+   lamp.position.copy(eye);
+   switchView.style.top=canvas.offsetTop+12+'px';
+   switchView.style.right=innerWidth-canvas.offsetLeft-w+12+'px'
+ }else if(quick&&mode==='cut'){
+   // Fit the cylinder against all four edges of the camera frustum. This
+   // keeps the open end in frame when rotating a long bore on a phone.
+   const right=new T.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+   const up=new T.Vector3().crossVectors(direction,right);
+   const half=Math.tan(camera.fov*Math.PI/360)*.87;
+   const fit=(axis,f)=>{
+     const n=direction.clone().addScaledVector(axis,1/f);
+     return 1.08*R*Math.hypot(n.x,n.y)+L/2*Math.abs(n.z)
+   };
+   dist=zoom*Math.max(fit(right,half*camera.aspect),fit(right,-half*camera.aspect),fit(up,half),fit(up,-half))
+ }
+ if(scanInside()){
+   const aim=(leak?.point||new T.Vector3(-920,-610,100)).clone().sub(eye);
+   const heading=Math.atan2(aim.x,aim.z)+yaw;
+   const pitch=T.MathUtils.clamp(Math.atan2(aim.y,Math.hypot(aim.x,aim.z))+tilt,-1.54,1.54);
+   camera.position.copy(eye);
+   camera.lookAt(eye.clone().add(new T.Vector3(Math.sin(heading)*Math.cos(pitch),Math.sin(pitch),Math.cos(heading)*Math.cos(pitch))))
+ }else{
+   camera.position.copy(direction).multiplyScalar(dist).add(target);
+   camera.lookAt(target)
+ }
  const front=Math.atan2(camera.position.y,camera.position.x);
  shell.rotation.z=front;
- for(const m of root.children)if(m.userData.supportAngle!==undefined)m.visible=mode==='end'||Math.cos(m.userData.supportAngle-front)<Math.cos(1.46);
+ for(const m of root.children)if(m.userData.supportAngle!==undefined)m.visible=mode==='end'||scanInside()||Math.cos(m.userData.supportAngle-front)<Math.cos(1.46);
  const chosen=services.find(o=>o.id===selection&&o.count);
  for(const {g,o,main} of pipes){
    const traced=chosen?.id===o.id;
-   g.visible=mode==='end'||traced||Math.cos(o.a-front)<Math.cos(1.37);
+   g.visible=layout.crew||mode==='end'||scanInside()||traced||Math.cos(o.a-front)<Math.cos(crawler?1.62:1.37);
    main.material.emissive.set(traced?o.tint:0);main.material.emissiveIntensity=.48
  }
  $('selection').textContent=chosen?chosen.name+' · '+chosen.count+' × '+fmt(chosen.od)+' mm OD':
-   !layout.fits?'Orange ring · requested bore too small':mode==='ride'?'Two seats · tool chest · side rail':layout.list.length+' pipes & ducts · '+fmt(2*R/1000)+' m clear Ø';
+   !layout.fits?'Orange ring · requested bore too small':mode==='ride'?'Enclosed crew pod · tools inside':layout.list.length+' pipes & ducts · '+fmt(2*R/1000)+' m clear Ø';
  $('guide').textContent=mode==='end'?'Select a service to trace it · Scroll to zoom':'Near side cut away · Drag to orbit · Scroll to zoom';
+ if(quick){
+   $('legend').style.setProperty('display',chosen?'block':'none','important');
+   $('selection').textContent=chosen?.name||''
+ }
+ if(inspector&&!quick){
+   $('guide').textContent=outside?'Rail inspection · Drag to orbit':'360° inspection · Drag to look around';
+   if(!chosen)$('selection').textContent=leak&&progress===1?'Damp joint flagged for review':'Camera run · pod parked'
+ }
+ if(leak){
+   leak.update(seconds);
+   camera.updateMatrixWorld();
+   const anchor=leak.point.clone().project(camera);
+   const x=w*(anchor.x+1)/2,y=h*(1-anchor.y)/2;
+   const visible=leak.pipe.g.visible&&Math.abs(anchor.z)<1&&x>0&&x<w&&y>0&&y<h;
+   display(issue,visible);
+   if(visible){
+     const label=crawler?'Water leak':progress===1?'Damp joint · review':'Checking joint';
+     if(issue.textContent!==label)issue.textContent=label;
+     issue.style.left=canvas.offsetLeft+Math.max(8,Math.min(w-issue.offsetWidth-8,x-issue.offsetWidth/2))+'px';
+     issue.style.top=canvas.offsetTop+(y<h-105?y+42:y-58)+'px'
+   }
+ }else display(issue,false);
  renderer.render(scene,camera)
 }
 function rebuild(){
@@ -155,10 +272,11 @@ function rebuild(){
  if(!$('sizes').checkValidity()){
    $('results').textContent='Check the highlighted inputs. The view keeps the last valid values.';$('fit').hidden=true;return
  }
- const crew=$('crew').checked,lanes=access(crew,d.robot,d.gap);
+ const crew=$('crew').checked;
  $('ride').disabled=!crew;$('travel').hidden=$('safety').hidden=!crew;
- if(!crew){stop();if(mode==='ride')return view('cut')}
- layout=pack(services,1000*d.bore,lanes.diameter,d.gap,d.wall);
+ $('scan').hidden=!crew;
+ if(!crew){stop();if(mode==='ride'||mode==='scan')return view('cut')}
+ layout=pack(services,1000*d.bore,d.robot,d.gap,d.wall,crew);
  const need=Math.ceil(layout.required-1e-6)/1000;
  $('results').classList.toggle('warn',!layout.fits);
  $('results').textContent=(layout.fits?'Fits this layout':'Too small · preview enlarged')+' · '+fmt(need)+' m minimum\n'+
@@ -177,28 +295,74 @@ function rebuild(){
    }
  }
  $('haul').textContent=lines.join('\n');
- geometry(d,lanes);draw()
+ geometry(d);draw()
 }
 function view(next){
- mode=next;zoom=1;yaw=next==='end'?0:next==='ride'?1.18:1.02;tilt=next==='end'?0:.24;
- for(const id of ['cut','end','ride'])$(id).setAttribute('aria-pressed',id===next);
+ const previous=mode;
+ mode=next;zoom=1;yaw=next==='end'?0:next==='ride'?.76:1.02;tilt=next==='end'?0:next==='ride'?.13:.24;
+ outside=false;
+ if(next==='scan'){
+   yaw=tilt=0;$('position').value=reduced.matches?1000:0
+ }else if(previous==='scan')$('position').value=550;
+ if(quick&&next==='cut'&&!$('crew').checked){yaw=1.11;tilt=.09}
+ for(const id of ['cut','end','ride','scan'])$(id).setAttribute('aria-pressed',id===next);
+ $('scanNote').hidden=next!=='scan';
+ $('position').setAttribute('aria-label',next==='scan'?'Inspection robot position':'Crew pod position');
+ canvas.tabIndex=next==='scan'?0:-1;
+ canvas.setAttribute('aria-label',next==='scan'?'Rail inspection. Drag or use arrow keys to look around. Press Home to centre the joint.':'Service tunnel. Drag to orbit, scroll to zoom or select a pipe to identify it.');
+ if(previous==='scan'||next==='scan')stop();
  if(next==='end')stop();
  rebuild()
 }
-function stop(){playing=false;cancelAnimationFrame(frame);$('play').textContent='Run trolley'}
+function stop(){
+ playing=false;cancelAnimationFrame(frame);
+ $('play').textContent=mode==='scan'?($('position').value==='1000'?'Replay':'Play'):quick?'Play':'Run pod'
+}
 $('play').onclick=()=>{
  if(playing)return stop();
- if(mode==='end')view('cut');
- playing=true;$('play').textContent='Pause trolley';let prev=performance.now();
+ if(mode==='end')view(quick&&params.get('view')==='ride'?'ride':'cut');
+ if(mode==='scan'&&$('position').value==='1000'){
+   $('position').value=0;
+   if(!outside)yaw=tilt=0
+ }
+ playing=true;$('play').textContent=quick||mode==='scan'?'Pause':'Pause pod';let prev=performance.now();
  function move(now){
-   let t=+$('position').value+sign*Math.min(100,now-prev)/8;prev=now;
-   if(t>=1000||t<=0)sign*=-1;
-   $('position').value=t;draw();frame=requestAnimationFrame(move)
+   const delta=Math.min(100,now-prev);prev=now;seconds+=delta/1000;
+   const t=+$('position').value+(mode==='scan'?delta/5.5:sign*delta/8);
+   if(mode!=='scan'&&(t>=1000||t<=0))sign*=-1;
+   $('position').value=t;draw();
+   if(mode==='scan'&&$('position').value==='1000')return stop();
+   frame=requestAnimationFrame(move)
  }
  frame=requestAnimationFrame(move)
 };
+reduced.addEventListener('change',()=>{if(reduced.matches&&(quick||inspector))stop()});
 $('position').oninput=()=>{stop();if(mode==='end')view('cut');else draw()};
 for(const id of ['cut','end','ride'])$(id).onclick=()=>view(id);
+$('scan').onclick=()=>{
+ view('scan');
+ if(!reduced.matches)$('play').click()
+};
+switchView.onclick=()=>{
+ if(!inspector){
+   if(mode!=='end')view('end');
+   else {view('ride');if(!reduced.matches)$('play').click()}
+   return
+ }
+ outside=!outside;
+ yaw=outside?1.08:0;tilt=outside ? .13 : 0;zoom=1;
+ rebuild()
+};
+canvas.onkeydown=e=>{
+ if(!inspector||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home'].includes(e.key))return;
+ e.preventDefault();
+ if(e.key==='Home'){yaw=outside?1.08:0;tilt=outside ? .13 : 0;zoom=1}
+ else{
+   yaw+=(e.key==='ArrowLeft'?1:e.key==='ArrowRight'?-1:0)*.14;
+   tilt+=(e.key==='ArrowUp'?1:e.key==='ArrowDown'?-1:0)*.14
+ }
+ draw()
+};
 for(const el of [...inputs,$('bot'),$('crew')])el.oninput=rebuild;
 $('sizes').onsubmit=e=>e.preventDefault();
 $('mid').onclick=()=>{$('feed').value=$('length').valueAsNumber/2;rebuild()};
@@ -215,13 +379,20 @@ for(const id of ['choose','none'])$(id).onclick=()=>{
  for(const o of services)o.count=id==='none'?0:o.count||(o.name==='Heat supply & return'?2:1);
  selection=null;table();rebuild()
 };
-let start;
-canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);start=[e.clientX,e.clientY]};
-canvas.onpointermove=e=>{
- if(!canvas.hasPointerCapture(e.pointerId)||mode==='end')return;
- yaw-=e.movementX*.009;tilt=Math.max(-1.5,Math.min(1.5,tilt+e.movementY*.009));draw()
+let start,previous;
+canvas.onpointerdown=e=>{
+ if(!e.isPrimary)return;
+ canvas.setPointerCapture(e.pointerId);start=previous=[e.clientX,e.clientY]
 };
+canvas.onpointermove=e=>{
+ if(!previous||!canvas.hasPointerCapture(e.pointerId)||mode==='end')return;
+ yaw+=(e.clientX-previous[0])*(scanInside() ? .009 : -.009);tilt=Math.max(-1.5,Math.min(scanInside()?2.4:1.5,tilt+(e.clientY-previous[1])*.009));
+ previous=[e.clientX,e.clientY];draw()
+};
+canvas.onpointercancel=()=>{start=previous=null};
 canvas.onpointerup=e=>{
+ if(!e.isPrimary)return;
+ previous=null;
  if(!start||Math.hypot(e.clientX-start[0],e.clientY-start[1])>5)return;
  const rect=canvas.getBoundingClientRect(),ray=new T.Raycaster();
  ray.setFromCamera({x:2*(e.clientX-rect.x)/rect.width-1,y:1-2*(e.clientY-rect.y)/rect.height},camera);
@@ -260,7 +431,14 @@ load();
 if(saved){
  services.forEach((o,i)=>{o.od=saved.items[i][1];o.count=saved.items[i][2]});table()
 }
-view(['ride','end'].includes(params.get('view'))&&($('crew').checked||params.get('view')==='end')?params.get('view'):'cut');
+view(['ride','end','scan'].includes(params.get('view'))&&($('crew').checked||params.get('view')==='end')?params.get('view'):'cut');
+if(quick||inspector){
+ stop();
+ if(mode==='end'){
+   canvas.style.cursor='pointer';canvas.style.touchAction='pan-y';
+   canvas.setAttribute('aria-label','Service tunnel cross-section. Select a pipe to identify it.')
+ }else if(!reduced.matches)$('play').click()
+}
 $('applySpan').onclick=()=>{
  if(!$('sizes').reportValidity())return;
  rebuild();

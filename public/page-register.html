@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#082b31">
+<title>Page register | Sandworm</title>
+<link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="apple-touch-icon" href="sandworm-mark-full.png"><link rel="license" href="licence.html">
+<link rel="stylesheet" href="page-register.css">
+<script defer src="site-updates.js"></script><script type="module" src="page-register.js"></script>
+</head>
+<body>
+<header><a class="brand" href="index.html"><img src="sandworm-mark-full.png" alt="" width="36" height="36">Sandworm</a>
+<nav><a href="island-tour.html">Island journey</a><a href="command-centre.html#pages">Command centre</a><a href="updates.html">Update log ↗</a></nav></header>
+<main id="main">
+ <div class="intro">
+  <div><p class="overline">Editorial tools</p><h1>Page register</h1>
+   <p id="coverage" role="status">Reading the latest changes…</p></div>
+  <div id="rule"><label for="limit">System update threshold</label>
+   <div><input type="number" min="1" id="limit" value="3" aria-describedby="ruleText"> distinct pages <button id="apply">Apply</button></div>
+   <p id="ruleText">Updates lists each change. A group of changed pages triggers a system notice.</p></div>
+ </div>
+ <p class="local" id="feedback" role="status">Your threshold, checks and notes stay in this browser. The release history is public.</p>
+ <div class="toolbar">
+  <label>Find a page<input id="query" type="search" placeholder="Name, topic or scene"></label>
+  <label>Show<select id="filter"><option value="all">All pages</option><option value="pending">Needs review</option><option value="tour">In the public journey</option><option value="checked">Checked</option></select></label>
+  <span id="found" role="status"></span>
+ </div>
+ <div class="workspace">
+   <div id="pages" aria-label="Registered pages"></div>
+   <article id="record" tabindex="-1" hidden></article>
+ </div>
+ <details class="help"><summary>How change tracking works</summary>
+  <p>Each build compares registered pages and their local files with the last snapshot. A page or one of its linked studies changing puts it back on your review list. A check clears that page until the next relevant change.</p>
+  <p>Shared navigation and branding are excluded. The log keeps the last 40 change records. Dates show when the register detected changes in Brisbane time. Older pages start at the first snapshot.</p>
+  <p>Each page counts once towards the system threshold, even across smaller updates. After a system notice the count restarts. Applying a new threshold regroups the recorded changes on this device.</p>
+ </details>
+</main>
+<footer><a href="licence.html" rel="license">Licence</a> · Refresh regularly for new changes.</footer>
+</body></html>

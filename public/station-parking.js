@@ -1,7 +1,8 @@
 // Luke's 13 December outlines. Local X points east and +Z south.
 // The 3D capacity is the number of individually laid out bays, never a lot area ratio.
 import {garden} from './station-trees.js';
-export function parking({T,g,north,life,slab,b,link,mesh,sand,lawn,tar,paving,pale,solar,beam,oak,cloud,steel,teal,gold,earth,bed,gum,lamp,rng,people}){
+import {soil,northGround} from './station-north.js';
+export function parking({T,g,north,station,life,slab,b,link,mesh,sand,lawn,tar,paving,pale,solar,beam,oak,cloud,steel,teal,gold,earth,bed,gum,lamp,rng,people}){
  const pitch=2.6, carLength=5.4, aisle=6.4, endLane=7.4, walk=4.8, moduleWidth=carLength*2+aisle;
  const count=north?42:26, span=count*pitch+walk+2*endLane;
  const front=31.8, rear=front-span, across=(front+rear)/2;
@@ -11,8 +12,13 @@ export function parking({T,g,north,life,slab,b,link,mesh,sand,lawn,tar,paving,pa
  const blue=new T.MeshStandardMaterial({color:0x176796});
  let bays=0,shared=0;
  // The central opening and 92 m rail section are shared by all entrance designs.
- sand(-edge,-46,-18,-.15,lawnEdge,32);sand(46,edge,-18,-.15,lawnEdge,32);
- sand(-46,46,-18,-.15,lawnEdge,-32);
+ const base=north?soil.roof:-18;
+ if(north){
+   sand(-edge,edge,-18,soil.base,lawnEdge,32);
+   northGround(T,g,earth,edge,lawnEdge,station);
+ }
+ sand(-edge,-46,base,-.15,lawnEdge,32);sand(46,edge,base,-.15,lawnEdge,32);
+ sand(-46,46,base,-.15,lawnEdge,-32);
  slab(paving,-edge,-46,lawnEdge,32);slab(paving,46,edge,lawnEdge,32);slab(paving,-46,46,lawnEdge,-32);
  const parkWidth=15+3*moduleWidth;
  const roadZ=north?front-endLane/2:-63;

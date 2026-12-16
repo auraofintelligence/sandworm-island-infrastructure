@@ -1,4 +1,6 @@
 import {stockPoint,cassette} from "./mallon-production.js";
+import {batchCount,berthOffset,entry,loadingPose,loadOrder,saddlePitch} from './mallon-loading.js';
+import {stackPitch} from './mallon-stacks.js';
 import {spine} from './mallon-layout.js';
 import {progress,work,ledger,binVolume} from './mallon-production.js';
 // Temporary equipment only. All dimensions are trial metres on a removable deck.
@@ -67,15 +69,24 @@ export function equipment(T,root,workshop=false,geom,d,p,bay){
    return
  }
  const {beds,width,centre}=spine(d.bays);
+ const bays=batchCount(p),spacing=saddlePitch(p),layers=stackPitch(p),order=loadOrder(p);
+ const rackEnd=berthOffset(p,bays-1)+Math.max(.49,p.chord/2)+.018;
+ // Leave the entire moving envelope clear of moulds and bridge posts,
+ // even when a custom split requires more than two trolley bays.
+ const extra=Math.max(0,rackEnd+.06-(11.14-p.rows*p.mouldPitch/2));
+ if(extra)for(const bed of beds)bed[1]+=Math.sign(bed[1])*extra;
+ const runway=16.1+extra;
  const slate=mat(0x465862),aqua=mat(0x3ebce8),reject=mat(0x754431),wet=mat(0x936237);
  // One transfer shaft, one separator and a single stream of prepared sand.
  block(steel,centre,-.24,0,width,.38,44);
  block(deck,centre,-.045,0,width-.18,.09,43.8);
- for(const z of [-19.2,19.2]){
-   block(slate,centre,.018,z,width,.032,5.2);
-   for(let x=-7;x<width-9;x+=3)block(chalk,x,.04,z,1.55,.01,.08)
+ const serviceRoad=mat(0x686c6b,.02),joint=mat(0x454a49,.02);
+ for(const side of [-1,1]){
+   const z=side*19.2;
+   block(serviceRoad,centre,.017,z,width,.034,5.2);
+   for(let x=-3;x<width-8;x+=5)block(joint,x,.035,z,.024,.002,5.2);
+   block(steel,centre,.045,side*16.5,width,.09,.15)
  }
- for(const z of [-16.5,16.5])block(orange,centre,.04,z,width,.06,.13);
  function belt(x1,z1,x2,z2,y,w,edge){
    const dx=x2-x1,dz=z2-z1,len=Math.hypot(dx,dz),g=group(x1,y,z1);
    g.rotation.y=-Math.atan2(dz,dx);
@@ -90,55 +101,62 @@ export function equipment(T,root,workshop=false,geom,d,p,bay){
    return g
  }
  const end=beds.at(-1)[0]+4;
- belt(end,0,1,0,1.01,Math.max(1.75,p.width+.12),mint);
- belt(0,-2,9,-2,1.22,1.48,orange);
- belt(9,-2,9,-7,1.22,1.48,orange);
- drum(steel,0,.32,0,3.17,.61);drum(black,0,.64,0,2.8,.055);
- for(const r of [2.88,3.12]){
-   const rim=add(root,new T.TorusGeometry(r,.085,8,64),orange,0,.69,0);rim.rotation.x=PI/2
+ // The running slab meets the outside apron at x = −8. Leave the
+ // transverse roller beds clear on both sides of the vehicle.
+ const floor=.173,apron=mat(0xb1ada1,.01);
+ apron.roughness=.88;
+ block(apron,centre,floor/2,0,width,floor,2.48).name='Factory EV apron';
+ // Open dispatch gate. A gauge arch checks the load at the roller end,
+ // while the driver can see both stacks on their way to the launch shed.
+ for(const side of [-1,1]){
+   block(slate,-2.8,.24,side*1.64,10.32,.48,.14);
+   block(orange,-2.8,.49,side*1.64,10.32,.025,.14);
+   for(const x of [-7.76,2.34])block(steel,x,1.23,side*1.69,.18,2.46,.18);
+   block(steel,-7.76,3.19,side*1.69,.18,1.46,.18)
  }
- for(let i=0;i<11;i++){
-   const a=.28+i*.405;
-   rod(orange,[3*Math.cos(a),.6,3*Math.sin(a)],[3*Math.cos(a),1.55,3*Math.sin(a)],.05)
- }
- sign('FACE   /   TRANSFER',0,.07,4.55,8.5,1.44,true);
+ block(orange,-7.76,3.96,0,.22,.32,3.56);
+ const ring=add(root,new T.TorusGeometry(1.69,.092,8,36,PI),orange,2.34,2.46,0);
+ ring.rotation.y=PI/2;
+ sign('EV DISPATCH    ←',0,.07,4.55,8.5,1.44,true);
  sign('LINING    ←',15,.07,2.28,7,1.29,true);
- const spoil=block(wet,5.6,1.34,-2,6.6,.22,1.1);
- const slats=Array.from({length:8},()=>block(sand,0,1.46,-2,.13,.04,1));
+ belt(0,-3,9,-3,1.22,1.48,orange);
+ belt(9,-3,9,-7,1.22,1.48,orange);
+ const spoil=block(wet,5.6,1.34,-3,6.6,.22,1.1);
+ const slats=Array.from({length:8},()=>block(sand,0,1.46,-3,.13,.04,1));
  // Vertical return-belt cassette sits beside the collar. The loaded strand
  // continues to the screen. Only clean return belt runs through the take-up.
  const zinc=mat(0x8f9ea1),reeves=[],lower=group(0,0,0),wheel=mat(0x263137);
- for(const x of [.85,5.65])for(const z of [-4.06,-.97]){
+ for(const x of [.85,5.65])for(const z of [-5.06,-1.97]){
    block(chalk,x,5.65,z,.19,11.3,.19);
    block(steel,x,.2,z,.45,.4,.45)
  }
  for(let n=0;n<=4;n++){
    const y=2.8+2*n;
    for(const x of [.85,5.65]){
-     block(chalk,x,y,-2.52,.19,.18,3.2);
-     if(n<4)rod(chalk,[x,y,n%2?-4.06:-.97],[x,y+2,n%2?-.97:-4.06],.073)
+     block(chalk,x,y,-3.52,.19,.18,3.2);
+     if(n<4)rod(chalk,[x,y,n%2?-5.06:-1.97],[x,y+2,n%2?-1.97:-5.06],.073)
    }
-   for(const z of [-4.06,-.97]){
+   for(const z of [-5.06,-1.97]){
      block(chalk,3.25,y,z,4.9,.18,.18);
      if(n<4)for(const side of [-1,1])rod(chalk,[3.25+side*2.4,y,z],[3.25,y+2,z],.067)
    }
  }
- for(const z of [-3.55,-1.5]){
+ for(const z of [-4.55,-2.5]){
    block(orange,3.25,0,z,4.56,.19,.17,lower);
    block(zinc,3.25,10.28,z,4.56,.2,.17);
  }
  for(let j=0;j<4;j++){
    const x=1.64+j*1.04;
-   rod(wheel,[x,0,-3.64],[x,0,-1.4],.26,lower);
-   rod(wheel,[x+.52,10.28,-3.64],[x+.52,10.28,-1.4],.26);
-   for(const side of [-1,1])reeves.push(block(rubber,x+.26*side,6,-2.52,.038,1,1.4))
+   rod(wheel,[x,0,-4.64],[x,0,-2.4],.26,lower);
+   rod(wheel,[x+.52,10.28,-4.64],[x+.52,10.28,-2.4],.26);
+   for(const side of [-1,1])reeves.push(block(rubber,x+.26*side,6,-3.52,.038,1,1.4))
  }
- for(const z of [-4.1,-.89]){
+ for(const z of [-5.1,-1.89]){
    for(let n=0;n<6;n++)block(orange,.85+.96*n,11.25,z,.05,1,.05);
    block(orange,3.25,11.75,z,4.85,.059,.059)
  }
- sign('RETURN   /   01',3.25,9.74,-.84,4.68,.73);
- const spoilTurn=block(wet,9,1.36,-4,1.1,.19,4);
+ sign('RETURN   /   01',3.25,9.74,-1.84,4.68,.73);
+ const spoilTurn=block(wet,9,1.36,-4.5,1.1,.19,3);
  // Screen and dewatering unit. The pipe carries separated water to the two tanks.
  for(const x of [6.5,11.5])for(const z of [-11,-6])block(steel,x,2.15,z,.3,4.3,.3);
  block(steel,9,1.58,-8.5,5.7,.56,5.7);
@@ -186,10 +204,13 @@ export function equipment(T,root,workshop=false,geom,d,p,bay){
  sign('02   MIX',18,2.5,-4.19,4.5,.86);
  // Fixed feed manifold with drops at each mould bank.
  rod(mint,[18,1,-6],[20,1,-6],.18);
- rod(mint,[20,1,-6],[20,.18,-3.34],.17);rod(mint,[20,.18,-3.34],[20,.18,3.34],.17);
- rod(mint,[20,.18,-3.34],[end,.18,-3.34],.14);
- rod(mint,[20,.18,3.34],[end,.18,3.34],.14);
- const pitch=p.mouldPitch,run=p.rows,berthLength=Math.max(1.4,p.width+.2);
+ rod(mint,[20,1,-6],[20,.18,-6.3],.17);
+ // The cross-feed runs beneath the concrete apron.
+ rod(mint,[20,-.24,-6.3],[20,-.24,6.3],.12);
+ for(const z of [-6.3,6.3])rod(mint,[20,-.24,z],[20,.18,z],.12);
+ rod(mint,[20,.18,-6.3],[end,.18,-6.3],.14);
+ rod(mint,[20,.18,6.3],[end,.18,6.3],.14);
+ const pitch=p.mouldPitch,run=p.rows;
  const io=(bay,i)=>{
    const [x,z]=beds[bay];
    return [x-2.7+Math.floor(i/run)*2.7,z+(i%run-(run-1)/2)*pitch]
@@ -219,16 +240,18 @@ export function equipment(T,root,workshop=false,geom,d,p,bay){
        }
        row.push(add(root,geom.make(part,false,false),cured,x,.49+R,z))
      }
-     rod(mint,[x,.18,3.34*Math.sign(zz)],[x,.18,4.5*Math.sign(zz)],.066);
-     if(d.linerTrial){
-       const z=Math.sign(zz)*2.35;
-       block(steel,x,.49,z,2.48,.96,berthLength);
-       const count=Math.floor(berthLength/.18);
-       for(let k=0;k<count;k++){
-         const u=z+(k-(count-1)/2)*(berthLength-.20)/(count-1);
-         rod(roller,[x-1.2,.93,u],[x+1.2,.93,u],.08)
+     rod(mint,[x,.18,6.3*Math.sign(zz)],[x,.18,(Math.abs(zz)-4.8)*Math.sign(zz)],.066);
+     if(d.linerTrial||i===1){
+       const near=1.265,len=rackEnd-near,s=Math.sign(zz),cz=s*(near+len/2);
+       const span=p.width+.098;
+       block(steel,x,.67,cz,span,.35,len);
+       for(const v of [near+.3,rackEnd-.3])block(slate,x,.26,s*v,span*.85,.52,.23);
+       for(const side of [-1,1])block(orange,x+side*span/2,.81,cz,.038,.13,len);
+       const count=Math.ceil(len/.19);
+       for(let j=0;j<count;j++){
+         const u=s*(near+(j+.5)*len/count);
+         rod(roller,[x-span/2,.913,u],[x+span/2,.913,u],.067)
        }
-       for(const side of [-1,1])block(orange,x+1.24*side,.88,z,.075,.31,berthLength)
      }
    }
    sign('MOULDS   /   '+String(bay+1).padStart(2,'0'),xx,.08,Math.sign(zz)*15.15,7.2,1.22,true);
@@ -252,72 +275,193 @@ export function equipment(T,root,workshop=false,geom,d,p,bay){
    for(let i=0;i<12;i++)rod(orange,[x+1.6*Math.cos(i*PI/6),9.44,-13+1.6*Math.sin(i*PI/6)],[x+1.6*Math.cos(i*PI/6),10.22,-13+1.6*Math.sin(i*PI/6)],.031)
  }
  const railLength=end-20;
- for(const z of [-16.1,16.1]){
+ for(const z of [-runway,runway]){
    for(let x=21;x<=end;x+=5)block(steel,x,2.9,z,.25,5.8,.25);
    block(steel,20+railLength/2,5.75,z,railLength,.4,.35);
    block(orange,20+railLength/2,6,z,railLength,.1,.33)
  }
  const bridge=group(27,6.24,0);
- for(const x of [-.47,.47])block(orange,x,0,0,.28,.52,33,bridge);
+ for(const x of [-.47,.47])block(orange,x,0,0,.28,.52,runway*2+.8,bridge);
  const hoist=block(steel,0,.32,0,1.49,.54,1.28,bridge);
  const cables=[-.21,.21].map(x=>drum(black,x,0,0,.038,1,bridge));
- const fork=block(mint,0,0,0,.57,.24,.45,bridge);
- const stock=Array.from({length:d.linerTrial?p.slots:d.bays},()=>{
-   const g=group(0,0,0);
-   const pieces=p.parts.map((part,i)=>add(g,geom.make(part,true,false),cured,0,i*(p.thickness+.04),0));
-   return {g,pieces}
+ // The shaft turns the head only once the concrete is above its mould.
+ const fork=group(0,0,0);
+ const crosshead=block(mint,0,0,0,.55,.12,.18,bridge);
+ drum(steel,0,.135,0,.085,.094,fork);
+ drum(steel,0,.05,0,.095,.08,fork);
+ drum(rubber,0,.005,0,.085,.01,fork);
+ const wheels=[],cart=group(0,0,0),rear=(bays-1)*spacing,carLength=bays*spacing-.02;
+ cart.name='Tunnel trolley';
+ block(steel,rear/2,.55,0,carLength,.19,1.15,cart);
+ block(mint,rear/2,.739,0,carLength,.188,2.39,cart);
+ for(const side of [-1,1]){
+   block(orange,rear/2,.784,side*1.193,carLength,.048,.028,cart);
+   for(const z of [-.81,.81])block(side<0?light:rust,rear/2+side*carLength/2,.71,z,.025,.085,.235,cart)
+ }
+ // Illustrative rubber tyres with rounded shoulders, two tread grooves
+ // and inward lean. Set axle height from the tilted contact profile.
+ const camber=4*PI/180,up=new T.Vector3(0,1,0);
+ const half=[[.17,1],[.18,.967],[.23,.967],[.24,1],[.33,1],[.41,.974],[.49,.895],[.52,.80],[.52,.61]];
+ const tread=new T.LatheGeometry([...half.map(([y,r])=>[r,-y]).reverse(),...half.map(([y,r])=>[r,y])]
+   .map(([r,y])=>new T.Vector2(r,y)),48);
+ const rise=Math.max(...half.map(([y,r])=>r*Math.cos(camber)+y*Math.sin(camber)));
+ const r=Math.min(.2,.225*spacing),axle=floor+r*rise;
+ function roll(distance,curvature=0){
+   // For travel along −X the local velocity at (dx,z) is
+   // (−1 + curvature*z, −curvature*dx). Each wheel follows its tangent.
+   for(const {mount,side,dx} of wheels){
+     mount.rotation.set(PI/2-side*camber,distance/r,0);
+     if(curvature){
+       const steer=Math.atan2(-curvature*dx,1-curvature*mount.position.z);
+       mount.rotateOnWorldAxis(up,steer)
+     }
+   }
+ }
+ for(let b=0;b<bays;b++){
+   const x=b*spacing;
+   for(const side of [-1,1]){
+     const u=x+side*spacing*.252;
+     rod(steel,[u,axle,-.84],[u,axle,.84],r*.32,cart);
+     for(const s of [-1,1]){
+       const mount=new T.Group();
+       mount.name='EV wheel';mount.position.set(u,axle,s*.84);mount.scale.setScalar(r);cart.add(mount);
+       add(mount,tread,rubber,0,0,0).name='Rubber tyre';
+       drum(roller,0,0,0,.62,1.04,mount);
+       drum(steel,0,s*.535,0,.486,.035,mount);
+       drum(zinc,0,s*.594,0,.235,.085,mount);
+       block(orange,.37,s*.558,0,.205,.012,.078,mount);
+       block(steel,u,(axle+.49)/2,s*.535,r*.9,.49-axle,.088,cart);
+       wheels.push({mount,side:s,dx:u-rear/2})
+     }
+     block(steel,x+side*(spacing/2-.025),.844,0,.04,.092,2.39,cart)
+   }
+   for(let i=-6;i<=6;i++)rod(roller,[x-spacing/2+.037,.913,i*.184],[x+spacing/2-.037,.913,i*.184],.067,cart)
+ }
+ roll(0);
+ const palletBottom=.98,palletTop=1.065;
+ // Each batch travels on a rigid tray. Shelves come under the curved
+ // shoulders from the axial ends, outside the overhead pickup path.
+ function tray(b){
+   const g=group(0,0,0),levels=Math.min(3,p.pieces-3*b);
+   g.name='Transfer tray '+(b+1);
+   g.userData.fingers=[];
+   block(slate,0,(palletTop-palletBottom)/2,0,p.width+.095,palletTop-palletBottom,Math.max(.93,p.chord),g);
+   const offset=Math.min(.32,(R-p.thickness)*Math.sin(Math.min(...p.parts.map(p=>p.half)))*.58);
+   const foot=Math.min(.034,offset*.14),h=R-Math.sqrt(R*R-(offset-foot/2)**2);
+   const gap=layers+h-R+Math.sqrt((R-p.thickness)**2-(offset+foot/2)**2);
+   const thick=Math.min(.021,gap*.7);
+   for(const side of [-1,1])for(const sign of [-1,1]){
+     const z=sign*offset,x=side*(p.width/2+.031);
+     const post=(levels-1)*layers+h+.085;
+     block(deck,x,post/2,z,.043,post,foot,g);
+     for(let l=0;l<levels;l++){
+       const pad=l?thick:h;
+       if(!l)block(orange,x-side*.046,.085+h-pad/2,z,.095,pad,foot,g);
+       else{
+         const tab=block(orange,x,.085+h+l*layers-pad/2,z,.052,pad,foot,g);
+         g.userData.fingers.push({tab,x,side,l})
+       }
+     }
+   }
+   return g
+ }
+ const stock=Array.from({length:(d.linerTrial?p.slots:1)+1},()=>{
+   const trays=Array.from({length:bays},(_,i)=>tray(i));
+   const pieces=order.map((part,i)=>{
+     const o=add(trays[Math.floor(i/3)],geom.make(p.parts[part],true,false),cured,0,
+       palletTop-palletBottom+R+i%3*layers,0);
+     o.rotation.y=-PI/2;o.name='Tray segment '+(part+1);return o
+   });
+   return {trays,pieces}
  });
  batchStatic(T,root,[...casts.flat(),spoil,...slats,...piles,...reeves,spoilTurn]);
  const ease=v=>{const x=Math.max(0,Math.min(1,v));return x*x*(3-2*x)};
- return s=>{
+ function fill({trays,pieces},lifts,sealed){
+   const lifted=Math.floor(lifts);
+   pieces.forEach((o,i)=>{
+     o.visible=i<lifted;
+     o.geometry=geom.make(p.parts[order[i]],i<sealed,false)
+   });
+   trays.forEach((g,i)=>{
+     // Extend the next supports only while the empty hoist is rising.
+     for(const {tab,x,side,l} of g.userData.fingers){
+       tab.position.x=x-side*.04*ease((lifts-(3*i+l-.095))/.095)
+     }
+   })
+ }
+ let ready=false;
+ const tick=s=>{
    const {plan:p,d,t}=s,k=p.pieces,jobs=s.active;
    const mix=jobs.find(j=>j.stage==='mix');
    rotor.rotation.y=mix?progress(mix,t,d)*Math.PI*12:0;
    for(const row of casts)for(const o of row)o.visible=false;
-   const berth=(bay,slot)=>d.linerTrial?stockPoint(bay,slot):[beds[bay][0],0];
-   const [prevX,prevZ]=berth(s.bridgeBay??0,s.bridgeSlot??1);
-   let cx=prevX,cz=prevZ,cy=4.35;
+   const berth=(bank,slot=1,b=0)=>{
+     const [x,z]=stockPoint(bank,slot);
+     return [x,Math.sign(z)*berthOffset(p,b)]
+   };
+   const [prevX,prevZ]=berth(s.bridgeBay??0,s.bridgeSlot??1,bays-1);
+   let cx=prevX,cz=prevZ,cy=4.35,turn=0;
    for(const j of jobs){
      if(!['mix','cure','ready','load'].includes(j.stage))continue;
      const n=progress(j,t,d)*k;
      for(let a=0;a<k;a++){
-       const i=j.bed*k+a,o=casts[j.bay][i],[x,z]=io(j.bay,i);
-       o.visible=true;o.position.set(x,.49+R,z);
+       const index=j.stage==='load'?order[a]:a;
+       const i=j.bed*k+index,o=casts[j.bay][i],[x,z]=io(j.bay,i);
+       o.visible=true;o.position.set(x,.49+R,z);o.rotation.y=0;
        o.material=j.stage==='mix'?wetCast:j.stage==='cure'?green:cured;
        o.scale.z=j.stage==='mix'?Math.min(1,Math.max(0,n-a)):1;
        if(!o.scale.z)o.visible=false;
        if(j.stage!=='load')continue;
-       const [x0,z0]=berth(j.buffer??j.bay,j.slot);
-       const stage=n-a,deck=1.01+a*(p.thickness+.04);
-       if(stage>=1){o.position.set(x0,deck+R,z0);continue}
+       const b=Math.floor(a/3),[x0,z0]=berth(j.buffer??j.bay,j.slot,b);
+       const stage=n-a,level=palletTop+a%3*layers;
+       if(stage>=1){o.visible=false;continue}
        if(stage<0)continue;
-       const travel=ease((stage-.4)/.3),reach=ease(stage/.19);
+       const travel=ease((stage-.4)/.3),reach=ease(stage/.16);
        const lift=ease((stage-.25)/.14),drop=ease((stage-.71)/.19);
-       const h=.49+2.65*lift-(3.14-deck)*drop;
-       const [start,sz]=a?[x0,z0]:berth(j.from??0,j.fromSlot??1);
+       const h=.49+2.65*lift-(3.14-level)*drop;
+       const [start,sz]=a?berth(j.buffer??j.bay,j.slot,Math.floor((a-1)/3)):berth(j.from??0,j.fromSlot??1,bays-1);
        cx=start+(x-start)*reach+(x0-x)*travel;cz=sz+(z-sz)*reach+(z0-z)*travel;
-       cy=h+p.thickness+.12;
+       cy=h+p.thickness;
        cy+=(4.35-cy)*(1-ease((stage-.17)/.08)+ease((stage-.9)/.1));
-       if(stage>.25)o.position.set(cx,h+R,cz)
+       turn=-PI/2*ease((stage-.4)/.3);
+       if(stage>.25){o.position.set(cx,h+R,cz);o.rotation.y=turn}
      }
    }
    bridge.position.x=cx;hoist.position.z=cz;
-   fork.position.set(0,cy-6.24,cz);
-   cables.forEach(wire=>{wire.position.y=(cy-6.24)/2;wire.position.z=cz;wire.scale.y=6.24-cy});
-   let count=0;
+   fork.position.set(cx,cy,cz);fork.rotation.y=turn;
+   crosshead.position.set(0,cy+.20-6.24,cz);
+   cables.forEach(wire=>{
+     const len=6.24-cy-.20;
+     wire.position.y=-len/2;wire.position.z=cz;wire.scale.y=len
+   });
+   // Follow the first pair from the hoist onto the trolley, then keep
+   // them available for the replay as the line starts filling new trays.
+   ready=s.firstDispatch!=null;
+   let count=ready||jobs.some(j=>j.feed!=null)?0:-1;
+   cart.visible=false;
+   cart.position.set(0,0,0);cart.rotation.y=0;
+   for(const g of stock[0].trays){g.visible=false;g.rotation.y=0}
    for(const j of jobs){
-     if(!['waiting','seal','stock','feed','staged','out'].includes(j.stage))continue;
+     if(!['load','waiting','seal','stock','feed','staged','out'].includes(j.stage))continue;
      const [x,z]=berth(j.buffer??j.bay,j.slot);
      const moved=j.stage==='out'?progress(j,t,d)*j.distance:0;
-     if(moved>x+3.8)continue;
-     const {g,pieces}=stock[count++];
-     g.visible=true;
-     const sealed=j.stage==='waiting'?0:j.stage==='seal'?Math.floor(k*progress(j,t,d)):k;
-     pieces.forEach((o,i)=>{o.geometry=geom.make(p.parts[i],i<sealed,false)});
-     const lateral=j.stage==='feed'?1-progress(j,t,d):['out','staged'].includes(j.stage)?0:1;
-     g.position.set(Math.max(0,x-moved),1.01+R-Math.max(0,moved-x),z*lateral)
+     if(moved>=x-entry)continue;
+     const onEV=j.stage==='out'||(j.stage==='staged'&&j.feed!=null);
+     const feeding=j.stage==='feed';
+     const cargo=stock[onEV||feeding?0:++count];
+     const pose=loadingPose(p,feeding?progress(j,t,d):onEV?1:0,x,Math.sign(z));
+     if(feeding||onEV){
+       ready||=pose.stacks.every(o=>o.loaded);
+       cart.visible=true;cart.position.x=pose.front-moved;
+       roll(-cart.position.x)
+     }
+     const sealed=['load','waiting'].includes(j.stage)?0:j.stage==='seal'?Math.floor(k*progress(j,t,d)):k;
+     fill(cargo,j.stage==='load'?k*progress(j,t,d):k,sealed);
+     cargo.trays.forEach((g,i)=>{
+       const at=pose.stacks[i];g.visible=true;g.position.set(at.x-moved,palletBottom,at.z)
+     })
    }
-   for(;count<stock.length;count++)stock[count].g.visible=false;
+   for(let i=count+1;i<stock.length;i++)for(const g of stock[i].trays)g.visible=false;
    spoil.visible=s.pendingSpoil.some(j=>t>=j.first&&t<j.arrival);
    spoilTurn.visible=spoil.visible;
    const {lift}=cassette(ledger(s).excavated/d.machines);
@@ -332,7 +476,23 @@ export function equipment(T,root,workshop=false,geom,d,p,bay){
      // Show only the fraction held in this bunker. Overflow is an unallocated requirement.
      if(o.visible){o.scale.y=1.8*Math.min(1,stock/(d.bulk*binVolume));o.position.y=.5+o.scale.y/2}
    }
- }
+ };
+ // Optional replay override after tick(s). The first saddle is the origin.
+ // All distances are plant-local metres. Positive yaw steers -X toward +Z.
+ // Supply signed rolling distance from entry to keep wheels still on a lift.
+ tick.dispatch=(x=entry,z=0,yaw=0,yOffset=0,travelled=entry-x,curvature=0)=>{
+   if(!ready)return false;
+   if(!cart.visible)fill(stock[0],p.pieces,p.pieces);
+   cart.visible=true;
+   cart.position.set(x,yOffset,z);cart.rotation.y=yaw;
+   roll(travelled-entry,curvature);
+   stock[0].trays.forEach((g,i)=>{
+     g.visible=true;g.rotation.y=yaw;
+     g.position.set(i*spacing,palletBottom,0).applyQuaternion(cart.quaternion).add(cart.position)
+   });
+   return true
+ };
+ return tick
 }
 // Batch fixed geometry before replicating bays. Animated parts stay independent.
 function batchStatic(T,root,skip){
@@ -351,93 +511,4 @@ function batchStatic(T,root,skip){
    root.add(o)
  }
 }
-export function face(T,root,kit,d,p){
- const R=d.outer/2,k=p.pieces,steel=new T.MeshStandardMaterial({color:0x38515b});
- const grey=kit.material(),fresh=kit.material(0xbceee2),orange=new T.MeshStandardMaterial({color:0xe8982e});
- const sectors=[],incoming=[],waiting=[];
- function piece(part,mat,detail){
-   const o=new T.Mesh(kit.make(part,true,detail),mat);o.castShadow=o.receiveShadow=true;root.add(o);return o
- }
- for(let row=0;row<=Math.ceil(8/p.width);row++){
-   for(const [i,part] of p.parts.entries()){
-     const o=piece(part,row===0?fresh:grey,row<=1);
-     o.rotation.z=part.angle+(row%2?Math.PI/2:0);
-     o.position.z=-row*p.width;sectors.push(o)
-   }
- }
- const rim=new T.Mesh(new T.TorusGeometry(R+.17,.078,10,80),orange);
- rim.position.z=p.width/2;root.add(rim);
- for(const [i,part] of p.parts.entries()){
-   incoming.push(piece(part,grey,true));
-   const o=piece(part,grey,false);waiting.push(o);
-   o.position.set(4,.12+i*(p.thickness+.04),-2.1)
- }
- const stand=new T.Mesh(new T.BoxGeometry(2.7,.22,4.4),steel);stand.position.set(4,-R,-.8);root.add(stand);
- for(let j=0;j<18;j++){
-   const bar=new T.Mesh(new T.CylinderGeometry(.07,.07,2.52,10),grey.clone());
-   bar.material.vertexColors=false;bar.position.set(4,-R+.05,-2.9+j*.24);bar.rotation.z=Math.PI/2;root.add(bar)
- }
- // A cutaway assembly test rig. A travelling mast positions the socket head
- // in front of the ring. The telescopic wrist reaches back along the bore.
- const zinc=new T.MeshStandardMaterial({color:0xbac9ce,metalness:.46,roughness:.42});
- function box(mat,x,y,z,w,h,l,parent=root){
-   const o=new T.Mesh(new T.BoxGeometry(w,h,l),mat);o.position.set(x,y,z);
-   o.castShadow=o.receiveShadow=true;parent.add(o);return o
- }
- const top=R+1.32,rail=p.width+1.15;
- for(const x of [-R-.62,5.61]){
-   box(steel,x,(top-R-.19)/2,rail,.19,top+R+.19,.22);
-   box(zinc,x,-R-.28,rail,.67,.18,.84)
- }
- box(orange,(5-R)/2,top,rail,R+6.54,.24,.28);
- for(const dx of [-1,1])box(steel,dx*(R+.17),-R/2-.17,p.width/2,.16,R+.38,.22);
- box(steel,0,-R-.32,0,2*R+1,.33,1.4);
- const slide=box(steel,0,top,rail,.74,.53,.72);
- const ram=box(zinc,0,0,rail,.15,1,.16);
- const arm=box(steel,0,0,0,.24,.24,1);
- const holder=new T.Group();root.add(holder);
- box(orange,0,0,0,.57,.17,.29,holder);
- box(steel,0,-.125,0,.088,.15,.086,holder);
- for(const side of [-1,1])box(zinc,.218*side,-.112,0,.06,.095,.18,holder);
- const boltTools=[-1,1].map(sign=>box(orange,sign*.25,.055,.18,.12,.13,.24,holder));
- function tool(x,y,z,a,lock){
-   slide.position.x=x;
-   ram.position.set(x,(top+y)/2,rail);ram.scale.y=top-y;
-   arm.position.set(x,y,(rail+z)/2);arm.scale.z=rail-z;
-   holder.position.set(x,y,z);holder.rotation.z=a;
-   boltTools.forEach((o,i)=>{o.position.x=(i?1:-1)*(.24+.17*lock);o.position.y=.055-.092*lock})
- }
- let last=0,counts=new Map();
- return (s,drive)=>{
-   while(last<s.history.length){const j=s.history[last++];counts.set(j.drive,(counts.get(j.drive)||0)+1)}
-   waiting.forEach(o=>o.visible=s.active.filter(v=>v.stage==='queue').length>=drive);
-   const j=s.active.find(v=>v.drive===drive),done=counts.get(drive)||0;
-   const f=j?progress(j,s.t,d)*k:0;
-   // The body follows the face. The previous ring keeps its joint orientation after each advance.
-   const phase=(done%2)*Math.PI/2;
-   sectors.forEach((o,i)=>{
-     const row=Math.floor(i/k);
-     o.visible=row===0?k-1-i<Math.floor(f):row<=done;
-     o.rotation.z=p.parts[i%k].angle+((done-row)%2)*Math.PI/2
-   });
-   if(!j)tool(3.6,1.4,0,0,0);
-   incoming.forEach((o,i)=>{
-     // Lift the top piece first. Move it forward clear of the ring, then seat it axially.
-     const step=k-i-1;
-     o.visible=!!j&&step>=Math.floor(f);
-     const t=Math.min(1,Math.max(0,f-step)),ease=v=>{v=Math.min(1,Math.max(0,v));return v*v*(3-2*v)};
-     const u=ease((t-.28)/.33),v=ease((t-.16)/.12)-ease((t-.61)/.13);
-     const theta=p.parts[i].angle+phase;
-     const r=(d.inner+d.outer)/4,a=o.rotation.z=u*Math.atan2(Math.sin(theta),Math.cos(theta));
-     const y=.12+i*(p.thickness+.04);
-     o.position.set((4-r*Math.sin(a))*(1-u),(y-r+r*Math.cos(a))*(1-u)+.2*v,v*(p.width+.22));
-     if(o.visible&&step===Math.floor(f)){
-       const contact=d.inner/2-.2;
-       const x=o.position.x+contact*Math.sin(a),y=o.position.y-contact*Math.cos(a);
-       const reach=ease(t/.16)-ease((t-.87)/.13);
-       tool(3.6+(x-3.6)*reach,1.4+(y-1.4)*reach,o.position.z+(1-reach)*(p.width+.38),
-         a*reach,ease((t-.74)/.06)-ease((t-.81)/.06))
-     }
-   })
- }
-}
+export {face} from './mallon-face.js';

@@ -1,8 +1,17 @@
-import {north} from './gumpi-boundaries.js';
+import {north,south} from './gumpi-boundaries.js';
 import {local} from './tunnel-plan.js';
-export const origin=[480,146];
-export const lot=north.map(p=>local(p).map((v,i)=>v-origin[i]));
-export function fits(x,z,w=16,h=11){
+
+function outline(points,origin){
+ const lot=points.map(p=>local(p).map((v,i)=>v-origin[i]));
+ return {origin,lot,fits:(x,z,w=16,h=11)=>encloses(lot,x,z,w,h)}
+}
+export const northSite={...outline(north,[480,146]),name:'Mallon Street North',maxBays:22};
+// The South study has room for a smaller pilot to the west of one launch
+// apron. The transfer hub is a suggested starting position, not a survey fix.
+export const southSite={...outline(south,[207,323]),name:'Mallon Street South',hub:[-57,18.5],maxBays:10,compact:true};
+export const {origin,lot,fits}=northSite;
+
+function encloses(lot,x,z,w,h){
  // Separate the rectangle from every boundary segment, including the recessed corner.
  let inside=false;
  for(let i=0;i<lot.length;i++){
@@ -32,7 +41,7 @@ export function placement(count,offset=[0,0]){
 
 // Local transfer point is the origin. Paired mould banks share a single feed spine.
 export function spine(n){
- const beds=Array.from({length:n},(_,i)=>[27+10*Math.floor(i/2),i%2?9:-9]);
+ const beds=Array.from({length:n},(_,i)=>[27+10*Math.floor(i/2),i%2?11.14:-11.14]);
  const width=beds.at(-1)[0]+16;
  return {beds,width,height:44,centre:width/2-8,area:44*width}
 }

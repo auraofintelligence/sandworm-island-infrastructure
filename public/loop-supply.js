@@ -1,5 +1,6 @@
 import {design,linerOrder,after,work} from './mallon-production.js?v=2';
 import {gumpiLoop} from './straddie-start.js?v=12';
+import {loadingMinutes,entry} from './mallon-loading.js';
 import {spine} from './mallon-layout.js';
 
 // Use the selected pilot settings, never the clock or inventory of another order.
@@ -12,12 +13,28 @@ export function yardInputs(metres,dig,saved){
  for(const k of ['cutRate','lineRate','freezeRate','haulRate','sortRate'])if(dig[k]!=null)d[k]=dig[k];
  return d
 }
-export function readPilot(store){
- const chosen=JSON.parse(store.getItem('mallon.loop.pilot')||'null');
+export function pilotKey(south,alignment){
+ const key=south?'mallon.south.pilot':'mallon.loop.pilot';
+ return alignment&&alignment!=='original'?key+'.'+alignment:key
+}
+export function readPilot(store,south=false,alignment){
+ const chosen=JSON.parse(store.getItem(pilotKey(south,alignment))||'null');
  if(chosen?.linerTrial)return chosen;
- const book=JSON.parse(store.getItem('mallon.shared.v1.')||'null');
+ const prefix=south?'mallon.south.v1.':'mallon.shared.v1.';
+ const book=JSON.parse(store.getItem(prefix+(alignment&&alignment!=='original'?alignment+'.':''))||'null');
  const d=book?.pilot?.[book.chosen?.[0]]?.d;
  return d?.linerTrial?d:null
+}
+// Keep the selected site and camera separate from the yard's order hash.
+export function yardHref(south,order,drive,alignment){
+ const args=new URLSearchParams();
+ if(south)args.set('site','south');
+ if(alignment)args.set('alignment',alignment);
+ if(drive){
+   args.set('view','launch');
+   args.set('drive',drive)
+ }
+ return 'mallon-yard.html'+(args.size?'?'+args:'')+(order?'#'+order:'')
 }
 function count(times,t){
  let a=0,b=times.length;
@@ -45,7 +62,7 @@ export function supply(d,drives,install,buffer=1){
  const limits=[
    ['Mixer',day/p.pour],['Moulds & curing',day*bedCount/(p.pour+p.cure+p.load)],
    ['Hoist',day/p.load],['Seals & checks',day/d.finishMin],
-   ['Inbound conveyor',d.inSpeed*3600*d.hours/p.feedPitch],
+   ['Trolley lane',day/(loadingMinutes(p,layout.beds[0][0],d.inSpeed)+(layout.beds[0][0]-entry)/(60*d.inSpeed))],
    ['Wet return',d.wetRate*d.hours/(wet*width)],['Ring installation',drives*day/install]
  ];
  const entered=p.bound.stages.filter(s=>['cutRate','lineRate','freezeRate','haulRate','sortRate'].includes(s.id)&&s.rate!=null);
@@ -59,13 +76,14 @@ export function supply(d,drives,install,buffer=1){
  function deliver(i){
    const face=faces[i%drives],prior=face.at(-1)||0;
    const bay=Math.floor(i%bedCount/beds);
-   const run=(d.paths?.[bay]??(d.lead+layout.beds[bay][0]))+2.35+face.length*width;
+   const x=layout.beds[bay][0],loading=loadingMinutes(p,x,d.inSpeed);
+   const run=(d.paths?.[bay]??(d.lead+x))+face.length*width;
    // Hold stock at the yard until the face can take it. Allow travel
    // to overlap the preceding installation without unlimited tunnel storage.
-   const travel=run/(60*d.inSpeed);
+   const travel=loading+run/(60*d.inSpeed);
    const release=after(0,Math.max(0,work(Math.max(prior,returnFree),d)-travel),d);
    const sent=Math.max(stock[i],stock[start-1],trunk,release);
-   dispatch.push(sent);trunk=after(sent,feed,d);
+   dispatch.push(sent);trunk=after(sent,loading+Math.max(feed,(x-entry)/(60*d.inSpeed)),d);
    const arrives=after(sent,travel,d);
    const at=Math.max(prior,arrives,returnFree);
    if(prior)waiting+=Math.max(0,work(arrives,d)-work(Math.max(prior,returnFree),d));

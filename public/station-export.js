@@ -1,5 +1,5 @@
 import {examples,layout} from './station-layout.js?v=gallery';
-import {mapCopy} from './station-map.js?v=gallery';
+import {mapCopy} from './station-map.js?v=sea';
 import {newStation,stationReference,exportDesign,fileName,asMarkdown,parseDesign} from './station-design.js?v=gallery';
 
 // Changes live in this tab. A JSON file is a copy that can travel on its own.
@@ -85,7 +85,7 @@ export function openStation({network,title,stations,selected=0},{model=false}={}
    if(!editor){
      panel.textContent='Preparing the site map…';
      try{
-       const {modelEditor}=await import('./station-3d.js?v=gallery');
+       const {modelEditor}=await import('./station-3d.js?v=sea');
        if(!dlg.open||panel.hidden)return;
        editor??=modelEditor(panel,picker)
      }catch(e){

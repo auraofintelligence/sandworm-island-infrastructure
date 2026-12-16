@@ -1,3 +1,4 @@
+import {bayAerial} from './smbi-map.js';
 import {local,lonLat,projection} from './tunnel-plan.js';
 import {satelliteLayer} from './tunnel-ground.js';
 import {key,equipment,blank,addNode,end,connect,measure,split,merge,removeNode,validate,xy} from './smbi-network.js';
@@ -12,7 +13,7 @@ const bounds=[local([153.32,-27.54]),local([153.46,-27.74])];
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 let net,selected,edge,mode='move',w,h,scale,cx,cy,cam,cursor,drag,pinch,offset=.5,dirty=false;
 const undo=[],redo=[],touches=new Map(),islands=[['Macleay',153.354,-27.613],['Lamb',153.38,-27.623],['Karragarra',153.37,-27.64],['Russell',153.383,-27.666]];
-const satellite=satelliteLayer(redraw,s=>{$('credit').textContent=s+' · © Queensland / Planet Labs · Map credits'},false,bounds);
+const satellite=satelliteLayer(redraw,s=>{$('credit').textContent=s+' · © Queensland / Planet Labs · Map credits'},false,bounds,bayAerial);
 const node=()=>end(net,selected),run=()=>net.edges.find(e=>e.id===edge);
 const title=n=>n.name||'Point '+(net.nodes.indexOf(n)+1);
 const mainName=s=>s.e.street||'the nearest main';

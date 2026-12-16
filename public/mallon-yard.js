@@ -1,11 +1,28 @@
-import {launchPreview,yardSettings,readLaunchOrder,startLaunch} from './mallon-preview.js?v=4';
+import {proposedStation,siteRoutes} from './mallon-future.js';
+import {sandView} from './mallon-sand-view.js?v=side2';
+import {createGarden,gravityLink} from './mallon-garden.js?v=5';
+import {launchPreview,yardSettings,readLaunchOrder,revisedOrder,startLaunch,yardLoop} from './mallon-preview.js?v=19';
+import {createCampus,padConflict,campusLayout} from './mallon-campus.js?v=7';
+import {mallonSouthAxis,mallonAxis} from './station-axis.js?v=4';
+import {mallonDatum,mallonRoute,alignmentChoice,yardVariant,northOnly} from './mallon-route.js?v=5';
+import {siteHub,siteLimit} from './mallon-siting.js?v=4';
+import {pilotKey} from './loop-supply.js?v=routes2';
+import {routeChooser,alignmentName} from './mallon-options.js?v=4';
+import {office} from './mallon-office.js?v=3';
+import {officeScale} from './mallon-modules.js';
+import {tour} from './mallon-tour.js?v=4';
+import {grounds,campusPins} from './mallon-grounds.js?v=4';
 import {materialBalance} from './mallon-materials.js';
-import {gumpiLoop,straddieStart} from './straddie-start.js?v=12';
-import {apron,workshopSite,workshop,gauge} from './mallon-workshop.js';
+import {allocateSand,gravityStorage} from './mallon-allocation.js';
+import {straddieStart} from './straddie-start.js?v=12';
+import {apron,workshopSite,workshop,gauge} from './mallon-workshop.js?v=5';
 import {linerKit,inspect} from './mallon-liners.js';
-import {comparison,cassette,progress} from './mallon-production.js?v=2';
-import {equipment,face} from './mallon-equipment.js';
-import {origin,lot,spine,fits} from './mallon-layout.js';
+import {comparison,cassette,progress,stockPoint,linerOrder} from './mallon-production.js?v=2';
+import {handlingDistance,loadingPose,saddlePitch} from './mallon-loading.js';
+import {equipment,face} from './mallon-equipment.js?v=4';
+import {at,rear,entryPlan,buildEntry,trolley,deliveryLead,deliveryPose,dockCentre} from './mallon-entry.js?v=ev3';
+import {roadPanel} from './mallon-road.js';
+import {northSite,southSite,spine} from './mallon-layout.js?v=2';
 import {clear,advance,design,createRun,ledger,streams,binVolume} from './mallon-production.js?v=2';
 import {projection,local,trace,example} from './tunnel-plan.js';
 import {satelliteLayer} from './tunnel-ground.js';
@@ -13,6 +30,22 @@ import {defaultDig,ranges,trialLining} from './tunnel-concept.js?v=production1';
 
 const $=id=>document.getElementById(id);
 const canvas=$('scene'),T=window.THREE;
+const studyUrl=new URL(location.href),choice=alignmentChoice(studyUrl.searchParams.get('alignment'));
+const south=choice==='south'||!northOnly(choice)&&studyUrl.searchParams.get('site')==='south';
+const draft=yardLoop(),ref=mallonRoute(T,draft,choice);
+const variant=yardVariant(ref),scenario=variant==='original'?'':variant+'.';
+for(const id of ['studioMap','editMap']){
+ const u=new URL($(id).href);
+ u.searchParams.set('site',south?'south':'north');
+ if(choice!=='original')u.searchParams.set('alignment',choice);
+ $(id).href=u.href
+}
+const parcel=south?southSite:northSite,{origin,lot,fits}=parcel;
+const label=south?'Mallon South':'Mallon North';
+document.title=parcel.name+' · Mobile construction yard';
+if(south){
+ $('nextSite').href='gumpi-stations.html?site=mallon'
+}
 const renderer=new T.WebGLRenderer({canvas,antialias:true});
 renderer.setPixelRatio(Math.min(1.75,devicePixelRatio));
 renderer.shadowMap.enabled=true;
@@ -20,7 +53,7 @@ renderer.shadowMap.type=T.PCFSoftShadowMap;
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.1,2200);
 scene.background=new T.Color(0xABC6C8);
 scene.fog=new T.Fog(0xabc6c8,850,1650);
-scene.add(new T.HemisphereLight(0xfff9ee,0xb4d7e3,1.55));
+const sky=new T.HemisphereLight(0xfff9ee,0xb4d7e3,1.55);scene.add(sky);
 const sun=new T.DirectionalLight(0xfff0d5,2.14);
 sun.castShadow=true;
 sun.shadow.mapSize.set(2048,2048);
@@ -51,85 +84,160 @@ field.rotation.x=-Math.PI/2;field.position.y=-.5;field.receiveShadow=true;
 scene.add(field,base);
 // Carve the same rectangle through the map, grid and regional ground plane.
 // A negative half length disables the cut when the pilot is packed up.
-const launch=launchPreview(T,{scene,dirty:()=>{dirty=true},focus:()=>focus('launch'),inventory:()=>$('audit').click(),
+const conflict=footprints=>padConflict(footprints,campus)?'Launch held. This pad crosses a building, road or planting. Realign or move the plant.':null;
+const launch=launchPreview(T,{scene,south,alignment:choice,variant,route:ref,mapped:mallonDatum(T,ref,south),checkPads:conflict,dirty:()=>{dirty=true},focus:()=>focus(view==='shed'?'shed':'launch'),inventory:()=>$('audit').click(),
  newRun(machines){
    save();startLaunch(book,{...cfg,machines,enableAt:0});
    restore();focus('launch');save();sharePilot()
  }});
-const opening=new T.Vector4(0,0,-1,-1);
+const garden=createGarden(T,{scene,dirty:()=>{dirty=true},focus:()=>focus('garden')});
+const opening=new T.Vector4(0,0,-1,-1),laneAxis=new T.Vector2(1,0);
 for(const surface of [ground,field,base]){
  surface.material.onBeforeCompile=shader=>{
-   shader.uniforms.laneCut={value:opening};
+   shader.uniforms.laneCut={value:opening};shader.uniforms.laneAxis={value:laneAxis};
    shader.vertexShader='varying vec2 yardXZ;\n'+shader.vertexShader.replace('#include <begin_vertex>',
      '#include <begin_vertex>\nyardXZ=(modelMatrix*vec4(position,1.)).xz;');
-   shader.fragmentShader='varying vec2 yardXZ;uniform vec4 laneCut;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',
-     '#include <clipping_planes_fragment>\nif(all(lessThan(abs(yardXZ-laneCut.xy),laneCut.zw)))discard;')
+   shader.fragmentShader='varying vec2 yardXZ;uniform vec4 laneCut;uniform vec2 laneAxis;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',
+     '#include <clipping_planes_fragment>\nvec2 rel=yardXZ-laneCut.xy; if(all(lessThan(abs(vec2(dot(rel,laneAxis),dot(rel,vec2(-laneAxis.y,laneAxis.x)))),laneCut.zw)))discard;')
    launch.shade(shader)
  }
 }
-const args=new URLSearchParams(location.hash.slice(1)),ref=gumpiLoop();
-const anchor=ref.points.find(o=>o.name.startsWith('Mallon'));
+const args=new URLSearchParams(location.hash.slice(1));
+const anchor=(south?mallonSouthAxis:mallonAxis)(T,ref);
 const locationOf=p=>local([p.lon,p.lat]).map((n,i)=>n-origin[i]);
 // Older saved offsets refer to the original Studio example, ~34 m from V11.
 const legacyExit=locationOf(example().points.find(o=>o.name.startsWith('Mallon')));
 const transfer=d=>d.exit??legacyExit;
 
-const route=trace(T,ref).length;
+const alignment=trace(T,ref),route=alignment.length;
+const transferPoint=[anchor.x-origin[0],anchor.z-origin[1]];
+const mappedRear=rear(mallonDatum(T,ref,south),south);
+const entryFor=d=>entryPlan(parcel,mappedRear,d.bays,variant);
+const linked=studyUrl.searchParams.get('layout')!=='free'&&
+ !['reverse','both'].includes(studyUrl.searchParams.get('drive'))&&!!entryFor({bays:5});
+const modeKey=linked?'entry.':'';
+const otherLayout=new URL(studyUrl);
+otherLayout.searchParams.set('layout',linked?'free':'entry');
+otherLayout.searchParams.delete('drive');
+otherLayout.searchParams.set('view','site');
+$('layoutMode').href=otherLayout.href;
+$('layoutMode').textContent=linked?'Free layout':'First drive';
+$('layoutMode').title=linked?'Move plant and launch separately or launch in both directions':'Connect the sheds to the first tunnel';
+const maxBays=linked?Array.from({length:parcel.maxBays},(_,i)=>i+1).filter(bays=>entryFor({bays})).at(-1):siteLimit(T,parcel,ref)||parcel.maxBays;
+const baseHub=bays=>siteHub(T,parcel,ref,bays)??(south?parcel.hub:[-59.738,-24.215]);
 const overrides=yardSettings(args);
 const initial={...defaultDig,...trialLining,diameter:straddieStart().dig.diameter,hours:24,workDays:7,machines:1,method:1,...overrides};
 // Keep the excavation diameter separate from the outside of the lining.
 // A wider cut must not be reset when a solid wall of that thickness won't stack.
 Object.assign(initial,{metres:initial.metres??route,inner:clear,outer:Math.min(initial.diameter,defaultDig.diameter),
  width:Math.min(2,Math.max(.2,initial.loadLength)),pick:2,spacing:0,source:'',bays:1,
- water:null,inSpeed:null,outSpeed:null,wetRate:null,lead:null,exit:locationOf(anchor),offset:[0,0]});
+ water:null,inSpeed:null,outSpeed:null,wetRate:null,lead:null,exit:transferPoint,offset:[0,0],campusLayout:2,followLoop:overrides.metres==null});
 initial.pieces=[6,8,10,12].find(n=>initial.outer*Math.sin(Math.PI/n)<=2.43)??12;
-function expandedLimit(d){return d.regionalTrial?24:22}
+function expandedLimit(d){return d.regionalTrial?24:maxBays}
 function recommended(d){return Math.min(expandedLimit(d),Math.max(1,design(d).bays))}
 if(initial.outer<=initial.inner)initial.inner=initial.outer*.9;
 try{initial.bays=recommended(initial)}catch{
  initial.inner=clear;initial.outer=initial.diameter=defaultDig.diameter;initial.pieces=6;initial.bays=recommended(initial)
 }
-function connect(d,lead=anchor.depth+Math.hypot(...d.offset)){
+initial.offset=baseHub(initial.bays).map((n,i)=>n-transferPoint[i]);
+function connect(d,lead){
  const layout=spine(d.bays),exit=transfer(d);
+ if(linked&&!d.regionalTrial){
+   const e=entryFor(d);
+   if(!e)return false;
+   d.offset=[e.hub.x-exit[0],e.hub.z-exit[1]];
+   if(d.pieces===6&&lead==null)d.deliveryVersion=2;
+   lead??=d.pieces===6?deliveryLead(e,saddlePitch(design(d))):anchor.depth+8+e.length
+ }else{
+ lead??=anchor.depth+Math.hypot(...d.offset);
  if(!fits(exit[0]+layout.centre+d.offset[0],exit[1]+d.offset[1],layout.width/2,layout.height/2))return false;
- if(d.bays>=3&&!workshopSite(exit[0]+d.offset[0],exit[1]+d.offset[1],d.bays))return false;
+ if(!workshopSite(exit[0]+d.offset[0],exit[1]+d.offset[1],d.bays,false,parcel))return false;
+ }
  d.lead=lead;d.paths=layout.beds.map(([x])=>lead+x);d.returnLead=lead+14;return true
 }
 initial.closest=true;initial.sandDose=initial.sand!=null?initial.sand*initial.width/design(initial).volume:null;
 connect(initial);
-const storeKey='mallon.shared.v1.'+location.hash;
+const placementKey='sandworm.campus.v1.'+modeKey+scenario+(south?'south':'north');
+const storeKey=(south?'mallon.south.v1.':'mallon.shared.v1.')+modeKey+scenario+location.hash;
 let book={pilot:[],regional:[],chosen:[0,0],cleared:false},storageWarning='';
-try{book=JSON.parse(localStorage.getItem(storeKey))||book}catch{storageWarning='Local saving unavailable'}
+const touringFrame=window!==window.parent&&studyUrl.searchParams.has("quick");
+try{if(!touringFrame)book=JSON.parse(localStorage.getItem(storeKey))||book}catch{storageWarning='Local saving unavailable'}
 // Keep existing trials and clocks. Opening a comparison selects a separate run.
-const studyUrl=new URL(location.href);
+$('feeds').hash=location.hash;
 function newTrial(base,launching=false){
  const d=readLaunchOrder(base,overrides,studyUrl.searchParams.get('drive'));
  if(!d)return null;
+ if(d.bays>maxBays){d.bays=maxBays;d.reserve=Math.min(d.reserve,d.bays*3)}
+ // Fresh Studio orders share the last site arrangement. Older runs retain their own positions.
+ if(!book.pilot.length&&!linked){
+   d.offset=baseHub(d.bays).map((n,i)=>n-d.exit[i]);
+   try{
+     const saved=JSON.parse(localStorage.getItem(placementKey));
+     if(saved&&Array.isArray(saved.hub)&&saved.hub.length===2&&saved.hub.every(Number.isFinite)){
+       const [x,z]=saved.hub;
+       const candidate={...d,offset:[x-d.exit[0],z-d.exit[1]],placements:saved.placements||{}};
+       if(connect(candidate)){
+         const proposed=campusLayout(x,z,d.bays,undefined,launch.reserve,parcel,candidate.placements);
+         if(proposed.office&&proposed.garden&&!padConflict(launch.reserve,proposed))
+           Object.assign(d,{offset:candidate.offset,placements:candidate.placements});
+       }
+     }
+   }catch{storageWarning='Site preferences unavailable'}
+ }
  if(!connect(d,d.closest?undefined:d.lead))return null;
  if(launching)return {d,t:0};
  const s=createRun(d);
  // Open with inventory produced by the actual start-up and curing events.
  if(!s.plan.stop&&!s.plan.hold){
    while(Number.isFinite(s.next)&&!s.active.some(j=>j.stage==='feed'))advance(s,s.next);
-   advance(s,s.t+85)
+   if(!linked)advance(s,s.t+85)
  }
  return {d,t:s.t}
 }
 const openingLaunch=studyUrl.searchParams.get('view')==='launch';
+// Preserve previous clocks and inventory as separate trials in Production.
+const oldPilot=book.pilot[book.chosen[0]]?.d;
+if(!south&&!openingLaunch&&!book.cleared&&oldPilot&&!oldPilot.campusLayout&&oldPilot.offset.every(v=>v===0)){
+ const revised={...oldPilot,offset:initial.offset,exit:initial.exit,campusLayout:2,enableAt:0};
+ if(connect(revised,revised.closest?undefined:revised.lead)){
+   let index=book.pilot.findIndex(r=>r.d.campusLayout===2);
+   if(index<0)index=book.pilot.push({d:revised,t:0})-1;
+   book.chosen[0]=index
+ }
+}
 if(openingLaunch){
- startLaunch(book,newTrial(initial,true)?.d??initial)
+ startLaunch(book,newTrial(oldPilot?.campusLayout?oldPilot:initial,true)?.d??initial)
 }else if(!book.pilot.length)book.pilot.push(newTrial(initial)??{d:initial,t:0});
-if(!openingLaunch&&studyUrl.searchParams.get('study')==='liners'){
- let i=book.pilot.findIndex(o=>o.d.linerTrial);
+if(!openingLaunch&&studyUrl.searchParams.get('view')!=='loading'&&studyUrl.searchParams.get('study')==='liners'){
+ let i=book.pilot.findIndex(o=>o.d.linerTrial&&o.d.campusLayout===2&&o.d.exit.every((n,i)=>Math.abs(n-transferPoint[i])<=.01));
  if(i===-1){
    const trial=newTrial(book.pilot[book.chosen[0]].d);
    if(trial){book.pilot.push(trial);i=book.pilot.length-1}
  }
  if(i>=0)book.chosen[0]=i
 }
+// A revised map moves the transfer, not the buildings. Start a fresh haul
+// clock and keep historical distances and production against the old trial.
+const chosenPilot=book.pilot[book.chosen[0]].d;
+// Recalculate a previous automatic haul against the continuous delivery route.
+ // Keep its clock and inventory in the trial list. Manual lead distances stay manual.
+ const newHaul=linked&&chosenPilot.closest&&chosenPilot.pieces===6&&chosenPilot.deliveryVersion!==2;
+ const revised=revisedOrder(chosenPilot,transferPoint,route,overrides.metres!=null,!!scenario)
+   ??(newHaul?{...chosenPilot,enableAt:0}:null);
+if(revised&&connect(revised,revised.closest?undefined:revised.lead)){
+ if(openingLaunch)startLaunch(book,revised);
+ else{
+   const id=JSON.stringify(revised);
+   const match=book.pilot.findIndex(r=>!r.launch&&JSON.stringify(r.d)===id);
+   book.chosen[0]=match<0?book.pilot.push({d:revised,t:0})-1:match
+ }
+}
 $('study').onclick=()=>{save();studyUrl.searchParams.delete('view');studyUrl.searchParams.set('study','liners');location.assign(studyUrl.href)};
 
+let bare=studyUrl.searchParams.get('aerial')==='1',after=!bare&&studyUrl.searchParams.get('after')==='1';
+let parkStudy,approaches;
 let expanded=false,moving=false,cleared=book.cleared,run=!book.pilot[book.chosen[0]].t&&!book.cleared,speed=1;
+let replay=null,chapterLift=null;
 let linerType='B',guides,yaw,pitch,size,view='yard',notice='',selected=0,sim,cfg,positions,assembly,drawFace,detail,sheds=[],centre,wide;
 const target=new T.Vector3(),caster=new T.Raycaster(),floor=new T.Plane(new T.Vector3(0,1,0),0);
 const buttons=[...document.querySelectorAll('[data-view]')];
@@ -138,10 +246,11 @@ const list=()=>expanded?book.regional:book.pilot;
 const record=()=>list()[book.chosen[+expanded]];
 const stamp=t=>'Day '+(1+Math.floor(t/1440))+' · '+[Math.floor(t/60)%24,Math.floor(t)%60].map(v=>String(v).padStart(2,'0')).join(':');
 function sharePilot(){
- if(expanded||!cfg.linerTrial)return;
- try{localStorage.setItem('mallon.loop.pilot',JSON.stringify(cfg))}catch{storageWarning='Local saving unavailable'}
+ if(touringFrame||expanded||!cfg.linerTrial)return;
+ try{localStorage.setItem(pilotKey(south,variant),JSON.stringify(cfg))}catch{storageWarning='Local saving unavailable'}
 }
 function save(){
+ if(replay||touringFrame)return;
  record().t=sim.t;
  try{localStorage.setItem(storeKey,JSON.stringify(book))}catch{storageWarning='Local saving unavailable'}
 }
@@ -149,7 +258,11 @@ function restore(){
  cfg=record().d;sim=createRun(cfg);advance(sim,record().t);
  selected=0;layout();focus(cleared?'site':'yard')
 }
-function hub(d){return expanded?[0,0]:transfer(d).map((n,i)=>n+d.offset[i])}
+function hub(d){
+ if(expanded)return [0,0];
+ const e=linked&&entryFor(d);
+ return e?[e.hub.x,e.hub.z]:transfer(d).map((n,i)=>n+d.offset[i])
+}
 function locations(d){
  const [u,v]=hub(d);
  return spine(d.bays).beds.map(([x,z])=>[u+x,v+z])
@@ -165,12 +278,24 @@ function discard(group){
  for(const a of assets)a.dispose();
  scene.remove(group)
 }
-let lab,site,roof=false;
+let entry,entryTrack,lab,site,campus,building,groundsView,plantGroup,shopGroup,roof=false,flight=null,composition;
+const visit=tour(studyUrl.searchParams,focus,()=>{dirty=true});
+const roads=roadPanel(studyUrl,route,()=>{dirty=true});
+ $('roads').onclick=()=>{
+   focus('entry');
+   flight=null;
+   const p=trolley(entry,entry.length*.55,0).world;
+   target.set(p.x,1,p.z);size=innerWidth<740?37:45;pitch=1.1;
+   if(innerWidth>=740)target.add(new T.Vector3(8*Math.cos(yaw),0,-8*Math.sin(yaw)));
+   roads.show()
+ };
+ $('rideRoad').onclick=()=>{replay.playing=false;roads.show()};
+const pins=campusPins(T,key=>key==='routes'?$('routes').click():key==='ride'?beginLoading():focus(key));
 $('foundation').value=studyUrl.searchParams.get('support')==='ground'?'ground':'raised';
 $('foundation').onchange=()=>focus(view);
-const workshopView=k=>['shed','test','cutter','section'].includes(k);
+const workshopView=k=>['modules','test','cutter','section'].includes(k);
 function labControls(){
- const active=workshopView(view),shop=view==='shed'||view==='cutter';
+ const active=workshopView(view),shop=view==='modules'||view==='cutter';
  $('workbench').hidden=!active;
  $('badge').hidden=cleared||active;
  $('assemblyTools').hidden=!shop;$('laneTools').hidden=shop;
@@ -180,15 +305,15 @@ function labControls(){
  const buried=$('foundation').value==='ground'&&!cleared;
  if(buried){
    const [sx,sz]=hub(cfg),cut=lab.opening;
-   opening.set(sx+cut.x,sz+cut.z,cut.halfLength,cut.radius);
+   laneAxis.copy(cut.axis);opening.set(sx+cut.x,sz+cut.z,cut.halfLength,cut.radius);
    if(view==='section'){
      // Clip the foreground apron only in section so the soil profile is exposed.
-     renderer.clippingPlanes=[new T.Plane(new T.Vector3(site.sign,0,0),cut.halfLength+.045-site.sign*opening.x)]
+     renderer.clippingPlanes=[lab.clip(sx,sz)]
    }
  }
  const key=$('insert').value,info=lab.options[key],drop=+$('drop').value/1000;
  const separation=+$('separate').value/100;
- const result=lab.pose(view,separation,roof,key,drop,+$('travel').value/100,$('modulePick').selectedIndex,buried);
+ const result=lab.pose(view==='growth'?'yard':view==='modules'?'shed':view,shop?separation:0,roof,key,drop,+$('travel').value/100,$('modulePick').selectedIndex,buried);
  if(!active)return;
  $('supportNote').hidden=shop;
  $('supportNote').textContent=shop?'':(buried?'Flush rim · 180 mm trial bedding and backfill · Support capacity untested':'Raised steel frame')+' · '+Math.round(lab.length/sim.plan.width)+' rings at '+Math.round(sim.plan.width*1000)+' mm';
@@ -202,7 +327,7 @@ function labControls(){
  $('drop').parentElement.hidden=$('balanceDeck').hidden=!result;
  $('travel').parentElement.hidden=!result||key==='utility';
  if(shop){
-   $('reading').textContent='42 × 18 m tent · Ø '+cfg.diameter.toFixed(3)+' m cut · '+(19.2+12*separation).toFixed(2)+' m on the jig';
+   $('reading').textContent=lab.machineLabel;
  }else{
    const gap=result?Math.abs(result.margin*1000):0;
    $('reading').textContent='Ø '+cfg.inner.toFixed(3)+' m clear · '+lab.length.toFixed(2)+' m lane'+(result?
@@ -210,11 +335,12 @@ function labControls(){
  }
 }
 function refreshLab(){
- if(view==='cutter')target.x=hub(cfg)[0]+site.dx-site.sign*(9+.06*+$('separate').value);
- labControls();dirty=true
+ labControls();
+ if(view==='cutter'){const [dx,,dz]=lab.camera('cutter'),[sx,sz]=hub(cfg);target.x=sx+dx;target.z=sz+dz}
+ dirty=true
 }
-$('cover').onclick=()=>{roof=!roof;focus('shed')};
-$('nose').onclick=()=>{roof=false;focus(view==='cutter'?'shed':'cutter')};
+$('cover').onclick=()=>{roof=!roof;focus('modules')};
+$('nose').onclick=()=>{roof=false;focus(view==='cutter'?'modules':'cutter')};
 $('endView').onclick=()=>focus(view==='section'?'test':'section');
 for(const id of ['insert','separate','drop','travel','modulePick'])$(id).oninput=refreshLab;
 $('balanceDeck').onclick=()=>{
@@ -227,11 +353,21 @@ function layout(){
  positions=locations(cfg);
  const geom=linerKit(T,cfg,sim.plan);
  const [sx,sz]=hub(cfg),plant=spine(cfg.bays);
- if(!expanded&&!cleared)launch.reset(cfg,sim.plan.width,[sx,sz]);
+ entry=linked&&!expanded?entryFor(cfg):null;
+ if(!expanded)launch.reset(cfg,sim.plan.width,[sx,sz],entry?.pad);
+ entryTrack=entry?buildEntry(T,assembly,entry):null;
+ document.querySelector('[data-view=entry]').hidden=!entry||cleared;
+ roads.attach(cleared?null:entry,entryTrack);
  const g=new T.Group();g.position.set(sx,.36,sz);assembly.add(g);
  sheds=[{g,tick:equipment(T,g,false,geom,cfg,sim.plan)}];
- site=workshopSite(sx,sz,cfg.bays,expanded);
- lab=site?workshop(T,g,site,cfg,sim.plan,geom):null;
+ site=entry?.site??workshopSite(sx,sz,cfg.bays,expanded,parcel);
+ g.rotation.y=site?.plantYaw||0;
+ campus=expanded||cleared?null:createCampus(T,assembly,sx,sz,cfg.bays,site,launch.reserve,parcel,{...entry?.pins,...cfg.placements});
+ plantGroup=g;
+ shopGroup=new T.Group();shopGroup.position.copy(g.position);assembly.add(shopGroup);
+ lab=site?workshop(T,shopGroup,site,cfg,sim.plan,geom):null;
+ groundsView=campus?grounds(T,assembly,campus,launch,alignment,origin,south):null;
+ building=campus?.office?office(T,assembly,campus.office,label.toUpperCase()):null;
  if(lab){
    const requested=studyUrl.searchParams.get('insert');
    const previous=$('insert').value||(Object.hasOwn(lab.options,requested)?requested:'liner');
@@ -245,10 +381,7 @@ function layout(){
    const point=new T.Vector3(exit[0],2,exit[1]);
    const marker=new T.Mesh(new T.RingGeometry(3.2,4,48),new T.MeshBasicMaterial({color:0xffcf6f,depthTest:false}));
    marker.rotation.x=-Math.PI/2;marker.position.copy(point);marker.renderOrder=5;guides.add(marker);
-   if(Math.hypot(...cfg.offset)>1){
-     const link=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(sx,2,sz),point]),new T.LineBasicMaterial({color:0xffcf6f,depthTest:false}));
-     link.renderOrder=4;guides.add(link)
-   }
+
  }
  const cx=sx+plant.centre,cz=sz;
  centre=[cx,cz];wide=plant.width;
@@ -268,46 +401,189 @@ function layout(){
  $('expand').textContent=expanded?'Dunwich pilot':'Scale up';
  $('setup').disabled=cleared;
  $('nearest').hidden=expanded;
- document.querySelector('h1').textContent=expanded?'Regional production yard':'Mallon Street North';
- $('phase').textContent=cleared?'Packed up · run retained':(expanded?'Unlocated regional trial':cfg.linerTrial?'Dunwich · liner trial':'Dunwich pilot')+' · '+cfg.bays+' banks · '+nfmt(sim.plan.area+(site?apron.area:0))+' m²'+(site?' incl. workshop':' · no room for workshop');
- $('products').hidden=!expanded;
+ document.querySelector('h1').textContent=expanded?'Regional production yard':parcel.name;
+ $('otherSite').hidden=expanded;$('otherSite').textContent=south?'Compare North →':'Compare South →';
+ $('phase').textContent=cleared?'Packed up · run retained':(expanded?'Unlocated regional trial':cfg.linerTrial?'Dunwich · liner trial':'Dunwich pilot')+' · '+cfg.bays+' banks · '+nfmt(sim.plan.area+(site?apron.area:0))+' m²'+(site?' plant + workshop':' · no room for workshop');
+ if(!expanded&&!cleared)$('phase').textContent=alignmentName[choice]+' · '+cfg.bays+' banks · '+nfmt(route)+' m loop';
+ $('phase').dataset.plant=$('phase').textContent;
+ $('products').hidden=!expanded&&!campus?.zones.length;
+ $('feeds').hidden=expanded||cleared;
  $('nextSite').hidden=!cleared;
- document.querySelector('[data-view=launch]').hidden=expanded||cleared;
+ document.querySelector('[data-view=launch]').hidden=document.querySelector('[data-view=shed]').hidden=expanded||cleared;
+ $('routes').hidden=expanded||cleared;
+ document.querySelector('[data-view=garden]').hidden=expanded;
+ document.querySelector('[data-view=office]').hidden=!building;
+ document.querySelector('[data-view=growth]').hidden=!building||!site||!campus.garden;
  buttons[0].textContent=expanded?'Plan':'Site';
- buttons.forEach(b=>b.disabled=cleared&&b.dataset.view!=='site'||!site&&workshopView(b.dataset.view));
+ buttons.forEach(b=>b.disabled=cleared&&!['site','garden'].includes(b.dataset.view)||!site&&workshopView(b.dataset.view));
  $('badge').hidden=$('play').hidden=cleared;
  $('bay').textContent='Bank '+(selected+1);
  $('bay').disabled=cleared;
  dirty=true
 }
+const sand=sandView({launch,focus,embedded:touringFrame});
 function focus(key){
+ if(key!=='launch'&&(sand.active||launch.section))sand.leave();
+ roads.hide();
+ const previous=view;
+ const growth=key==='growth',officeView=key==='office',touring=growth||officeView;
+ const fly=growth&&view==='growth'&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const start=[...target.toArray(),yaw,pitch,size];
+ const sitePlan=!!campus&&key==='site'&&!moving;
+ const future=sitePlan&&after,aerial=sitePlan&&(bare||future);
+ if(!sitePlan&&key!=='yard')after=false;
+ if(sitePlan&&!approaches){
+   approaches=siteRoutes(T,parcel,anchor,ref,choice);scene.add(approaches)
+ }
+ if(future&&!parkStudy){
+   parkStudy=proposedStation(T,parcel,anchor);scene.add(parkStudy)
+ }
+ if(parkStudy)parkStudy.visible=future;
+ if(approaches)approaches.visible=sitePlan&&!bare;
+ $('after').hidden=!campus||moving||!['site','yard'].includes(key);
+ $('after').textContent=future?'Show yard':'After works';
+ $('after').setAttribute('aria-pressed',String(future));
+ $('aerial').hidden=!campus||moving||!['site','yard'].includes(key);
+ $('aerial').textContent=aerial&&!future?'Show yard':'Before works';
+ $('aerial').setAttribute('aria-pressed',String(aerial&&!future));
+ const chapter=growth?visit.chapter:aerial?0:Infinity;
  view=key;
+ $('phase').textContent=future?'After works · Proposed station · '+anchor.bearing.toFixed(1)+'°':aerial?'Before works · Aerial and study boundary':officeView?'3 × 40 ft · '+officeScale:$('phase').dataset.plant;
+ visit.show(key,cfg,sim.plan,south,!!campus?.zones.length,choice);
+ chapterLift=chapter===2&&cfg.pieces===6&&cfg.linerTrial&&!sim.plan.stop&&sim.plan.bound.pace>0?firstLifts({...cfg}):null;
+ if(chapter===2&&!chapterLift)$('stageControls').hidden=true;
+ if(chapter===3&&site){
+   const [cx,cz]=hub(cfg),{x,z,turn}=launch.pad;
+   const span=Math.hypot(cx+site.dx-(x-15*Math.cos(turn)),cz+site.dz-6*site.sign-(z+15*Math.sin(turn)));
+   $('scaleNote').textContent=entry?(entry.door?'Shop door to rails 10.5 m':'Factory parallel to launch')+' · Trolley approach '+entry.length.toFixed(1)+' m · TBM transfer 0 m':'Parts shop to shed ≈ '+Math.round(span)+' m direct · Assembled TBM transfer 0 m'
+ }
+ if(growth&&[3,4].includes(chapter)&&conflict(launch.footprints)){
+   $('scaleNote').textContent='Launch held · Check the layout';
+   $('motion').textContent='Open Launch and realign the shed, or use Reposition to clear the footprint.'
+ }
+ const other=new URL(location.href);
+ other.searchParams.delete('options');
+ other.searchParams.set('site',south?'north':'south');
+ if(choice==='south'||northOnly(choice))other.searchParams.set('alignment',south?'north':'south');
+ other.searchParams.set('view',key==='products'&&!south?'site':key);
+ if(aerial&&!future)other.searchParams.set('aerial','1');else other.searchParams.delete('aerial');
+ if(future)other.searchParams.set('after','1');else other.searchParams.delete('after');
+ if(sand.active)other.searchParams.set('step','hopper');else if(launch.section&&key==='launch')other.searchParams.set('step','section');else other.searchParams.delete('step');
+ if(growth)other.searchParams.set('chapter',visit.chapter+1);
+ if(officeView)other.searchParams.set('room',visit.room);
+ if(key==='launch'||key==='shed')other.searchParams.set('drive',$('heads').value==='both'&&!south?'forward':$('heads').value);
+ $('otherSite').href=other.href;
+ document.body.classList.toggle('site-overview',['site','products','yard','entry'].includes(key));
  const [x,z]=centre,closeup=['liner','ring'].includes(key),faceView=view==='face'||closeup;
  selected%=positions.length;
  const [a,b]=positions[selected],[sx,sz]=hub(cfg);
  const views={
    site:expanded?[x,0,z+12,0,1.5707,wide*1.36]:[0,0,0,0,1.5707,352],
    yard:[x,1,z+(site?site.dz*.34:0)+(expanded?9:0),.21,.98,Math.max(expanded?132:112,wide*1.03)],
-   batch:[sx+12,3,sz-7,-.32,.66,24],cure:[a,2,b,.22,.83,16],
+   batch:[sx+12,3,sz-7,-.32,.66,24],cure:[a,2,(b+sz)*.5,.32,.84,22],
    dispatch:[sx+7,4.7,sz-1,-.5,.48,22],products:[x,1,32,.23,.65,25],
-   stock:[a,1.15,sz,.56,.6,11],liner:[0,.22,0,-.41,.74,Math.max(2.5,sim.plan.width*1.84)],ring:[0,0,-sim.plan.width*.57,.52,.33,Math.max(9.55,sim.plan.width*5.35)],
+   stock:[a,1.4,sz+Math.sign(b-sz)*2.25,.54,.78,13],liner:[0,.22,0,-.41,.74,Math.max(2.5,sim.plan.width*1.84)],ring:[0,0,-sim.plan.width*.57,.52,.33,Math.max(9.55,sim.plan.width*5.35)],
    face:[1.15,.28,-1,.38,.27,12.5]
  };
+ if(campus){
+   const [cx,cz,W,D]=campus.bounds,[px,pz,span]=campus.products;
+   views.site=[cx,0,cz,0,1.5707,Math.max(W,D)];
+   views.products=[px,1,pz,0,1.11,span];
+   campus.root.visible=chapter>=5&&!officeView;
+   plantGroup.visible=chapter>=2&&!officeView;
+   shopGroup.visible=chapter>=3&&!officeView;
+   if(entryTrack){entryTrack.root.visible=shopGroup.visible;entryTrack.bridge.visible=false}
+   groundsView.deck.visible=chapter>=3&&!officeView;
+   groundsView.axis.visible=growth&&[0,3,4].includes(chapter)||['yard','entry','shed','launch'].includes(key);
+   if(building){
+     building.root.visible=chapter>=1;
+     building.show(officeView?visit.room:null);
+     views.office=building.camera(visit.room)
+   }
+   // Keep the workshop, loop approach and adjacent archive together in frame.
+   const core=[...campus.occupied,...launch.footprints].map(({x,z,width,depth,w=width,d=depth,angle=0})=>({
+     x,z,width:w*Math.abs(Math.cos(angle))+d*Math.abs(Math.sin(angle)),
+     depth:w*Math.abs(Math.sin(angle))+d*Math.abs(Math.cos(angle))
+   }));
+   const minX=Math.min(...core.map(p=>p.x-p.width/2)),maxX=Math.max(...core.map(p=>p.x+p.width/2));
+   const minZ=Math.min(...core.map(p=>p.z-p.depth/2)),maxZ=Math.max(...core.map(p=>p.z+p.depth/2));
+   views.yard=[(minX+maxX)/2,1,(minZ+maxZ)/2,.07,1.16,(maxX-minX)*1.12,(maxZ-minZ)*1.04];
+   if(entry){
+     const p=at(entry.pad,south?-20:4,south?-13:12);
+     views.entry=[p.x,1,p.z,entry.pad.angle+(south?.06:Math.PI-.09),1.09,south?83:89,south?63:66]
+   }
+   if(growth){
+     const {x:ax,z:az,turn}=launch.pad;
+     const onAxis=(d,y,angle,pitch,w,h)=>[ax-d*Math.cos(turn),y,az+d*Math.sin(turn),turn+angle,pitch,w,h];
+     views.growth=[
+       [cx,0,cz,0,1.56,W*1.06,D*1.04],building.camera('front'),
+       chapterLift?chapterLift.camera:[x,1,z,.08,1.05,wide*1.18,55],
+       views.entry??onAxis(15,3.4,-.38,.49,39,23),
+       onAxis(24,0,south?-.1:Math.PI-.1,1.02,80,42),
+       campus.zones.length?[px,1,pz,.08,1.1,span*1.26,span]:[sx+10,2,sz,.25,.82,44,39],
+       [cx,0,cz,0,1.57,W*1.1,D*1.1]
+     ][chapter]
+   }
+ }
  labControls();
- launch.show(key==='launch');
- $('play').hidden=cleared||launch.active;
+ const stageLaunch=!!campus&&!aerial&&(['yard','site','entry','dispatch','stock','cure','batch'].includes(key)||growth&&chapter>=3);
+ if(key==='shed'&&previous!=='shed')launch.cue(0);
+ if(key==='launch'&&previous==='growth'&&visit.chapter===4)launch.cue(.4);
+ launch.show(key==='launch'||key==='shed',stageLaunch,key==='site'?0:1);
+ const displayGarden=key==='garden'||campus&&chapter>=3&&!officeView&&!faceView;
+ garden.show(key,displayGarden?(groundsView?.pad??{x:-37,y:.012,z:-106,turn:0,reverse:false}):null);
+ $('play').hidden=cleared||launch.active||garden.active||touring;
+ if(touring||aerial)run=false;
+ if(touring){$('badge').hidden=true;$('play').hidden=true}
+ document.body.classList.toggle('before-works',aerial);
+ const labels=[];
+ if(campus&&!moving&&!aerial&&['yard','site','entry'].includes(key)){
+   const {office,garden}=campus;
+   if(garden&&key!=='entry')labels.push(['Machine Garden','garden',garden.x,6,garden.z]);
+   if(office&&key!=='entry')labels.push(['Office · 24/7','office',office.x,4,office.z]);
+   if(lab){
+     const [dx,dz]=lab.point(0,-6);
+     labels.push(['Parts shop','modules',sx+dx,7,sz+dz])
+   }
+   if(entry){
+     const mill=at(entry.hub,key==='entry'?6:13,-5);
+     labels.push(['Ring factory','dispatch',mill.x,6,mill.z]);
+     if(key==='entry'||key==='site'||key==='yard'){
+       const p=trolley(entry,entry.length*.54,0).world;
+       labels.push(['Follow a ring · '+entry.length.toFixed(1)+' m','ride',p.x,2,p.z])
+     }
+   }
+   const {x:lx,z:lz,turn}=launch.pad;
+   labels.unshift([conflict(launch.footprints)?'Launch held':'TBM shed · Launch','shed',lx-15*Math.cos(turn),10,lz+15*Math.sin(turn)]);
+   if(key==='site'){
+     const station=ref.points.some(p=>p.name.startsWith('Mallon')&&south===(p.name==='Mallon Street South'));
+     const [tx,tz]=transfer(cfg);
+     labels.unshift([station?'Station':'Transfer','routes',tx,2,tz])
+   }
+   if(key==='site'&&campus.zones.length)labels.push(['Sand reuse','products',campus.products[0],6,campus.products[1]]);
+ }
+ pins.set(labels);
+ if(garden.active){
+   run=false;views.garden=garden.camera();$('badge').hidden=true
+ }
  if(launch.active){
-   run=false;views.launch=launch.camera();$('badge').hidden=true
+   run=false;views[key]=sand.camera();$('badge').hidden=true
  }
- if(lab)for(const [k,[dx,y,dz,angle,tilt,extent]] of Object.entries(lab.cameras)){
-   const shift=k==='cutter'?.06*+$('separate').value:0;
-   views[k]=[sx+site.dx+(dx-shift)*site.sign,.36+y,sz+site.dz+dz*site.sign,angle+(site.sign<0?Math.PI:0),tilt,extent]
+ if(lab)for(const k of Object.keys(lab.cameras)){
+   const [dx,y,dz,angle,tilt,extent]=lab.camera(k);
+   views[k==='shed'?'modules':k]=[sx+dx,.36+y,sz+dz,angle,tilt,extent]
  }
- const [u,v,w,r,e,h]=views[key==='shed'&&roof?'tent':key];
+ if(entry&&(['batch','cure','dispatch','stock'].includes(key)||growth&&(chapter===2||chapter===5&&!campus.zones.length))){
+   const a=views[key],p=at(entry.hub,a[0]-sx,a[2]-sz,a[3]);
+   views[key]=[p.x,a[1],p.z,p.angle,...a.slice(4)]
+ }
+ const [u,v,w,r,e,h,depth]=views[key==='modules'&&roof?'tent':key];
+ composition=depth?depth/h:null;
+ flight=fly?{start,end:[u,v,w,r,e,h],t:0}:null;
  target.set(u,v,w);yaw=r;pitch=e;size=h;dirty=true;
- guides.visible=key==='site';assembly.visible=!cleared&&!faceView;drawFace.root.visible=key==='face';detail.root.visible=closeup;
+ guides.visible=!aerial&&chapter===0;assembly.visible=!cleared&&!faceView&&!aerial;drawFace.root.visible=key==='face';detail.root.visible=closeup;
  $('inspect').hidden=!closeup;$('split').hidden=key==='liner';
- $('bay').hidden=closeup||workshopView(key)||launch.active;
+ $('bay').hidden=moving||closeup||workshopView(key)||launch.active||garden.active||touring;
  if(closeup){
    const p=sim.plan;
    if(!p.parts.some(v=>v.type===linerType))linerType='B';
@@ -324,39 +600,186 @@ function focus(key){
  field.position.y=expanded?-.045:-2;
  ground.visible=!expanded&&!faceView;$('credit').hidden=!ground.visible;
  scene.background.set(faceView?0x112830:0xabc6c8);
- const span=launch.active?65:closeup?6:key==='yard'||key==='site'?wide:28;
+ sky.intensity=1.55;sun.intensity=2.14;
+ const span=officeView||chapter===1?10:growth||key==='yard'||key==='entry'?150:launch.active||garden.active?65:closeup?6:campus&&key==='site'?155:campus&&key==='products'?99:key==='yard'||key==='site'?wide:28;
  sun.target.position.copy(target);sun.position.copy(target).add(new T.Vector3(-70,180,110));
  Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span,far:500});
  sun.shadow.camera.updateProjectionMatrix();
- buttons.forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.view===({cutter:'shed',section:'test'}[key]||key))))
+ buttons.forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.view===({cutter:'modules',section:'test'}[key]||key))));
+ measureControls()
+}
+// Fit the selected area between the live controls. Measuring on layout changes,
+// rather than during playback, also keeps the user's orbit and zoom on resize.
+const footer=document.querySelector('footer'),head=document.querySelector('header');
+let topInset=0,bottomInset=0;
+function measureControls(){
+ topInset=Math.max(...[...head.children,$('badge')].map(el=>el.getBoundingClientRect().bottom));
+ document.body.style.setProperty('--story-top',(topInset+8)+'px');
+ bottomInset=footer.offsetHeight;
+ document.body.style.setProperty('--yard-controls',bottomInset+'px');
+ const bar=$('cameras'),active=bar.querySelector('[aria-pressed=true]');
+ if(active&&bar.scrollWidth>bar.clientWidth){
+   bar.scrollLeft=active.offsetLeft+(active.offsetWidth-bar.clientWidth)/2
+ }
+ dirty=true
+}
+const controlsObserver=new ResizeObserver(measureControls);
+for(const el of [head,$('badge'),footer,$('gardenPanel'),$('launchPanel'),$('story')])controlsObserver.observe(el);
+function overviewSize(){
+ const available=Math.max(innerHeight*.25,innerHeight-topInset-bottomInset);
+ camera.setViewOffset(innerWidth,innerHeight,0,(bottomInset-topInset)/2,innerWidth,innerHeight);
+ const fit=(width,depth)=>Math.max(width/camera.aspect,depth*innerHeight/available);
+ if(view==='products'){
+   // Keep the six pads and their signs in frame without fitting the whole site.
+   const [x,z,span]=campus.products;
+   const width=Math.max(...campus.zones.map(p=>2*Math.abs(p.x-x)+p.width));
+   const depth=Math.max(...campus.zones.map(p=>2*Math.abs(p.z-z)+p.depth));
+   return size/span*fit((width+8)*1.10,depth+16)
+ }
+ const [,,width,depth]=campus.bounds;
+ return size/Math.max(width,depth)*fit(width,depth)*1.06
+}
+function apronSize(){
+ if(touringFrame&&launch.section)return size*Math.max(.68,1.05/camera.aspect);
+ if(touringFrame&&sand.active)return size*Math.max(1,1.47/camera.aspect);
+ const panel=$(garden.active?'gardenPanel':'launchPanel');
+ const side=innerWidth>(garden.active?750:850)||innerHeight<=590;
+ const left=side?panel.offsetWidth+30:0,below=bottomInset+(side?0:panel.offsetHeight+6);
+ camera.setViewOffset(innerWidth,innerHeight,-left/2,(below-topInset)/2,innerWidth,innerHeight);
+ const visible=Math.max(innerHeight*.24,innerHeight-topInset-below);
+ if(launch.section)return size*Math.max(1.04*innerHeight/(innerWidth-left),.52*innerHeight/visible);
+ if(garden.tower)return size*Math.max(1,.9*innerHeight/(innerWidth-left),1.12*innerHeight/visible);
+ return size*Math.max(1,1.4*innerHeight/(innerWidth-left),.84*innerHeight/visible)
+}
+function fitComposition(){
+ const story=view==='growth',side=story&&(innerWidth>750||innerHeight<=560);
+ const left=side?$('story').offsetWidth+32:0;
+ const below=bottomInset+(story&&!side?$('story').offsetHeight+10:0);
+ const height=Math.max(innerHeight*.2,innerHeight-topInset-below);
+ camera.setViewOffset(innerWidth,innerHeight,-left/2,(below-topInset)/2,innerWidth,innerHeight);
+ return size*Math.max(innerHeight/(innerWidth-left),composition*innerHeight/height)
 }
 function frame(){
+ camera.layers.set(launch.section?7:0);
+ renderer.localClippingEnabled=!!launch.section;
  if(launch.active){
-   const [x,y,z,,tilt]=launch.camera();target.set(x,y,z);
+   $('credit').hidden=!!launch.section;
+   sand.update();
+   const [x,y,z,angle,tilt]=sand.camera();target.set(x,y,z);
+   if(launch.section){
+     yaw=angle+T.MathUtils.clamp(yaw-angle,-.43,.43);
+     pitch=T.MathUtils.clamp(pitch,.015,.31)
+   }
    if(launch.playing)pitch=tilt
  }
  camera.clearViewOffset();
- if(launch.active&&innerWidth>850)camera.setViewOffset(innerWidth,innerHeight,-135,0,innerWidth,innerHeight);
  const ratio=view==='site'?1.01:1.5;
- const dist=size*Math.max(1,ratio/camera.aspect)/(2*Math.tan(camera.fov*Math.PI/360));
+ const extent=garden.active||launch.active?apronSize():replay?size*Math.max(1.15/camera.aspect,innerHeight/Math.max(innerHeight*.4,innerHeight-topInset-bottomInset)):
+   composition?fitComposition():campus&&(view==='site'||view==='products')?overviewSize():size*Math.max(1,ratio/camera.aspect);
+ if(replay)camera.setViewOffset(innerWidth,innerHeight,0,(bottomInset-topInset)/2,innerWidth,innerHeight);
+ // Keep the trolley camera below the overhead belts on the approach.
+ // Fit narrow screens with the lens rather than backing through the plant.
+ const dist=replay?replay.distance:extent/(2*Math.tan(32*Math.PI/360));
+ camera.fov=replay?T.MathUtils.clamp(360/Math.PI*Math.atan(extent*replay.fit/(2*dist)),6,120):32;
+ const turn=yaw+(replay?.turn??0),tilt=T.MathUtils.clamp(pitch+(replay?.tilt??0),0,1.5707);
  camera.near=Math.max(.1,dist/50);camera.far=Math.max(2200,dist*2);camera.updateProjectionMatrix();
- camera.position.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(dist).add(target);
- camera.lookAt(target);camera.updateMatrixWorld()
+ camera.position.set(Math.sin(turn)*Math.cos(tilt),Math.sin(tilt),Math.cos(turn)*Math.cos(tilt)).multiplyScalar(dist).add(target);
+ if(building?.root.visible)building.protectPrivacy(camera.position,target);
+ camera.lookAt(target);camera.updateMatrixWorld();pins.project(camera,topInset,bottomInset);if(garden.active||launch.active)garden.project(camera)
 }
 function resize(){
  renderer.setSize(innerWidth,innerHeight,false);
- camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();dirty=true
+ camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();measureControls()
 }
 window.addEventListener('resize',resize);resize();
 function place(active=false){
+ const wasMoving=moving;
+ if(active)bare=after=false;
  moving=active;notice='';canvas.classList.toggle('move',active);
- $('move').textContent=active?'Cancel':'Reposition';
- if(active){run=false;focus('site')}
+ document.body.classList.toggle('placing',active);
+ $('placement').hidden=!active;
+ for(const key of ['hub','launch'])$('movePart').querySelector('[value='+key+']').disabled=!!entry;
+ if(entry&&['hub','launch'].includes($('movePart').value))$('movePart').value='office';
+ $('move').textContent=active?'Done':'Reposition';
+ if(active||wasMoving){run=false;focus('site');placementHint()}
  dirty=true
 }
+function placementHint(message){
+ const key=$('movePart').value;
+ groundsView?.highlight(moving&&key,moving?currentPoint(key):null,key==='launch'&&!!conflict(launch.footprints));dirty=true;
+ $('placeAngle').hidden=key!=='launch';
+ $('mapAngle').value=$('padAngle').value;$('mapDegrees').value=$('mapAngle').value+'°';
+ const info=key==='launch'?$('padNote').textContent:key==='hub'?'Move the factory and parts shop together.':'Move the centre of the yellow outline.';
+ $('placementHint').textContent=message||info+' Tap the map or nudge 1 m.'+(entry?' Free layout separates the sheds and launch.':'');
+ $('placeDefault').textContent=key==='launch'?'Align to loop':'Reset position'
+}
+function currentPoint(key){
+ if(key==='hub')return hub(cfg);
+ const p=key==='launch'?(launch.footprints.length===1?launch.footprints[0]:launch.pad):campus[key];
+ return p?[p.x,p.z]:[0,0]
+}
+function moveEquipment(x,z,reset=false){
+ const key=$('movePart').value;
+ if(key==='launch'){
+   if(reset)launch.alignPad();else launch.movePad(x,z);
+   placementHint();return
+ }
+ const changed={...cfg,placements:{...cfg.placements}},exit=transfer(cfg);
+ if(key==='hub'){
+   if(reset)[x,z]=baseHub(cfg.bays);
+   changed.offset=[x-exit[0],z-exit[1]];changed.closest=true;
+   if(!connect(changed))return placementHint('Keep the full plant and parts shop inside the gold outline.')
+ }else if(reset)delete changed.placements[key];
+ else changed.placements[key]=[x,z];
+ const [u,v]=hub(changed);
+ const workshopPad=entry?.site??workshopSite(u,v,changed.bays,false,parcel);
+ const next=campusLayout(u,v,changed.bays,workshopPad,launch.reserve,parcel,{...entry?.pins,...changed.placements});
+ if(!next.office||!next.garden||padConflict(launch.reserve,next)||padConflict(launch.footprints,next))
+   return placementHint('No clear space for this layout. Try another position or realign the launch pad.');
+ for(const [id,[a,b]] of Object.entries(changed.placements)){
+   if(Math.hypot(a-next[id].x,b-next[id].z)>.001)
+     return placementHint('That position crosses another footprint or the site boundary. Try a clear patch.')
+ }
+ // A move after dispatch starts a new trial because haul distances change.
+ if(key==='hub'&&sim.shipped){
+   save();changed.enableAt=0;list().push({d:changed,t:0});book.chosen[0]=list().length-1
+ }else record().d=changed;
+ const previousSize=size;
+ restore();focus('site');size=previousSize;save();sharePilot();
+ try{localStorage.setItem(placementKey,JSON.stringify({hub:[u,v],placements:cfg.placements}))}
+ catch{storageWarning='Local saving unavailable'}
+ placementHint(storageWarning||'Placed. Tap another spot or nudge 1 m. Clearances are illustrative.')
+}
+$('movePart').onchange=()=>placementHint();
+$('mapAngle').oninput=()=>{launch.turnPad(+$('mapAngle').value);placementHint()};
+$('aerial').onclick=()=>{
+ const keep=view==='site'&&campus,previous=keep?[size,yaw,pitch]:null;
+ after=false;bare=!(bare&&keep);focus('site');
+ if(keep)[size,yaw,pitch]=previous
+};
+$('after').onclick=()=>{
+ const keep=view==='site'&&campus,previous=keep?[size,yaw,pitch]:null;
+ bare=false;after=!(after&&keep);focus('site');
+ if(keep)[size,yaw,pitch]=previous
+};
+$('placeDefault').onclick=()=>moveEquipment(0,0,true);
+$('placeDone').onclick=()=>place();
+for(const b of document.querySelectorAll('[data-step]'))b.onclick=()=>{
+ const [x,z]=currentPoint($('movePart').value),[a,c]=b.dataset.step.split(',').map(Number);
+ moveEquipment(x+a,z+c)
+};
 $('inspectOther').onclick=()=>{linerType=linerType==='A'?'B':'A';focus('liner')};
 $('spread').oninput=()=>{detail.tick(false,+$('spread').value/100);dirty=true};
-buttons.forEach(btn=>btn.onclick=()=>{place();focus(btn.dataset.view)});
+buttons.forEach(btn=>btn.onclick=()=>{
+ place();bare=false;after=false;
+ const key=btn.dataset.view;
+ if(key==='launch'&&!launch.active&&launch.progress<.4)launch.cue(.4);
+ focus(key)
+});
+routeChooser(T,draft,choice,()=>cfg,()=>{run=false;save();dirty=true});
+$('inspectModules').onclick=()=>{roof=false;focus('modules')};
+$('toShed').onclick=()=>focus('shed');
+$('gardenFromLaunch').onclick=()=>focus('garden');
 $('move').onclick=()=>place(!moving);
 $('clear').onclick=()=>{
  place();cleared=book.cleared=!cleared;run=false;save();layout();focus(cleared?'site':'yard')
@@ -379,25 +802,26 @@ let closest=false;
 function setup(){
  run=false;save();dirty=true;
  $('records').hidden=true;$('settings').hidden=false;
- $('runs').replaceChildren(...list().map((o,i)=>new Option('Run '+(i+1)+' · '+stamp(o.t)+' · '+o.d.machines+' TBM · '+o.d.bays+' banks',i)));
+ $('runs').replaceChildren(...list().map((o,i)=>new Option('Run '+(i+1)+' · '+Math.round(o.d.metres).toLocaleString('en-AU')+' m · '+stamp(o.t)+' · '+o.d.machines+' TBM · '+o.d.bays+' banks',i)));
  $('runs').value=book.chosen[+expanded];
- $('bays').max=expanded?24:22;closest=cfg.closest;
+ $('bays').max=expanded?24:maxBays;closest=cfg.closest;
  for(const el of fields)el.value=cfg[el.id]??'';
- $('context').textContent=(args.has('metres')?'Studio '+(args.get('scope')==='network'?'network':'line')+' length supplied':'Example 3D loop')+' · '+cfg.machines+' drive(s). '+(cfg.linerTrial?'Trial values include belt speed, moisture, density and mix recipe. ':'')+'Hoist time is editable. Zero spacing uses the sector chord. The common mixer draws from recovered stock first. External feed covers any shortfall.';
+ $('context').textContent=(args.has('metres')?'Studio '+(args.get('scope')==='network'?'network':'line')+' length supplied':'Example 3D loop')+' · '+cfg.machines+' drive(s). '+(cfg.linerTrial?'Trial values include transport speeds, moisture, density and mix recipe. ':'')+'Hoist time is editable. Zero spacing uses the larger of the segment chord and the trolley saddle span. The common mixer draws from recovered stock first. External feed covers any shortfall.';
  preview()
 }
 $('runs').onchange=()=>{book.chosen[+expanded]=+$('runs').value;restore();sharePilot();setup()};
-$('setup').onclick=setup;
+$('setup').onclick=()=>{place();setup()};
 $('close').onclick=()=>{$('settings').hidden=true};
 $('audit').onclick=()=>{$('settings').hidden=true;$('records').hidden=false;dirty=true};
 $('returns').oninput=()=>{dirty=true};
 $('dismiss').onclick=()=>{$('records').hidden=true};
-window.addEventListener('keydown',e=>{if(e.key==='Escape'){$('settings').hidden=$('records').hidden=true;place()}});
+window.addEventListener('keydown',e=>{if(e.key==='Escape'){$('settings').hidden=$('records').hidden=true;place();if(replay)endLoading()}});
 function candidate(){
  const d={...cfg,closest:!!closest};
  for(const el of fields)if(!el.disabled)d[el.id]=el.type==='text'?el.value:el.value===''?null:el.valueAsNumber;
- if(!expanded&&((d.bays>=3&&!workshopSite(...hub(d),d.bays))||!fits(hub(d)[0]+spine(d.bays).centre,hub(d)[1],spine(d.bays).width/2,22)))
+ if(!expanded&&!linked&&(!workshopSite(...hub(d),d.bays,false,parcel)||!fits(hub(d)[0]+spine(d.bays).centre,hub(d)[1],spine(d.bays).width/2,22)))
    throw Error('Allow room for production and the attached workshop inside the outline.');
+ if(!expanded&&linked&&!connect(d,closest?undefined:d.lead))throw Error('The linked sheds would cross the site boundary. Reduce banks or use Free layout.');
  if(closest){
    if(!connect(d))throw Error('The yard would cross the outline. Move it or reduce the number of banks.');
    $('lead').value=nfmt(d.lead).replaceAll(',','')
@@ -437,7 +861,7 @@ function preview(){
        nfmt(p.thickness*1000)+' mm wall · '+nfmt((d.diameter-d.outer)*500)+' mm radial gap',
        nfmt(p.volume*p.rings)+' m³ of mix · '+(delta>=0?'+':'')+nfmt(delta)+' m³ vs 9 in trial',
        nfmt(p.slots)+' places for complete sets · '+nfmt(p.slots*p.width)+' m of lining',
-       p.setMass==null?'Enter cured density for lifting and conveyor loads.':nfmt(p.peakLift)+' t heaviest piece · '+nfmt(p.setMass)+' t per set · '+nfmt(p.setMass*p.rings)+' t total',
+       p.setMass==null?'Enter cured density for lifting and trolley loads.':nfmt(p.peakLift)+' t heaviest piece · '+nfmt(p.setMass)+' t per set · '+nfmt(p.setMass*p.rings)+' t total',
        'Ring joints are approximate. Strength and clearance need separate checks.'].join('\n')
    }
    $('routing').textContent=[
@@ -454,14 +878,14 @@ function preview(){
    $('need').textContent=[
      'Demand · '+nfmt(p.dry*p.bound.target/d.hours)+' dry t/h · '+nfmt(p.wetNeed)+' wet t/h',
      'Minimum feed · '+nfmt(p.inletNeed*60)+' m/min at '+nfmt(p.feedPitch)+' m pitch',
-     d.paths?'Mean lining path to first face · '+nfmt(mean(d.paths)+(d.linerTrial?2.35:0))+' m. Wet path · '+nfmt(d.returnLead)+' m. Includes surface runs and depth.':'Enter the distance from the transfer point to the first face.',
+     d.paths?'Mean lining path to first face · '+nfmt(mean(d.paths)+(d.linerTrial?handlingDistance(p):0))+' m. Wet path · '+nfmt(d.returnLead)+' m. Includes '+(d.linerTrial?'roller transfers, ':'')+'surface runs and depth.':'Enter the distance from the transfer point to the first face.',
      p.stop||p.hold||'Rate ceiling · '+nfmt(p.ceiling)+' m/work day before queuing and cure delays'
    ].join('\n');
    $('report').textContent=[
     nfmt(p.rings)+' rings · '+nfmt(p.rings*p.pieces)+' sectors',
     nfmt(p.rings*p.volume)+' m³ net mix · '+nfmt(p.volume)+' m³/ring',
     nfmt(p.beds*d.bays)+' sets of moulds · '+nfmt(p.area)+' m² production',
-     d.bays<3?'No room for workshop and test lane':nfmt(apron.area)+' m² workshop and test lane · '+nfmt(p.area+apron.area)+' m² total',
+     nfmt(apron.area)+' m² workshop and test lane · '+nfmt(p.area+apron.area)+' m² total',
     'Minimum banks at target · '+nfmt(p.bays)+' (steady shifts, before queues)',
     ...p.needs.map(([name,value])=>name+' · '+(name==='Mould occupancy'?nfmt(value)+' banks':nfmt(100*value)+'% load')),
     'Untested Studio capacities · '+p.bound.unchecked
@@ -481,12 +905,14 @@ $('nearest').onclick=()=>{closest=true;preview()};
 $('size').onclick=()=>{$('bays').value=recommended(candidate());preview()};
 $('trial').onsubmit=e=>{
  e.preventDefault();if($('apply').disabled)return;
- const d=candidate(),resume=!sim.shipped&&edits(d).every(k=>beltFields.includes(k));
+ const d=candidate();
+ if(d.metres!==cfg.metres)d.followLoop=false;
+ const resume=!sim.shipped&&edits(d).every(k=>beltFields.includes(k));
  if(resume){d.enableAt=sim.t;record().d=d}
  else{d.enableAt=0;list().push({d,t:0});book.chosen[+expanded]=list().length-1}
  const returnView=view;
  $('settings').hidden=true;restore();save();sharePilot();run=true;
- if(['liner','ring','face','stock','cure','launch'].includes(returnView)||lab&&workshopView(returnView))focus(returnView)
+ if(['liner','ring','face','stock','cure','launch','shed','garden'].includes(returnView)||lab&&workshopView(returnView))focus(returnView)
 };
 $('pause').onclick=()=>{run=!run;dirty=true;save()};
 const speeds=[1,5,30,120,720];
@@ -507,33 +933,199 @@ $('follow').onclick=()=>{
  }
  dirty=true;save()
 };
+// An isolated first dispatch. Reuse the visible plant on a six-piece trial,
+// but never move the clock, jobs or inventory of the user's production run.
+const loadingTime=$('loadingTime'),factoryDuration=36,gantryDuration=18,roadStart=factoryDuration+18;
+let loadingDuration=factoryDuration;
+function beginLoading(ride=false){
+ if(replay)return;
+ place();
+ $('settings').hidden=$('records').hidden=true;
+ const reuse=!cleared&&cfg.pieces===6&&!sim.plan.stop&&sim.plan.bound.pace>0;
+ const d=reuse?{...cfg}:{...linerOrder({diameter:5,metres:100}),bays:cfg.bays};
+ const sequence=firstLifts(d);
+ if(!sequence){$('caption').textContent='No trolley dispatch available.';return}
+ const {start,lifts,job,x,sign,sx,sz}=sequence;
+ const before={view,run,yaw,pitch,size,target:target.clone()};
+ run=false;focus('yard');pins.set([]);groundsView&&(groundsView.axis.visible=false);
+ const path=entry&&!cleared?entry:null;
+ const spacing=saddlePitch(start.plan),from=-8-2.34-spacing/2;
+ const approachEnd=path?roadStart+Math.ceil((path.length-from)/1.8):factoryDuration;
+ loadingDuration=path?approachEnd+Math.ceil(dockCentre(spacing)/1.4):factoryDuration;
+ loadingTime.max=loadingDuration;
+ $('loadLaunch').hidden=$('loadEntry').hidden=$('loadDock').hidden=!path;
+ if(path){
+   launch.illustrate(.4,1);entryTrack.bridge.visible=false;
+ }
+ let root=null,tick=sheds[0].tick;
+ if(!reuse){
+   if(path)plantGroup.visible=false;else assembly.visible=false;
+   root=new T.Group();root.position.set(sx,.36,sz);root.rotation.y=path?.hub.angle??0;scene.add(root);
+   tick=equipment(T,root,false,linerKit(T,d,start.plan),d,start.plan)
+ }
+ replay={start,lifts,current:structuredClone(lifts),job,x,sign,sx,sz,root,tick,before,path,from,approachEnd,
+   elapsed:path&&studyUrl.searchParams.get('step')==='tbm'?approachEnd:
+     path&&studyUrl.searchParams.get('step')==='launch'?factoryDuration:
+     ride&&path?roadStart+4:studyUrl.searchParams.get('step')==='trolley'?gantryDuration:0,playing:!matchMedia('(prefers-reduced-motion: reduce)').matches};
+ document.body.classList.add('loading-replay');
+ $('loadPlayer').hidden=false;
+ yaw=.63+(path?.hub.angle??0);pitch=.66;size=8.8;
+ $('playLoading').focus({preventScroll:true});measureControls()
+}
+function firstLifts(d){
+ Object.assign(d,{hours:24,workDays:7,machines:1,reserve:1,enableAt:0,
+   lead:entry?deliveryLead(entry,saddlePitch(design(d))):anchor.depth,returnLead:anchor.depth+14,inSpeed:1,outSpeed:1.5,wetRate:60,water:25});
+ d.paths=spine(d.bays).beds.map(([x])=>d.lead+x);
+ const start=createRun(d);
+ while(Number.isFinite(start.next)&&!start.active.some(j=>j.stage==='feed'))advance(start,start.next);
+ const job=start.active.find(j=>j.stage==='feed');
+ if(!job)return null;
+ const lifts=createRun(d);advance(lifts,job.load);
+ const [x,z]=stockPoint(job.buffer??job.bay,job.slot??1),sign=Math.sign(z);
+ const [sx,sz]=hub(cfg),[bed]=spine(d.bays).beds[job.bay];
+ return {start,lifts,current:structuredClone(lifts),job,x,sign,sx,sz,
+   camera:[sx+(bed+x)/2-.9,2.1,sz+sign*8.9,.91,.79,21,18]}
+}
+function illustrateLifts(){
+ const seq=chapterLift;
+ const t=seq.job.load+Math.min(.99999,visit.fraction)*seq.lifts.plan.load;
+ if(t<seq.current.t)seq.current=structuredClone(seq.lifts);
+ advance(seq.current,t);sheds[0].tick(seq.current);
+ const count=Math.min(6,1+Math.floor(visit.fraction*6));
+ $('stageCue').textContent='Stack '+Math.ceil(count/3)+' · lift '+count+'/6'
+}
+function endLoading(){
+ const {root,before}=replay;
+ replay=null;discard(root);
+ $('loadPlayer').hidden=true;document.body.classList.remove('loading-replay');
+ focus(before.view);
+ ({run,yaw,pitch,size}=before);target.copy(before.target);
+ $('loadDemo').focus({preventScroll:true});
+ if(studyUrl.searchParams.get('view')==='loading'){
+   studyUrl.searchParams.delete('view');studyUrl.searchParams.delete('step');history.replaceState(null,'',studyUrl);
+ }
+}
+function drawLoading(){
+ const {start,lifts,job,x,sign,sx,sz,elapsed,playing}=replay;
+ const gantry=elapsed<gantryDuration,t=Math.max(0,elapsed-gantryDuration);
+ // Give most of the replay to the two roller moves. Camera and trolley
+ // both read the original simulated feed fraction, even when scrubbing.
+ const f=t<4?.35*t/4:t<7?.35+.20*(t-4)/3:t<9?.55+.135*(t-7)/2:
+   t<13?.685+.27*(t-9)/4:t<14?.955+.045*(t-13):1;
+ const plan=start.plan,pitch=saddlePitch(plan);
+ const departure=Math.min(1,Math.max(0,(t-14)/(factoryDuration-gantryDuration-14)));
+ // Keep the original timing through the roller berth and up to the arch.
+ const moved=departure*(x-pitch-2.34);
+ // Cut from the six lifts to dispatch, skipping the curing-yard inspection wait.
+ const now=gantry?job.load+elapsed/gantryDuration*plan.load:
+   job.start+f*(job.end-job.start)+moved/(60*start.d.inSpeed);
+ if(now<replay.current.t||!gantry&&replay.current.t<start.t){
+   replay.current=structuredClone(gantry?lifts:start)
+ }
+ advance(replay.current,now);
+ replay.tick(replay.current);
+ const {front}=loadingPose(plan,f,x,sign);
+ const ramp=v=>{const k=T.MathUtils.clamp(v,0,1);return k*k*(3-2*k)};
+ const blend=ramp((t-2)/2)*ramp(15-t);
+ const portal=ramp((t-16)/1.7);
+ replay.turn=.79*(1-ramp((t-1.65)/2.2)*ramp((16.35-t)/2.2))-.47*ramp(t-17);
+ replay.tilt=-.48*(1-ramp((t-2.35)/1.35)*ramp((15.35-t)/1.35))+.128*ramp((t-16.4)/1.6);
+ replay.distance=12.7-6.3*portal;
+ replay.fit=1-.36*portal;
+ target.set(sx+(1-blend)*(front+pitch/2-moved)+blend*x,1.63,sz+sign*1.97*blend);
+ if(gantry){
+   const [bed]=spine(start.d.bays).beds[job.bay];
+   target.set(sx+(bed+x)/2-.9,2.1,sz+sign*8.9);
+   replay.turn=.28;replay.tilt=.13;replay.distance=18;replay.fit=1.58
+ }
+ const launching=replay.path&&elapsed>=factoryDuration&&elapsed<roadStart;
+ const riding=replay.path&&elapsed>=roadStart,inside=riding&&elapsed>=replay.approachEnd;
+ let remaining;
+ if(replay.path){
+   const {path,from,approachEnd}=replay;
+   const launchTime=T.MathUtils.clamp((elapsed-factoryDuration)/(roadStart-factoryDuration-2),0,1);
+   launch.illustrate(.4+.6*launchTime,1);
+   entryTrack.bridge.visible=launchTime===1;
+   if(launching){
+     // The EV waits at the gauge until the entire train has vacated the bay.
+     const p=at(path.pad,-26,0);
+     target.set(p.x,2,p.z);
+     replay.turn=path.pad.angle-path.hub.angle-.78;
+     replay.tilt=.09;replay.distance=58;replay.fit=5.3
+   }else if(riding){
+     const s=inside?path.length+dockCentre(pitch)*(elapsed-approachEnd)/(loadingDuration-approachEnd):
+       from+(path.length-from)*(elapsed-roadStart)/(approachEnd-roadStart);
+     const {world,local,curvature}=deliveryPose(path,pitch,s);
+     replay.tick.dispatch(local.x,local.z,local.angle,0,s+2.6+pitch/2,curvature);
+     const rise=ramp((elapsed-roadStart)/3),dock=ramp((s-path.length)/10);
+     const p=at(world,-dock*2.8,0);
+     target.set(p.x,1.63,p.z);
+     const heading=.32*(1-rise)+(south?-.35:.45)*rise;
+     const aim=path.pad.angle-path.hub.angle-.56-heading;
+     replay.turn=heading+Math.atan2(Math.sin(aim),Math.cos(aim))*dock;
+     replay.tilt=.128+.42*rise-.51*dock;
+     replay.distance=6.4+17*rise-6*dock;replay.fit=.64+1.65*rise-.63*dock;
+     remaining=Math.max(0,path.length+(inside?dockCentre(pitch):0)-s)
+   }else{
+     const p=at(replay.path.hub,target.x-sx,target.z-sz);
+     target.set(p.x,target.y,p.z)
+   }
+ }
+ sun.target.position.copy(target);sun.position.copy(target).add(new T.Vector3(-70,180,110));
+ const lift=Math.floor(elapsed/gantryDuration*plan.pieces);
+ const step=launching?(elapsed>=roadStart-2?'Bay clear · EV deck in place':'EV waiting · TBM advances from the shed'):
+   inside?(remaining>.01?'Through the shed · '+remaining.toFixed(1)+' m to the TBM':'At the TBM · Two stacks of three ready for transfer'):
+   riding?'Two stacks of three · '+remaining.toFixed(1)+' m to the launch bay':gantry?'Gantry · Stack '+(1+Math.floor(lift/3))+' · Segment '+(1+lift%3)+' of 3':
+   t<4?'Empty trolley approaches the roller berth':
+   t<7?'Front saddle · Roll on three segments':
+   t<9?'Trolley moves one saddle forward':
+   t<13?'Rear saddle · Roll on three more':
+   t<14?'Both stacks aboard · Six segments':
+   elapsed<loadingDuration?'One ring on the way to the tunnel':'At the tunnel · Two stacks of three';
+ if($('loadStep').textContent!==step)$('loadStep').textContent=step;
+ $('loadGantry').setAttribute('aria-pressed',String(gantry));
+ $('loadEV').setAttribute('aria-pressed',String(!gantry&&!riding&&!launching));
+ $('loadLaunch').setAttribute('aria-pressed',String(!!launching));
+ $('loadEntry').setAttribute('aria-pressed',String(!!riding&&!inside));
+ $('loadDock').setAttribute('aria-pressed',String(!!inside));
+ $('playLoading').textContent=playing?'Pause':elapsed>=loadingDuration?'Replay':'Play';
+ loadingTime.value=elapsed;
+ $('loadElapsed').value=Math.floor(elapsed)+' / '+loadingDuration+' s'
+}
+$('loadDemo').onclick=()=>beginLoading();
+$('exitLoading').onclick=endLoading;
+for(const [id,time] of [['loadGantry',0],['loadEV',gantryDuration],['loadLaunch',factoryDuration],['loadEntry',roadStart+4],['loadDock',null]]){
+ $(id).onclick=()=>{replay.elapsed=time??replay.approachEnd;dirty=true}
+}
+$('playLoading').onclick=()=>{
+ if(replay.elapsed>=loadingDuration)replay.elapsed=0;
+ replay.playing=!replay.playing;dirty=true
+};
+loadingTime.oninput=()=>{
+ replay.playing=false;replay.elapsed=+loadingTime.value;dirty=true
+};
 window.addEventListener('pagehide',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
-function zoom(f){size=T.MathUtils.clamp(size*f,.55,expanded?180:370);dirty=true}
+function zoom(f){flight=null;size=T.MathUtils.clamp(size*f,.55,expanded?180:370);dirty=true}
 $('out').onclick=()=>zoom(1.2);$('in').onclick=()=>zoom(1/1.2);
 canvas.onwheel=e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.001))};
 const pointers=new Map();
 function distance(){const [a,b]=[...pointers.values()];return Math.hypot(a.x-b.x,a.y-b.y)}
 canvas.onpointerdown=e=>{
- canvas.setPointerCapture(e.pointerId);
+ flight=null;canvas.setPointerCapture(e.pointerId);
  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(!moving)return;
  frame();caster.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera);
  const p=caster.ray.intersectPlane(floor,new T.Vector3());
  if(!p)return;
- const exit=transfer(cfg),changed={...cfg,offset:[p.x-exit[0],p.z-exit[1]],closest:true};
- if(!connect(changed)){notice='Keep the whole plant within the study area.';dirty=true;return}
- if(sim.shipped){
-   save();changed.enableAt=0;list().push({d:changed,t:0});book.chosen[+expanded]=list().length-1;run=false
- }else record().d=changed;
- place();restore();focus('site');pointers.clear();save()
+ pointers.clear();moveEquipment(Math.round(p.x*10)/10,Math.round(p.z*10)/10)
 };
 canvas.onpointermove=e=>{
  const old=pointers.get(e.pointerId);if(!old||moving)return;
  const before=pointers.size===2?distance():0;
  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(before)zoom(before/Math.max(1,distance()));
- else{yaw-=(e.clientX-old.x)*.007;pitch=T.MathUtils.clamp(pitch+(e.clientY-old.y)*.007,view==='section'?0:.16,1.5707);dirty=true}
+ else{yaw-=(e.clientX-old.x)*.007;pitch=T.MathUtils.clamp(pitch+(e.clientY-old.y)*.007,view==='section'||launch.section?0:.16,1.5707);dirty=true}
 };
 canvas.onpointercancel=canvas.onpointerup=e=>pointers.delete(e.pointerId);
 const names={mix:'Pour',cure:'Curing',ready:'Released',load:'Hoist',waiting:'Awaiting finish',seal:'Seal and check',stock:'In stock',feed:'Transfer',staged:'At merge',out:'Inbound',queue:'At face',install:'Installing'};
@@ -542,6 +1134,8 @@ function rows(id,items){
    const div=document.createElement('div'),b=document.createElement('b');b.textContent=value;div.append(name,b);return div
  }))
 }
+const sandShares=[...$('allocation').querySelectorAll('.uses input')];
+const weightIndex=sandShares.indexOf($('weightShare'));
 function inventory(a){
  const p=sim.plan;
  const balance=materialBalance(sim,{starter:$('starter').value,binder:$('binder').value,grout:$('grout').value},a);
@@ -553,6 +1147,28 @@ function inventory(a){
    ['Used in new rings',balance.reused],['Recovered sand left',balance.available],
    ['Imported binder',balance.binder],['Imported grout',balance.grout]
  ].map(([label,x])=>[label,mass(x)]));
+ const remaining=p.rings-sim.started;
+ const plan=allocateSand(balance,remaining,sandShares.map(input=>input.validity.valid?Number(input.value):NaN));
+ rows('sandReserve',[
+   ['Recovered sand left',mass(balance.available)],
+   ['Held for '+nfmt(remaining)+' more '+(remaining===1?'ring':'rings'),mass(plan.reserved)],
+   ['Available for other uses',mass(plan.surplus)]
+ ]);
+ sandShares.forEach((input,i)=>{input.nextElementSibling.textContent=mass(plan.amounts?.[i])});
+ const warning=$('sandWarning');
+ if(warning.textContent!==plan.warning)warning.textContent=plan.warning;
+ warning.hidden=!plan.warning;
+ rows('sandPlan',plan.warning?[]:[
+   ['Share assigned',nfmt(plan.percent)+'%'],
+   ['Unassigned on site',mass(plan.unassigned)]
+ ]);
+ const stored=gravityStorage(plan.amounts?.[weightIndex],$('weightLift').valueAsNumber);
+ $('runGravity').href=gravityLink(plan.amounts?.[weightIndex],$('weightLift').valueAsNumber);
+ rows('weightEnergy',[['Energy stored',stored==null?'—':stored.toLocaleString('en-AU',{maximumSignificantDigits:5})+' kWh']]);
+ rows('siteTreatment',[
+   ['Separated water',mass(a.waterOut==null?null:Math.max(0,a.waterOut))],
+   ['Remaining dry solids',mass(balance.rejected)]
+ ]);
  $('summary').textContent=[stamp(sim.t)+' · '+nfmt(cfg.metres)+' m order',nfmt(sim.started)+' / '+nfmt(p.rings)+' batches started',nfmt(a.volume)+' / '+nfmt(p.volume*p.rings)+' m³ mixed',cfg.source||'Uncalibrated trial'].join('\n');
  rows('counts',[['Not started',a.pending],['In pour',a.mix],['Curing',a.cure],['Released / lifting',a.ready],['Finishing',a.finishing],['Finished stock',a.stock],['On feed deck',a.loaded],['Segments inbound',a.road],['At face',a.face],['Installed',a.installed]].map(([k,v])=>[k,nfmt(v)]));
  $('balance').textContent=[(a.check?'Balanced · ':'Mismatch · ')+nfmt(p.rings*p.pieces)+' pieces',
@@ -562,16 +1178,16 @@ function inventory(a){
    'Belt extension · '+nfmt(2*a.excavated)+' m both strands',
    'Cassette refills per drive · '+cassette(a.excavated/cfg.machines).changes,
    'Received · '+nfmt(a.received)+' t',
-   'Lining conveyor · '+nfmt(p.setMass==null?null:a.setKm*p.setMass)+' t-km',
+   'Lining transport · '+nfmt(p.setMass==null?null:a.setKm*p.setMass)+' t-km',
    'Delivered · '+nfmt(a.setKm)+' set-km · '+nfmt(a.tonneKm)+' wet t-km',
-   'Conveyors · '+nfmt(a.energy)+' kWh · AUD '+nfmt(a.cost),
+   'Trolley and spoil belt · '+nfmt(a.energy)+' kWh · AUD '+nfmt(a.cost),
    'Dry recovery at yard · '+nfmt(a.recovered)+' t',
    'Water removed · '+nfmt(a.waterOut)+' t',
    'Residue · '+nfmt(a.reject)+' t',
    'Reused in batches · '+nfmt(cfg.sandDose==null?null:sim.reuse)+' t',
    'Opening stock and deliveries · '+nfmt(cfg.sandDose==null?null:sim.imported)+' t',
    `Unallocated recovered sand · `+nfmt(a.surplus)+' t',
-   'Beyond both bins · '+nfmt(a.overflow)+' t needing storage or removal'].join('\n');
+   'Beyond both bins · '+nfmt(a.overflow)+' t needing on-site processing or storage'].join('\n');
  rows('jobs',sim.active.map(j=>['R'+j.id+' · B'+(j.bay+1)+' · '+names[j.stage],Number.isFinite(j.end)?stamp(j.end):'Waiting']));
  rows('finished',sim.history.slice(-12).reverse().map(j=>['R'+j.id+' · Drive '+j.drive,stamp(j.finish)]))
 }
@@ -598,33 +1214,98 @@ function display(){
  $('limit').textContent=storageWarning||p.stop||p.hold||(a.overflow>0?nfmt(a.overflow)+' t beyond bins':stopped?'Order complete':nfmt(a.road)+' in · '+nfmt(a.received)+' t wet received');
  $('clock').textContent=stamp(sim.t)+' · '+(run?'running':'paused');
  if(!$('records').hidden)inventory(a);
+ const feeding=sim.active.find(j=>j.stage==='feed'&&(j.buffer??j.bay)===selected);
  const j=view==='stock'?sim.active.find(o=>o.buffer===selected&&['waiting','seal','stock','feed'].includes(o.stage)):view==='face'?sim.active.find(j=>j.drive===drive):view==='batch'?sim.active.find(j=>j.stage==='mix'):view==='dispatch'?sim.active.find(j=>['out','load','staged'].includes(j.stage)):sim.active.find(j=>j.stage==='load'&&j.bay===selected)??sim.active.find(j=>j.bay===selected);
  const reel=cassette(a.excavated/cfg.machines);
  const unit=j?.stage==='install'?p.pieces*progress(j,sim.t,cfg):0;
- const action=unit%1<.16?'Grip':unit%1<.28?'Lift':unit%1<.61?'Rotate':unit%1<.74?'Seat':unit%1<.87?'Fasten':'Retract';
- const cap=launch.active?'Launch study · Drag to orbit. The production clock is paused.':view==='shed'||view==='cutter'?'Concept jig · Cutter → Shield → Thrust → Erector → Twin conveyors':
+ const action=unit%1<.08?(unit<1?'Dock trolley':'Reach'):unit%1<.16?'Grip':unit%1<.28?'Lift':unit%1<.475?'Transfer':unit%1<.61?'Rotate':unit%1<.74?'Seat':unit%1<.87?'Fasten':'Retract';
+ const cap=after&&view==='site'&&campus?(parkStudy?.userData.plan?'Solar parking concept · Station faces along the Dunwich line at '+anchor.bearing.toFixed(1)+'° · Routes projected onto the surface.':'Parking footprint does not fit this alignment. Only the route is shown.'):view==='entry'&&entry?(south?'The EV leaves the factory, follows the diagonal and turns into the rear of the shed.':'The parts shed feeds straight onto the launch axis. The EV joins on one bend.')+' Choose Follow a ring to ride from the factory to the TBM.':bare&&view==='site'&&campus?'Aerial comparison · Study boundary only. Confirm vegetation and access on site.':view==='yard'&&campus?(entry?'First drive · Select First tunnel to follow the trolley from the ring factory.':'Factory · Select a building or follow the Campus journey. Drag to orbit and scroll to zoom.'):garden.active?'Archive · Select a machine to inspect it. Drag to orbit and scroll to zoom.':launch.active?sand.hint():view==='modules'||view==='cutter'?'Inspection model · Cutter → Shield → Thrust → Erector → Twin conveyors':
  view==='test'||view==='section'?($('insert').value==='carrier'?'Trial · 2 stacks of 3 in · Empty carrier back above · Wet belt on top · End lifts excluded':$('insert').value==='twin'?'Liners in below · Wet return above · Deck drop from bore centre · 120 mm base':$('insert').value==='empty'?'Dashed arc marks the inside of the crown':'Straight bore trial · Deck drop from bore centre · 120 mm base'):
  view==='dispatch'?'Return belt · '+nfmt(reel.left)+' m of advance left in cassette · '+reel.changes+' refills per drive':
  view==='face'&&j?'Assembly rig · R'+j.id+' · '+action+' · piece '+(Math.floor(unit)+1)+' of '+p.pieces:
- view==='liner'||view==='ring'?'Design detail · drag to orbit · scroll to zoom':view==='stock'?'Gaskets and checks · '+a.finishing+' pieces · '+a.stock/p.pieces+' sets ready across '+p.slots+' berths':cleared?'Pilot packed up · inventory retained':moving?notice||(sim.shipped&&cfg.paths?'Move the transfer point to start a new run. This run stays saved.':'Choose the new transfer point inside the study outline'):view==='products'?'Reef and building prototypes · separate from ring production':view==='site'?(expanded?'Regional plan · location open':cfg.paths?'Gold · provisional Mallon tunnel connection':'Mallon North · conceptual layout including aprons'):
+ feeding&&(view==='stock'||view==='cure')?'Ring '+feeding.id+' · '+loadingPose(p,progress(feeding,sim.t,cfg),stockPoint(selected,feeding.slot??1)[0]).label:
+ view==='liner'||view==='ring'?'Design detail · drag to orbit · scroll to zoom':view==='stock'?'Gaskets and checks · '+a.finishing+' pieces · '+a.stock/p.pieces+' sets ready across '+p.slots+' berths':cleared?'Pilot packed up · inventory retained':moving?notice||(sim.shipped&&cfg.paths?'Move the transfer point to start a new run. This run stays saved.':'Choose the new transfer point inside the study outline'):view==='products'?(expanded?'Reef and building prototypes · separate from ring production':'Sand stays on site · water recovery, reef modules, sandbags, building parts and gravity storage'):view==='site'?(expanded?'Regional plan · location open':label+(entry?' · First drive · '+entry.length.toFixed(1)+' m gate to bay':' · No EV route in this layout')+' · Teal follows the loop. Use Route options to compare stops. '+(south?'Compact layout · No dedicated reuse pads.':'Tree retention needs a site survey.')):
  stopped?(p.stop||p.hold||'All rings installed · last spoil received'):
  j?'Ring '+j.id+' · '+names[j.stage]+(Number.isFinite(j.end)?' until '+stamp(j.end):' · waiting'):'Waiting for the next set';
  if($('caption').textContent!==cap)$('caption').textContent=cap;
  if(view==='face')drawFace.tick(sim,drive);
- else if(!cleared)for(const shed of sheds)shed.tick(sim)
+ else if(chapterLift)illustrateLifts();
+ else if(!cleared&&plantGroup.visible){
+   for(const shed of sheds)shed.tick(sim);
+   // Play the same approach on the production clock.
+   // The fit-out and demo timelines have their own explicit controls.
+   if(entry&&cfg.pieces===6&&['site','yard','entry','dispatch','stock','cure','batch'].includes(view)){
+     const out=sim.active.find(o=>o.stage==='out');
+     const feed=sim.active.find(o=>o.stage==='feed');
+     const move=sim.firstDispatch!=null?1:feed?progress(feed,sim.t,cfg):0;
+     launch.illustrate(.4+.6*move,move>0||view!=='site'?1:0);
+     entryTrack.bridge.visible=move===1;
+     if(out){
+       const spacing=saddlePitch(p),[x]=stockPoint(out.buffer??out.bay,out.slot??1);
+       const s=progress(out,sim.t,cfg)*out.distance-(x+8-spacing/2);
+       if(s>=-8-2.34-spacing/2&&s<=entry.length+dockCentre(spacing)){
+         const {local,curvature}=deliveryPose(entry,spacing,s);
+         sheds[0].tick.dispatch(local.x,local.z,local.angle,0,s+2.6+spacing/2,curvature)
+       }
+     }
+   }
+ }
 }
 restore();
 const initialCamera=studyUrl.searchParams.get('view');
-if(buttons.some(b=>b.dataset.view===initialCamera&&!b.hidden&&!b.disabled)||
+if(openingLaunch&&studyUrl.searchParams.get('step')==='section'&&campus&&!cleared)sand.section(true);
+else if(openingLaunch&&studyUrl.searchParams.get('step')==='hopper'&&campus&&!cleared)sand.start(true);
+else if(initialCamera==='road'&&entry&&!cleared)$('roads').click();
+else if(initialCamera==='loading')beginLoading(studyUrl.searchParams.get('step')==='entry');
+else if(buttons.some(b=>b.dataset.view===initialCamera&&!b.hidden&&!b.disabled)||
    (lab&&!cleared&&['section','cutter'].includes(initialCamera)))focus(initialCamera);
+else if(initialCamera==='allocation'){
+ run=false;$('audit').click();$('allocation').open=true;
+ requestAnimationFrame(()=>$('allocation').scrollIntoView({block:'start'}))
+}else if(!initialCamera&&campus)focus('site');
+if(studyUrl.searchParams.get('options')==='1'){
+ studyUrl.searchParams.delete('options');
+ history.replaceState(null,'',studyUrl.href);$('routes').click()
+}
 let last=performance.now(),saved=last;
 function render(now){
  requestAnimationFrame(render);
  const elapsed=Math.min(.5,(now-last)/1000);last=now;
- if(!document.hidden)launch.tick(elapsed);
+ if(replay){
+   if(!document.hidden&&replay.playing){
+     replay.elapsed=Math.min(loadingDuration,replay.elapsed+elapsed);
+     if(replay.elapsed===loadingDuration)replay.playing=false;
+     dirty=true
+   }
+   if(dirty){dirty=false;drawLoading();frame();renderer.render(scene,camera)}
+   return
+ }
+ if(!document.hidden){
+   launch.tick(elapsed);visit.tick(elapsed);
+   if(flight){
+     const {start,end}=flight;
+     flight.t=Math.min(1,flight.t+elapsed/1.25);
+     const f=flight.t**2*(3-2*flight.t);
+     const [x,y,z,r,e,h]=end.map((v,i)=>start[i]*(1-f)+v*f);
+     target.set(x,y,z);yaw=r;pitch=e;size=h;dirty=true;
+     if(f===1)flight=null
+   }
+ }
  if(run&&!cleared&&!document.hidden){advance(sim,sim.t+speed*elapsed);dirty=true}
  if(!dirty)return;
+ if(view==='growth'){
+   const t=visit.fraction;
+   if(visit.chapter===1)building.update(358+visit.seconds*.24,sim,cfg);
+   if(visit.chapter===3)launch.illustrate(.4*Math.max(0,(t-.23)/.77),Math.min(1,t/.23));
+   if(visit.chapter===4)launch.illustrate(.4+.6*t,1);
+   if(visit.chapter>4)launch.illustrate(1,1)
+ }
+ if(view==='office'){
+   const day=visit.update(building,sim,cfg);
+   sky.intensity=.7+day*.85;sun.intensity=.07+day*2.07;
+   scene.background.set(0x142338).lerp(new T.Color(0xabc6c8),day)
+ }
  dirty=false;display();frame();renderer.render(scene,camera);
- if(!run||now-saved>1000){save();saved=now}
+ if(view!=='office'&&view!=='growth'&&(!run||now-saved>1000)){save();saved=now}
 }
 requestAnimationFrame(render);
