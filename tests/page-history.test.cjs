@@ -101,3 +101,15 @@ test('CLI checks are read-only and repeated builds leave the register untouched'
  assert.equal(next.history[0].message,'First change');
  run(0,'--check')
 });
+
+test('A fresh checkout preserves the history of downloaded text across line endings',t=>{
+ const {read,write}=fixture(t);
+ write('index.html','<a href="LICENCE.md" download>Licence</a>');
+ write('LICENCE.md','First line\r\nSecond line\r\n');
+ const before=read(null,{at});
+ assert.ok(before.pages.index.files.includes('LICENCE.md'));
+ write('LICENCE.md','First line\nSecond line\n');
+ assert.equal(read(before,{at:later}),before);
+ write('LICENCE.md','Edited text\n');
+ assert.deepEqual(read(before,{at:later}).history[0].files,['LICENCE.md']);
+});

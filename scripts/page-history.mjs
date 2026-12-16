@@ -92,6 +92,9 @@ function graph(root){
         const pattern=file==='tunnel-ground.js'?/^images\/qsat\/(?:overview-)?\d+-\d+\.png$/:/^images\/gumpi-[\w-]+-site\.webp$/;
         for(const path of available)if(pattern.test(path))refs.add(path)
       }
+    }else if(/\.(?:txt|md|csv)$/i.test(file)){
+      // Git may check these downloads out as CRLF on Windows and LF on Linux.
+      digest=hash(bytes.toString('utf8').replaceAll('\r\n','\n'));
     }else digest=hash(bytes);
     const node={digest,refs};
     cache.set(file,node);

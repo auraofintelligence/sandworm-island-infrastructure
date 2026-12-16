@@ -242,11 +242,11 @@ To refresh the embedded grid, run `node scripts/point-lookout-grid.cjs` with Nod
 
 ## Deploy
 
-Use the `main` branch of [sandworm-island-infrastructure](https://github.com/auraofintelligence/sandworm-island-infrastructure). [wrangler.jsonc](wrangler.jsonc) points at the existing Cloudflare Worker `sandworm-subterranean-systems` and publishes only `public/`. The original GitHub Pages site has its own publishing path.
+Use the `main` branch of [sandworm-island-infrastructure](https://github.com/auraofintelligence/sandworm-island-infrastructure). [wrangler.jsonc](wrangler.jsonc) points at the existing Cloudflare Worker `sandworm-subterranean-systems` and publishes only `public/`. Cloudflare Workers Builds watches this repository’s `main` branch. A push to `main` runs `npx wrangler deploy` from the repository root. Changes to the original GitHub Pages project stay on its own publishing path.
 
 1. Run the [local checks](#check-a-change). After a model change, regenerate the machine archive as described [above](#machine-garden-and-gravity-battery).
 2. Record public edits with `node scripts/page-history.mjs --message "Short release note"`. Keep [page-history.json](public/page-history.json) in the repository. Check it with `node scripts/page-history.mjs --check` and include the resulting history in the same commit as the site changes.
-3. For a manual release, run `npm ci` and use the signed-in project version of Wrangler in the repository root. Verify the intended account and Worker, run `npx wrangler deploy --dry-run`, then `npx wrangler deploy` to publish. Wrangler runs `node scripts/page-history.mjs` before upload.
+3. Run `npm ci` and `npx wrangler deploy --dry-run` before publishing. Push the reviewed commit to `main` and check the Cloudflare build for that commit. Wrangler runs `node scripts/page-history.mjs` before upload. For a manual recovery, verify the signed-in account and Worker before running `npm run deploy`.
 4. Verify the [live journey](https://sandworm-subterranean-systems.auraofintelligence.workers.dev/island-tour), the changed pages and the [register](https://sandworm-subterranean-systems.auraofintelligence.workers.dev/page-register). The register stores review notes, acknowledgements and alert preferences in each browser.
 
 ### Cloudflare usage check

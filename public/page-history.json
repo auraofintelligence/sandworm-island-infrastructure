@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-16T03:00:48.108Z",
+  "generatedAt": "2026-12-16T03:03:34.135Z",
   "pages": {
     "gumpi": {
       "updated": "2026-12-16T02:19:24.108Z",
@@ -396,8 +396,8 @@
       ]
     },
     "gumpi-evidence": {
-      "updated": "2026-12-15T12:00:29.655Z",
-      "digest": "12aab3388132ecd50e802fe20778a772b186b706344b907b0fac9e492987411f",
+      "updated": "2026-12-16T03:03:34.135Z",
+      "digest": "a036119f28d3da1bbdf0b8affef4a99e13510cb5b3db333030c857eb3dd61a71",
       "files": [
         "gumpi-evidence.html",
         "gumpi-bid.css",
@@ -1873,8 +1873,8 @@
       ]
     },
     "business": {
-      "updated": "2026-12-16T02:19:24.108Z",
-      "digest": "c3a351c848c82c61ddbd487b91dc773d333286ce13d067dcca6c1b8ae57efbd2",
+      "updated": "2026-12-16T03:03:34.135Z",
+      "digest": "52609fe5042f2593032fbf45cf00d81b4e44fc2c31bf9d5034c9747461337b01",
       "files": [
         "business.html",
         "brisbane-model.js",
@@ -2672,8 +2672,8 @@
       ]
     },
     "licence": {
-      "updated": "2026-12-16T02:58:58.253Z",
-      "digest": "e377b746d0d935ab7d81592a9e714ee1ba8ac2922b2aa6afe94beacb79e2d9b9",
+      "updated": "2026-12-16T03:03:34.135Z",
+      "digest": "fe51a2ee96cc31f56dcaeacd1293056eec1fc60ea98449ee851cad64097a15e8",
       "files": [
         "licence.html",
         "LICENCE.md",
@@ -2997,7 +2997,7 @@
     "gumpi-overview.js": "705f7043fcc1d697c3856fc5c68a7a3afe3105401bdb093470910027437eaf8a",
     "gumpi-tools.js": "7ede6249ef98c28908ec4a4c8db051b7a051ca4bfdf923d98b362c8e5de4fdee",
     "gumpi-evidence.html": "f9b1b97c0ca679e177b60cdc0869b129b44713daaeba5f6f87a3286caff82b8f",
-    "gumpi-register.csv": "6fd4f2aae15e57b45be737927eef7840777c72dda1fe6718c9dfaaabe58650b2",
+    "gumpi-register.csv": "0e52e4874f59e421efc1d320cadf2dc1418b922dd37328cdbdc8b8584723ba83",
     "gumpi-register.js": "cf4c13516afc1fe590577cb2f0eb13c1964bd8b30e2fd880c6e357c1d7dd3ee9",
     "tunnel-studio.html": "a8bccac26ada18b08286a3896eb5fd13c8d4a9d499da52a59d1206e37cb794b8",
     "beach-access.js": "448c9f7677d2287c376fb6cdd2c0a01e7862880fd32fa66211f480dc3726d5ac",
@@ -3232,7 +3232,7 @@
     "business-tracker.js": "12448cfe7d1c59c2721b742d3fa45a238f5df6584136ea694351a8d868b27d19",
     "business.css": "47ab22c80312de7a83a90f4fc831c642d9271dfa149cfc054c043fae6e2338bc",
     "business.js": "561ff7815412eaa3a91a9708bda4a0a079237e192029a566f12eeeb26be05e04",
-    "tbm-rfq.csv": "451ad8332cdfe3ca517e6667b85811f190786b5b094de1491f26e257e96ae6f2",
+    "tbm-rfq.csv": "943aab4d9b133bfb6ee9e82edb5b618903426068e1f0f564472438512b2c7a5e",
     "economics.html": "7c5ea8a127ffc10899576c981cd6c737b7dcb0f839541043a56a60a9254b4e6b",
     "ownership.html": "787e5759cfb1d96fb8b4d067a4262a5a0f61c6bbada15b5d0db1c4a2354222f9",
     "images/mutual-ownership.webp": "441f7defc0f2740b89c34eeabcce62ee75a97f5e57a2c996af56dd372c7d6d4f",
@@ -3292,11 +3292,25 @@
     "page-register.js": "7250b1676285c60c27a31b30ab930f2c2fe22d3ddf29b2e289569e86644b5284",
     "sources.html": "7c19dfb81b6fd046e9b81dd7728c9fc10e4db796fae0cc126b793d57975610ca",
     "licence.html": "ea4569a3d142e81211c76e5d999684071671bd2aaacba74f9f85746ceaf67fa2",
-    "LICENCE.md": "f9b2c605ba281545c3c8088d8ef43f2aa9c9d92cf78f13e178b38526b189ca9c",
+    "LICENCE.md": "9cca59d277803c39c125716c5a81f55cbd2b407cca4acd418faf26b5ae185ab6",
     "licence.css": "efb09f2234e0fd59e5db98dc802c5f146c0c75feb1ab906e427baa7922a23fa6",
     "three-LICENSE.txt": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d"
   },
   "history": [
+    {
+      "at": "2026-12-16T03:03:34.135Z",
+      "pages": [
+        "business",
+        "gumpi-evidence",
+        "licence"
+      ],
+      "files": [
+        "LICENCE.md",
+        "gumpi-register.csv",
+        "tbm-rfq.csv"
+      ],
+      "message": "Keep licence and data download checks consistent between Windows and Cloudflare."
+    },
     {
       "at": "2026-12-16T03:00:48.108Z",
       "pages": [
