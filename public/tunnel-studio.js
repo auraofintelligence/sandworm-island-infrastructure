@@ -1,3 +1,4 @@
+import {attachYards} from './island-yards.js';
 import {drawOffshore,lookout} from './spaceport.js';
 let offshore=false,seabedData;
 import {profile as passenger} from './station-profile.js';
@@ -1418,6 +1419,13 @@ const junctions=attachJunctions(()=>traces,({line,index})=>{
 if(!shared&&((params.get('view')==='adder-link'&&plan.name==='Adder Rock link')||(params.get('view')==='loop'&&points.length))){
  angle(0,0);fit(points);panel(false)
 }
+const yards=attachYards(()=>traces,(line,axis)=>{
+ const i=traces.indexOf(line);
+ if(i<0)return;
+ if(i!==active)chooseLine(i);
+ setTool('move');angle(0,0);frameArea(axis.x,axis.z,740,740);panel(false)
+},onlineAerial);
+if(params.get('service')==='yards')yards.open(params.get('yard'));
 const stages=attachStages(()=>traces,current,junctions,southYard,()=>alignment);
 const launch=params.get('drive');
 if(['both','reverse','forward'].includes(launch))switchDrive(launch);

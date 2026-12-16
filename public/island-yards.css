@@ -1,0 +1,46 @@
+#yardStudy{width:min(1180px,96vw);height:min(850px,94dvh);max-width:100vw;max-height:100dvh;padding:0;background:#0a222b;overflow:hidden}
+#yardStudy[open]{display:grid;grid-template-rows:auto auto 1fr}
+.yardBar,.yardSelector,.yardLayers,.yardScale{display:flex;align-items:center;gap:6px}
+.yardBar{padding:10px 16px 0;justify-content:space-between}
+#closeYards{font-size:24px;border:none;background:transparent;line-height:1}
+.yardSelector{padding:8px 16px 14px}
+.yardBody{display:grid;grid-template-columns:1fr min(38%,385px);min-height:0}
+.yardAtlas{position:relative;isolation:isolate;background:#123f49}
+#yardMap{position:absolute;width:100%;height:100%;inset:0;z-index:-1}
+.yardLayers,.yardScale,.yardCredit{position:absolute;background:#06232bef;color:#fff;font-size:12px;border-radius:12px}
+.yardLayers{top:12px;left:12px;padding:4px}
+.yardLayers button{min-height:32px}
+.yardScale{top:50%;right:12px;transform:translateY(-50%);flex-direction:column;padding:5px;font-size:15px}
+.yardScale button{font-size:18px;width:36px}
+.yardCredit{right:6px;bottom:6px;padding:3px 7px;font-size:10px}
+#yardNotes{overflow:auto;padding:16px 20px;font-size:14px;line-height:1.5;scrollbar-width:thin}
+#yardNotes h3{letter-spacing:-.04em;font-size:25px;line-height:1.16;margin:6px 0}
+#yardRole{font-size:11px;letter-spacing:.065em;color:#98f4da;text-transform:uppercase}
+.yardReadout{padding:12px 0;margin:14px 0;border-block:1px solid #365761;font-size:13px;color:#d5e6e7}
+.yardReadout b{color:#ffd486}
+.yardChoices:not([hidden]){display:flex;gap:6px}
+.yardChoices button{flex:1;font-size:13px;padding-inline:6px}
+#yardKey{font-size:13px;color:#adffea}
+#yardQuantities label{display:block;margin-top:10px}
+#yardCut{width:100%;margin:4px 0;accent-color:#9bf2db}
+#yardQty{font-size:14px;color:#fff}
+#yardNotes details{font-size:12px;color:#c4d7d9;margin:15px 0}
+#yardNotes summary{cursor:pointer;color:#98f4da}
+#yardAlign{background:#9bf2db;color:#0a232b;width:100%;white-space:normal}
+#viewYards{color:#ffda98}
+@media(max-width:760px){
+ #yardStudy{height:98dvh;width:98vw}
+ .yardBody{grid-template-columns:1fr;grid-template-rows:46% 1fr}
+ .yardSelector{padding:6px 8px 9px}
+ .yardSelector button{flex:1;padding:5px;font-size:12px}
+ #yardNotes{padding:13px 15px}
+ .yardLayers button{padding:4px 8px;font-size:12px}
+ .yardLayers{top:6px;left:6px}
+ .yardScale{right:6px;gap:2px}
+ .yardCredit{font-size:9px}
+}
+@media(max-width:535px){
+ .places.group{top:110px;left:var(--pad);right:auto;max-width:calc(100vw - 2 * var(--pad));overflow:auto}
+ .places.group button{font-size:11px;padding-inline:6px}
+}
+@media(max-height:500px) and (min-width:620px){.yardBody{grid-template-columns:1fr 40%;grid-template-rows:100%}}

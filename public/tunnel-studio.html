@@ -4,9 +4,9 @@
 <title>Tunnel studio · Dunwich and Minjerribah</title>
 <link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="apple-touch-icon" href="sandworm-mark-full.png"><link rel="license" href="licence.html"><link rel="stylesheet" href="tunnel-studio.css?v=sea">
 <link rel="stylesheet" href="station-export.css"><link rel="stylesheet" href="station-3d.css?v=gallery">
-<link rel="stylesheet" href="junctions.css?v=3">
+<link rel="stylesheet" href="junctions.css?v=3"><link rel="stylesheet" href="island-yards.css">
 <link rel="stylesheet" href="island-stages.css?v=6">
-<script defer src="three.min.js"></script><script defer src="gumpi-geography.js"></script><script type="module" src="tunnel-studio.js?v=routes4"></script>
+<script defer src="three.min.js"></script><script defer src="gumpi-geography.js"></script><script type="module" src="tunnel-studio.js?v=yards1"></script>
 <script defer src="site-updates.js"></script></head><body>
 <aside id="panel">
 <header><a href="command-centre.html">← Command centre</a> · <a href="gumpi-access.html#loop-map">Ferry map</a> &nbsp; <a href="gumpi-access.html#stations">3D stations</a> · <a id="yardHeader" href="mallon-yard.html">3D yard</a> · <a href="smbi-builder.html">SMBI utilities</a> · <a href="smbi-subway.html">SMBI subway</a><h1>Tunnel studio</h1><p id="title">Dunwich · Minjerribah</p><button id="hide" aria-label="Close controls">×</button></header>
@@ -14,6 +14,7 @@
  <div class="between"><h2>Your route</h2><span id="saved"></span></div>
  <button id="showStages">Gumpi · Dunwich loop trial</button>
  <div class="between"><a href="tunnel-studio.html?site=north&amp;alignment=shared-north">North revision</a><a id="compareRoutes" href="mallon-yard.html?options=1">Compare routes ↗</a></div>
+ <button id="showYards">Island yards · HQ &amp; depots</button>
  <button id="showJunctions">Compare junctions</button>
  <button id="showFlow">Island flow · beaches &amp; peaks</button>
  <button id="showWater">Water &amp; borefields</button>
@@ -231,7 +232,7 @@
  </div>
  <div class="toolbar"><div class="group"><button id="open">Controls</button><button data-tool="move">Move</button><button data-tool="stop">+ Station</button><button data-tool="bend">+ Bend</button></div>
  <div class="group"><button id="sat">Satellite</button><button id="geo">Map</button><button id="tilt">3D</button></div></div>
- <div class="places group"><button id="town">Dunwich</button><button id="island">Island</button><button id="coast" aria-pressed="false" aria-label="Offshore · Spaceport study area">Offshore</button><button id="showPods" aria-pressed="false">Pods</button><button id="digMode" aria-pressed="false">Excavate</button></div>
+ <div class="places group"><button id="town">Dunwich</button><button id="island">Island</button><button id="coast" aria-pressed="false" aria-label="Offshore · Spaceport study area">Offshore</button><button id="showPods" aria-pressed="false">Pods</button><button id="digMode" aria-pressed="false">Excavate</button><button id="viewYards">Yards</button></div>
  <div class="zoom group"><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">−</button><button id="north" title="Reset north" aria-label="Reset north">↑<small>N</small></button></div>
  <div id="hint" role="status"></div>
  <div id="progress" hidden>
@@ -252,6 +253,57 @@
  <button id="flowBadge" hidden></button>
  <a hidden id="openSea" href="spaceport.html">Spaceport island study →</a><div class="credits"><a hidden id="seaCredit" href="https://www.ncei.noaa.gov/products/etopo-global-relief-model" target="_blank" rel="noopener">NOAA ETOPO 2022 · </a><span id="credit"><a href="qsat-credits.txt"><span id="imageryStatus">QSat 2017</span> · © Planet Labs</a> · </span><a href="gumpi-geography.md">© OpenStreetMap contributors · Protomaps</a></div>
 </main>
+<dialog id="yardStudy" aria-labelledby="yardHeading">
+ <div class="yardBar"><h2 id="yardHeading">Island yards</h2><button id="closeYards" aria-label="Close island yards">×</button></div>
+ <div class="yardSelector">
+  <button data-location="hq">Flinders HQ</button>
+  <button data-location="depot">Industry Court</button>
+  <button data-location="mallon">Mallon</button>
+ </div>
+ <div class="yardBody">
+  <div class="yardAtlas">
+   <canvas id="yardMap" aria-label="North-up aerial map with the current Studio lines and indicative yard areas"></canvas>
+   <div class="yardLayers"><button data-layer="region">Routes</button><button data-layer="plan">Site plan</button><button data-layer="terrain" id="yardGrid">Heights</button></div>
+   <div class="yardScale"><b>↑ N</b><button data-zoom="1.3" aria-label="Zoom in on yards">+</button><button data-zoom="0.769231" aria-label="Zoom out from yards">−</button></div>
+   <a href="qsat-credits.txt" class="yardCredit"><span id="yardAerial">QSat</span> · © Planet Labs</a>
+  </div>
+  <div id="yardNotes">
+   <strong id="yardRole"></strong>
+   <h3 id="yardName"></h3>
+   <p id="yardPurpose"></p>
+   <div id="yardFit">
+    <div class="yardChoices" id="hqSize" role="group" aria-label="HQ footprint">
+     <button data-footprint="full">300 × 220 m</button><button data-footprint="compact">220 × 168 m</button>
+    </div>
+    <div class="yardChoices" id="depotSide" role="group" aria-label="Depot position relative to launch">
+     <button data-side="1">Inland side</button><button data-side="-1">Bay side</button>
+    </div>
+    <p id="yardKey"></p>
+   </div>
+   <div class="yardReadout"><b id="yardZoomInfo"></b><p id="yardMeasure"></p><p id="yardTest"></p><p id="yardGround"></p></div>
+   <details id="yardQuantities"><summary>How much ground would move?</summary>
+    <label for="yardCut">Cut diameter · <output id="yardDiameter" for="yardCut"></output></label>
+    <input type="range" id="yardCut" min="1" max="4.5" value="4.5" step="0.1">
+    <p id="yardQty" aria-live="polite"></p>
+    <p>Multiply route length by circular cut area, then by an assumed 1.6 dry tonnes per cubic metre. One bore per line, including any overlaps. Excludes stations and extra shafts. This compares whole drives. Only a portion may reach this yard.</p>
+   </details>
+   <div id="yardReserve">
+    <p>The dashed line measures the gap from the centre of the clearing to the launch. Access and the route for moving machines and rings need study.</p>
+    <p>The centre falls on reserve land. <a href="https://qyac.net.au/wp-content/uploads/2023/08/18-19AnnualReport.pdf#page=11" target="_blank" rel="noopener noreferrer">QYAC’s 2018–19 report</a> lists part of Lot 67 SP104056 at The Pines. Check current reserve boundaries, use and tenure with Quandamooka rights holders before choosing a footprint.</p>
+   </div>
+   <div id="yardLinkNotes" hidden>
+    <p>Compare both sides of the line for a 116 × 84 m depot. The dashed line shows how rings could reach the launch. Check road access and truck turns, then test how the launch bay could become a maintenance siding. Industry Court is the proposed stop name.</p>
+    <p><a href="https://stradbrokeisland.com/stradcrete/" target="_blank" rel="noopener noreferrer">Stradcrete’s listing</a> gives 2 Industrial Drive, Dunwich. Explore local concrete supply and casting trials with the operator. The plant location, capacity and any partnership remain unconfirmed.</p>
+   </div>
+   <div id="yardPilot" hidden><p><a href="mallon-yard.html?site=north&amp;view=wash">Follow sand to the North wash plant →</a></p><p><a href="mallon-yard.html?site=south&amp;view=entry">Inspect South’s first drive →</a></p></div>
+   <button id="yardAlign">Inspect route</button>
+   <details><summary>Map sources &amp; assumptions</summary>
+    <p>The colours follow your open routes. Blocks test space for buildings and handling. Land availability, vegetation, groundwater, cultural heritage, flight paths and ground conditions still need investigation.</p>
+    <p><a id="yardParcel" href="https://spatial-gis.information.qld.gov.au/" target="_blank" rel="noopener noreferrer">Queensland parcels at this point</a> · <a href="yard-terrain.json">Spot heights</a> at 50 m intervals from the <a href="https://services.ga.gov.au/gis/rest/services/DEM_LiDAR_5m_2025/MapServer" target="_blank" rel="noopener noreferrer">5 m LiDAR grid</a>. Grids extend beyond site boundaries. Vertical datum unconfirmed. Derived from © Commonwealth of Australia (Geoscience Australia), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.</p>
+   </details>
+  </div>
+ </div>
+</dialog>
 <dialog id="sharing" aria-labelledby="shareHeading">
  <div class="between"><h2 id="shareHeading">Save &amp; share</h2><button id="closeShare" aria-label="Close">×</button></div>
  <p id="summary"></p>

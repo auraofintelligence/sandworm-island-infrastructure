@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mallon Street North · Mobile construction yard</title>
-<link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="apple-touch-icon" href="sandworm-mark-full.png"><link rel="license" href="licence.html"><link rel="stylesheet" href="mallon-yard.css?v=9">
+<link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="apple-touch-icon" href="sandworm-mark-full.png"><link rel="license" href="licence.html"><link rel="stylesheet" href="mallon-yard.css?v=10">
 <link rel="stylesheet" href="mallon-garden.css?v=2">
 <link rel="stylesheet" href="mallon-tour.css?v=9">
-<link rel="stylesheet" href="mallon-road.css"><script defer src="site-updates.js"></script><script src="tour-frame.js"></script><script defer src="three.min.js"></script><script type="module" src="mallon-yard.js?v=24"></script></head>
+<link rel="stylesheet" href="mallon-road.css"><script defer src="site-updates.js"></script><script src="tour-frame.js"></script><script defer src="three.min.js"></script><script type="module" src="mallon-yard.js?v=25"></script></head>
 <body>
 <canvas id="scene" aria-label="Temporary 3D yard. Drag to orbit and scroll or pinch to zoom."></canvas>
-<header><div><a href="command-centre.html#workshop">Command centre</a> · <a id="studioMap" href="tunnel-studio.html?service=excavate">← Tunnel Studio</a> · <a href="smbi-builder.html">SMBI builder →</a> · <a href="licence.html" rel="license" title="Strange But True Public Source Licence">Licence</a>
+<header><div><a href="command-centre.html#workshop">Command centre</a> · <a id="studioMap" href="tunnel-studio.html?service=excavate">← Tunnel Studio</a> · <a href="tunnel-studio.html?service=yards">Island yards</a> · <a href="licence.html" rel="license" title="Strange But True Public Source Licence">Licence</a>
 <div id="siteTitle"><h1>Mallon Street North</h1><a id="otherSite" href="mallon-yard.html?site=south&amp;view=site">Compare South →</a></div><p id="phase">Dunwich loop · temporary pilot yard</p>
 <p id="replayNote">Six-piece trial · Two stacks of three · Production paused</p></div>
 <nav><a id="feeds" href="tbm-control.html">24 cameras</a><button id="study">Liner trial</button><button id="routes">Route options</button><a id="layoutMode" href="mallon-yard.html?layout=free">Free layout</a><button id="move">Reposition</button><button id="aerial" hidden>Before works</button><button id="after" hidden>After works</button><button id="clear">Pack up</button><a id="nextSite" hidden href="gumpi-stations.html?site=north">Park &amp; ride →</a><button id="expand">Scale up</button><button id="setup">Production</button></nav></header>
@@ -177,6 +177,27 @@
  <div id="gardenHistory" hidden aria-label="Retired models and superseded revisions"></div>
 </section>
 <div id="gardenTags" hidden></div>
+<section id="haulPanel" hidden aria-label="Sand washing and dispatch">
+ <div class="haulHeader"><strong id="haulTitle">Wash &amp; sort</strong><a href="spoil.html#minerals">Heavy minerals ↗</a></div>
+ <div class="haulModes">
+  <button data-haul="feed">Feed</button><button data-haul="wash">Plant</button><button data-haul="store">Silos</button><button data-haul="truck">Load</button><button data-haul="circuit">Gates</button>
+ </div>
+ <p id="haulDescription"></p>
+ <div class="haulTransport"><button id="haulPlay">Play</button><input id="haulSeek" type="range" aria-label="Truck trip" step=".05" min="0"></div>
+ <div id="haulStatus"></div>
+ <div class="haulStock"><span>Launch hopper<b id="haulHopper"></b></span><span>Two silos<b id="haulSilos"></b></span><span>Full cut<b id="haulGross"></b></span></div>
+ <details><summary>Can the plant keep up?</summary>
+  <p>Full cut over the run, before washing<br><span id="haulBasis"></span></p>
+  <p>The launch hopper meters a short surge. <span id="haulMinutes"></span> The silos hold screened sand between loads.</p>
+  <p>Try different rates at the target set in Production. These examples assume a steady flow and exclude downtime.</p>
+  <label>Wash capacity (wet t/h)<input type="number" name="washRate" min="0" step="any" value="60" required></label>
+  <label>Dry sand per load (t)<input type="number" name="payload" min=".1" step="any" value="12" required></label>
+  <label>Minutes between trucks<input type="number" name="interval" min=".1" step="any" value="20" required></label>
+  <div id="haulRates" aria-live="polite"></div>
+  <p>The replay compresses one truck visit. The trial leaves production stocks unchanged. Confirm moisture, legal payload, storage and haul routes before using any rate.</p>
+  <a href="qsat-credits.txt">Aerial credits</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">Street alignment © OpenStreetMap contributors via Protomaps</a>
+ </details>
+</section>
 <section id="launchPanel" hidden aria-label="Try a tunnel launch">
  <div class="launchRow"><b id="shedName">Assembly &amp; launch</b><button id="canopy" aria-pressed="true">Show roof</button></div>
  <p id="relocation">Same rails · 0 m cross-yard move</p>
@@ -185,10 +206,11 @@
  <div class="launchRow"><button id="sideLaunch" aria-pressed="false">Side cutaway</button><button type="button" id="watchSand" aria-pressed="false">Follow sand</button></div>
  <div id="sandStock" hidden>
   <b id="sandPhase"></b>
-  <div>Sand hopper <strong id="sandFill"></strong></div>
+  <div>Surge hopper <strong id="sandFill"></strong></div>
   <progress id="sandGauge" aria-label="Hopper fill"></progress>
   <span id="sandLedger"></span>
   <small>First drive · Simulated in-place volume. Sand may expand once loose.</small>
+  <button id="toWash" hidden>Follow sand to the wash plant →</button>
  </div>
  <label for="heads">Launch preview</label>
  <select id="heads"><option value="both">Two machines · opposite ways</option><option value="reverse">One · towards Yuli-Moopi</option><option value="forward">One · towards QUAMPI</option></select>
@@ -282,7 +304,7 @@
   <input id="loadingTime" type="range" min="0" max="36" step=".01" value="0">
   <output id="loadElapsed" for="loadingTime">0 / 36 s</output></div>
 </nav>
-<nav id="cameras"><button data-view="site">Site</button><button data-view="yard">Factory</button><button data-view="entry" hidden>First tunnel</button><button id="roads" hidden>Road &amp; costs</button><button data-view="growth">Campus journey</button><button data-view="office">Office &amp; shifts</button><button data-view="products" id="products">Reuse</button><button data-view="shed">TBM shed</button><button data-view="launch">Launch</button><button data-view="garden">Machine garden</button><button data-view="modules">Module bench</button><button data-view="test">Test bed</button><button data-view="batch">Process</button><button data-view="cure">Moulds</button><button data-view="stock">Stacks</button><button data-view="dispatch">Dispatch</button><button data-view="face">Face</button><button data-view="liner">Liner</button><button data-view="ring">Ring</button></nav>
+<nav id="cameras"><button data-view="site">Site</button><button data-view="yard">Factory</button><button data-view="entry" hidden>First tunnel</button><button id="roads" hidden>Road &amp; costs</button><button data-view="wash" hidden>Wash plant</button><button data-view="growth">Campus journey</button><button data-view="office">Office &amp; shifts</button><button data-view="products" id="products">Reuse</button><button data-view="shed">TBM shed</button><button data-view="launch">Launch</button><button data-view="garden">Machine garden</button><button data-view="modules">Module bench</button><button data-view="test">Test bed</button><button data-view="batch">Process</button><button data-view="cure">Moulds</button><button data-view="stock">Stacks</button><button data-view="dispatch">Dispatch</button><button data-view="face">Face</button><button data-view="liner">Liner</button><button data-view="ring">Ring</button></nav>
 <nav id="play"><button id="pause">Ⅱ Pause</button><button id="speed">1 min/s</button><button id="next">Next</button><button id="hour">+1 h</button><button id="day">+1 d</button></nav><nav id="zoom"><button id="bay">Bank 1</button><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button></nav></footer>
 <a id="credit" href="qsat-credits.txt">Queensland imagery · © Planet Labs</a>
 </body></html>

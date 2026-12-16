@@ -1,3 +1,6 @@
+import {frontage} from './mallon-haul.js';
+import {haulPanel} from './mallon-haul-panel.js';
+import {createRecovery} from './mallon-recovery.js';
 import {proposedStation,siteRoutes} from './mallon-future.js';
 import {sandView} from './mallon-sand-view.js?v=side2';
 import {createGarden,gravityLink} from './mallon-garden.js?v=5';
@@ -278,6 +281,9 @@ function discard(group){
  for(const a of assets)a.dispose();
  scene.remove(group)
 }
+let recovery;
+const haul=haulPanel(focus,()=>{dirty=true});
+const reservations=()=>entry&&!south?[...launch.reserve,...frontage]:launch.reserve;
 let entry,entryTrack,lab,site,campus,building,groundsView,plantGroup,shopGroup,roof=false,flight=null,composition;
 const visit=tour(studyUrl.searchParams,focus,()=>{dirty=true});
 const roads=roadPanel(studyUrl,route,()=>{dirty=true});
@@ -362,7 +368,10 @@ function layout(){
  sheds=[{g,tick:equipment(T,g,false,geom,cfg,sim.plan)}];
  site=entry?.site??workshopSite(sx,sz,cfg.bays,expanded,parcel);
  g.rotation.y=site?.plantYaw||0;
- campus=expanded||cleared?null:createCampus(T,assembly,sx,sz,cfg.bays,site,launch.reserve,parcel,{...entry?.pins,...cfg.placements});
+ campus=expanded||cleared?null:createCampus(T,assembly,sx,sz,cfg.bays,site,reservations(),parcel,{...entry?.pins,...cfg.placements});
+ recovery=campus&&entry&&!south?createRecovery(T,assembly,entry):null;
+ haul.attach(recovery,sim);
+ document.querySelector('[data-view=wash]').hidden=$('toWash').hidden=!recovery;
  plantGroup=g;
  shopGroup=new T.Group();shopGroup.position.copy(g.position);assembly.add(shopGroup);
  lab=site?workshop(T,shopGroup,site,cfg,sim.plan,geom):null;
@@ -422,7 +431,9 @@ function layout(){
  dirty=true
 }
 const sand=sandView({launch,focus,embedded:touringFrame});
+$('toWash').onclick=()=>focus('wash');
 function focus(key){
+ if(key==='wash'&&!recovery)key='site';
  if(key!=='launch'&&(sand.active||launch.section))sand.leave();
  roads.hide();
  const previous=view;
@@ -465,7 +476,7 @@ function focus(key){
  other.searchParams.delete('options');
  other.searchParams.set('site',south?'north':'south');
  if(choice==='south'||northOnly(choice))other.searchParams.set('alignment',south?'north':'south');
- other.searchParams.set('view',key==='products'&&!south?'site':key);
+ other.searchParams.set('view',(key==='products'||key==='wash')&&!south?'site':key);
  if(aerial&&!future)other.searchParams.set('aerial','1');else other.searchParams.delete('aerial');
  if(future)other.searchParams.set('after','1');else other.searchParams.delete('after');
  if(sand.active)other.searchParams.set('step','hopper');else if(launch.section&&key==='launch')other.searchParams.set('step','section');else other.searchParams.delete('step');
@@ -490,6 +501,7 @@ function focus(key){
    views.site=[cx,0,cz,0,1.5707,Math.max(W,D)];
    views.products=[px,1,pz,0,1.11,span];
    campus.root.visible=chapter>=5&&!officeView;
+   if(recovery)recovery.root.visible=campus.root.visible;
    plantGroup.visible=chapter>=2&&!officeView;
    shopGroup.visible=chapter>=3&&!officeView;
    if(entryTrack){entryTrack.root.visible=shopGroup.visible;entryTrack.bridge.visible=false}
@@ -526,13 +538,19 @@ function focus(key){
    }
  }
  labControls();
- const stageLaunch=!!campus&&!aerial&&(['yard','site','entry','dispatch','stock','cure','batch'].includes(key)||growth&&chapter>=3);
+ const haulCamera=haul.show(key==='wash');
+ if(haul.active){
+   views.wash=haulCamera;run=false;$('badge').hidden=true;
+   $('phase').textContent='Wash plant · illustrative trip · production paused';
+ }
+ const stageLaunch=!!campus&&!aerial&&(['yard','site','wash','entry','dispatch','stock','cure','batch'].includes(key)||growth&&chapter>=3);
  if(key==='shed'&&previous!=='shed')launch.cue(0);
  if(key==='launch'&&previous==='growth'&&visit.chapter===4)launch.cue(.4);
  launch.show(key==='launch'||key==='shed',stageLaunch,key==='site'?0:1);
+ if(haul.active)launch.illustrate(1,1);
  const displayGarden=key==='garden'||campus&&chapter>=3&&!officeView&&!faceView;
  garden.show(key,displayGarden?(groundsView?.pad??{x:-37,y:.012,z:-106,turn:0,reverse:false}):null);
- $('play').hidden=cleared||launch.active||garden.active||touring;
+ $('play').hidden=cleared||launch.active||garden.active||haul.active||touring;
  if(touring||aerial)run=false;
  if(touring){$('badge').hidden=true;$('play').hidden=true}
  document.body.classList.toggle('before-works',aerial);
@@ -560,6 +578,7 @@ function focus(key){
      const [tx,tz]=transfer(cfg);
      labels.unshift([station?'Station':'Transfer','routes',tx,2,tz])
    }
+   if(recovery&&key==='site')labels.unshift(['Wash plant · Loadout','wash',-45,11,94]);
    if(key==='site'&&campus.zones.length)labels.push(['Sand reuse','products',campus.products[0],6,campus.products[1]]);
  }
  pins.set(labels);
@@ -583,7 +602,7 @@ function focus(key){
  target.set(u,v,w);yaw=r;pitch=e;size=h;dirty=true;
  guides.visible=!aerial&&chapter===0;assembly.visible=!cleared&&!faceView&&!aerial;drawFace.root.visible=key==='face';detail.root.visible=closeup;
  $('inspect').hidden=!closeup;$('split').hidden=key==='liner';
- $('bay').hidden=moving||closeup||workshopView(key)||launch.active||garden.active||touring;
+ $('bay').hidden=haul.active||moving||closeup||workshopView(key)||launch.active||garden.active||touring;
  if(closeup){
    const p=sim.plan;
    if(!p.parts.some(v=>v.type===linerType))linerType='B';
@@ -601,7 +620,7 @@ function focus(key){
  ground.visible=!expanded&&!faceView;$('credit').hidden=!ground.visible;
  scene.background.set(faceView?0x112830:0xabc6c8);
  sky.intensity=1.55;sun.intensity=2.14;
- const span=officeView||chapter===1?10:growth||key==='yard'||key==='entry'?150:launch.active||garden.active?65:closeup?6:campus&&key==='site'?155:campus&&key==='products'?99:key==='yard'||key==='site'?wide:28;
+ const span=haul.active?85:officeView||chapter===1?10:growth||key==='yard'||key==='entry'?150:launch.active||garden.active?65:closeup?6:campus&&key==='site'?155:campus&&key==='products'?99:key==='yard'||key==='site'?wide:28;
  sun.target.position.copy(target);sun.position.copy(target).add(new T.Vector3(-70,180,110));
  Object.assign(sun.shadow.camera,{left:-span,right:span,top:span,bottom:-span,far:500});
  sun.shadow.camera.updateProjectionMatrix();
@@ -624,7 +643,7 @@ function measureControls(){
  dirty=true
 }
 const controlsObserver=new ResizeObserver(measureControls);
-for(const el of [head,$('badge'),footer,$('gardenPanel'),$('launchPanel'),$('story')])controlsObserver.observe(el);
+for(const el of [head,$('badge'),footer,$('haulPanel'),$('gardenPanel'),$('launchPanel'),$('story')])controlsObserver.observe(el);
 function overviewSize(){
  const available=Math.max(innerHeight*.25,innerHeight-topInset-bottomInset);
  camera.setViewOffset(innerWidth,innerHeight,0,(bottomInset-topInset)/2,innerWidth,innerHeight);
@@ -652,9 +671,10 @@ function apronSize(){
  return size*Math.max(1,1.4*innerHeight/(innerWidth-left),.84*innerHeight/visible)
 }
 function fitComposition(){
- const story=view==='growth',side=story&&(innerWidth>750||innerHeight<=560);
- const left=side?$('story').offsetWidth+32:0;
- const below=bottomInset+(story&&!side?$('story').offsetHeight+10:0);
+ const story=view==='growth'||haul.active,panel=$(haul.active?'haulPanel':'story');
+ const side=story&&(haul.active?innerWidth>850||innerHeight<=590:innerWidth>750||innerHeight<=560);
+ const left=side?panel.offsetWidth+32:0;
+ const below=bottomInset+(story&&!side?panel.offsetHeight+10:0);
  const height=Math.max(innerHeight*.2,innerHeight-topInset-below);
  camera.setViewOffset(innerWidth,innerHeight,-left/2,(below-topInset)/2,innerWidth,innerHeight);
  return size*Math.max(innerHeight/(innerWidth-left),composition*innerHeight/height)
@@ -733,7 +753,7 @@ function moveEquipment(x,z,reset=false){
  else changed.placements[key]=[x,z];
  const [u,v]=hub(changed);
  const workshopPad=entry?.site??workshopSite(u,v,changed.bays,false,parcel);
- const next=campusLayout(u,v,changed.bays,workshopPad,launch.reserve,parcel,{...entry?.pins,...changed.placements});
+ const next=campusLayout(u,v,changed.bays,workshopPad,reservations(),parcel,{...entry?.pins,...changed.placements});
  if(!next.office||!next.garden||padConflict(launch.reserve,next)||padConflict(launch.footprints,next))
    return placementHint('No clear space for this layout. Try another position or realign the launch pad.');
  for(const [id,[a,b]] of Object.entries(changed.placements)){
@@ -1202,6 +1222,8 @@ $('download').onclick=()=>{
 };
 function display(){
  const p=sim.plan,a=ledger(sim),drive=selected%cfg.machines+1;
+ if(haul.active)haul.draw();
+ else if(recovery?.root.visible)recovery.production(sim.t,a);
  const stopped=!Number.isFinite(sim.next);
  if(stopped)run=false;
  $('pause').textContent=run?'Ⅱ Pause':'▶ Play';
@@ -1219,12 +1241,12 @@ function display(){
  const reel=cassette(a.excavated/cfg.machines);
  const unit=j?.stage==='install'?p.pieces*progress(j,sim.t,cfg):0;
  const action=unit%1<.08?(unit<1?'Dock trolley':'Reach'):unit%1<.16?'Grip':unit%1<.28?'Lift':unit%1<.475?'Transfer':unit%1<.61?'Rotate':unit%1<.74?'Seat':unit%1<.87?'Fasten':'Retract';
- const cap=after&&view==='site'&&campus?(parkStudy?.userData.plan?'Solar parking concept · Station faces along the Dunwich line at '+anchor.bearing.toFixed(1)+'° · Routes projected onto the surface.':'Parking footprint does not fit this alignment. Only the route is shown.'):view==='entry'&&entry?(south?'The EV leaves the factory, follows the diagonal and turns into the rear of the shed.':'The parts shed feeds straight onto the launch axis. The EV joins on one bend.')+' Choose Follow a ring to ride from the factory to the TBM.':bare&&view==='site'&&campus?'Aerial comparison · Study boundary only. Confirm vegetation and access on site.':view==='yard'&&campus?(entry?'First drive · Select First tunnel to follow the trolley from the ring factory.':'Factory · Select a building or follow the Campus journey. Drag to orbit and scroll to zoom.'):garden.active?'Archive · Select a machine to inspect it. Drag to orbit and scroll to zoom.':launch.active?sand.hint():view==='modules'||view==='cutter'?'Inspection model · Cutter → Shield → Thrust → Erector → Twin conveyors':
+ const cap=haul.active?'Illustrative truck visit · Drag to orbit. Choose Gates for the complete turnaround.':after&&view==='site'&&campus?(parkStudy?.userData.plan?'Solar parking concept · Station faces along the Dunwich line at '+anchor.bearing.toFixed(1)+'° · Routes projected onto the surface.':'Parking footprint does not fit this alignment. Only the route is shown.'):view==='entry'&&entry?(south?'The EV leaves the factory, follows the diagonal and turns into the rear of the shed.':'The parts shed feeds straight onto the launch axis. The EV joins on one bend.')+' Choose Follow a ring to ride from the factory to the TBM.':bare&&view==='site'&&campus?'Aerial comparison · Study boundary only. Confirm vegetation and access on site.':view==='yard'&&campus?(entry?'First drive · Select First tunnel to follow the trolley from the ring factory.':'Factory · Select a building or follow the Campus journey. Drag to orbit and scroll to zoom.'):garden.active?'Archive · Select a machine to inspect it. Drag to orbit and scroll to zoom.':launch.active?sand.hint():view==='modules'||view==='cutter'?'Inspection model · Cutter → Shield → Thrust → Erector → Twin conveyors':
  view==='test'||view==='section'?($('insert').value==='carrier'?'Trial · 2 stacks of 3 in · Empty carrier back above · Wet belt on top · End lifts excluded':$('insert').value==='twin'?'Liners in below · Wet return above · Deck drop from bore centre · 120 mm base':$('insert').value==='empty'?'Dashed arc marks the inside of the crown':'Straight bore trial · Deck drop from bore centre · 120 mm base'):
  view==='dispatch'?'Return belt · '+nfmt(reel.left)+' m of advance left in cassette · '+reel.changes+' refills per drive':
  view==='face'&&j?'Assembly rig · R'+j.id+' · '+action+' · piece '+(Math.floor(unit)+1)+' of '+p.pieces:
  feeding&&(view==='stock'||view==='cure')?'Ring '+feeding.id+' · '+loadingPose(p,progress(feeding,sim.t,cfg),stockPoint(selected,feeding.slot??1)[0]).label:
- view==='liner'||view==='ring'?'Design detail · drag to orbit · scroll to zoom':view==='stock'?'Gaskets and checks · '+a.finishing+' pieces · '+a.stock/p.pieces+' sets ready across '+p.slots+' berths':cleared?'Pilot packed up · inventory retained':moving?notice||(sim.shipped&&cfg.paths?'Move the transfer point to start a new run. This run stays saved.':'Choose the new transfer point inside the study outline'):view==='products'?(expanded?'Reef and building prototypes · separate from ring production':'Sand stays on site · water recovery, reef modules, sandbags, building parts and gravity storage'):view==='site'?(expanded?'Regional plan · location open':label+(entry?' · First drive · '+entry.length.toFixed(1)+' m gate to bay':' · No EV route in this layout')+' · Teal follows the loop. Use Route options to compare stops. '+(south?'Compact layout · No dedicated reuse pads.':'Tree retention needs a site survey.')):
+ view==='liner'||view==='ring'?'Design detail · drag to orbit · scroll to zoom':view==='stock'?'Gaskets and checks · '+a.finishing+' pieces · '+a.stock/p.pieces+' sets ready across '+p.slots+' berths':cleared?'Pilot packed up · inventory retained':moving?notice||(sim.shipped&&cfg.paths?'Move the transfer point to start a new run. This run stays saved.':'Choose the new transfer point inside the study outline'):view==='products'?(expanded?'Reef and building prototypes · separate from ring production':'Reuse options · water recovery, reef modules, sandbags, building parts and gravity storage'):view==='site'?(expanded?'Regional plan · location open':label+(entry?' · First drive · '+entry.length.toFixed(1)+' m gate to bay':' · No EV route in this layout')+' · Teal follows the loop. Use Route options to compare stops. '+(south?'Compact layout · No dedicated reuse pads.':'Tree retention needs a site survey.')):
  stopped?(p.stop||p.hold||'All rings installed · last spoil received'):
  j?'Ring '+j.id+' · '+names[j.stage]+(Number.isFinite(j.end)?' until '+stamp(j.end):' · waiting'):'Waiting for the next set';
  if($('caption').textContent!==cap)$('caption').textContent=cap;
@@ -1281,7 +1303,7 @@ function render(now){
    return
  }
  if(!document.hidden){
-   launch.tick(elapsed);visit.tick(elapsed);
+   launch.tick(elapsed);visit.tick(elapsed);haul.tick(elapsed);
    if(flight){
      const {start,end}=flight;
      flight.t=Math.min(1,flight.t+elapsed/1.25);
@@ -1306,6 +1328,6 @@ function render(now){
    scene.background.set(0x142338).lerp(new T.Color(0xabc6c8),day)
  }
  dirty=false;display();frame();renderer.render(scene,camera);
- if(view!=='office'&&view!=='growth'&&(!run||now-saved>1000)){save();saved=now}
+ if(!haul.active&&view!=='office'&&view!=='growth'&&(!run||now-saved>1000)){save();saved=now}
 }
 requestAnimationFrame(render);

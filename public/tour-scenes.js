@@ -2,6 +2,8 @@ import {markets} from './tour-markets.js?v=range';
 // A single public journey. Each stop also declares the sources an editor should
 // check when revising that part of the story. Deeper tools stay in the register.
 const yard='mallon-yard.html?view=',station='gumpi-stations.html?site=';
+const washPlant=['Visit the Mallon North wash plant','mallon-yard.html?site=north&view=wash'];
+const mineralGuide=['Explore heavy mineral sands','spoil.html#minerals'];
 const photo=(label,image,hint)=>({label,image,hint});
 const live=(label,action,hint)=>({label,action,hint});
 export const stops=[
@@ -53,7 +55,7 @@ export const stops=[
   'Assemble the borer where it starts digging. The cutter curves into the ground while the back is still above it.',
   'tbm-section.html?stage=launch&labels=0','tunnels',['mallon-yard','cutterheads','wet-sand'],
   live('Dive underground','dive','Watch the back follow the nose down. Time is compressed.'),
-  {...live('Follow the sand',yard+'launch&step=hopper&drive=forward&alignment=shared-north','A conveyor brings sand back from the cutter. Watch it drop into the hopper, then leave through the bottom as the machine keeps digging. The gauge uses the volume before digging.'),key:'hopper'},
+  {...live('Follow the sand',yard+'launch&step=hopper&drive=forward&alignment=shared-north','The belt brings sand back from the cutter. The small hopper controls the flow to the wash plant. Watch the gauge rise and fall as it fills and empties.'),key:'hopper',link:washPlant},
   live('Come back up','rise','The cutter reaches daylight first. The aim is to recover the machine for another job.')],
  ['yard','The ring factory','Can you spot all six?',
   'Six curved pieces make one tunnel ring. A battery trolley brings them in two stacks of three. A shorter trip means less time waiting at the machine.',
@@ -61,11 +63,11 @@ export const stops=[
   live('Ride with them',yard+'loading&step=entry','Follow the tyres from the factory door to the tunnel entrance.'),
   live('Start at the crane',yard+'loading','Count the lifts. The trolley leaves once both stacks are aboard.')],
  ['sand','After the dig','Where does all that sand go?',
-  'The Dunwich example would bring up about 66,350 cubic metres. Follow 100 dry tonnes through the yard. How much could help the island?',
+  'The earlier 5 m Dunwich study gives about 66,350 m³ over the whole dig. The proposed fleet cuts 1 to 4.5 m. Follow 100 dry tonnes through the yard at either scale.',
   'spoil.html#per-metre','materials',['business','mallon-yard','materials'],
-  live('Line the tunnel','lining','In this example, nine tonnes go into the walls. Each batch needs testing before it can go into concrete.'),
-  live('Other uses','outlets','To reuse 80 tonnes, we’d need a home for another 71. The next stop explores possibilities. We can only count each tonne once.'),
-  live('What’s left?','residue','Ten tonnes wait in storage. Another ten need treatment or disposal. Both need space and someone responsible for them.')],
+  {...live('Line the tunnel','lining','The plant washes and sorts the sand. In this example, nine tonnes pass the tests for concrete and go into the walls.'),link:washPlant},
+  {...live('Other uses','outlets','To reuse 80 tonnes, we’d need a home for another 71. Could a lab identify heavy minerals in a sample? Any such grains already count towards the 100 tonnes.'),link:mineralGuide},
+  {...live('What’s left?','residue','Ten tonnes wait in storage. Another ten need treatment or disposal. What happens when the trucks can’t keep up?'),link:washPlant}],
  ['products','Island futures','What will our kids inherit?',
   'A beach to grow up on. A bay full of life. Skills to build things here. Which ideas would you explore with Quandamooka rights holders and neighbours?',
   'spoil.html','island-fish',['materials','solar-paving','mallon-yard','aquaculture','gravity-battery','workforce','lateral','gumpi-industry'],
@@ -91,8 +93,8 @@ export const stops=[
    ...photo('Make tech','digital-manufacturing','Imagine an apprentice building a sensor for the bay and teaching the next intake to repair it. Which parts could we make here?'),
    link:['Step inside the workshop','#crew']},
   {group:'Island life',key:'industry',heading:'An underground workshop',alt:'Two technicians work on a camera robot at a bench in a curved underground workshop.',
-   ...photo('Below','island-industry','Could a workshop below ground leave more room for trees above? Compare it with an existing shed for daylight, ventilation, access and water protection.'),
-   link:['Meet the inspection robot','#service/scan']},
+   ...photo('Below','island-industry','Could apprentices build cameras to study grains from the wash plant? A lab could check for rutile, ilmenite, zircon, monazite and other minerals.'),
+   link:mineralGuide},
   {group:'Island life',key:'paving',heading:'An easier trip to the ferry',thumb:'materials',
    ...live('Paths',yard+'products','Could the yard cast pavers for a shady path to the ferry? Test a short stretch in the rain with people using wheelchairs and prams.'),
    link:['Explore the paving trial','solar-paving.html']},

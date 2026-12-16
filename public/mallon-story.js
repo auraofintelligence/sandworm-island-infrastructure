@@ -37,9 +37,7 @@ export function sequence(tunnel,erector,dock,site,d){
   shot(tunnel,fixings,'As the machine advances, how could robots fit each new hanger to the lining and check its bolts?'),
   shot(tunnel,rollers),
   shot(tunnel,{...lines,name:'Temporary supplies'},'A second job for robots is to extend the temporary lines that supply the machine. Both jobs would keep the crew above ground.'),
-  shot(dock,dock.cameras[0],'The conveyor comes up at Mallon Street North. The sand stays here.'),
-  shot(dock,dock.cameras[1],'In the Las Vegas tour, the crew described filling five dump trucks during a single push.'),
-  shot(dock,dock.cameras[2],'At Mallon North a tipper could take the wet sand straight to the washing plant, all within the yard.'),
+  ...dock.cameras.map(v=>shot(dock,v)),
   shot(site,site.cameras[0])
  ]
 }

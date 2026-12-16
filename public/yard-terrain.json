@@ -1,0 +1,118 @@
+{
+  "source": "Geoscience Australia · LiDAR 5 m DEM",
+  "service": "https://services.ga.gov.au/gis/rest/services/DEM_LiDAR_5m_2025/MapServer",
+  "url": "https://researchdata.edu.au/digital-elevation-model-grid-mapserver/3419460",
+  "attribution": "Derived from © Commonwealth of Australia (Geoscience Australia), CC BY 4.0",
+  "licence": "https://creativecommons.org/licenses/by/4.0/",
+  "resolution": "5 m grid",
+  "datum": "AHD assumed",
+  "datumNote": "The national grid uses GDA94 horizontally. ICSM LiDAR specifications use Australian Height Datum, but the map service does not declare its vertical datum.",
+  "sampled": "2026-12-16",
+  "method": "Geoscience Australia Identify service per scripts/station-terrain.mjs. Lon,lat WGS84/EPSG:4326. Approximate bare-earth elevation in metres rounded to 0.1. Each 5 by 5 grid has about 50 m spacing over about 200 by 200 m, extent independent of cadastral boundaries. Rows north to south, columns west to east. Survey required.",
+  "clearing": {
+    "lon": [
+      153.4232899,
+      153.42379495,
+      153.4243,
+      153.42480505,
+      153.4253101
+    ],
+    "lat": [
+      -27.5053991,
+      -27.50584955,
+      -27.5063,
+      -27.50675045,
+      -27.5072009
+    ],
+    "metres": [
+      [
+        54,
+        54.5,
+        54.6,
+        54.9,
+        57.2
+      ],
+      [
+        53.4,
+        53.1,
+        53.4,
+        53.5,
+        54.2
+      ],
+      [
+        53,
+        54.3,
+        53.6,
+        52.7,
+        52.4
+      ],
+      [
+        52.9,
+        54.7,
+        55.1,
+        53,
+        51.8
+      ],
+      [
+        52.8,
+        54.8,
+        56,
+        54.5,
+        53.7
+      ]
+    ]
+  },
+  "industry": {
+    "lon": [
+      153.41569684,
+      153.41620189,
+      153.41670694,
+      153.41721199,
+      153.41771704
+    ],
+    "lat": [
+      -27.47890527,
+      -27.47935572,
+      -27.47980617,
+      -27.48025662,
+      -27.48070707
+    ],
+    "metres": [
+      [
+        18.8,
+        20.5,
+        21.4,
+        22.2,
+        22.4
+      ],
+      [
+        14.1,
+        14.9,
+        15.2,
+        16.7,
+        18.1
+      ],
+      [
+        12.4,
+        13.9,
+        14.7,
+        14.8,
+        15.5
+      ],
+      [
+        13.5,
+        14.6,
+        14.9,
+        15.1,
+        15.3
+      ],
+      [
+        13.5,
+        15.4,
+        16,
+        18.5,
+        19.4
+      ]
+    ]
+  }
+}

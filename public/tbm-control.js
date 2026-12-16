@@ -2,7 +2,7 @@ import {createJoint} from './section-joint.js';
 import {createSection} from './section-scene.js?v=launch2';
 import {sections,clipSeconds,clipTime} from './section-cameras.js';
 import {mountBanks} from './tbm-banks.js';
-import {beats as baseBeats,duration as baseDuration,shotAt as baseShot,sequence,reuseView} from './mallon-story.js?v=handover';
+import {beats as baseBeats,duration as baseDuration,shotAt as baseShot,sequence,reuseView} from './mallon-story.js?v=loadout1';
 import {gumpiLoop,straddieStart} from './straddie-start.js?v=12';
 import {mountConsole} from './tbm-console.js';
 import {controller} from './tbm-gamepad.js';
@@ -11,7 +11,7 @@ import {trace} from './tunnel-plan.js';
 import {createTunnel} from './mallon-tunnel.js?v=idlers';
 import {createTransfer} from './mallon-transfer.js?v=idlers';
 import {createErector} from './mallon-erector.js?v=carriage';
-import {createDock} from './mallon-dock.js';
+import {createDock} from './mallon-dock.js?v=loadout1';
 import {design,linerOrder} from './mallon-production.js?v=2';
 import {yardSettings,readLaunchOrder} from './mallon-preview.js?v=19';
 import {defaultDig} from './tunnel-concept.js?v=production1';
@@ -21,7 +21,7 @@ const duration=baseDuration+sections.length*clipSeconds;
 const shotAt=t=>t<baseDuration?baseShot(t):Math.min(beats.length-1,baseBeats.length+Math.floor((t-baseDuration)/clipSeconds));
 const $=id=>document.getElementById(id),url=new URL(location.href);
 const pad=n=>String(n).padStart(2,'0');
-for(const id of ['yard','reuse','ledger','heads','section'])$(id).hash=location.hash;
+for(const id of ['yard','wash','reuse','ledger','heads','section'])$(id).hash=location.hash;
 $('about').onclick=()=>$('info').showModal();
 function study(){
  const settings=yardSettings(new URLSearchParams(location.hash.slice(1)));
@@ -41,12 +41,14 @@ function boot(){
  const views=[],camera=new T.PerspectiveCamera(55,16/9,.012,250);
  const tunnel=createTunnel(T,d,p),handover=createTransfer(T,d,p);
  const axial=createJoint($('axial'));
- const shots=sequence(tunnel,createErector(T,d,p),createDock(T),reuseView(T,d),d);
+ const dock=createDock(T);
+ const shots=sequence(tunnel,createErector(T,d,p),dock,reuseView(T,d),d);
  shots.push(...sections);
  let section;
  const angles={
    5:[...handover.cameras.map((v,i)=>({...v,set:handover,id:i?'transfer':'machine',label:i?'Handover':'Machine belt'})),{...shots[5],id:'tunnel',label:'Tunnel belt'}],
-   7:[{...shots[7],id:'underside',label:'From below'},{...tunnel.side,set:tunnel,id:'side',label:'Side view'}]
+   7:[{...shots[7],id:'underside',label:'From below'},{...tunnel.side,set:tunnel,id:'side',label:'Side view'}],
+   9:[{...shots[9],id:'bridge',label:'Transfer bridge'},{...dock.wide,set:dock,id:'plant',label:'Wash to truck'}]
  };
  let selected=null,shown=null;
  function angleFor(){
@@ -61,7 +63,8 @@ function boot(){
    shown=v;
    $('axial').hidden=!v.clip?.joint;
    $('title').textContent=v.name;$('detail').textContent=(tour&&v.copy)||v.description;
-   $('extension').hidden=!angles[current];
+   $('extension').hidden=current!==5&&current!==7;
+   $('wash').hidden=current<9||current>12;
    $('cycle').hidden=!v.clip&&(current<1||current>4);
    const stage=current===1?'delivery':'lining';
    $('cycle').textContent=v.clip?'Inspect this stage in the side cutaway →':'Watch the EV unload and the ring close →';

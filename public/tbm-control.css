@@ -183,4 +183,4 @@ dialog form{float:right}dialog p{margin:16px 0}summary{color:var(--sea);cursor:p
 
 #belt-views [aria-pressed=true]{background:var(--sea);color:#082328;border-color:var(--sea)}
 #belt-views:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}#belt-views button{min-height:36px;font-size:14px;padding:6px 10px}
-#extension:not([hidden]),#cycle:not([hidden]){display:inline-block;margin-top:8px}
+#wash:not([hidden]),#extension:not([hidden]),#cycle:not([hidden]){display:inline-block;margin-top:8px}

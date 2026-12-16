@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TBM command centre · Mallon Street North</title>
 <link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="apple-touch-icon" href="sandworm-mark-full.png"><link rel="license" href="licence.html">
-<link rel="stylesheet" href="tbm-control.css?v=24cams">
+<link rel="stylesheet" href="tbm-control.css?v=loadout1">
 <link rel="stylesheet" href="tbm-console.css">
 <script defer src="three.min.js"></script>
-<script type="module" src="tbm-control.js?v=launch2"></script>
+<script type="module" src="tbm-control.js?v=loadout1"></script>
 <script defer src="site-updates.js"></script></head>
 <body>
 <header><a href="command-centre.html#workshop"><img src="sandworm-mark-full.png" width="32" height="32" alt="">Sandworm</a>
@@ -31,7 +31,7 @@
 <label for="seek" id="time">0 s</label><input id="seek" type="range" min="0" max="163" value="0" step=".05" aria-label="Replay time in seconds">
 <button id="zoom" aria-label="Zoom in">＋</button><button id="reset" aria-label="Restore original view">1×</button>
 </div>
-<div class="copy" aria-live="polite"><div id="belt-views" role="group" aria-label="Conveyor angles" hidden></div><div id="axial" hidden></div><h2 id="title">Behind the machine</h2><p id="detail">Follow the lining in and the sand out.</p><a id="cycle" hidden href="tbm-section.html?stage=lining">Watch the EV unload and the ring close →</a><a id="extension" hidden href="business.html#belt">See how the belt extends →</a></div>
+<div class="copy" aria-live="polite"><div id="belt-views" role="group" aria-label="Camera angles" hidden></div><div id="axial" hidden></div><h2 id="title">Behind the machine</h2><p id="detail">Follow the lining in and the sand out.</p><a id="cycle" hidden href="tbm-section.html?stage=lining">Watch the EV unload and the ring close →</a><a id="extension" hidden href="business.html#belt">See how the belt extends →</a><a id="wash" hidden href="mallon-yard.html?site=north&amp;view=wash">See the wash plant and truck route in the 3D yard →</a></div>
 </div>
 <section id="signals" aria-labelledby="signals-title">
 <div class="pair"><h2 id="signals-title">Machine signals</h2><p>Synthetic readings · 0–100</p></div>
@@ -63,7 +63,7 @@
 <p>For a compatible PlayStation controller, press a button to connect. L1 and R1 change cameras. Cross plays or pauses, Circle switches the wall, Square zooms and Triangle resets the view. Options restarts the tour. These buttons only control the simulation.</p>
 <p>Pause or drag the replay to compare the two lines. All readings use a made-up scale from 0 to 100. They carry no physical units or safety limits.</p>
 <p>Camera 06 follows a short machine belt feeding a longer tunnel conveyor. A <a target="_blank" rel="noopener" href="https://www.robbinstbm.com/wp-content/uploads/2020/06/NAT2020_TEO_Gonzalez.pdf#page=8">Robbins project</a> describes that arrangement. <a target="_blank" rel="noopener" href="https://x.com/boringcompany/status/2085893054678831187">The Boring Company confirms</a> the upper loaded run has more rollers than the lower empty return. Camera 08 shows one possible mounting. The shared hangers, alternate return supports, clearance and transfer location are Sandworm assumptions.</p>
-<p>Wet sand returns overhead. At the surface a tipper could move it within the site. The <a href="mallon-yard.html?view=allocation" id="ledger">yard ledger</a> tracks the sand available for new tunnel walls and other uses.</p>
+<p>The tunnel conveyor brings wet sand to the wash plant. Choose Wash to truck on camera 10 to see how an elevator could feed two silos. Each has a 6 m internal diameter and an 8 m working height. The short chute fills a single tray from that supply. The replay illustrates one load and gives no production rate or payload. The <a href="mallon-yard.html?view=allocation" id="ledger">yard ledger</a> tracks the sand available for new tunnel walls and other uses.</p>
 <details><summary>Reference footage and assumptions</summary>
 <p>The <a target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=1aoYMFkGcaE">construction footage</a> inspired the views. Camera positions, fixings, the loading bay and the temporary lines are illustrative. Nothing here sets out a finished passenger tunnel.</p>
 <p>The Boring Company describes <a target="_blank" rel="noopener" href="https://www.boringcompany.com/prufrock">remote operation</a> and <a target="_blank" rel="noopener" href="https://www.boringcompany.com/projects/r-d-tunnels">tests at its PT6 tunnel</a>. Its <a target="_blank" rel="noopener" href="https://www.boringcompany.com/series-d">September 2026 update</a> reports a demonstration of one full ring with nobody underground. A complete drive would also need to handle breakdowns and maintenance. Compare <a href="spoil.html#per-metre">costs per finished metre</a>.</p>

@@ -284,3 +284,28 @@ body:not(.loading-replay) #replayNote,
  #gardenPanel{top:76px;bottom:auto;left:8px;width:min(246px,43vw);padding:10px;max-height:calc(100dvh - var(--yard-controls,110px) - 82px)}
  #gardenPanel h2{font-size:15px}
 }
+
+#haulPanel{position:absolute;top:var(--story-top,120px);left:16px;background:#071b24f5;border:1px solid #47656c;border-radius:16px;padding:14px;width:min(348px,39vw);max-height:calc(100dvh - var(--story-top,120px) - var(--yard-controls,133px) - 10px);overflow:auto;box-shadow:0 6px 28px #00141d40;font-size:13px}
+.haulHeader,.haulModes,.haulTransport,.haulStock{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.haulHeader strong{font-size:17px;letter-spacing:-.035em}
+.haulHeader a{font-size:12px}
+.haulModes{margin-top:10px;flex-wrap:wrap}
+#haulPanel button{flex:1;padding:7px;border-radius:8px;background:#21434e;color:#dcfff6;font-size:12px}
+#haulPanel button[aria-pressed=true],#haulPanel #haulPlay{background:#99edd6;color:#06232a}
+#haulPanel p{margin:9px 0;color:#e1eeed}
+#haulSeek{accent-color:#ffca71;flex:4;width:auto;min-width:60px}
+#haulStatus{color:#ffd68b;margin:5px 0 10px;font-weight:650;font-variant-numeric:tabular-nums}
+.haulStock{padding:9px 0;border-block:1px solid #ffffff36;font-size:11px;color:#bad6d4}
+.haulStock b{display:block;color:white;font-size:14px}
+#haulPanel summary{cursor:pointer;color:#99edd6;font-weight:650;padding-top:10px}
+#haulRates{white-space:pre-line;color:#aceedc;line-height:1.55}
+#haulPanel input[type=number]{width:78px}
+.hauling #caption{font-size:12px}
+@media(max-width:850px) and (min-height:591px){
+ #haulPanel{width:calc(100vw - 20px);bottom:var(--yard-controls,130px);left:10px;top:auto;max-height:35dvh;padding:9px 12px}
+ #haulPanel p{font-size:12px;margin:6px 0}
+ .hauling header nav,.hauling #caption,.hauling #phase{display:none}
+ .haulStock{padding:5px 0}
+ .haulModes{margin-top:6px}
+}
+@media(max-height:590px){.hauling #caption,.hauling header nav,.hauling #phase{display:none}#haulPanel{left:6px;padding:8px}}
