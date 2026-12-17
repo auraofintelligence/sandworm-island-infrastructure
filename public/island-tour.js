@@ -1,4 +1,4 @@
-import {stops,stopFor} from './tour-scenes.js?v=lot2';
+import {stops,stopFor} from './tour-scenes.js?v=navigation1';
 import {markets} from './tour-markets.js?v=range';
 const activeMarket=()=>markets.find(m=>location.hash.endsWith('/'+m.id));
 const $=id=>document.getElementById(id);

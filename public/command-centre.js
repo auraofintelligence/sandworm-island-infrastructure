@@ -1,4 +1,4 @@
-import {display,makeSearch} from './journey.js?v=9';
+import {display,makeSearch} from './journey.js?v=navigation1';
 import {islandDraft} from './island-draft.js?v=3';
 import {validate,key as mainsKey} from './smbi-network.js';
 import {straddieStart} from './straddie-start.js?v=13';
@@ -44,7 +44,7 @@ const areas={
  smbi:['Southern Moreton Bay Islands','Plan street mains for homes and businesses on Russell, Macleay, Lamb and Karragarra. Explore passenger connections separately.','Open the utility builder →','smbi-builder.html','Services & transport','#a4cdff',[
  ['map','Street mains & branches','Addresses, pumps, repeaters and junctions','smbi-builder.html'],
  ['cut','Utility tunnel in 3D','Fit pipes, power and communications','smbi-services.html'],
- ['rail','Maintenance trolley','Ride the side rail with the service crew','smbi-services.html?view=ride'],
+ ['rail','Enclosed crew pod','Ride beside the pipes with the crew and tools','smbi-services.html?view=ride'],
  ['link','Inter-island subway','Passenger loop, Russell line and Coochi spur','smbi-subway.html'],
  ['yard','Bay island station design','Compare entrance designs and local ground levels','smbi-subway.html?service=station3d'],
  ['book','Household services','Explore street connections and repairs','smbi.html'],

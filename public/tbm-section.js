@@ -4,6 +4,7 @@ import {duration,stages} from './section-path.js?v=launch2';
 import {patterns} from './cutterhead-library.js';
 import {operation,pieces,start,trip,step,cycle,ringOffset,radiusMetres} from './section-cycle.js';
 import {createJoint} from './section-joint.js';
+import {connectTrialLinks,yardContext} from './mallon-links.js';
 
 const $=id=>document.getElementById(id);
 const canvas=$('canvas'),image=$('picture'),url=new URL(location.href);
@@ -30,7 +31,11 @@ if(['shield','belt','ev','lining','train'].includes(focus))state.focus=focus;
 for(const key of ['open','labels']){
  if(url.searchParams.get(key)==='0'){state[key]=false;$(key).setAttribute('aria-pressed','false')}
 }
-for(const key of ['control','library','yard'])$(key).hash=location.hash;
+connectTrialLinks(url);
+if(yardContext(url.searchParams).south){
+ $('control').textContent='24 cameras · North';
+ $('yard').textContent='South launch'
+}
 const jump=jumps.map((stage,i)=>{
  const button=document.createElement('button');
  const titles=['Assembled','Launch','Drive','Delivery','Lining','Return','Cradle','Clear'];

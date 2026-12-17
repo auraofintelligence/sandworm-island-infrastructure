@@ -1,13 +1,14 @@
 <!doctype html>
-<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en-AU"><head><meta charset="utf-8">
+<script src="model-navigation.js"></script><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mallon Street North · Mobile construction yard</title>
 <link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="apple-touch-icon" href="sandworm-mark-full.png"><link rel="license" href="licence.html"><link rel="stylesheet" href="mallon-yard.css?v=10">
 <link rel="stylesheet" href="mallon-garden.css?v=2">
 <link rel="stylesheet" href="mallon-tour.css?v=lot2">
-<link rel="stylesheet" href="mallon-road.css"><script defer src="site-updates.js"></script><script src="tour-frame.js"></script><script defer src="three.min.js"></script><script type="module" src="mallon-yard.js?v=lot2"></script></head>
+<link rel="stylesheet" href="mallon-road.css"><script defer src="site-updates.js"></script><script src="tour-frame.js"></script><script defer src="three.min.js"></script><script type="module" src="mallon-yard.js?v=scope1"></script></head>
 <body>
 <canvas id="scene" aria-label="Temporary 3D yard. Drag to orbit and scroll or pinch to zoom."></canvas>
-<header><div><a href="command-centre.html#workshop">Command centre</a> · <a id="studioMap" href="tunnel-studio.html?service=excavate">← Tunnel Studio</a> · <a href="tunnel-studio.html?service=yards">Island yards</a> · <a href="licence.html" rel="license" title="Strange But True Public Source Licence">Licence</a>
+<header><div><a href="index.html" aria-label="Sandworm home" title="Sandworm home"><img src="sandworm-mark-full.png" width="24" height="24" style="vertical-align:middle" alt=""></a> <a href="command-centre.html#workshop">Command centre</a> · <a id="studioMap" href="tunnel-studio.html?service=excavate">← Tunnel Studio</a> · <a id="yardMap" href="tunnel-studio.html?service=yards&amp;yard=mallon">Island yards</a> · <a href="licence.html" rel="license" title="Strange But True Public Source Licence">Licence</a>
 <div id="siteTitle"><h1>Mallon Street North</h1><a id="otherSite" href="mallon-yard.html?site=south&amp;view=site">Compare South →</a></div><p id="phase">Dunwich loop · temporary pilot yard</p>
 <p id="replayNote">Six-piece trial · Two stacks of three · Production paused</p></div>
 <nav><a id="feeds" href="tbm-control.html">24 cameras</a><button id="study">Liner trial</button><button id="routes">Route options</button><a id="layoutMode" href="mallon-yard.html?layout=free">Free layout</a><button id="move">Reposition</button><button id="aerial" hidden>Before works</button><button id="after" hidden>After works</button><button id="clear">Pack up</button><a id="nextSite" hidden href="gumpi-stations.html?site=north">Park &amp; ride →</a><button id="expand">Scale up</button><button id="setup">Production</button></nav></header>
@@ -21,7 +22,7 @@
 <aside id="settings" hidden>
 <button id="close" aria-label="Close production settings">×</button>
 <h2>Production run</h2>
-<p>Applying or selecting a pilot liner run makes its plant settings available in the <a href="tunnel-studio.html?start=straddie&amp;service=stages">Dunwich loop trial</a> on this browser.</p>
+<p>Applying or selecting a pilot liner run makes its plant settings available in the <a id="stageMap" href="tunnel-studio.html?start=straddie&amp;service=stages">Dunwich loop trial</a> on this browser.</p>
 <select id="runs" aria-label="Saved trials"></select>
 <p id="context"></p>
 <form id="trial">

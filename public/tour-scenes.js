@@ -69,7 +69,7 @@ export const stops=[
   {...live('Other uses','outlets','To reuse 80 tonnes, we’d need a home for another 71. Could a lab identify heavy minerals in a sample? Any such grains already count towards the 100 tonnes.'),link:mineralGuide},
   {...live('What’s left?','residue','Ten tonnes wait in storage. Another ten need treatment or disposal. What happens when the trucks can’t keep up?'),link:washPlant}],
  ['products','Island futures','What will our kids inherit?',
-  'A beach to grow up on. A bay full of life. Skills to build things here. Which ideas would you explore with Quandamooka rights holders and neighbours?',
+  'A beach to grow up on. A bay full of life. We would mine only underground, for local use across generations. No exports of sand or minerals. No mining for profit. What would Quandamooka rights holders and neighbours like to explore?',
   'spoil.html','island-fish',['materials','solar-paving','mallon-yard','aquaculture','gravity-battery','workforce','lateral','gumpi-industry'],
   {group:'Coast',key:'erosion',thumb:'gumpi-rocky-foreshore',heading:'Protect a foreshore',
    ...live('Erosion','rocks','Look along the shore in 360°. Could bags of clean, tested sand protect an eroding bank without shifting the damage down the beach?'),

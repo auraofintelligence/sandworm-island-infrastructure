@@ -1,3 +1,5 @@
+import {straddieStart} from './straddie-start.js?v=13'
+
 // One entry per current HTML destination. The legacy recovery page stays unlisted.
 export const pageGroups=[
  ['Ferry terminal upgrade',[
@@ -39,10 +41,47 @@ export const pageGroups=[
 ]
 export const pages=pageGroups.flatMap(([group,rows])=>rows.map(([file,title])=>({title,group,href:file+'.html'})))
 
+// These open a particular view. Keep them out of the page count and the
+// unfiltered article menu. The route order is the one used by the tour map.
+export const searchLinks=[
+ ['workforce.html#get-involved','Get involved · Ready SET Co-op training','Skills and training','join readysetcoop readysetco employment work jobs paid training apprenticeship mentor volunteering compliance'],
+ ['tunnel-studio.html?start=straddie&service=yards','Flinders HQ · Island yards','Launch sites','land sites launch headquarters'],
+ ['tunnel-studio.html?start=straddie&service=yards&yard=depot','Industry Court · Launch and depot','North link','Stradcrete concrete plant'],
+ ['tunnel-studio.html?start=straddie&service=yards&yard=bus','Bus depot · Alternative launch','North link','bus depot site'],
+ ['mallon-yard.html?view=site','Mallon North yard','Island yards','Mallon Street North central launch'],
+ ['mallon-yard.html?site=south&view=site','Mallon South yard','Island yards','Mallon Street South'],
+ ['mallon-yard.html?view=wash','Mallon North wash plant','Island yards','sand washing sorting truck circuit hopper'],
+ ...straddieStart().lines.map(({name,points},i)=>{
+   const branch=name==='Adder Rock link'
+   return ['island-tour.html#straddie/'+(branch?'adder-link':'line-'+(i+1)),
+     branch?name:'Line '+(i+1)+' · '+name,'Straddie · Island journey',points.map(p=>p.name).filter(Boolean).join(' ')]
+ })
+]
+
+const words=value=>value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()
+export function articleShortcuts(value){
+ const query=words(value)
+ if(!query)return []
+ const tokens=query.split(' ')
+ const accepts=text=>tokens.every(token=>text.includes(token))
+ // Match stops separately. A search for Dunwich loop should never jump to
+ // the Flinders loop solely because it has a stop at Dunwich Airport.
+ const direct=searchLinks.filter(([href,name,,terms])=>{
+   const title=words(name)
+   return href.includes('#straddie/')?accepts(title)||accepts(words(terms)):accepts(title+' '+words(terms))
+ })
+ const rank=([,name])=>words(name).includes(query)?0:1
+ return direct.sort((a,b)=>rank(a)-rank(b))
+}
+
 // Search aliases also work in the article menu without lengthening page titles.
 export const pageKeywords={
+ ...Object.fromEntries(searchLinks.map(([href,,,keywords])=>[href,keywords])),
  'flinders-plant.html':'wash plant sorting graded sand beach courts Sandy Sports Club Flinders headquarters',
- 'tunnel-studio.html?service=yards':'Industry Court launch bus depot Flinders HQ land sites',
+ 'sensorium.html':'Missing Middle community compute computing AI',
+ 'resilience.html':'emergency storms recovery disasters',
+ 'gumpi-industry.html#time':'community hours C-hours voluntary time',
+ 'gumpi-stations.html?site=junner':'Dunwich station ferry',
  'island-tour.html':'quick tour highlights',
  'business.html':'TBM build cost price Australian fabrication quote Straddie machine worksheet parts freight supplier',
  'island-tour.html#brisbane':'public tour',

@@ -3,7 +3,9 @@ import {createSection} from './section-scene.js?v=launch2';
 import {sections,clipSeconds,clipTime} from './section-cameras.js';
 import {mountBanks} from './tbm-banks.js';
 import {beats as baseBeats,duration as baseDuration,shotAt as baseShot,sequence,reuseView} from './mallon-story.js?v=loadout1';
-import {gumpiLoop,straddieStart} from './straddie-start.js?v=12';
+import {gumpiLoop,straddieStart} from './straddie-start.js?v=13';
+import {mallonRoute,yardVariant} from './mallon-route.js?v=lot2';
+import {connectTrialLinks,trialHref,yardContext,yardRunKey} from './mallon-links.js';
 import {mountConsole} from './tbm-console.js';
 import {controller} from './tbm-gamepad.js';
 import {instruments,instrumentFrame} from './tbm-instruments.js';
@@ -13,7 +15,7 @@ import {createTransfer} from './mallon-transfer.js?v=idlers';
 import {createErector} from './mallon-erector.js?v=carriage';
 import {createDock} from './mallon-dock.js?v=loadout1';
 import {design,linerOrder} from './mallon-production.js?v=2';
-import {yardSettings,readLaunchOrder} from './mallon-preview.js?v=19';
+import {yardSettings,readLaunchOrder,yardLoop} from './mallon-preview.js?v=navigation1';
 import {defaultDig} from './tunnel-concept.js?v=production1';
 
 const beats=[...baseBeats,...sections.map((_,i)=>baseDuration+i*clipSeconds)];
@@ -21,17 +23,28 @@ const duration=baseDuration+sections.length*clipSeconds;
 const shotAt=t=>t<baseDuration?baseShot(t):Math.min(beats.length-1,baseBeats.length+Math.floor((t-baseDuration)/clipSeconds));
 const $=id=>document.getElementById(id),url=new URL(location.href);
 const pad=n=>String(n).padStart(2,'0');
-for(const id of ['yard','wash','reuse','ledger','heads','section'])$(id).hash=location.hash;
+const {south,linked,choice}=yardContext(url.searchParams);
+connectTrialLinks(url);
+if(south){
+ document.querySelector('.kicker').textContent='Mallon North · Reference simulation for South';
+ $('yard').textContent='Back to South';
+ $('reuse').textContent='North reuse';
+ $('ledger').textContent='South yard ledger'
+}
+if(south||!linked)$('wash').textContent='See the wash plant on the North entry layout →';
 $('about').onclick=()=>$('info').showModal();
 function study(){
- const settings=yardSettings(new URLSearchParams(location.hash.slice(1)));
- try{
-   const book=JSON.parse(localStorage.getItem('mallon.shared.v1.'+location.hash));
+ // The yard cameras show North. Keep South's order for the return links only.
+ const route=south?mallonRoute(window.THREE,gumpiLoop(),'central'):mallonRoute(window.THREE,yardLoop(),choice);
+ const settings=yardSettings(new URLSearchParams(south?'':location.hash.slice(1)));
+ if(!south)try{
+   const key=yardRunKey(false,linked,yardVariant(route),location.hash);
+   const book=JSON.parse(localStorage.getItem(key));
    const d=book.pilot[book.chosen[0]].d;
    if(!book.cleared&&d.inner>0&&d.pieces<=12&&d.pieces>=3&&design(d).rings>0)
      return {d,label:'Saved yard trial'}
  }catch{}
- const base={...defaultDig,machines:1,metres:settings.metres||trace(window.THREE,gumpiLoop()).length,diameter:settings.diameter||straddieStart().dig.diameter};
+ const base={...defaultDig,machines:1,metres:settings.metres||trace(window.THREE,route).length,diameter:settings.diameter||straddieStart().dig.diameter};
  const d=readLaunchOrder(base,settings)||linerOrder({...base,diameter:defaultDig.diameter},1.524);
  return {d,label:'Example lining'}
 }
@@ -68,7 +81,7 @@ function boot(){
    $('cycle').hidden=!v.clip&&(current<1||current>4);
    const stage=current===1?'delivery':'lining';
    $('cycle').textContent=v.clip?'Inspect this stage in the side cutaway →':'Watch the EV unload and the ring close →';
-   $('cycle').href='tbm-section.html?stage='+stage+location.hash;
+   $('cycle').href=trialHref('tbm-section.html?stage='+stage,url);
    const group=$('belt-views');
    group.hidden=!angles[current];
    if(group.dataset.camera!==String(current)){
@@ -197,7 +210,7 @@ function boot(){
      const info=section.draw(clock,{push:'tandem',clip:v.clip,yaw:v.clip.yaw,open:true,zoom:large?zoom:1},16/9);
      if(large){
        if(v.clip.joint)axial(info.op.joint,info.tool.stroke,'tandem');
-       const target='tbm-section.html?at='+clock.toFixed(2)+'&inspect='+v.clip.area+location.hash;
+       const target=trialHref('tbm-section.html?at='+clock.toFixed(2)+'&inspect='+v.clip.area,url);
        if($('cycle').getAttribute('href')!==target)$('cycle').setAttribute('href',target)
      }
      if(!large)v.ctx.drawImage(screen,0,screen.height-height,width,height,0,0,width,height);

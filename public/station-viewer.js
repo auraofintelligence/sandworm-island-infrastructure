@@ -75,6 +75,7 @@ function setScene(){
  const study=site==='north'?'&start=original&alignment='+northAlignment:site==='mallon'?'&start=original&alignment=south&site=south':'';
  $('#ownStation').href='tunnel-studio.html?service=station3d&stop='+({one:'one',junner:'junner',north:'mallon',mallon:'mallon'})[site]+study;
  $('#editLoop').href='tunnel-studio.html?view=loop'+study;
+ $('.loop-map').href=$('#editLoop').href;
  $('#northCompare').hidden=site!=='north';$('#northYard').hidden=site!=='north';
  $('#routeMap').hidden=site==='north'&&!centred();
  $('#podStudy').href='tunnel-studio.html?view=loop&service=pods'+study;

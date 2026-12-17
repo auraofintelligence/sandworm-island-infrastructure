@@ -6,16 +6,17 @@ import {createRecovery,northTransferReserve} from './mallon-recovery.js?v=lot2';
 import {proposedStation,siteRoutes} from './mallon-future.js?v=lot2';
 import {sandView} from './mallon-sand-view.js?v=side2';
 import {createGarden,gravityLink} from './mallon-garden.js?v=5';
-import {launchPreview,yardSettings,readLaunchOrder,revisedOrder,startLaunch,yardLoop} from './mallon-preview.js?v=lot2';
+import {launchPreview,yardSettings,readLaunchOrder,revisedOrder,startLaunch,yardLoop} from './mallon-preview.js?v=navigation1';
 import {createCampus,padConflict,campusLayout} from './mallon-campus.js?v=7';
 import {mallonSouthAxis,mallonAxis} from './station-axis.js?v=4';
-import {mallonDatum,mallonRoute,yardVariant,northOnly} from './mallon-route.js?v=lot2';
+import {mallonDatum,mallonRoute,yardVariant} from './mallon-route.js?v=lot2';
+import {yardContext,yardRunKey,trialHref} from './mallon-links.js';
 import {siteHub,siteLimit} from './mallon-siting.js?v=4';
 import {pilotKey} from './loop-supply.js?v=routes2';
-import {routeChooser,alignmentName,compareSite,yardChoice} from './mallon-options.js?v=lot2';
+import {routeChooser,alignmentName,compareSite} from './mallon-options.js?v=lot2';
 import {office} from './mallon-office.js?v=3';
 import {officeScale} from './mallon-modules.js';
-import {tour} from './mallon-tour.js?v=lot2';
+import {tour} from './mallon-tour.js?v=navigation1';
 import {grounds,campusPins} from './mallon-grounds.js?v=4';
 import {materialBalance} from './mallon-materials.js';
 import {allocateSand,gravityStorage} from './mallon-allocation.js';
@@ -35,15 +36,13 @@ import {defaultDig,ranges,trialLining} from './tunnel-concept.js?v=production1';
 
 const $=id=>document.getElementById(id);
 const canvas=$('scene'),T=window.THREE;
-const studyUrl=new URL(location.href),choice=yardChoice(studyUrl.searchParams);
-const south=choice==='south'||!northOnly(choice)&&studyUrl.searchParams.get('site')==='south';
+const studyUrl=new URL(location.href),{choice,south,linked:entryRequested}=yardContext(studyUrl.searchParams);
 const draft=yardLoop(),ref=mallonRoute(T,draft,choice);
 const variant=yardVariant(ref),scenario=variant==='original'?'':variant+'.';
-for(const id of ['studioMap','editMap']){
- const u=new URL($(id).href);
- u.searchParams.set('site',south?'south':'north');
- if(choice!=='original')u.searchParams.set('alignment',choice);
- $(id).href=u.href
+const references=[...document.querySelectorAll('a[href^="tbm-control.html"],a[href^="tbm-section.html"],#studioMap,#editMap,#stageMap,#yardMap')].map(a=>[a,a.href]);
+for(const [a,href] of references){
+ if(south&&href.includes('tbm-control.html'))a.textContent='24 cameras · North';
+ if(href.includes('tbm-'))a.addEventListener('click',save)
 }
 const parcel=south?southSite:variant==='central'?centralSite:northSite,{origin,lot,fits}=parcel;
 const label=south?'Mallon South':'Mallon North';
@@ -117,8 +116,7 @@ const alignment=trace(T,ref),route=alignment.length;
 const transferPoint=[anchor.x-origin[0],anchor.z-origin[1]];
 const mappedRear=rear(mallonDatum(T,ref,south),south);
 const entryFor=d=>entryPlan(parcel,mappedRear,d.bays,variant);
-const linked=studyUrl.searchParams.get('layout')!=='free'&&
- !['reverse','both'].includes(studyUrl.searchParams.get('drive'))&&!!entryFor({bays:5});
+const linked=entryRequested&&!!entryFor({bays:5});
 const modeKey=linked?'entry.':'';
 const otherLayout=new URL(studyUrl);
 otherLayout.searchParams.set('layout',linked?'free':'entry');
@@ -162,12 +160,11 @@ function connect(d,lead){
 initial.closest=true;initial.sandDose=initial.sand!=null?initial.sand*initial.width/design(initial).volume:null;
 connect(initial);
 const placementKey='sandworm.campus.v1.'+modeKey+scenario+(south?'south':'north');
-const storeKey=(south?'mallon.south.v1.':'mallon.shared.v1.')+modeKey+scenario+location.hash;
+const storeKey=yardRunKey(south,linked,variant,location.hash);
 let book={pilot:[],regional:[],chosen:[0,0],cleared:false},storageWarning='';
 const touringFrame=window!==window.parent&&studyUrl.searchParams.has("quick");
 try{if(!touringFrame)book=JSON.parse(localStorage.getItem(storeKey))||book}catch{storageWarning='Local saving unavailable'}
 // Keep existing trials and clocks. Opening a comparison selects a separate run.
-$('feeds').hash=location.hash;
 function newTrial(base,launching=false){
  const d=readLaunchOrder(base,overrides,studyUrl.searchParams.get('drive'));
  if(!d)return null;
@@ -487,6 +484,10 @@ function focus(key){
  if(officeView)other.searchParams.set('room',visit.room);
  if(key==='launch'||key==='shed')other.searchParams.set('drive',$('heads').value==='both'&&!south?'forward':$('heads').value);
  $('otherSite').href=other.href;
+ const returnState={linked,view:future?'after':aerial?'aerial':sand.active?'hopper':launch.section&&key==='launch'?'cutaway':key};
+ const source=new URL(studyUrl);
+ if(!linked&&['launch','shed'].includes(key))source.searchParams.set('drive',$('heads').value);
+ for(const [a,href] of references)a.href=trialHref(href,source,returnState);
  document.body.classList.toggle('site-overview',['site','products','yard','entry'].includes(key));
  const [x,z]=centre,closeup=['liner','ring'].includes(key),faceView=view==='face'||closeup;
  selected%=positions.length;

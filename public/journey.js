@@ -1,5 +1,5 @@
-import {scenes,sceneTypes} from './journey-catalogue.js?v=5'
-import {pageGroups,pages,pageKeywords} from './page-directory.js?v=6'
+import {scenes,sceneTypes} from './journey-catalogue.js?v=navigation1'
+import {pageGroups,pages,pageKeywords,searchLinks} from './page-directory.js?v=7'
 
 const byId=new Map(scenes.map(s=>[s.id,s]))
 const groups=[...new Set(scenes.map(s=>s.group))]
@@ -63,10 +63,21 @@ function directory(){
   '<a href="page-register.html">Page register</a><a href="updates.html">Update log</a><a href="#scenes">Browse '+scenes.length+' scenes →</a></nav></div><div class="shelves directories">'+
  pageGroups.map(([title,rows])=>'<section><h2>'+title+'</h2>'+rows.map(([file,label])=>link(file+'.html',label)).join('')+'</section>').join('')+'</div>'
 }
+// Cloudflare serves extensionless paths. The offline pages use the same files with .html.
+const pagePath=u=>u.pathname.replace(/\.html$/,'').replace(/\/index$/,'/')
 function viewKey(url){
  const u=new URL(url,location.href)
  u.searchParams.sort()
- return u.pathname.replace(/\.html$/,'')+u.search+u.hash
+ return pagePath(u)+u.search+u.hash
+}
+export function frameTarget(target,current,scene){
+ if(target.origin!==current.origin)return null
+ if(pagePath(target)==='/')return {page:target.href}
+ const next=scenes.find(s=>viewKey(s.href)===viewKey(target))
+ if(next&&next!==scene)return {scene:route(next)}
+ if(pagePath(target)!==pagePath(current))return {page:target.href}
+ if(target.pathname!==current.pathname&&target.search===current.search&&target.hash)return {anchor:target.hash}
+ return null
 }
 function prepareFrame(frame){
  const doc=frame.contentDocument
@@ -87,14 +98,12 @@ function prepareFrame(frame){
    const u=new URL(a.getAttribute('href'),doc.baseURI)
    if(u.origin!==location.origin)return
    if(a.getAttribute('href').startsWith('#')&&!active?.href.startsWith('business.html'))return
-   const destination=scenes.find(s=>viewKey(s.href)===viewKey(u))
-   if(destination&&destination!==active){
-     e.preventDefault()
-     location.hash=route(destination)
-   }else if(u.pathname!==doc.location.pathname){
-     e.preventDefault()
-     location.assign(u.href)
-   }
+   const destination=frameTarget(u,doc.location,active)
+   if(!destination)return
+   e.preventDefault()
+   if(destination.scene)location.hash=destination.scene
+   else if(destination.anchor)doc.location.hash=destination.anchor
+   else location.assign(destination.page)
  })
 }
 function player(scene){
@@ -111,7 +120,8 @@ function player(scene){
  document.title=scene.title+' · Sandworm command centre'
  const back=byId.get(from)
  if(!reuse)host.innerHTML='<div class="playerBar"></div><div id="stage"></div><nav class="nextChoices" aria-label="Where next?"></nav>'
- host.querySelector('.playerBar').innerHTML='<a class="homeJourney" href="#journey" aria-label="Explore projects"><img width="27" height="27" src="sandworm-mark-full.png" alt="">Explore</a>'+
+ host.querySelector('.playerBar').innerHTML='<a class="homeJourney" href="index.html" aria-label="Sandworm home" title="Sandworm home"><img width="27" height="27" src="sandworm-mark-full.png" alt=""></a>'+
+   '<a href="#journey" aria-label="Explore projects">Explore</a>'+
    (back&&back!==scene?'<button type="button" id="journeyBack" aria-label="Back to '+back.title+'">‹ Back</button>':'')+
    '<div class="where"><small>'+scene.group+'</small><strong>'+scene.title+'</strong></div>'+
    '<a href="#scenes">All scenes</a><a id="openOriginal" href="'+scene.href+'" title="View this page outside the command centre">Full page ↗</a>'
@@ -129,7 +139,7 @@ function player(scene){
    reuse.title=scene.title
    const u=new URL(scene.href,location.href)
    const win=reuse.contentWindow
-   if(win.location.pathname.replace(/\.html$/,'')===u.pathname.replace(/\.html$/,'')){
+   if(pagePath(win.location)===pagePath(u)){
      win.history.replaceState(win.history.state,'',win.location.pathname+u.hash)
      if(u.hash)win.document.getElementById(u.hash.slice(1))?.scrollIntoView()
      else win.scrollTo(0,0)
@@ -169,13 +179,17 @@ export function display(view){
 const words=value=>value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()
 export function makeSearch(areas,extra){
  const rows=new Map()
+ const aliases=new Map(Object.entries(pageKeywords).map(([href,value])=>[viewKey(href),words(value)]))
  function add(item,context=''){
    const [,name,description,href]=item
    const key=viewKey(href)
    const text=words([name,description,href,context].join(' '))
    const prior=rows.get(key)
    if(prior)prior.text+=' '+text
-   else rows.set(key,{item,text,title:words(name)})
+   else {
+     const alias=aliases.get(key)||''
+     rows.set(key,{item,text:text+' '+alias,title:words(name),alias})
+   }
  }
  for(const s of scenes){
    const key=viewKey(s.href)
@@ -186,12 +200,14 @@ export function makeSearch(areas,extra){
    for(const t of set[6])add(t,key+' '+set[0])
  }
  for(const e of extra)add(e)
- for(const p of pages)add(['book',p.title,p.group,p.href],pageKeywords[p.href])
+ for(const [href,name,group] of searchLinks)add([href.startsWith('workforce')?'book':'map',name,group,href])
+ for(const p of pages)add(['book',p.title,p.group,p.href])
  return query=>{
    const q=words(query)
    if(!q)return []
    const match=q.split(' ')
-   const score=r=>r.title===q?0:r.title.startsWith(q)?1:r.title.includes(q)?2:3
+   // Prefer explicit aliases (e.g. join) to incidental substrings (joining).
+   const score=r=>r.title===q?0:r.title.startsWith(q)?1:r.title.includes(q)?2:(' '+r.alias+' ').includes(' '+q+' ')?3:4
    return [...rows.values()].filter(r=>match.every(w=>r.text.includes(w))).sort((a,b)=>score(a)-score(b)).map(r=>r.item)
  }
 }

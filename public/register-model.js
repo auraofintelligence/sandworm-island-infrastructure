@@ -1,5 +1,5 @@
-import {pages} from './page-directory.js?v=6';
-import {stops} from './tour-scenes.js?v=futures1';
+import {pages} from './page-directory.js?v=7';
+import {stops} from './tour-scenes.js?v=navigation1';
 
 // Editorial relationships are distinct from the build's source dependencies.
 // A related change prompts a review. It does not silently rewrite a narrative.
@@ -16,7 +16,7 @@ const briefs={
  mobility:['Show who could use a passenger route. Check the destinations and assumed transfers.','pathway'],
  smbi:['Connect each island’s needs to service options. Check the household examples and alternatives.','smbi-builder smbi-services smbi-subway economics'],
  'smbi-builder':['Locate utilities. Compare the mapped streets with the individual service sections.','smbi-services smbi-shafts'],
- 'smbi-services':['Test access for repairs. Check the robot passage, 360° inspection and crew trolley.','lateral sensorium'],
+ 'smbi-services':['Test access for repairs. Check the robot passage, 360° inspection and enclosed crew pod.','lateral sensorium'],
  'smbi-subway':['Explore passenger trips. Verify the island loop, Russell stops and Coochiemudlo option.','mobility spoil'],
  spaceport:['Keep the offshore proposal separate. Check depths, shore connections and study assumptions.','sources mobility'],
  'flinders-plant':['Trace the four wash lines. Check the clearing, separate stock routes and court sand hold.','mallon-yard tunnel-studio spoil materials island-tour'],

@@ -3,7 +3,8 @@ const assert=require('node:assert/strict')
 const fs=require('node:fs')
 const path=require('node:path')
 const {scenes,sceneTypes}=require('../public/journey-catalogue.js')
-const {pages}=require('../public/page-directory.js')
+const {pages,articleShortcuts}=require('../public/page-directory.js')
+const {stopFor}=require('../public/tour-scenes.js')
 const {makeSearch}=require('../public/journey.js')
 
 test('Every current HTML page has a single directory entry',()=>{
@@ -47,4 +48,40 @@ test('Brisbane has one technical entry and a separate public tour link',()=>{
  const workshop=read('command-centre.js').split('workshop:[')[1].split('const extra=')[0]
  assert.ok(workshop.includes("'brisbane-2032.html'"))
  for(const source of [workshop,read('site.js')])assert.ok(source.includes("'island-tour.html#brisbane'"))
+})
+test('Article and command centre searches point to the same specific yard, map or onboarding section',t=>{
+ const before=Object.getOwnPropertyDescriptor(globalThis,'location')
+ Object.defineProperty(globalThis,'location',{value:new URL('https://example.test/command-centre#pages'),configurable:true})
+ t.after(()=>{if(before)Object.defineProperty(globalThis,'location',before);else delete globalThis.location})
+ const find=makeSearch({},[['book','Time and C-hours','Community time','gumpi-industry.html#time']])
+ const yards='tunnel-studio.html?start=straddie&service=yards'
+ function target(q,expected){
+   const hit=find(q)[0]?.[3]
+   const scene=scenes.find(s=>'#scene/'+s.id===hit)
+   assert.equal(scene?.href||hit,expected,'Command centre · '+q)
+   assert.equal(articleShortcuts(q)[0]?.[0],expected,'Article menu · '+q)
+ }
+ assert.deepEqual(articleShortcuts(''),[])
+ assert.deepEqual(articleShortcuts('Island journey'),[])
+ assert.deepEqual(articleShortcuts('Dunwich loop'),[]) // Keep the dedicated Studio shortcut.
+ target('Industry Court',yards+'&yard=depot')
+ target('Bus depot',yards+'&yard=bus')
+ target('Flinders HQ',yards)
+ target('Mallon North','mallon-yard.html?view=site')
+ target('Mallon South','mallon-yard.html?site=south&view=site')
+ target('Mallon North wash','mallon-yard.html?view=wash')
+ const lineNames=['Dunwich','Flinders loop','Bummiera line','Airport line','North link','Main Beach','Lookout Ridge','Four Beaches','Adder Rock link']
+ for(const [i,name] of lineNames.entries()){
+   const route='straddie/'+(i===8?'adder-link':'line-'+(i+1))
+   assert.equal(stopFor(route)?.id,'straddie')
+   if(i<8)target('Line '+(i+1),'island-tour.html#'+route)
+   if(i)target(name,'island-tour.html#'+route)
+ }
+ target('Rainbow Crescent South','island-tour.html#straddie/line-4')
+ for(const q of ['Ready SET','readysetco-op','join','employment','paid training','mentor','volunteering','compliance'])
+   target(q,'workforce.html#get-involved')
+ assert.match(fs.readFileSync(path.join(__dirname,'../public/workforce.html'),'utf8'),/id="get-involved"/)
+ assert.equal(find('C hours')[0][3],'gumpi-industry.html#time')
+ assert.equal(find('Missing Middle')[0][3],'sensorium.html')
+ assert.equal(find('emergency')[0][3],'resilience.html')
 })

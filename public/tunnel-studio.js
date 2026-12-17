@@ -11,6 +11,7 @@ import {mallonBlock} from './mallon-parcel.js';
 import {mallonAxis,mallonSouthAxis} from './station-axis.js?v=4';
 import {alignmentChoice,mallonStudy,moveMallonStop,yardVariant,northOnly} from './mallon-route.js?v=lot2';
 import {alignmentName,compareSite} from './mallon-options.js?v=lot2';
+import {trialHref} from './mallon-links.js';
 import {islandKey,islandDraft,initialLine} from './island-draft.js?v=3';
 import {straddieStart,gumpiLoop,islandLabels} from './straddie-start.js?v=13';
 import {attachJunctions} from './junctions.js?v=5';
@@ -28,6 +29,8 @@ const map=$('ground').getContext('2d'),ctx=pad.getContext('2d'),chart=$('profile
 const scene=trackView(T,$('world')),key=islandKey,rad=Math.PI/180;
 const [min,max]=studyLimits,clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 const params=new URLSearchParams(location.search),onlineAerial=params.get('imagery')!=='local';
+// A return to the source yard is separate from creating a new Studio order.
+const returnYard=params.has('yardView')?trialHref('mallon-yard.html',new URL(location.href)):null;
 let alignment=params.has('alignment')?alignmentChoice(params.get('alignment')):null;
 function startingMap(){const data=straddieStart();data.active=0;data.dig.all=false;return data}
 let stored=false,temporary=false,projectData=startingMap(),badLink=false;
@@ -1141,8 +1144,13 @@ function renderPlant(metres,invalid){
  const f=flow(dig),plant=f.plant;
  const order=digging&&clock&&!dig.all?$('launchLink').hash.slice(1):new URLSearchParams({...dig,metres,scope:dig.all?'network':'line'});
  $('yardLink').href=yardHref(southYard,order,null,alignment||'original');
- $('yardHeader').href=digging&&clock?$('launchLink').href:$('yardLink').href;
+ $('yardHeader').href=returnYard||(digging&&clock?$('launchLink').href:$('yardLink').href);
+ if(returnYard)$('yardHeader').textContent='Back to '+yardName;
  const compare=new URL(location.href);
+ if(returnYard){
+   compare.searchParams.delete('yardView');compare.searchParams.delete('layout');
+   if(compare.hash.startsWith('#yard='))compare.hash=''
+ }
  compareSite(compare.searchParams,alignment,southYard);
  const alternative=northOnly(alignment)||alignment==='south';
  compare.searchParams.set('service','excavate');
@@ -1381,7 +1389,8 @@ if(!temporary){
  if(mode==='depth')projectData.view={...projectData.view,pitch:43,exag:6}
 }
 resize();startConcept(projectData,temporary);
-if(!temporary&&params.get('stop')==='junner'){
+const focusJunner=!shared&&params.get('stop')==='junner';
+if(focusJunner){
  const i=plan.points.findIndex(p=>p.name==='Junner Street');
  const stop=i>=0?plan.points[i]:gumpiLoop().points.find(p=>p.name==='Junner Street');
  if(i>=0)selected=i;
@@ -1417,7 +1426,7 @@ const junctions=attachJunctions(()=>traces,({line,index})=>{
  frameArea(points[index].x,points[index].z,1350,1350);
  panel(true);$('edit').scrollIntoView({block:'center'})
 });
-if(!shared&&((params.get('view')==='adder-link'&&plan.name==='Adder Rock link')||(params.get('view')==='loop'&&points.length))){
+if(!shared&&!focusJunner&&((params.get('view')==='adder-link'&&plan.name==='Adder Rock link')||(params.get('view')==='loop'&&points.length))){
  angle(0,0);fit(points);panel(false)
 }
 const yards=attachYards(()=>traces,(line,axis)=>{
@@ -1458,6 +1467,6 @@ if(params.get('service')==='junctions')junctions.open();
 if(params.get('service')==='flow')beach.open();
 if(params.get('service')==='pods'){if(points.length)fit(points);openService()}
 if(['excavate','lining'].includes(params.get('service'))){if(points.length)fit(points);setExcavation(true)}
-if(alignment&&!params.has('service'))editAlignment();
+if(alignment&&!params.has('service')&&!focusJunner&&params.get('view')!=='loop')editAlignment();
 if(params.get('view')==='spaceport')openSea();
 new ResizeObserver(resize).observe(view);

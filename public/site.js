@@ -1,4 +1,13 @@
-(()=>{"use strict";const $=id=>document.getElementById(id),valid=e=>e&&e.value.trim()!==""&&e.validity.valid&&Number.isFinite(Number(e.value)),v=id=>Number($(id).value),num=(n,d=1)=>n.toLocaleString("en-AU",{maximumFractionDigits:d}),money=n=>new Intl.NumberFormat("en-AU",{style:"currency",currency:"AUD",maximumFractionDigits:0}).format(n),mill=n=>(n<0?"−":"")+"$"+num(Math.abs(n),2)+"m",set=(id,s)=>{$(id).textContent=s},bar=(id,p)=>{$(id).style.width=Math.max(0,Math.min(100,p))+"%"},bind=(id,fn)=>{const el=$(id);if(el){el.addEventListener("input",fn);el.addEventListener("submit",e=>e.preventDefault());fn()}};bind("material-form",()=>{const d=v("diameter"),y=v("yield");set("diameter-label",num(d,4)+" m");set("yield-label",y+"%");bar("yield-bar",y);$("yield-chart").setAttribute("aria-label",y+" percent potentially usable");if(!valid($("length"))){["gross-vol","use-vol","rest-vol"].forEach(id=>set(id,"Enter length"));set("throughput-out","Enter a valid excavation length.");set("material-out","Enter a valid excavation length.");return}const area=Math.PI*d*d/4,gross=area*v("length"),use=gross*y/100;set("gross-vol",num(gross)+" m³");set("use-vol",num(use)+" m³");set("rest-vol",num(gross-use)+" m³");set("throughput-out",[valid($("advance"))?num(area*v("advance")*y/100)+" m³ potential usable material per week":"Enter weekly advance for throughput.",valid($("density"))?num(use*v("density"))+" tonnes usable in-situ mass equivalent for selected length":"Enter density for usable mass.",valid($("piece"))?num(Math.floor(use/v("piece")),0)+" raw-material-equivalent components":"Enter material per component for a count."].join("\n"));if(["density","value","process"].every(id=>valid($(id))))set("material-out","Illustrative net material value: "+money(use*v("density")*v("value")-v("process")));else set("material-out","Enter valid material value assumptions.");});bind("cost-form",()=>{const r=valid($("ref"))?v("ref"):null,a=valid($("alternative"))?v("alternative"):null,max=Math.max(r||0,a||0,0.000001);set("ref-value",r===null?"Enter reference":mill(r));set("alt-value",a===null?"Not entered":mill(a));bar("ref-bar",r===null?0:r/max*100);bar("alt-bar",a===null?0:a/max*100);const ok=r!==null&&a!==null;set("cost-difference",ok?mill(a-r):"Enter estimate");set("cost-percent",ok&&r>0?num((a-r)/r*100,1)+"%": "Not calculated");if(a===null||!["opex","income","grant","rate","term"].every(id=>valid($(id)))){set("cost-out","Enter capital and annual operating costs to explore an annual scenario.");return}const p=a*1e6*(1-v("grant")/100),rate=v("rate")/100,term=v("term"),debt=rate===0?p/term:p*rate/(1-Math.pow(1+rate,-term)),annual=debt+1e6*(v("opex")-v("income"));let text="Illustrative annual debt service: "+money(debt)+"\nAnnual net cash requirement: "+money(annual);if(valid($("lots")))text+="\nAnnual amount per equivalent lot: "+money(annual/v("lots"));set("cost-out",text);});bind("gravity-form",()=>{const e=v("gravity-eff");set("gravity-eff-label",e+"%");bar("gravity-bar",e);$("gravity-chart").setAttribute("aria-label",e+" percent discharge efficiency");if(!["gravity-mass","gravity-height"].every(id=>valid($(id)))){set("gravity-gross","Enter inputs");set("gravity-net","Enter inputs");return}const kwh=v("gravity-mass")*1000*9.81*v("gravity-height")/3600000;set("gravity-gross",num(kwh,3)+" kWh");set("gravity-net",num(kwh*e/100,3)+" kWh");});})();
+(()=>{"use strict";const $=id=>document.getElementById(id),valid=e=>e&&e.value.trim()!==""&&e.validity.valid&&Number.isFinite(Number(e.value)),v=id=>Number($(id).value),num=(n,d=1)=>n.toLocaleString("en-AU",{maximumFractionDigits:d}),money=n=>new Intl.NumberFormat("en-AU",{style:"currency",currency:"AUD",maximumFractionDigits:0}).format(n),mill=n=>(n<0?"−":"")+"$"+num(Math.abs(n),2)+"m",set=(id,s)=>{$(id).textContent=s},bar=(id,p)=>{$(id).style.width=Math.max(0,Math.min(100,p))+"%"},bind=(id,fn)=>{const el=$(id);if(el){el.addEventListener("input",fn);el.addEventListener("submit",e=>e.preventDefault());fn()}};bind("material-form",()=>{const d=v("diameter"),y=v("yield");set("diameter-label",num(d,4)+" m");set("yield-label",y+"%");bar("yield-bar",y);$("yield-chart").setAttribute("aria-label",y+" percent potentially usable");if(!valid($("length"))){["gross-vol","use-vol","rest-vol"].forEach(id=>set(id,"Enter length"));set("throughput-out","Enter a valid excavation length.");set("material-out","Enter a valid excavation length.");return}const area=Math.PI*d*d/4,gross=area*v("length"),use=gross*y/100;set("gross-vol",num(gross)+" m³");set("use-vol",num(use)+" m³");set("rest-vol",num(gross-use)+" m³");set("throughput-out",[valid($("advance"))?num(area*v("advance")*y/100)+" m³ potential usable material per week":"Enter weekly advance for throughput.",valid($("density"))?num(use*v("density"))+" tonnes usable in-situ mass equivalent for selected length":"Enter density for usable mass.",valid($("piece"))?num(Math.floor(use/v("piece")),0)+" raw-material-equivalent components":"Enter material per component for a count."].join("\n"));
+  // A stockpile displaces no purchase. A local use cannot exceed the suitable supply.
+  if(!["density","value","process"].every(id=>valid($(id))) || (use>0 && !valid($("local-use")))){
+    set("material-out","Enter dry density, local need, delivered cost and total reuse costs.");
+    return;
+  }
+  const usedTonnes=use>0 ? Math.min(use*v("density"),v("local-use")) : 0;
+  const difference=usedTonnes*v("value")-v("process");
+  set("material-out",num(usedTonnes)+" dry tonnes would replace local purchases. Estimated saving after reuse costs is "+money(difference)+"."+(difference<0?" Reuse would cost more than buying the material.":""));
+});bind("cost-form",()=>{const r=valid($("ref"))?v("ref"):null,a=valid($("alternative"))?v("alternative"):null,max=Math.max(r||0,a||0,0.000001);set("ref-value",r===null?"Enter reference":mill(r));set("alt-value",a===null?"Not entered":mill(a));bar("ref-bar",r===null?0:r/max*100);bar("alt-bar",a===null?0:a/max*100);const ok=r!==null&&a!==null;set("cost-difference",ok?mill(a-r):"Enter estimate");set("cost-percent",ok&&r>0?num((a-r)/r*100,1)+"%": "Not calculated");if(a===null||!["opex","income","grant","rate","term"].every(id=>valid($(id)))){set("cost-out","Enter capital and annual operating costs to explore an annual scenario.");return}const p=a*1e6*(1-v("grant")/100),rate=v("rate")/100,term=v("term"),debt=rate===0?p/term:p*rate/(1-Math.pow(1+rate,-term)),annual=debt+1e6*(v("opex")-v("income"));let text="Illustrative annual debt service: "+money(debt)+"\nAnnual net cash requirement: "+money(annual);if(valid($("lots")))text+="\nAnnual amount per equivalent lot: "+money(annual/v("lots"));set("cost-out",text);});bind("gravity-form",()=>{const e=v("gravity-eff");set("gravity-eff-label",e+"%");bar("gravity-bar",e);$("gravity-chart").setAttribute("aria-label",e+" percent discharge efficiency");if(!["gravity-mass","gravity-height"].every(id=>valid($(id)))){set("gravity-gross","Enter inputs");set("gravity-net","Enter inputs");return}const kwh=v("gravity-mass")*1000*9.81*v("gravity-height")/3600000;set("gravity-gross",num(kwh,3)+" kWh");set("gravity-net",num(kwh*e/100,3)+" kWh");});})();
 
 // A single directory for articles, maps and tools. The page links also work without JS.
 (() => {
@@ -74,7 +83,7 @@
 
   const model = tools.querySelector('a[href^="gumpi-stations"]');
   add(tools,'gumpi-stations.html?site=junner&view=train','Junner Street pods');
-  add(tools,'tunnel-studio.html?view=loop','Dunwich loop');
+  add(tools,'tunnel-studio.html?view=loop&start=original&alignment=central','Dunwich loop');
   add(tools,'spoil.html#material-form','Sand and materials');
   const parking=add(tools,page==='gumpi-access.html'?'#capacity':'gumpi-access.html#capacity','Parking capacity');
   add(tools,'gumpi-industry.html#time','Time and C-hours');
@@ -103,20 +112,38 @@
     }
   }
   // Keep same-page jumps in this tab so unsaved form entries survive.
+  const file=(location.pathname.split('/').pop()?.replace(/\.html$/,'')||'index')+'.html';
+  const localLink=href=>href.startsWith(file+'#')?href.slice(file.length):href;
   for(const a of dialog.querySelectorAll('a[href]')){
-    const file=location.pathname.split('/').pop()?.replace(/\.html$/,'')||'index';
-    if(a.hash && a.getAttribute('href').startsWith(file+'.html#'))a.setAttribute('href',a.hash);
+    if(a.hash)a.setAttribute('href',localLink(a.getAttribute('href')));
   }
-  let keywords={};
+  const normalise=value=>value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+  const subjects=dialog.querySelector('nav .subjects');
+  let keywords={},shortcuts=()=>[];
+  const matches=document.createElement('div');
+  matches.className='subjects';
+  matches.hidden=true;
+  const label=document.createElement('h3');
+  label.textContent='Go directly to';
+  dialog.querySelector('nav').prepend(matches);
   function filter(){
-    const words=search.value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().split(/\s+/);
-    let total=0;
+    const query=normalise(search.value),words=query.split(' ');
+    const accepts=text=>words.every(word=>text.includes(word));
+    // Keep individual lines and stops out of the unfiltered menu. A line
+    // named Main Beach comes before other lines that also stop there.
+    matches.replaceChildren(label);
+    const direct=shortcuts(query);
+    for(const [href,name] of direct)add(matches,localLink(href),name);
+    matches.hidden=!direct.length;
+    let total=direct.length;
     for(const group of dialog.querySelectorAll('nav > div')){
+      if(group===matches)continue;
       let count=0;
       for(const a of group.querySelectorAll('a')){
         const href=a.getAttribute('href');
-        const name=[group.querySelector('h3').textContent,a.textContent,href,keywords[href]].join(' ').toLowerCase();
-        a.hidden=!words.every(word=>name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').includes(word));
+        const key=href.startsWith('#')?file+href:href;
+        const name=[group.querySelector('h3').textContent,a.textContent,href,keywords[key]].join(' ');
+        a.hidden=!accepts(normalise(name));
         if(!a.hidden) count++;
       }
       group.hidden=!count;
@@ -125,14 +152,14 @@
     dialog.querySelector('[role=status]').hidden=!!total;
   }
   // Supplement the static chapter links with any new destinations.
-  import('./page-directory.js?v=6').then(({pages,pageKeywords})=>{
+  import('./page-directory.js?v=7').then(({pages,pageKeywords,articleShortcuts})=>{
     keywords=pageKeywords;
+    shortcuts=articleShortcuts;
     const listed=new Set(Array.from(dialog.querySelectorAll('nav a'),a=>a.getAttribute('href').split(/[?#]/)[0]));
-    const group=dialog.querySelector('nav .subjects');
-    for(const {href,title} of pages)if(!listed.has(href))add(group,href,title);
-    add(group,'island-tour.html#brisbane','Brisbane 2032 · Island journey');
-    add(group,'business.html#tracker','Funding and patient capital · Straddie Sovereign Wealth Fund');
-    add(group,'mallon-yard.html?view=garden','Machine garden · archived models');
+    for(const {href,title} of pages)if(!listed.has(href))add(subjects,href,title);
+    add(subjects,'island-tour.html#brisbane','Brisbane 2032 · Island journey');
+    add(subjects,'business.html#tracker','Funding and patient capital · Straddie Sovereign Wealth Fund');
+    add(subjects,'mallon-yard.html?view=garden','Machine garden · archived models');
     if(dialog.open)filter();
   }).catch(()=>{}); // The original HTML links remain available offline.
   search.addEventListener('input',filter);

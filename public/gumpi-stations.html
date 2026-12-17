@@ -1,14 +1,15 @@
 <!doctype html>
-<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en-AU"><head><meta charset="utf-8">
+<script src="model-navigation.js"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Gumpi underground · Sandworm</title>
 <meta name="description" content="Explore the proposed One Mile, Junner Street and Mallon Street stations, from the solar roofs and the Gold Cat jetty to the pod platform below.">
 <meta property="og:image" content="https://sandworm-subterranean-systems.auraofintelligence.workers.dev/images/gumpi-one-site.webp">
 <link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="apple-touch-icon" href="sandworm-mark-full.png"><link rel="license" href="licence.html"><link rel="stylesheet" href="station-viewer.css?v=lot2">
-<link rel="stylesheet" href="station-fit.css"><script type="module" src="station-fit.js?v=pods"></script><script src="tour-frame.js"></script><script defer src="three.min.js"></script><script type="module" src="station-viewer.js?v=lot2"></script><script defer src="site-updates.js"></script></head>
+<link rel="stylesheet" href="station-fit.css"><script type="module" src="station-fit.js?v=pods"></script><script src="tour-frame.js"></script><script defer src="three.min.js"></script><script type="module" src="station-viewer.js?v=navigation1"></script><script defer src="site-updates.js"></script></head>
 <body><main>
 <figure id="still" hidden><img id="photo" src="images/gumpi-one-site.webp" alt="One Mile architectural cutaway concept"><figcaption><span id="caption">One Mile · 3D view</span> &nbsp; · &nbsp; <a id="original" target="_blank" rel="noopener noreferrer" href="images/gumpi-one-site.webp">Open full image ↗</a></figcaption></figure>
 <canvas tabindex="0" aria-label="Interactive 3D station"></canvas>
-<header><div class="place"><span id="number">01</span><div><a href="command-centre.html#gumpi">Command centre</a> · <a id="back" href="gumpi-access.html#stations">← All stations</a><h1 id="station">One Mile</h1><p id="subtitle">Yabby Street · Stradbroke Flyer Gold Cat</p></div></div>
+<header><div class="place"><span id="number">01</span><div><a href="index.html" aria-label="Sandworm home" title="Sandworm home"><img src="sandworm-mark-full.png" width="24" height="24" style="vertical-align:middle" alt=""></a> <a href="command-centre.html#gumpi">Command centre</a> · <a id="back" href="gumpi-access.html#stations">← All stations</a><h1 id="station">One Mile</h1><p id="subtitle">Yabby Street · Stradbroke Flyer Gold Cat</p></div></div>
 <div class="right"><div class="tray sites" role="group" aria-label="Stations"><button data-site="one" aria-pressed="true">One Mile</button><button data-site="junner" aria-pressed="false">Junner St</button><button data-site="mallon" aria-pressed="false">Mallon south</button><button data-site="north" aria-pressed="false">Mallon north</button></div>
 <div class="mini"><button id="fit">Tunnel fit</button><button id="roofs" hidden aria-pressed="false">Lift solar roofs</button><button id="render" aria-pressed="false">Concept still</button><button id="full">Full screen</button></div></div>
 </header>

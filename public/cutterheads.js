@@ -4,9 +4,15 @@ import {train} from './cutterhead-train.js';
 import {retrieval} from './cutterhead-retrieval.js';
 import {transport} from './cutterhead-transport.js';
 import {buildHead} from './cutterhead-model.js';
+import {connectTrialLinks,yardContext} from './mallon-links.js';
 
 const $=id=>document.getElementById(id),canvas=$('heads');
-for(const id of ['back','yard'])$(id).hash=location.hash;
+const sourceURL=new URL(location.href);
+connectTrialLinks(sourceURL);
+if(yardContext(sourceURL.searchParams).south){
+ $('back').textContent='TBM cameras · North';
+ $('yard').textContent='Mallon South ↗'
+}
 const append=(parent,tag,text)=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el};
 const collection=additions=>({version,additions});
 // Keep screenshots in IndexedDB, with localStorage as a fallback for local previews.

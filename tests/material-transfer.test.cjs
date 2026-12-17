@@ -33,7 +33,7 @@ function open(page, search = query, caseLinks = []) {
   }
   if (page === 'spoil') {
     assert.match(html, /id="length"[^>]*step="any"/);
-    for (const id of ['length', 'diameter', 'yield', 'density', 'advance', 'piece', 'value', 'process']) {
+    for (const id of ['length', 'diameter', 'yield', 'density', 'advance', 'piece', 'local-use', 'value', 'process']) {
       elements[id].addEventListener('input', () => elements['material-form'].dispatchEvent(new Event('input')));
     }
   }
@@ -75,6 +75,34 @@ test('Imported geometry updates volumes, downstream links and independent assump
   assert.match(e['material-out'].textContent, /-\$100/);
   assert.equal(links[0].href, 'gumpi-access.html' + query.replace('yield=50', 'yield=0') + '#station-prices');
   assert.ok(links[1].href.endsWith('yield=0#panel-services'));
+});
+
+test('Local reuse counts only purchases displaced, capped by usable dry tonnes', () => {
+  const {elements: e} = open('spoil');
+  const change = (id, amount) => {
+    e[id].value = String(amount);
+    e[id].dispatchEvent(new Event('input'));
+    return e['material-out'].textContent;
+  };
+  change('density', 1.6);
+  change('value', 12.50);
+  assert.match(change('process', 100), /Enter dry density/);
+  assert.match(change('local-use', 0), /0 dry tonnes.*-\$100/);
+  assert.match(change('local-use', 20), /20 dry tonnes.*\$150/);
+  change('diameter', 2);
+  change('length', 10);
+  // Half of 10π cubic metres at 1.6 t/m³, evaluated before rounding.
+  assert.match(change('local-use', 100), /25.1 dry tonnes.*\$214/);
+  assert.match(change('local-use', ''), /Enter dry density/);
+});
+
+test('Recovered sand stays local and equipment exports remain separate', () => {
+  const page = source('spoil.html');
+  assert.match(page, /entirely underground/);
+  assert.match(page, /surface mining, material exports and mining for profit/);
+  assert.doesNotMatch(page + source('business.html') + source('mallon-tour.js'),
+    /sale price per usable tonne|saleable sand|buyer trial|count sales only when/i);
+  assert.match(source('business.html'), /TBM exports/);
 });
 
 test('Bad links leave the form untouched and cannot supply unrelated assumptions', () => {

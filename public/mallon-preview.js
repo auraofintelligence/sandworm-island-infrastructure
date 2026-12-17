@@ -282,9 +282,10 @@ export function launchPreview(T,{scene,dirty,focus,inventory,newRun,checkPads,so
    const studio=$('studioMap');
    if(studio?.href){
      const next=new URL(studio.href);
-     next.searchParams.set('drive',menu.value);studio.href=next.href
-   }
-   $('toMap').href='tunnel-studio.html?start=straddie&service=excavate&drive='+menu.value+(south?'&site=south':'&site=north')+(alignment==='original'?'':'&alignment='+alignment);
+     next.searchParams.set('drive',menu.value);studio.href=next.href;
+     next.searchParams.set('start','straddie');
+     $('toMap').href=next.href
+   }else $('toMap').href='tunnel-studio.html?start=straddie&service=excavate&drive='+menu.value+(south?'&site=south':'&site=north')+(alignment==='original'?'':'&alignment='+alignment);
    $('canopy').textContent=roofOpen?'Show roof':'Open roof';
    $('canopy').setAttribute?.('aria-pressed',String(roofOpen));
    $('relocation').textContent=reason?'Held for clearance':linked||aligned?'Same rails · 0 m cross-yard transfer':'Same rails · Off the mapped line';
