@@ -1,11 +1,24 @@
 import {mallonAxis,mallonSouthAxis} from './station-axis.js?v=4';
-import {northSite,southSite} from './mallon-layout.js?v=2';
+import {northSite,centralSite,southSite,studyCentre,launchCut} from './mallon-layout.js?v=lot2';
 import {local,lonLat} from './tunnel-plan.js';
 import {gumpiLoop,islandLabels} from './straddie-start.js?v=13';
 
 const northName='Mallon Street North',southName='Mallon Street South';
-export const alignmentChoice=value=>['north','south','both','shared-north'].includes(value)?value:'original';
-export const northOnly=choice=>choice==='north'||choice==='shared-north';
+export const northOnly=choice=>['central','north','shared-north'].includes(choice);
+export const alignmentChoice=value=>northOnly(value)||value==='south'||value==='both'?value:'original';
+export const centralPoint=studyCentre(centralSite).map((v,i)=>v+centralSite.origin[i]);
+// The centred option has its own tangent. Recognise its two flanking
+// controls even after a save, export or reversal of the Studio loop.
+const tangent=u=>[centralPoint[0]+u*Math.SQRT1_2,centralPoint[1]-u*Math.SQRT1_2];
+function centralSpan(points,i){
+ const guide=points[i-1],next=points[i+1];
+ if(!guide||!next||guide.name||next.name)return false;
+ const near=(p,u)=>{
+   const [x,z]=local([p.lon,p.lat]),[a,b]=tangent(u);
+   return Math.hypot(x-a,z-b)<.01
+ };
+ return near(guide,56)&&near(next,-56)||near(guide,-56)&&near(next,56)
+}
 // Coordinates from the shared V11 project. The loop, north spur and
 // south spur have distinct transfer points, even at this map scale.
 const revision={
@@ -43,6 +56,7 @@ const stops=line=>[northName,southName].map(name=>line.points.findIndex(p=>p.nam
 export function yardVariant(route){
  if(revisedNorth(route))return 'shared-north';
  const [n,s]=stops(route);
+ if(n>=0&&s<0&&centralSpan(route.points,n))return 'central';
  return n>=0?(s>=0?'both':'north'):s>=0?'south':'original'
 }
 const spur=line=>line.name==='Bummiera line'||line.name==='Airport line';
@@ -91,7 +105,15 @@ export function mallonStudy(T,project,choice){
      const preferred=line.name==='Bummiera line'?northName:southName;
      const loop=copy.lines[active].points;
      const target=loop.find(p=>p.name===preferred)||loop.find(p=>p.name===northName||p.name===southName);
-     if(target)connect(line,target)
+     if(target){
+       const guide=line.points.at(-2);
+       const revise=choice==='central'&&line.name==='Bummiera line'&&guide?.name===''&&
+         line.points.at(-1).name===park&&line.points.at(-3)?.name==='Rainbow Crescent';
+       connect(line,target);
+       // Approach the new common stop from the east. Simply translating
+       // the original bend sends the branch across the through track.
+       if(revise)relocate([guide],[lonLat([centralPoint[0]+100,centralPoint[1]-32])])
+     }
    }
  }
  copy.dig.all=false;
@@ -99,8 +121,7 @@ export function mallonStudy(T,project,choice){
 }
 
 // Each option is a copy. Distances are in the same east/south metres as
-// Tunnel Studio. North is at the study centroid. South is 11 m east of
-// its centre to leave room for casting. The shared line keeps North west.
+// Tunnel Studio. Keep the earlier North, shared and two-stop studies intact.
 export function mallonRoute(T,route=gumpiLoop(),choice='original'){
  const line=structuredClone(route);
  const option=alignmentChoice(choice);
@@ -134,6 +155,16 @@ export function mallonRoute(T,route=gumpiLoop(),choice='original'){
    const [lon,lat]=lonLat([x,z]);
    return {lon,lat,depth:source.depth,name,...(source.levelSet?{levelSet:true}:{})}
  };
+ if(option==='central'){
+   // Blend back towards Yuli-Moopi outside the site. A straight 112 m
+   // section keeps the through track, launch and plaza on one bearing.
+   // Preserve a named neighbour in a custom draft.
+   const approach=points[index-dir];
+   if(approach.name==='')Object.assign(approach,at([northSite.origin[0]+125,northSite.origin[1]-194],'',approach));
+   const run=[120,56,0,-56,-128].map(u=>at(tangent(u),u?'':northName));
+   points.splice(index,1,...(dir===1?run:run.reverse()));
+   return line
+ }
  // Keep the western point that was placed to pass through South. Move
  // the shared apron origin back along the tangent so the opposite drive
  // also fits, instead of pulling the station towards the site centre.
@@ -165,18 +196,21 @@ export function mallonRoute(T,route=gumpiLoop(),choice='original'){
 
 // Factory in local yard coordinates. South reverses about one shared
 // centre. North reserves two opposing drives about the apron back edge.
-export function mallonDatum(T,route,south=false){
+export function mallonDatum(T,route,south=false,free=false){
  const {origin}=south?southSite:northSite;
  const {x,z,yaw:turn}=(south?mallonSouthAxis:mallonAxis)(T,route);
  // If a single-stop option becomes the saved draft, the other site's
  // comparison still needs room for its complete apron and EV turn on the tangent.
  const variant=yardVariant(route);
- const shift=south?({north:-15,'shared-north':-14}[variant]??0):({original:37,south:39,both:48}[variant]??0);
+ // On the linked first drive the descent starts at the future station.
+ // A free pair still needs a common rear end between opposing machines.
+ const shift=south?({north:-15,'shared-north':-14}[variant]??0):
+   ({original:37,south:39,both:48,central:free?0:-launchCut.maxX}[variant]??0);
  return {x:x-origin[0]+shift*Math.cos(turn),z:z-origin[1]-shift*Math.sin(turn),turn}
 }
 
 export function mallonReserve(T,route,south=false){
- const {x,z,turn}=mallonDatum(T,route,south);
+ const {x,z,turn}=mallonDatum(T,route,south,true);
  if(south)return [{x,z,angle:turn,w:55,d:12}];
  return [turn,turn+Math.PI].map(angle=>({
    x:x-27.5*Math.cos(angle),z:z+27.5*Math.sin(angle),angle,w:55,d:12

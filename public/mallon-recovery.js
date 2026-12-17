@@ -1,11 +1,40 @@
 import {createLoadout,createSilos,transferParts} from './mallon-loadout.js';
 import {createWashPlant,createSandLift} from './mallon-wash-plant.js';
-import {haulCycle,haulDuration,chute,wash,roadPoint,roadLength,stopAt} from './mallon-haul.js';
-import {at} from './mallon-entry.js?v=ev3';
+import {northHaul} from './mallon-haul.js?v=lot2';
+import {at} from './mallon-entry.js?v=lot2';
 
 const half=Math.PI/2,grade=.42;
 
-function access(T,root){
+// Keep the buried runs and the yard planner on the same coordinates. The
+// wet feed ends at the riser beside the hopper, the return at the clarifier.
+const pipeRadius=.64,headerOffset=1.38;
+function transferPaths(entry){
+ const {wash}=northHaul(entry);
+ const sump=at(entry.pad,-4.82,5.03);
+ const feed={x:wash.x+13,z:wash.z},water={x:wash.x+4.06,z:wash.z+4.95+headerOffset};
+ const turn=Math.atan2(feed.z-sump.z,feed.x-sump.x);
+ return [feed,water].map((end,i)=>{
+   const offset=i?-1.55:1.55;
+   const bend=t=>({x:sump.x+(end.x-sump.x)*t+offset*Math.sin(turn),
+     z:sump.z+(end.z-sump.z)*t-offset*Math.cos(turn)});
+   return [sump,bend(.09),bend(.91),end]
+ })
+}
+
+// Bound both lines, including the bends, in a frame running from the
+// launch sump towards the midpoint of the two plant connections.
+export function northTransferReserve(entry){
+ const paths=transferPaths(entry),sump=paths[0][0],[a,b]=paths.map(path=>path.at(-1));
+ const angle=Math.atan2(sump.z-(a.z+b.z)/2,(a.x+b.x)/2-sump.x);
+ const c=Math.cos(angle),s=Math.sin(angle),points=paths.flat();
+ const along=points.map(p=>p.x*c-p.z*s),across=points.map(p=>p.x*s+p.z*c);
+ const mid=v=>(Math.min(...v)+Math.max(...v))/2;
+ const span=v=>Math.max(...v)-Math.min(...v)+2*pipeRadius;
+ const u=mid(along),v=mid(across);
+ return {x:c*u+s*v,z:c*v-s*u,angle,width:span(along),depth:span(across)}
+}
+
+function access(T,root,{roadPoint,roadLength,inset,gateZ,wash}){
  const {box,post,label,steel,teal,white,amber,finish}=transferParts(T,root);
  // A continuous swept strip. The corners widen beyond the straight lane
  // for the cab's outward swing. Both gates have long clear approaches.
@@ -23,11 +52,11 @@ function access(T,root){
  paving.name='Forward tipper circuit';paving.receiveShadow=true;root.add(paving);
  box(0x4c5d60,-90,.19,121.2,226,.38,8.6);
  for(let x=-194;x<16;x+=6)box(white,x,.435,121.4,2.9,.02,.13);
- box(0x696e65,-91,.18,90,35,.36,42);
- box(0x737d75,-91,.205,90,15,.405,27);
- box(0x88928f,-41,.19,94,65,.38,22);
- box(0xaaa99e,-41,.398,94,64,.04,21);
- for(let i=74;i<200;i+=.6){
+ box(0x696e65,-91,.18,wash.z-4,35,.36,inset?36:42);
+ box(0x737d75,-91,.205,wash.z-4,15,.405,27);
+ box(0x88928f,-41,.19,wash.z,65,.38,22);
+ box(0xaaa99e,-41,.398,wash.z,64,.04,21);
+ for(let i=74;i<200+2*inset;i+=.6){
    const {x,z,angle}=roadPoint(i);
    if(z>116)continue;
    for(const side of [-1,1]){
@@ -36,34 +65,36 @@ function access(T,root){
    }
  }
  for(const m of [96,110,128,146,162,180,193]){
-   const {x,z,angle}=roadPoint(m);
+   const {x,z,angle}=roadPoint(m+inset);
    for(const side of [-1,1])box(white,x+side*.43*Math.sin(angle),.437,z+side*.43*Math.cos(angle),1.71,.019,.24,[0,angle+side*.57,0])
  }
  for(const [x,word] of [[-104,'IN'],[-78,'OUT']]){
    for(const side of [-1,1]){
      const u=x+4.55*side;
-     post(steel,u,1.8,108,.17,2.85);
-     post(amber,u,3.26,108,.2,.21);
+     post(steel,u,1.8,gateZ,.17,2.85);
+     post(amber,u,3.26,gateZ,.2,.21);
      for(const dz of [-2,-1,0,1]){
-       post(amber,u,.98,108+dz,.124,1.12);
-       post(steel,u,1.22,108+dz,.126,.23)
+       post(amber,u,.98,gateZ+dz,.124,1.12);
+       post(steel,u,1.22,gateZ+dz,.126,.23)
      }
    }
    const u=x+(word==='IN'?-6.65:6.65);
-   box(steel,u,1.4,108,.17,2,.19);box(teal,u,2.55,108,3.46,1.14,.18);
-   label(word,u,2.55,108.11,3.28,1);
-   label(word,u,2.55,107.89,3.28,1,Math.PI)
+   box(steel,u,1.4,gateZ,.17,2,.19);box(teal,u,2.55,gateZ,3.46,1.14,.18);
+   label(word,u,2.55,gateZ+.11,3.28,1);
+   label(word,u,2.55,gateZ-.11,3.28,1,Math.PI)
  }
  for(let x=-108;x<-11;x+=1.55)if(Math.abs(x+104)>7.1&&Math.abs(x+78)>7.1){
-   post(steel,x,1.07,108,.062,1.36);
-   for(const y of [1.15,1.63])box(y>1.2?amber:steel,x,y,108,1.56,.08,.08)
+   post(steel,x,1.07,gateZ,.062,1.36);
+   for(const y of [1.15,1.63])box(y>1.2?amber:steel,x,y,gateZ,1.56,.08,.08)
  }
  finish()
 }
 
 export function createRecovery(T,parent,entry){
  const root=new T.Group();root.name='Mallon North · sand recovery';
- parent.add(root);access(T,root);
+ const road=northHaul(entry);
+ const {chute,wash,haulCycle,haulDuration,stopAt,roadPoint,inset}=road;
+ parent.add(root);access(T,root,road);
  const line=createLoadout(T,{lightweight:true}),silos=createSilos(T);
  for(const item of [line.bridge,silos]){
    item.position.set(chute.x,grade,chute.z);item.rotation.y=-half;root.add(item)
@@ -74,7 +105,7 @@ export function createRecovery(T,parent,entry){
    item.group.position.set(x,grade,wash.z);item.group.rotation.y=Math.PI;root.add(item.group)
  }
  const start=at(entry.pad,-4.82,3.75);
- const sump=at(entry.pad,-4.82,5.03);
+ const paths=transferPaths(entry),sump=paths[0][0],end=paths[0].at(-1);
  const inlet=wash.x-plant.inlet.x;
  const valves=new T.Group();root.add(valves);
  const {box,post,rod,teal,steel,amber,alloy,blue,finish}=transferParts(T,valves);
@@ -84,7 +115,6 @@ export function createRecovery(T,parent,entry){
  post(teal,sump.x,.41,sump.z,.57,.8);
  for(const y of [.19,.78])post(amber,sump.x,y,sump.z,.59,.064);
  post(steel,sump.x,.95,sump.z,.36,.34);
- const end={x:inlet+3,z:wash.z};
  post(teal,end.x,1.12,end.z,1.04,1.4);
  for(const y of [.62,1.75])post(amber,end.x,y,end.z,1.06,.08);
  for(const d of [-.25,.25]){
@@ -96,10 +126,10 @@ export function createRecovery(T,parent,entry){
    rod(0xad7844,[inlet-.45,5.31,z],[inlet-.45,4.46,z],.124)
  }
  // Branch from the clarifier recycle pump to the buried return header.
- const px=wash.x+4.06,pz=wash.z+4.95;
- rod(blue,[px,.92,pz],[px,.92,pz+1.38],.118);
- rod(blue,[px,.92,pz+1.38],[px,-.2,pz+1.38],.118);
- post(alloy,px,.58,pz+1.38,.17,.085);
+ const {x:px,z:header}=paths[1].at(-1);
+ rod(blue,[px,.92,header-headerOffset],[px,.92,header],.118);
+ rod(blue,[px,.92,header],[px,-.2,header],.118);
+ post(alloy,px,.58,header,.17,.085);
  for(const y of [2.8,4.88])box(amber,end.x,y,end.z,.54,.09,1.25);
  finish();
  const overlay=new T.Group();root.add(overlay);overlay.name='Buried wet feed and water return · indicative';
@@ -112,12 +142,11 @@ export function createRecovery(T,parent,entry){
    q.position.copy(a).lerp(b,.5);q.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v.normalize());
    q.renderOrder=11;overlay.add(q)
  };
- for(const side of [1,-1]){
-   const a=new T.Vector3(sump.x,.18,sump.z),b=side>0?new T.Vector3(end.x,.18,end.z):new T.Vector3(px,.18,pz+1.38);
-   const off=new T.Vector3(dz,0,-dx).normalize().multiplyScalar(1.55*side);
-   const u=a.clone().lerp(b,.09).add(off),v=a.clone().lerp(b,.91).add(off);
+ for(const [i,path] of paths.entries()){
+   const side=i?-1:1;
+   const [a,u,v,b]=path.map(p=>new T.Vector3(p.x,.18,p.z));
    const colour=side>0?0xffba43:0x39f1f7;
-   for(const [p,q] of [[a,u],[u,v],[v,b]])pipe(p,q,.64,colour);
+   for(const [p,q] of [[a,u],[u,v],[v,b]])pipe(p,q,pipeRadius,colour);
    for(let j=0;j<6;j++){
      const m=new T.Mesh(new T.ConeGeometry(1.47,3.7,8),new T.MeshBasicMaterial({color:0xffffff,depthTest:false,depthWrite:false,transparent:true}));
      m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),b.clone().sub(a).normalize().multiplyScalar(side));
@@ -125,10 +154,10 @@ export function createRecovery(T,parent,entry){
    }
  }
  const cameras={
-   wash:[-29,3.6,94,-2.89,.53,32,17],
-   store:[-51,9.5,94,.58,.52,42,30],
+   wash:[-29,3.6,wash.z,-2.89,.53,32,17],
+   store:[-51,9.5,wash.z,.58,.52,42,30],
    truck:[chute.x+3,3.25,chute.z,-.80,.38,22,14],
-   circuit:[-91,0,95,.04,1.43,66,72],
+   circuit:[-91,0,95-inset/2,.04,1.43,66,72+inset],
    feed:[(sump.x+end.x)/2,0,(sump.z+end.z)/2,0,1.565,Math.max(66,Math.abs(dx)+42),length+32]
  };
  // The wash panel replays a whole visit independently. Production only
@@ -150,5 +179,5 @@ export function createRecovery(T,parent,entry){
    return update(minutes*60%haulDuration,null,stock)
  }
  production(0,{dryReceived:0});
- return {root,cameras,update,production,sump}
+ return {root,cameras,update,production,sump,road,wash}
 }

@@ -8,6 +8,7 @@ const {islandKey}=require('../public/island-draft.js');
 const {launchOrder,supply,yardInputs}=require('../public/loop-supply.js');
 const {createRun,ledger}=require('../public/mallon-production.js');
 const {fits,origin,southSite}=require('../public/mallon-layout.js');
+const {mallonRoute,mallonDatum}=require('../public/mallon-route.js');
 const {mallonAxis,mallonSouthAxis}=require('../public/station-axis.js');
 const {trace,nearest}=require('../public/tunnel-plan.js');
 
@@ -149,6 +150,29 @@ function previewControls(t){
  });
  return ui
 }
+
+test('Centred North checks both launch beds against the cadastral perimeter, including its recesses',t=>{
+ const ui=previewControls(t),route=mallonRoute(T,undefined,'central');
+ const mapped=mallonDatum(T,route,false,true);
+ const preview=launchPreview(T,{scene:new T.Scene(),route,mapped,variant:'central',dirty(){},focus(){}});
+ preview.reset({machines:1,bays:5},1,[mapped.x,mapped.z]);
+ preview.show(true);
+ function warning(east,north,drive='forward'){
+   ui.padEast.value=east;ui.padNorth.value=north;ui.heads.value=drive;
+   ui.heads.oninput();
+   return /extends beyond/.test(ui.padNote.textContent)
+ }
+ assert.equal(warning(0,0),false);
+ // Both moves give the opposite answer with the earlier North sketch.
+ assert.equal(warning(0,-53),true);
+ assert.equal(warning(-40,3),false);
+ // All six former sample points fit, but a recessed edge crosses the bed.
+ assert.equal(warning(-51,-31),true);
+ // Only the reverse bed crosses the northern boundary at this offset.
+ assert.equal(warning(0,20),false);
+ assert.equal(warning(0,20,'both'),true);
+ assert.equal(warning(0,20,'reverse'),true)
+});
 
 test('Launch follows the Mallon through line with opposite drives and a reversible manual turn',t=>{
  const ui=previewControls(t),scene=new T.Scene();

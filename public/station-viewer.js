@@ -3,7 +3,8 @@ import {profile} from './station-profile.js';
 import {surface} from './station-surface.js?v=axis';
 import {railway} from './station-rail.js?v=axis';
 import {northStation,northLink,northGuide} from './station-north.js?v=north2';
-import {mallonRoute} from './mallon-route.js?v=5';
+import {centralStation,centralSurface} from './station-central.js';
+import {mallonRoute} from './mallon-route.js?v=lot2';
 import {platformSite,toRailCamera,junnerLink} from './junner-rail.js?v=pods';
 import {life} from './station-life.js';
 const T=window.THREE, $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
@@ -11,13 +12,15 @@ const canvas=$('canvas'), stage=$('main'), status=$('#info'), params=new URLSear
 let podLength=Object.hasOwn(sizes,params.get('length'))?Number(params.get('length')):6;
 let podCount=Math.min(4,Math.max(1,parseInt(params.get('pods'),10)||4)),podStart=0;
 const requested=params.get('alignment');
-const northAlignment=['original','both','north'].includes(requested)?requested:'shared-north';
-let site=['one','mallon','north','junner'].includes(params.get('site'))?params.get('site'):requested==='shared-north'?'north':'one', mode='block';
+const northAlignment=['original','both','north','shared-north'].includes(requested)?requested:'central';
+let site=['one','mallon','north','junner'].includes(params.get('site'))?params.get('site'):['shared-north','central'].includes(requested)?'north':'one', mode='block';
+const centred=()=>site==='north'&&northAlignment==='central';
 const meta={
  junner:['Junner Street','Autonomous pods under the forecourt','Berths','Choose Hall to see the proposed ferry terminal, then Passage to follow the walkway from the lift. Station cutaway shows how the platform fits beneath the forecourt. Explore the two-way Dunwich loop in Tunnel Studio.'],
  one:['One Mile','Yabby Street · Stradbroke Flyer Gold Cat','Jetty','The proposed station replaces the public toilet and adjoining grass on the inland side of Yabby Street. The crossing leads to the ferry gangway. The boat ramp and the club entrance sit side by side. The bank rises roughly 3 to 4 m towards the cemetery in this model. Heights, buildings and shorelines are estimates from aerial and street views.'],
  mallon:['Mallon Street','South · 300 spaces · 12,025 m² outline','Parking','The 300-space layout uses 12 rows of 26 positions. One strip per row stays clear for access. The driveways face Mallon Street. The site has very little room to spare.'],
- north:['Mallon Street','North · 492 spaces · 45,850 m² outline','Parking','The 492-space layout uses 12 rows of 42 positions. One strip per row stays clear for access. The wooded reserve extends towards Mitchell Crescent. The model tests a possible footprint and access from the west.']
+ north:['Mallon Street','North · Earlier 492-space study','Parking','This earlier comparison uses 12 rows of 42 positions with one access strip per row. It keeps the west entrance and a fixed plaza.'],
+ central:['Mallon Street','North · Centred on the launch','Parking','The station sits at the centre of the mapped parcel. The solar parking rows follow the Dunwich line through the launch site. Choose Street for the corner and Plan for all three frontages.']
 };
 const options=['shelter','verandah','market'];
 const descriptions=['The entrance shelters the lift and stairs under one roof.','A covered path runs from the crossing to a deep verandah with seating.','A café and gift counter fit under twin solar roofs. The centre stays open for passengers.'];
@@ -37,16 +40,16 @@ $('#fit').addEventListener('previewpods',event=>{
  }
  choose('train',true);writeLink()
 });
-function writeLink(){history.replaceState(null,'','?site='+site+(site==='north'?'&alignment='+northAlignment:'')+'&design='+(site==='junner'?'government':options[choice])+'&length='+podLength+'&pods='+podCount+(showArt?'&view=still':mode!=='block'?'&view='+mode:''))}
+function writeLink(){history.replaceState(null,'','?site='+site+(site==='north'?'&alignment='+northAlignment:'')+(centred()?'':'&design='+(site==='junner'?'government':options[choice]))+'&length='+podLength+'&pods='+podCount+(showArt?'&view=still':mode!=='block'?'&view='+mode:''))}
 function design(index){
  choice=index;
  variants.forEach((node,i)=>node.visible=i===index);
  all('[data-design]').forEach((btn,i)=>btn.setAttribute('aria-pressed',String(i===index)));
- $('#designInfo').textContent=site==='junner'?'The surface layout follows the Queensland concept. The roof and underground pod station are design ideas. The model keeps the vegetation on the cliff below Bayly Street. Any removal requires slope reinforcement under this bid. Heights and distances are estimates.':descriptions[index];
+ $('#designInfo').textContent=centred()?'The lift and platform views show a typical station section on this heading. Depth, lift access, tree retention and usable parking capacity still need investigation.':site==='junner'?'The surface layout follows the Queensland concept. The roof and underground pod station are design ideas. The model keeps the vegetation on the cliff below Bayly Street. Any removal requires slope reinforcement under this bid. Heights and distances are estimates.':descriptions[index];
  renderer.shadowMap.needsUpdate=true;dirty=true;start()
 }
 for(let el of all('[data-design]'))el.onclick=()=>{design(options.indexOf(el.dataset.design));writeLink()};
-let platform,sectionCap,cutPlane,northRail,guide;
+let platform,sectionCap,cutPlane,northRail,guide,sky,below;
 let parkingData,solarOn=true;
 function roofVisibility(){
  if(!parkingData)return;
@@ -62,32 +65,35 @@ const viewState={block:[-.29,.402,0,-3,1,92],street:[-.38,.13,0,2.28,18,20],lift
 const movement=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clip=(v,a,b)=>Math.min(b,Math.max(a,v));
 function setScene(){
- const [name,where,last,description]=meta[site];
+ const [name,where,last,description]=meta[centred()?'central':site];
  $('#station').textContent=name;$('#subtitle').textContent=where;$('#detail').textContent=description;$('#local').textContent=last;
  $('#back').href='gumpi-access.html?lot='+site+'#stations';$('#number').textContent=site==='one'?'01':site==='junner'?'02':site==='north'?'B':'A';
- $('#render').hidden=showArt&&!ready;
- $('#roofs').hidden=site==='one'||site==='junner'||showArt;
- $('#designs').hidden=site==='junner'||showArt;$('#study').hidden=site!=='junner'||showArt;
+ $('#render').hidden=centred()||showArt&&!ready;
+ $('#roofs').hidden=site==='one'||site==='junner'||centred()||showArt;
+ $('#designs').hidden=site==='junner'||centred()||showArt;$('#study').hidden=site!=='junner'||showArt;
  $('#method').hidden=site!=='junner';$('#oneViews').hidden=site!=='one';
- const study=site==='north'?'&start=original&alignment='+northAlignment:'';
+ const study=site==='north'?'&start=original&alignment='+northAlignment:site==='mallon'?'&start=original&alignment=south&site=south':'';
  $('#ownStation').href='tunnel-studio.html?service=station3d&stop='+({one:'one',junner:'junner',north:'mallon',mallon:'mallon'})[site]+study;
  $('#editLoop').href='tunnel-studio.html?view=loop'+study;
- $('#northCompare').hidden=site!=='north';
+ $('#northCompare').hidden=site!=='north';$('#northYard').hidden=site!=='north';
+ $('#routeMap').hidden=site==='north'&&!centred();
+ $('#podStudy').href='tunnel-studio.html?view=loop&service=pods'+study;
+ $('#capacity').textContent=centred()?'Try the separate 492-space comparison →':'Check parking capacity →';
  if(site==='north'){
-   const revised=northAlignment==='shared-north';
-   $('#northCompare').href='gumpi-stations.html?site=north&view=plan&alignment='+(revised?'original':'shared-north');
-   $('#northCompare').textContent=revised?'Compare the original North alignment →':'See the revised North alignment →';
+   $('#northCompare').href='gumpi-stations.html?site=north&view=plan&alignment='+(centred()?'shared-north':'central');
+   $('#northCompare').textContent=centred()?'Compare the earlier 492-space layout →':'See the centred station and parking →';
  }
  $('#capacity').hidden=site==='one'||site==='junner';$('#capacity').href='gumpi-access.html?lot='+site+'#capacity';
  const art=$('#photo');art.src='images/gumpi-'+site+'-site.webp';art.alt=name+' architectural cutaway concept';$('#original').href=art.src;$('#caption').textContent=site==='one'?'One Mile · 3D view':site==='junner'?'Junner Street · 3D view':site==='mallon'?'South · 300 spaces · 3D view':'North · 492 spaces · 3D view';
+ if(site==='north')$('#caption').textContent='North · Earlier 492-space study';
  for(let b of all('[data-site]'))b.setAttribute('aria-pressed',b.dataset.site===site);
  document.title=name+' · Gumpi underground';
  canvas.setAttribute('aria-label','3D cutaway of '+name+' station. Drag to rotate, pinch or scroll to zoom. Use arrow keys to turn and tilt. Space pauses activity.');
 }
 function setArt(art){
- showArt=art;$('#roofs').hidden=site==='one'||site==='junner'||art;$('#still').hidden=!art;canvas.hidden=art;$('#tools').hidden=art;
- $('#render').textContent=art?'Explore 3D':'Concept still';$('#render').hidden=false;$('#render').setAttribute('aria-pressed',art);
- $('#hint').hidden=art;$('#more').hidden=art;$('#designs').hidden=art||site==='junner';$('#study').hidden=art||site!=='junner';
+ showArt=art;$('#roofs').hidden=site==='one'||site==='junner'||centred()||art;$('#still').hidden=!art;canvas.hidden=art;$('#tools').hidden=art;
+ $('#render').textContent=art?'Explore 3D':'Concept still';$('#render').hidden=centred();$('#render').setAttribute('aria-pressed',art);
+ $('#hint').hidden=art;$('#more').hidden=art;$('#designs').hidden=art||site==='junner'||centred();$('#study').hidden=art||site!=='junner';
  if(!art){old=0;resize();dirty=true;start()}
 }
 function batch(root){
@@ -127,30 +133,36 @@ function build(){
  release();
  const sun=scene.children.find(l=>l.isDirectionalLight&&l.castShadow);
  const big=site==='north',r=site==='junner'?223:big?171:site==='mallon'?102:105;
- const mid=site==='junner'?-70:big?-80:site==='mallon'?-20:-13;
+ const mid=site==='junner'?-70:centred()?0:big?-80:site==='mallon'?-20:-13;
  const bias=r/63;
  const lightX=site==='one'?27:0;
  sun.position.set(lightX-35*bias,70*bias,mid+37*bias);sun.target.position.set(lightX,0,mid);
  Object.assign(sun.shadow.camera,{left:-r,right:r,bottom:-r,top:r,near:3,far:180*bias});
  sun.shadow.camera.updateProjectionMatrix();
  actors=life(T);world=new T.Group();
- const sky=new T.Group(),below=new T.Group();world.add(sky,below);scene.add(world);
+ sky=new T.Group();below=new T.Group();world.add(sky,below);scene.add(world);
  platform=new T.Group();below.add(platform);
- northRail=big?northStation(T,mallonRoute(T,undefined,northAlignment)):null;
- rail=railway(T,platform,site,actors.addPerson,site==='junner'||big?below:platform,podLength);
+ northRail=big?(centred()?centralStation:northStation)(T,mallonRoute(T,undefined,northAlignment)):null;
+ rail=railway(T,platform,centred()?'mallon':site,actors.addPerson,site==='junner'||big&&!centred()?below:platform,podLength);
  if(site==='junner')junnerLink(T,below,actors);
- if(big){
+ if(centred()){
+   centralSurface(T,sky,northRail,actors);
+   guide=northRail.guide;world.add(guide);
+   const {plan,bearing}=northRail;
+   $('#subtitle').textContent='North · '+plan.spaces+' marked bays · '+bearing.toFixed(1)+'°';
+   $('#detail').textContent=meta.central[3]+' The '+plan.width.toFixed(1)+' × '+plan.depth.toFixed(1)+' m layout shows '+plan.spaces+' marked bays before accessibility and circulation checks.';
+ }else if(big){
    northLink(T,below,northRail);
    guide=northGuide(T,northRail);world.add(guide);
    const option={original:'Original loop','shared-north':'North revision',north:'North only',both:'Both stops'}[northAlignment];
    $('#detail').textContent=meta.north[3]+' '+option+' · The platform follows the Dunwich line at '+northRail.bearing.toFixed(1)+'° towards Yuli-Moopi and '+((northRail.bearing+180)%360).toFixed(1)+'° towards QUAMPI. Choose Plan to see the heading. The car park, platform position and passage from the lift are illustrative.';
  }else guide=null;
- land=surface(T,sky,site,actors,northRail);
+ land=centred()?()=>{}:surface(T,sky,site,actors,northRail);
  sectionCap=sky.userData.section;cutPlane=new T.Plane(new T.Vector3(-1,0,0),platformSite.faceX);
  land(0);actors.update(0);
  parkingData=sky.userData.parking;
  if(parkingData){batch(parkingData.canopy);parkingData.canopy.userData.dynamic=true;roofVisibility()}
- variants=sky.userData.options;
+ variants=sky.userData.options||[];
  for(let part of variants){batch(part);part.userData.dynamic=true}
  batch(sky);
  // Bake the station and its moving parts in the same local axes, then turn
@@ -199,6 +211,17 @@ function choose(key,immediate=false){
    block:north?[-.19,.53,5,-2,-60,212]:[-.27,.44,0,-3,-13,137],
    plan:north?[0,1.569,0,0,-82,316]:[0,1.569,0,0,-20,146]
  };
+ if(centred()){
+   const {camera:toSite}=northRail;
+   Object.assign(views,{
+     block:[.05,1.05,-6,0,8,388],plan:[0,1.569,-6,0,8,403],
+     street:[.91,.55,41,0,43,163],
+     local:toSite([.98,.58,5,1,profile.trackZ+5,41]),
+     lift:toSite(viewState.lift)
+   });
+   below.visible=['lift','bores','train','platform'].includes(key);
+   sky.visible=!below.visible;
+ }
  const section=site==='junner'&&(key==='section'||key==='train');
  if(sectionCap)sectionCap.visible=section;
  if(guide)guide.visible=key==='plan';
@@ -263,12 +286,12 @@ function pose(){
  if(camera.fov!==lens){camera.fov=lens;camera.updateProjectionMatrix()}
  const ratio=mode==='platform'||mode==='passage'?0:mode==='bores'?1.21:1.51;
  let viewH=nearOne?h*Math.tan(lens*Math.PI/360)/Math.tan(state.f*Math.PI/360):h*Math.max(1,ratio/camera.aspect)*(stage.clientHeight<=510&&mode==='block'?1.1:1);
- const northPlan=site==='north'&&mode==='plan';
+ const northPlan=site==='north'&&(mode==='plan'||centred()&&mode==='block');
  if(northPlan||site==='one'&&(mode==='plan'||mode==='block'||nearOne)){
-   const W=stage.clientWidth,H=stage.clientHeight,upper=$('#designs').getBoundingClientRect().bottom,lower=$('.cameras').getBoundingClientRect().top||H;
+   const W=stage.clientWidth,H=stage.clientHeight,upper=$(centred()?'.sites':'#designs').getBoundingClientRect().bottom,lower=$('.cameras').getBoundingClientRect().top||H;
    const usable=Math.max(H*.46,lower-upper-18);
-   // Keep both headings and the 239 m wide North lot between the controls.
-   if(northPlan)viewH=h*Math.max(.84/camera.aspect,.79*H/usable);
+   // Include all three road frontages and the full North parcel between the controls.
+   if(northPlan)viewH=h*Math.max((centred()?.94:.84)/camera.aspect,.79*H/usable);
    else if(!nearOne)viewH=h*Math.max(1.29/camera.aspect,(mode==='block'? .747 : .793)*H/usable);
    camera.setViewOffset(W,H,0,nearOne&&camera.aspect>1?0:(H-upper-lower)/2,W,H)
  }else if(camera.view?.enabled)camera.clearViewOffset();
@@ -344,7 +367,7 @@ if(site==='junner'&&initial==='route'){
  setScene();
  try{
    init();
-   if(initial==='still')setArt(true);
+   if(initial==='still'&&!centred())setArt(true);
    else if(all('[data-jump],[data-cam]').some(b=>(b.dataset.jump===initial&&!b.closest('[hidden]'))||b.dataset.cam===initial))choose(initial,true)
  }catch(e){fail(e)}
 }

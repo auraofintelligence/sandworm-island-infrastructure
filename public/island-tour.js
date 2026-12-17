@@ -1,4 +1,4 @@
-import {stops,stopFor} from './tour-scenes.js?v=futures1';
+import {stops,stopFor} from './tour-scenes.js?v=lot2';
 import {markets} from './tour-markets.js?v=range';
 const activeMarket=()=>markets.find(m=>location.hash.endsWith('/'+m.id));
 const $=id=>document.getElementById(id);
@@ -156,11 +156,18 @@ function addLink(label,href){
 async function view(i){
  reset();viewController=new AbortController();
  const {signal}=viewController,{image,action:baseAction,hint}=current.views[i];
- const action=current.id==='site'?baseAction+(southSite()?'&site=south&alignment=south':'&site=north&alignment=shared-north'):baseAction;
+ const action=current.id==='site'?baseAction+(southSite()?'&site=south&alignment=south':'&site=north&alignment=central'):baseAction;
  const option=current.views[i];
  if(selectIdea)selectIdea(i);
  else for(const [id,button] of [...$('switches').children].entries())button.setAttribute('aria-pressed',String(i===id));
  $('detail').textContent=hint;
+ if(current.id==='site'&&!southSite()){
+   $('detail').textContent=[
+     'Lot 2 on D90450 is the mapped starting point. A site walk and a tree survey would help identify what to keep.',
+     'The cutter starts its descent at the centre of the lot. Trucks would use Mallon Street, with separate staff access from Mitchell Crescent.',
+     'The station and solar parking follow the same 45° line as the launch. The short Finnegan Street frontage could provide a walking link.'
+   ][i]??hint
+ }
  if(option.heading)$('detail').prepend(el('strong',option.heading));
  if(option.link)addLink(...option.link);
  if(action==='costs'||action==='lot'||action==='equity'){
@@ -176,7 +183,7 @@ async function view(i){
  }
  if(action==='dive'){
    const link=el('a','See the side cutaway at Mallon →');
-   link.href='mallon-yard.html?site=north&alignment=shared-north&view=launch&step=section&drive=forward';
+   link.href='mallon-yard.html?site=north&alignment=central&view=launch&step=section&drive=forward';
    $('detail').append(document.createElement('br'),link)
  }
  if(action?.includes('step=hopper')||current.id==='site'&&i===1){

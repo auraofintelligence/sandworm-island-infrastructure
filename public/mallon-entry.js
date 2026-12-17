@@ -1,6 +1,7 @@
 import {southEntry} from './mallon-south-entry.js?v=2';
 import {fitsRect,overlapsRect} from './mallon-campus.js?v=5';
-import {spine} from './mallon-layout.js?v=2';
+import {spine} from './mallon-layout.js?v=lot2';
+import {northPins} from './mallon-streets.js';
 
 // The origin is the rear of the launch bay. The first drive heads along -X.
 export function at(p,x,z,yaw=0,width,depth){
@@ -25,6 +26,10 @@ function northEntry(pad){
 export function entryPlan(parcel,pad,bays,option){
  const plan=parcel.compact?southEntry(parcel,pad,bays,option):northEntry(pad);
  if(!plan)return null;
+ if(!parcel.compact&&option==='central'){
+   plan.central=true;
+   plan.pins=northPins
+ }
  const {hub,shop,lanes}=plan;
  const plant=spine(bays),mill=at(hub,plant.centre,0,0,plant.width,plant.height);
  const bed=at(pad,-27.5,0,0,55,12);

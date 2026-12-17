@@ -85,7 +85,7 @@
   for(const [name,input] of Object.entries(fields))if(name!=='demand')input.value=init[name]??input.defaultValue;
   for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.lot===site));
   const link=find('[data-model]');
-  link.href='gumpi-stations.html?site='+site;
+  link.href='gumpi-stations.html?site='+site+(site==='north'?'&alignment=shared-north':'');
   link.textContent='See the '+(layouts[site].positions-1)*12+'-space model in 3D →';
   update();
  }

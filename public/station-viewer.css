@@ -46,7 +46,7 @@ figure{margin:0;background:#020c18;cursor:auto;touch-action:auto}figure img{widt
 @media(max-width:356px){:is(#designs,#study) span{display:none}.cameras{gap:0}.cameras button{padding-inline:3px}}
 @media(max-height:510px){:is(#designs,#study){top:53px;right:8px;left:auto}:is(#designs,#study) button{min-height:26px;padding:6px 9px}.cameras button{padding-inline:5px}.cameras{bottom:0}}
 @media(max-height:510px) and (max-width:725px){.cameras{bottom:40px}}
-#capacity{display:block;margin-top:10px}
+#more>a{display:block;margin-top:10px}
 @media(max-width:1000px){.right{flex-direction:column;align-items:end}:is(#designs,#study){top:calc(var(--edge) + 111px)}}
 @media(max-width:560px){.right{flex-direction:row;align-items:center}:is(#designs,#study){top:155px}#subtitle{max-width:54vw}#roofs{font-size:.75rem;padding-inline:7px}.sites{gap:0}.sites button{font-size:clamp(.67rem,3.2vw,.88rem);padding-inline:9px}}
 @media(max-height:510px){:is(#designs,#study){top:54px}.sites button{padding-inline:6px}.mini{gap:3px}.right{gap:4px}.mini button{font-size:.74rem}}

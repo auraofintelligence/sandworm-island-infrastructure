@@ -1,12 +1,26 @@
-import {mallonRoute,northOnly} from './mallon-route.js?v=4';
+import {mallonRoute,northOnly,alignmentChoice} from './mallon-route.js?v=lot2';
 import {trace,tightestBend} from './tunnel-plan.js';
-import {northSite,southSite} from './mallon-layout.js';
+import {northSite,centralSite,southSite} from './mallon-layout.js?v=lot2';
 
-export const alignmentName={original:'Current line','shared-north':'North revision',north:'North only',south:'South only',both:'Both stops'};
+export const alignmentName={original:'Current map',central:'Centred North','shared-north':'North bend',north:'North only',south:'South only',both:'Both stops'};
+export function yardChoice(params){
+ if(params.has('alignment'))return alignmentChoice(params.get('alignment'));
+ return params.get('site')==='south'?'south':'central'
+}
+export function compareSite(params,choice,south){
+ params.set('site',south?'north':'south');
+ if(northOnly(choice)){
+   params.set('fromNorth',choice);params.set('alignment','south')
+ }else if(choice==='south'){
+   const back=params.get('fromNorth');
+   params.set('alignment',northOnly(back)?back:'central');params.delete('fromNorth')
+ }
+}
 const descriptions={
  original:'Keep the current loop and its existing stops. Compare the two possible works yards.',
- 'shared-north':'Follow the revised bend through North. Each spur keeps its own approach and endpoint.',
- north:'Move the station towards the middle of North. Check the impact on trees and access.',
+ central:'The first drive starts its descent at the centre of North. The station and solar parking follow the same 45° line.',
+ 'shared-north':'Earlier option with a bend through North and separate spur endpoints.',
+ north:'Earlier straight approach. The rear of the launch bed sits at the station.',
  south:'Put the stop near the middle of South. Leave room for the casting banks to its west.',
  both:'Keep the western North point and run straight through to the South stop.'
 };
@@ -24,8 +38,8 @@ export function targetYard(source,key,south){
  const url=new URL(source);
  url.searchParams.set('site',south&&!northOnly(key)?'south':'north');
  url.searchParams.set('view','site');
- if(key==='original')url.searchParams.delete('alignment');
- else url.searchParams.set('alignment',key);
+ url.searchParams.set('alignment',key);
+ url.searchParams.delete('fromNorth');
  for(const k of ['aerial','drive','asset','revision','chapter','room','options'])url.searchParams.delete(k);
  // The new alignment sets its own distance. A previous Studio order is
  // retained in its own run and must not silently set this trial's length.
@@ -35,12 +49,12 @@ export function targetYard(source,key,south){
  }
  return url.href
 }
-function sketch({path,stations}){
+function sketch({key,path,stations}){
  // Fixed map extent and common scale make lateral shifts comparable.
  const polygon=site=>site.lot.map(([x,z])=>(x+site.origin[0])+','+(z+site.origin[1])).join(' ');
  const stroke=path.map(p=>p.x.toFixed(1)+','+p.z.toFixed(1)).join(' ');
  return `<svg viewBox="83 -5 550 399" aria-hidden="true">
-  <polygon points="${polygon(northSite)}"/><polygon points="${polygon(southSite)}"/>
+  <polygon points="${polygon(key==='central'?centralSite:northSite)}"/><polygon points="${polygon(southSite)}"/>
   <polyline points="${stroke}"/>
   ${stations.map(p=>'<circle cx="'+p.x+'" cy="'+p.z+'" r="12"/>').join('')}
   <text x="530" y="156">N</text><text x="154" y="338">S</text>
@@ -77,6 +91,6 @@ export function routeChooser(T,draft,choice,settings,stop){
      card.append(links);host.append(card)
    }
    $('routeBasis').textContent='White dots mark stops. Gold outlines show study areas. Volumes assume a '+Number(cfg.diameter.toFixed(3))+' m cut. Sampled bends need engineering review.';
-   panel.showModal()
+   panel.showModal();panel.scrollTop=0
  }
 }

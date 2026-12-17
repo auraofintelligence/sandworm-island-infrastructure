@@ -1,5 +1,6 @@
-import {gumpiLoop} from './straddie-start.js?v=12';
-import {north,south} from './gumpi-boundaries.js';
+import {mallonRoute,centralPoint} from './mallon-route.js?v=lot2';
+import {south} from './gumpi-boundaries.js';
+import {mallonBlock as north} from './mallon-parcel.js';
 import {satelliteLayer} from './tunnel-ground.js?v=complete-aerial';
 import {local,lonLat,projection,trace as traceLine} from './tunnel-plan.js';
 /* Draw OpenStreetMap data in a local equirectangular projection. */
@@ -14,7 +15,7 @@ import {local,lonLat,projection,trace as traceLine} from './tunnel-plan.js';
  // Luke Hayes' hand-drawn marks on three reference views. Calibrated to visible road junctions,
  // kept apart from the mapped road centrelines and excluded from length calculations.
  const marks=[[[803,529],[879,527],[945,529]],[[970,536],[997,572],[1008,592],[1012,539],[1004,488],[1015,380]],[[969,479],[1010,373],[1062,281],[1106,214],[1133,193],[1153,128]],[[1055,415],[1071,421],[1070,503],[1060,514]],[[998,626],[996,673],[968,698],[941,720],[879,795]],[[673,781],[766,792],[838,800]],[[1019,698],[1043,801]]].map(line=>line.map(([x,y])=>[153.4049737+(x-987)*.00000852,-27.4935333-(y-540)*.00000757]));
- const loopPlan=gumpiLoop();
+ const loopPlan=mallonRoute(window.THREE,undefined,'central');
  const circuit=traceLine(window.THREE,loopPlan).path.map(p=>lonLat([p.x,p.z]));
  const status=document.querySelector('[data-imagery]');
  const imagery=satelliteLayer(draw,label=>{if(status.textContent!==label)status.textContent=label});
@@ -105,7 +106,7 @@ import {local,lonLat,projection,trace as traceLine} from './tunnel-plan.js';
       else label(p,name,-13,-8,'right',white,true);
     }
     label(south[2],'A · South',6,17,'left',gold);
-    label(north[6],'B · North',6,-16,'left',aqua);
+    label(lonLat(centralPoint),'B · North',6,-16,'left',aqua);
     label([153.4041,-27.4974],'Dunwich',1,0,'center');
   }else if(sites){
     for(const [name,kind,pts] of data.roads)if(['Mallon Street','Junner Street','Mitchell Crescent','Ballow Road','Mermaid Street','Barton Street'].includes(name)){
@@ -116,8 +117,8 @@ import {local,lonLat,projection,trace as traceLine} from './tunnel-plan.js';
     label([153.4053,-27.50045],'Mallon St',-3,-15,'right');
     label([153.40686,-27.4985],'Mermaid St',-8,1,'right');
     if(w>460)label([153.4101,-27.50068],'Mitchell Cres',-3,17,'right');
-    label(north[7],'B · North',6,-42,'center',aqua,true);
-    label(north[7],'45,849.88 m²',6,-18,'center',aqua);
+    label(lonLat(centralPoint),'B · North',6,-24,'center',aqua,true);
+    label(lonLat(centralPoint),'Lot 2 · 45,560 m²',6,0,'center',aqua);
     label(south[2],'A · South',-9,22,'center',gold,true);
     label(south[2],'12,025.17 m²',-9,46,'center',gold);
     label([153.40392,-27.50076],'Ballow Rd',-16,7,'right');
@@ -153,7 +154,7 @@ import {local,lonLat,projection,trace as traceLine} from './tunnel-plan.js';
    for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.route===mode));
    for(const panel of ui.querySelectorAll('[data-story]'))panel.hidden=panel.dataset.story!==mode;
    toggle.hidden=false;status.hidden=!aerial;toggle.textContent=aerial?'Street map':'Satellite';
-   const areas=mode==='loop'||mode==='sites'?' Luke’s measured outlines cover 12,025.17 square metres south of Mallon Street and 45,849.88 square metres to the north.':'';
+   const areas=mode==='loop'||mode==='sites'?' The southern study covers 12,025.17 square metres. Lot 2 on D90450 to the north has a stated area of 45,560 square metres.':'';
    canvas.setAttribute('aria-label',ui.querySelector('[data-story="'+mode+'"] h3').textContent+'.'+areas+' Road descriptions and data sources follow.');
    draw()
  }

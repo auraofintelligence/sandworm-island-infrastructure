@@ -58,7 +58,7 @@ export const scenes=[
    'Explore the southern station entrances, then see the proposed factory on the same site.',
    ['yard-south','mallon-north','parking'],'gumpi-mallon-site.webp'),
  scene(ferry,'mallon-north','Mallon Street North','3D',stop+'north',
-   'Inspect the northern park and ride site before switching to its construction yard.',
+   'See how the station and solar parking follow the central launch line at Mallon North.',
    ['yard','stages','mallon-south'],'gumpi-north-site.webp'),
 
  scene(island,'studio','Tunnel studio','3D',studio,
@@ -109,7 +109,7 @@ export const scenes=[
    'See how a ferry upgrade could lead to a factory, overseas orders and the Straddie Sovereign Wealth Fund.',
    ['office','factory','business'],'workshop.webp'),
  scene(works,'yard','Mallon North yard','3D',yard+'site',
-   'Inspect the northern factory campus and compare it with the smaller Mallon South site.',
+   'Trace the central launch, Mallon Street truck circuit and Mitchell Crescent staff entrance.',
    ['entry','factory','yard-south'],'workshop.webp'),
  scene(works,'wash','North wash plant & truck circuit','3D',yard+'wash',
    'Trace wet sand to the screens, check storage and follow the tipper through both gates.',

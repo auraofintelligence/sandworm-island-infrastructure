@@ -6,14 +6,14 @@
 <link rel="stylesheet" href="station-export.css"><link rel="stylesheet" href="station-3d.css?v=gallery">
 <link rel="stylesheet" href="junctions.css?v=3"><link rel="stylesheet" href="island-yards.css?v=parcels">
 <link rel="stylesheet" href="island-stages.css?v=6">
-<script defer src="three.min.js"></script><script defer src="gumpi-geography.js"></script><script type="module" src="tunnel-studio.js?v=yards2"></script>
+<script defer src="three.min.js"></script><script defer src="gumpi-geography.js"></script><script type="module" src="tunnel-studio.js?v=lot2"></script>
 <script defer src="site-updates.js"></script></head><body>
 <aside id="panel">
 <header><a href="command-centre.html">← Command centre</a> · <a href="gumpi-access.html#loop-map">Ferry map</a> &nbsp; <a href="gumpi-access.html#stations">3D stations</a> · <a id="yardHeader" href="mallon-yard.html">3D yard</a> · <a href="smbi-builder.html">SMBI utilities</a> · <a href="smbi-subway.html">SMBI subway</a><h1>Tunnel studio</h1><p id="title">Dunwich · Minjerribah</p><button id="hide" aria-label="Close controls">×</button></header>
 <section>
  <div class="between"><h2>Your route</h2><span id="saved"></span></div>
  <button id="showStages">Gumpi · Dunwich loop trial</button>
- <div class="between"><a href="tunnel-studio.html?site=north&amp;alignment=shared-north">North revision</a><a id="compareRoutes" href="mallon-yard.html?options=1">Compare routes ↗</a></div>
+ <div class="between"><a href="tunnel-studio.html?site=north&amp;alignment=central">Centred North</a><a id="compareRoutes" href="mallon-yard.html?options=1">Compare routes ↗</a></div>
  <button id="showYards">Island yards · HQ &amp; depots</button>
  <button id="showJunctions">Compare junctions</button>
  <button id="showFlow">Island flow · beaches &amp; peaks</button>
@@ -274,6 +274,9 @@
    <div class="yardChoices" id="hqPhase" role="group" aria-label="Flinders site use">
     <button data-phase="build">Construction</button><button data-phase="club">Sandy Sports Club</button>
    </div>
+   <div class="yardChoices" id="mallonPhase" role="group" aria-label="Mallon alignment" hidden>
+    <button data-mallon="centre">Centred North</button><button data-mallon="draft">Studio draft</button>
+   </div>
    <p id="yardPurpose"></p>
    <p id="yardKey"></p>
    <a class="plantLink" id="plantLink" href="flinders-plant.html">Explore the wash plant in 3D →</a>
@@ -301,10 +304,14 @@
    <div id="busNotes" hidden>
     <p>Lot 99 SP128334 · 92–94 East Coast Road. <a href="https://www.transitsystems.com.au/operations/queensland" target="_blank" rel="noopener noreferrer">Transit Systems</a> lists this as an operating bus depot. Test an alternative launch here only if bus storage, daily servicing and access can continue or move by agreement.</p>
    </div>
-   <div id="yardPilot" hidden><p><a href="mallon-yard.html?site=north&amp;view=wash">Follow sand to the North wash plant →</a></p><p><a href="mallon-yard.html?site=south&amp;view=entry">Inspect South’s first drive →</a></p></div>
+   <div id="yardPilot" hidden>
+    <p>Queensland maps the mint outline as a reserve. The earlier Google Maps sketch was a rough guide around the pottery house. This study includes no title search or boundary survey. Current uses, tree roots and proposed access need checking.</p>
+    <p><a href="mallon-yard.html?site=north&amp;alignment=central&amp;view=site">Explore the North yard and access →</a></p>
+    <p><a href="mallon-yard.html?site=north&amp;alignment=central&amp;view=site&amp;after=1">See the future station and car park →</a></p>
+    <p><a href="mallon-yard.html?site=north&amp;view=wash">Follow sand to the North wash plant →</a></p><p><a href="mallon-yard.html?site=south&amp;view=entry">Inspect South’s first drive →</a></p></div>
    <button id="yardAlign">Inspect route</button>
    <details><summary>Map sources &amp; assumptions</summary>
-    <p>The lines follow your Studio draft. Dashed purple shows the open North Link when comparing launches. Trial footprints test space for buildings and handling. Land availability, vegetation, groundwater, cultural heritage, flight paths and ground conditions still need investigation.</p>
+    <p>Centred North previews a separate proposal. Studio draft shows your open alignments. Dashed purple shows the open North Link when comparing launches. Trial footprints test space for buildings and handling. Land availability, vegetation, groundwater, cultural heritage, flight paths and ground conditions still need investigation.</p>
     <p><a href="flinders-footprint.json">Clearing trace and reserve lots</a> · <a href="depot-parcels.json">Plant and bus lots</a> · <a href="qsat-credits.txt">Imagery credits</a>. Queensland parcels © State of Queensland, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Boundaries are indicative. Aerial dates differ.</p>
     <p><a id="yardParcel" href="https://spatial-gis.information.qld.gov.au/" target="_blank" rel="noopener noreferrer">Queensland parcels at this point</a> · <a href="yard-terrain.json">Spot heights</a> at 50 m intervals from the <a href="https://services.ga.gov.au/gis/rest/services/DEM_LiDAR_5m_2025/MapServer" target="_blank" rel="noopener noreferrer">5 m LiDAR grid</a>. Grids extend beyond site boundaries. Vertical datum unconfirmed. Derived from © Commonwealth of Australia (Geoscience Australia), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.</p>
    </details>

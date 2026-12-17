@@ -50,10 +50,10 @@ export function chapters(cfg,plan){
    link:['Export model','business.html#allocation']}
  ]
 }
-export function scaleNote(chapter,cfg,plan,south){
+export function scaleNote(chapter,cfg,plan,south,choice){
  const format=n=>Math.round(n).toLocaleString('en-AU');
  return [
-   (south?'South · 12,025':'North · 45,850')+' m² study area',
+   south?'South · 12,025 m² sketch':choice==='central'?'Lot 2 on D90450 · 45,560 m² mapped':'Earlier North sketch · 45,850 m²',
    officeScale,
    format(plan.rings*plan.pieces)+' precast segments',
    '0 m cross-yard transfer · One set of rails',
@@ -172,12 +172,12 @@ export function tour(params,focus,dirty){
    if(stop.link[1].startsWith('mallon-yard')&&stop.link[0]!=='North reuse'){
      const params=new URLSearchParams(stop.link[1].split('?')[1]);
      if(south)params.set('site','south');
-     if(choice!=='original')params.set('alignment',choice);
+     params.set('alignment',choice);
      stop.link[1]='mallon-yard.html?'+params
    }
    $('chapterNumber').textContent='Campus  /  0'+(chapter+1)+' of 0'+steps.length;
    $('chapterName').textContent=stop.title;
-   $('scaleNote').textContent=scaleNote(chapter,cfg,plan,south);
+   $('scaleNote').textContent=scaleNote(chapter,cfg,plan,south,choice);
    $('story').scrollTop=0;
    pressed(stops,chapter);
    for(const id of ['why','ideal','money','motion'])$(id).textContent=stop[id];

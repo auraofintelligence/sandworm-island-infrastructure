@@ -1,8 +1,13 @@
 import {readLots,area,sportsAreas,routeOption,launchPoint,plantTarget,busTarget,stripInLot} from './yard-plans.js';
 import {drawHQ,drawDepot} from './yard-drawing.js';
-import {local,lonLat,projection} from './tunnel-plan.js?v=offshore';
+import {local,lonLat,projection,trace} from './tunnel-plan.js?v=offshore';
 import {satelliteLayer} from './tunnel-ground.js?v=sea';
-import {north,south} from './gumpi-boundaries.js';
+import {south} from './gumpi-boundaries.js';
+import {mallonBlock as north} from './mallon-parcel.js';
+import {centralPoint,mallonStudy} from './mallon-route.js?v=lot2';
+import {straddieStart} from './straddie-start.js?v=13';
+import {centralSite} from './mallon-layout.js?v=lot2';
+import {streetEnds} from './mallon-streets.js';
 
 // Fixed points in the supplied views, independent of the editable alignments.
 // HQ is the centre of the marked clearing, not the launcher centreline.
@@ -10,7 +15,7 @@ export const sites={
  hq:{name:'Flinders HQ',centre:[153.4243,-27.5063],line:'Flinders loop',span:856,grid:'clearing'},
  depot:{name:'Industry Court',centre:[153.416706936,-27.479806168],line:'North link',span:220,grid:'industry'},
  bus:{name:'Bus depot',centre:lonLat(busTarget),line:'North link',span:210},
- mallon:{name:'Mallon North',centre:[153.409,-27.4993],line:'Dunwich',span:740}
+ mallon:{name:'Mallon North',centre:lonLat(centralPoint),line:'Dunwich',span:400}
 };
 const $=id=>document.getElementById(id);
 const format=n=>n<1000?Math.round(n)+' m':(n/1000).toFixed(2)+' km';
@@ -59,6 +64,17 @@ export function yardLoad(drives,diameter){
 export function attachYards(routes,edit,online,editor){
  const dialog=$('yardStudy'),canvas=$('yardMap'),ctx=canvas.getContext('2d');
  const buttons=[...dialog.querySelectorAll('[data-location]')];
+ let reference,showDraft=false;
+ // A read-only copy of the three approaches used by the yard and station.
+ // Do not insert new controls in a visitor's working map.
+ function displayedRoutes(){
+   if(key!=='mallon'||showDraft)return routes();
+   return reference??=mallonStudy(editor.T,straddieStart(),'central').lines
+     .filter(l=>['Dunwich','Bummiera line','Airport line'].includes(l.name)).map(l=>{
+       const r=trace(editor.T,l);
+       return {...r,name:l.name,colour:l.colour,points:r.anchors.map((p,i)=>({...p,name:l.points[i].name}))}
+     })
+ }
  let key='hq',mode='plan',zoom=1,study,grid,imagery,frame,club=false;
  let option,target,lot,strip,axis,land=[],depots=[],estate=[],problem=false;
  let pan=[0,0],drag,pixels;
@@ -90,12 +106,15 @@ export function attachYards(routes,edit,online,editor){
    $('yardName').textContent=hq?after?'Sandy Sports Club':'Flinders HQ':bus?'Bus depot':depot?'Industry Court':'Mallon Street trial';
    $('yardRole').textContent=hq?after?'After construction · Flinders loop':'Construction · Flinders & Main Beach':depot?'North Link · Launch & depot':'Dunwich · pilot production';
    $('hqPhase').hidden=!hq;
+   $('mallonPhase').hidden=key!=='mallon';
+   for(const b of dialog.querySelectorAll('[data-mallon]'))b.setAttribute('aria-pressed',String((b.dataset.mallon==='draft')===showDraft));
    $('yardPurpose').textContent=hq?after?
      'Once the plant moves out, its pad and adjoining yards could host 32 volleyball courts. Step off the Flinders loop at the former launch, change at the clubhouse and walk to the sand.':
      'Four washing lines share a 204 × 128 m pad. Assemble machines and cast rings nearby. Launch on the Flinders loop and supply Main Beach through Dunwich Airport.':
      bus?'If the concrete site is unavailable, move the North Link stop to the bus depot. Keep the remaining stops and test a launch in both directions.':
      depot?'Test a launch and long-term maintenance depot beside the concrete plant. The layout follows the mapped parcel on Industry Court. A supply partnership is optional.':
-     'Prove the launch, liner deliveries and spoil handling at Mallon North. Compare the compact South yard before committing to larger sites.';
+     showDraft?'Compare the open Studio lines with the mapped centre of Lot 2. Your draft stays unchanged.':
+     'The cutter would start its descent at the centre of Lot 2. The future station and solar parking follow the same 45° line.';
    $('yardKey').textContent=hq?(after?'① 32 courts   ② Two shared fields   ③ Clubhouse & change rooms   ④ Cinema lawn':'① Wash & sort   ② Ring casting   ③ Assembly & repairs   ④ Stock bays'):
      depot&&lot?(bus?'Lot 99 · Bus depot':'Lot 137 · Concrete plant')+' · '+lot.areaM2.toLocaleString('en-AU')+' m²':'';
    $('plantLink').hidden=!hq;
@@ -108,13 +127,13 @@ export function attachYards(routes,edit,online,editor){
      'Preview only · '+change+'. '+(after?'Adds a station and '+(option.plan.points.length-editor.line(route).points.length-1)+' curve points. ':'Moves one stop. ')+ 'Undo restores the draft.':'';
    $('yardZoomInfo').textContent=mode==='region'?'Local routes · study sites':mode==='terrain'?'Spot heights in metres':
      hq&&land.length?'About '+(area(land[0].ring)/10000).toFixed(1)+' ha inside the traced edge':
-     depot?'Parcel boundary in mint · trial strip in gold':hq?'Flinders clearing':'North and South study areas';
+     depot?'Parcel boundary in mint · trial strip in gold':hq?'Flinders clearing':'North · Lot 2 on D90450 · 45,560 m²';
    if(!land.length&&key!=='mallon')$('yardZoomInfo').textContent=problem?'Boundary data unavailable. Reopen to retry.':'Loading mapped boundaries…';
    $('yardMeasure').textContent=depot?strip?
      'A 12 m wide strip along this heading fits about '+format(strip.length)+' inside the lot. Compare with 55 m for one launch direction or 110 m for both. Existing buildings and setbacks reduce room.':
      'Check where the open North Link runs in relation to this property.':
      hq?'The trace includes scattered trees and internal groves. Queensland maps a wastewater irrigation point here. Check current use before planning either phase.':
-     axis?format(axis.distance)+' from the study point to '+route.name+'.':'';
+     openAxis?format(openAxis.distance)+' from the mapped centre to the '+route.name+' line.':'';
    $('yardTest').textContent=!openAxis?'No matching line in this draft.':depot?
      (option?'The dashed line is your current route, '+format(openAxis.distance)+' from the test point. Zoom out to compare. ':'')+
      (axis?'Across 55 m each way, the curve departs from straight rails by up to '+axis.miss.toFixed(1)+' m.':''):
@@ -135,6 +154,7 @@ export function attachYards(routes,edit,online,editor){
    $('yardParcel').href=parcel({centre:lonLat(depot?target:centre)});
    $('yardAlign').disabled=!openAxis;
    $('yardAlign').textContent=openAxis?'Inspect current '+route.name+' in Studio':'Route unavailable';
+   if(key==='mallon'&&!showDraft)$('yardAlign').textContent='Open centred proposal in Studio →';
    for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.location===key));
    for(const b of dialog.querySelectorAll('[data-layer]'))b.setAttribute('aria-pressed',String(b.dataset.layer===mode));
    for(const b of dialog.querySelectorAll('[data-phase]'))b.setAttribute('aria-pressed',String((b.dataset.phase==='club')===club));
@@ -142,7 +162,7 @@ export function attachYards(routes,edit,online,editor){
  }
  function reset(){zoom=1;pan=[0,0]}
  function select(k){
-   key=k;study=yardStudy(routes(),k);reset();
+   key=k;study=yardStudy(displayedRoutes(),k);reset();
    if((key==='mallon'&&mode==='lots')||(!study.site.grid&&mode==='terrain'))mode='plan';
    $('yardNotes').scrollTop=0;showDetail()
  }
@@ -180,7 +200,7 @@ export function attachYards(routes,edit,online,editor){
      ctx.fillStyle='#061c26ed';ctx.beginPath();ctx.roundRect(x-width/2,y-11,width,22,6);ctx.fill();
      ctx.fillStyle=c;ctx.fillText(str,x,y)
    }
-   for(const line of routes()){
+   for(const line of displayedRoutes()){
      const pp=(option&&club&&key==='hq'&&route===line?option.route:line).path.map(p=>[p.x,p.z]);
      ctx.globalAlpha=region||route===line?1:.5;
      if(option&&depot&&route===line){
@@ -207,8 +227,18 @@ export function attachYards(routes,edit,online,editor){
      }
    }else if(key==='mallon'){
      for(const [i,lot] of [north,south].entries()){
-       const pts=lot.map(local);path(pts,'#ffc56c',2,'#ffc56c2b');
-       label([0,1].map(j=>pts.reduce((s,p)=>s+p[j],0)/pts.length),i?'South':'North')
+       const pts=lot.map(local);
+       path(pts,i?'#ffc56c':'#91f0dc',2,i?'#ffc56c2b':'#91f0dc1a',i?[5,4]:[]);
+       if(i)label([0,1].map(j=>pts.reduce((s,p)=>s+p[j],0)/pts.length),'South sketch',0,-27)
+     }
+     dot(centre,7,'#ffcb70');
+     label(centre,showDraft?'Lot centre':'Dive · Station',0,22,'#ffda94');
+     if(!showDraft){
+       const markers=['Mallon St','Mitchell Cres','Finnegan St'];
+       for(const [i,end] of streetEnds.entries()){
+         const point=end.map((n,j)=>n+centralSite.origin[j]);
+         dot(point,4,'#91f0dc');label(point,markers[i],0,i===0?17:-16)
+       }
      }
    }else{
      const args={centre:depot?target:centre,land,mode,club,axis,path,dot,label,scale};
@@ -240,6 +270,9 @@ export function attachYards(routes,edit,online,editor){
    if(!grid||!estate.length||!depots.length)loadData()
  }
  for(const b of buttons)b.onclick=()=>select(b.dataset.location);
+ for(const b of dialog.querySelectorAll('[data-mallon]'))b.onclick=()=>{
+   showDraft=b.dataset.mallon==='draft';study=yardStudy(displayedRoutes(),key);mode='plan';showDetail()
+ };
  $('yardCut').oninput=showLoad;
  for(const b of dialog.querySelectorAll('[data-phase]'))b.onclick=()=>{club=b.dataset.phase==='club';mode='plan';reset();showDetail()};
  for(const b of dialog.querySelectorAll('[data-layer]'))b.onclick=()=>{mode=b.dataset.layer;reset();showDetail()};
@@ -254,7 +287,12 @@ export function attachYards(routes,edit,online,editor){
    if(!option||!editor.fits(study.route,option.plan))return;
    dialog.close();editor.apply(study.route,option,axis)
  };
- $('yardAlign').onclick=()=>{dialog.close();edit(study.route,closestLaunch(study.route,target))};
+ $('yardAlign').onclick=()=>{
+   if(key==='mallon'&&!showDraft){
+     location.href='tunnel-studio.html?start=original&alignment=central&site=north&stop=mallon';return
+   }
+   dialog.close();edit(study.route,closestLaunch(study.route,target))
+ };
  $('closeYards').onclick=()=>dialog.close();
  $('showYards').onclick=$('viewYards').onclick=()=>open();
  new ResizeObserver(queue).observe(canvas);

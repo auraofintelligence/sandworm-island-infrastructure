@@ -12,7 +12,8 @@ import {pattern} from './mallon-production.js?v=2';
 // A movable launch study. Local metres, rear of apron at zero, travel along −X.
 // The short curve shows the start of the dive. It is independent of the survey
 // datum, the final station level and the production clock.
-export const launchCut={minX:-55,maxX:-30,halfWidth:3};
+import {launchCut} from './mallon-layout.js?v=lot2';
+export {launchCut};
 const clamp=x=>Math.min(1,Math.max(0,x));
 function ease(x){
  const t=clamp(x);

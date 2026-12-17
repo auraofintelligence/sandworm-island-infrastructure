@@ -1,7 +1,8 @@
-import {createLaunch,launchCut} from './mallon-launch.js?v=8';
-import {mallonDatum} from './mallon-route.js?v=5';
+import {createLaunch,launchCut} from './mallon-launch.js?v=lot2';
+import {mallonDatum} from './mallon-route.js?v=lot2';
 import {trace} from './tunnel-plan.js';
-import {northSite,southSite} from './mallon-layout.js?v=2';
+import {northSite,centralSite,southSite} from './mallon-layout.js?v=lot2';
+import {fitsRect} from './mallon-campus.js?v=7';
 import {islandDraft} from './island-draft.js';
 import {gumpiLoop} from './straddie-start.js?v=12';
 import {design,linerOrder} from './mallon-production.js?v=2';
@@ -83,7 +84,7 @@ export function railOffsets(T,route,angle,distance){
 }
 
 export function launchPreview(T,{scene,dirty,focus,inventory,newRun,checkPads,south=false,storage,route=yardLoop(storage),alignment='original',variant=alignment,mapped}){
- const {fits}=south?southSite:northSite;
+ const parcel=south?southSite:variant==='central'?centralSite:northSite;
  // Use the same launch datum for the comparison view and the saved yard,
  // including the revision where the rails meet at the stop itself.
  const length=-launchCut.minX;
@@ -250,15 +251,17 @@ export function launchPreview(T,{scene,dirty,focus,inventory,newRun,checkPads,so
    // Local −X heads towards QUAMPI. A zero trim follows the station axis.
    turn=heading;
    const dual=!linked&&menu.value==='both';
-   const reason=(active||staged)&&checkPads?.(footprints());
+   const beds=active||staged?footprints():[];
+   const reason=(active||staged)&&checkPads?.(beds);
    if(reason){
      playing=false;
      if(section){section=false;machines[0].setSection(false)}
    }
    roll.disabled=slider.disabled=!!reason;
-   let outside=false;
+   // A recessed boundary can cut through a rail bed between sample points.
+   const outside=beds.some(({x,z,w,d,angle})=>!fitsRect(parcel,{x,z,width:w,depth:d,angle}));
    for(let i=0;i<2;i++){
-     const m=machines[i],r=turn+i*Math.PI,c=Math.cos(r),s=Math.sin(r);
+     const m=machines[i],r=turn+i*Math.PI;
      slots[i].set(0,0,0,0);
      if(!m)continue;
      m.group.visible=(active||staged)&&!reason&&(i===0||dual);
@@ -266,9 +269,6 @@ export function launchPreview(T,{scene,dirty,focus,inventory,newRun,checkPads,so
      if(!m.group.visible)continue;
      pose(m,active?progress:stageProgress,active?+roofOpen:stageOpen);
      expose(i,m);
-     for(const d of [0,20,55])for(const side of [-6,6]){
-       if(!fits(x-d*c+side*s,z+d*s+side*c,0,0))outside=true
-     }
    }
    const [px,pz]=pivot(),offset=Math.hypot(px-datum[0],pz-datum[1]);
    const aligned=offset<.008&&!angle;

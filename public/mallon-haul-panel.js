@@ -1,4 +1,4 @@
-import {haulBalance,haulDuration,loadingTime,workingVolume,radius} from './mallon-haul.js';
+import {haulBalance,northHaul,workingVolume,radius} from './mallon-haul.js?v=lot2';
 import {hopperCapacity} from './mallon-spoil.js?v=2';
 
 const $=id=>document.getElementById(id);
@@ -13,18 +13,18 @@ const story={
 export function haulPanel(focus,invalidate){
  const panel=$('haulPanel'),slider=$('haulSeek'),play=$('haulPlay');
  const modes=[...panel.querySelectorAll('[data-haul]')];
- let yard,sim,mode='wash',seconds=loadingTime,playing=false,active=false;
+ let yard,sim,road=northHaul({}),mode='wash',seconds=road.loadingTime,playing=false,active=false;
  const annotate=()=>{
    slider.value=seconds;
    play.textContent=playing?'Pause':'Play';
    invalidate()
  };
- slider.max=haulDuration;
+ slider.max=road.haulDuration;
  slider.oninput=()=>{playing=false;seconds=slider.valueAsNumber;annotate()};
  play.onclick=()=>{playing=!playing;annotate()};
  for(const button of modes)button.onclick=()=>{
    mode=button.dataset.haul;
-   if(mode==='truck')seconds=loadingTime;
+   if(mode==='truck')seconds=road.loadingTime;
    if(mode==='circuit')seconds=18;
    annotate();focus('wash')
  };
@@ -74,11 +74,19 @@ export function haulPanel(focus,invalidate){
  }
  function tick(dt){
    if(!active||!playing)return;
-   seconds=(seconds+dt)%haulDuration;annotate()
+   seconds=(seconds+dt)%road.haulDuration;annotate()
  }
  function draw(){
    const state=yard.update(seconds,mode);
    $('haulStatus').textContent=state.stage+(state.flow?' · '+Math.floor(state.fill*100)+'%':'')
  }
- return {show,tick,draw,attach(model,run){yard=model;sim=run},get active(){return active},get hint(){return story[mode][1]}}
+ function attach(model,run){
+   yard=model;sim=run;
+   if(model&&model.road!==road){
+     road=model.road;
+     slider.max=road.haulDuration;
+     seconds=road.loadingTime
+   }
+ }
+ return {show,tick,draw,attach,get active(){return active},get hint(){return story[mode][1]}}
 }

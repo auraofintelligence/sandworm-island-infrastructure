@@ -2,7 +2,7 @@ import {markets} from './tour-markets.js?v=range';
 // A single public journey. Each stop also declares the sources an editor should
 // check when revising that part of the story. Deeper tools stay in the register.
 const yard='mallon-yard.html?view=',station='gumpi-stations.html?site=';
-const washPlant=['Visit the Mallon North wash plant','mallon-yard.html?site=north&view=wash'];
+const washPlant=['Visit the Mallon North wash plant','mallon-yard.html?site=north&view=wash&alignment=central'];
 const mineralGuide=['Explore heavy mineral sands','spoil.html#minerals'];
 const photo=(label,image,hint)=>({label,image,hint});
 const live=(label,action,hint)=>({label,action,hint});
@@ -55,7 +55,7 @@ export const stops=[
   'Assemble the borer where it starts digging. The cutter curves into the ground while the back is still above it.',
   'tbm-section.html?stage=launch&labels=0','tunnels',['mallon-yard','cutterheads','wet-sand'],
   live('Dive underground','dive','Watch the back follow the nose down. Time is compressed.'),
-  {...live('Follow the sand',yard+'launch&step=hopper&drive=forward&alignment=shared-north','The belt brings sand back from the cutter. The small hopper controls the flow to the wash plant. Watch the gauge rise and fall as it fills and empties.'),key:'hopper',link:washPlant},
+  {...live('Follow the sand',yard+'launch&step=hopper&drive=forward&alignment=central','The belt brings sand back from the cutter. The small hopper controls the flow to the wash plant. Watch the gauge rise and fall as it fills and empties.'),key:'hopper',link:washPlant},
   live('Come back up','rise','The cutter reaches daylight first. The aim is to recover the machine for another job.')],
  ['yard','The ring factory','Can you spot all six?',
   'Six curved pieces make one tunnel ring. A battery trolley brings them in two stacks of three. A shorter trip means less time waiting at the machine.',

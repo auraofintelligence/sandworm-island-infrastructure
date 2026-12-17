@@ -3,18 +3,22 @@ const assert=require('node:assert/strict');
 const T=require('../public/three.min.js');
 const {design,linerOrder,createRun,ledger}=require('../public/mallon-production.js');
 const {hopperCapacity}=require('../public/mallon-spoil.js');
-const {northSite}=require('../public/mallon-layout.js');
+const {northSite,centralSite}=require('../public/mallon-layout.js');
 const {mallonRoute,mallonDatum,mallonReserve}=require('../public/mallon-route.js');
-const {campusLayout,padConflict}=require('../public/mallon-campus.js');
+const {campusLayout,padConflict,overlapsRect,fitsRect}=require('../public/mallon-campus.js');
 const {rear,entryPlan}=require('../public/mallon-entry.js');
 const {siloLayout}=require('../public/mallon-loadout.js');
 const {createWashPlant,createSandLift}=require('../public/mallon-wash-plant.js');
-const {chute,radius,stopAt,roadPoint,roadLength,loadingTime,haulDuration,haulCycle,
-  workingVolume,haulBalance,frontage}=require('../public/mallon-haul.js');
-const {createRecovery}=require('../public/mallon-recovery.js');
+const {radius,loadingTime,workingVolume,haulBalance,frontage,
+  centralFrontage,northHaul}=require('../public/mallon-haul.js');
+const {createRecovery,northTransferReserve}=require('../public/mallon-recovery.js');
 
 const near=(a,b,tol=1e-6)=>assert.ok(Math.abs(a-b)<tol,a+' vs '+b);
-const fixture=()=>createRecovery(T,new T.Group(),{pad:{x:-16.3,z:-5.1,angle:.78}});
+const centralEntry=banks=>{
+ const pad=rear(mallonDatum(T,mallonRoute(T,undefined,'central')),false);
+ return entryPlan(centralSite,pad,banks,'central')
+};
+const fixture=central=>createRecovery(T,new T.Group(),central?centralEntry(5):{pad:{x:-16.3,z:-5.1,angle:.78}});
 const trial=linerOrder({metres:3379.29,diameter:4.2672});
 const options={washRate:65,payload:14,interval:45};
 function rates(d=trial,patch={}){
@@ -78,9 +82,55 @@ test('Linked North alignments keep the turning apron and processing line clear',
  }
 });
 
-test('Mallon St approach, turnaround and departure join continuously with a forward tangent',()=>{
+test('Centred launch leaves the wet feed and water return clear as the factory grows',()=>{
+ for(let banks=1;banks<=centralSite.maxBays;banks++){
+   const e=centralEntry(banks),transfer=northTransferReserve(e);
+   const reserved=[e.bed,transfer,...centralFrontage];
+   const campus=campusLayout(e.hub.x,e.hub.z,banks,e.site,reserved,centralSite,e.pins);
+   assert.ok(fitsRect(centralSite,transfer));
+   assert.equal(padConflict(reserved,campus),false,'Conflicting layout at '+banks+' banks');
+   assert.equal(e.lanes.some(lane=>overlapsRect(transfer,lane)),false);
+   assert.ok(campus.office&&campus.garden);
+   assert.equal(campus.zones.length,6)
+ }
+});
+
+test('The reserve encloses all six buried pipe sections from sump to plant',()=>{
+ const e=centralEntry(5),r=northTransferReserve(e);
+ const {root}=createRecovery(T,new T.Group(),e);
+ const overlay=root.getObjectByName('Buried wet feed and water return · indicative');
+ const pipes=overlay.children.filter(m=>m.geometry.type==='CylinderGeometry');
+ assert.equal(pipes.length,6);
+ const c=Math.cos(r.angle),s=Math.sin(r.angle),p=new T.Vector3();
+ for(const m of pipes){
+   const vertices=m.geometry.attributes.position;
+   for(let i=0;i<vertices.count;i++){
+     m.localToWorld(p.fromBufferAttribute(vertices,i));
+     const x=p.x-r.x,z=p.z-r.z;
+     assert.ok(Math.abs(x*c-z*s)<=r.width/2+1e-5);
+     assert.ok(Math.abs(x*s+z*c)<=r.depth/2+1e-5)
+   }
+ }
+});
+
+test('The central wash line, silos, loading bay and gates stay on Lot 2D90450',()=>{
+ const {root,road,cameras}=fixture(true);
+ assert.deepEqual(road.frontage,centralFrontage);
+ near(road.gateZ,98);near(road.wash.z,84);near(cameras.wash[2],road.wash.z);
+ near(cameras.store[2],road.chute.z);near(cameras.truck[2],road.chute.z);
+ for(const name of ['Screened sand loadout','Screened sand buffers','Sand washing and grading plant','Sand bucket elevator']){
+   const {min,max}=new T.Box3().setFromObject(root.getObjectByName(name));
+   assert.ok(centralSite.fits((min.x+max.x)/2,(min.z+max.z)/2,(max.x-min.x)/2,(max.z-min.z)/2),name)
+ }
+ assert.ok(centralSite.fits(-59.5,road.gateZ,50,1.2),'Southern gates and fence')
+});
+
+for(const central of [false,true]){
+const parcel=central?centralSite:northSite,tag=central?'2D90450':'Earlier sketch';
+const {roadPoint,roadLength,stopAt,chute,gateZ,haulCycle,haulDuration,loadingTime,frontage}=northHaul({central});
+test(tag+' · Mallon St approach, turnaround and departure join continuously with a forward tangent',()=>{
  const start=roadPoint(0),end=roadPoint(roadLength);
- near(start.z,end.z);near(start.angle,0);near(end.angle,0);
+ near(start.z,120);near(start.z,end.z);near(start.angle,0);near(end.angle,0);
  assert.ok(start.x<chute.x&&end.x>chute.x);
  const u=roadPoint(stopAt);
  near(u.x,chute.x);near(u.z,chute.z);near(u.angle,-Math.PI/2);
@@ -95,8 +145,8 @@ test('Mallon St approach, turnaround and departure join continuously with a forw
  near(maxCurve,1/radius)
 });
 
-test('Cab and tray corners stay on the rendered road and inside the reserved turnaround',()=>{
- const {root}=fixture(),road=root.getObjectByName('Forward tipper circuit');
+test(tag+' · Cab and tray corners stay on the rendered road and inside the reserved turnaround',()=>{
+ const {root}=fixture(central),road=root.getObjectByName('Forward tipper circuit');
  const truck=root.getObjectByName('Mallon tipper');
  // Measure the complete rigid model including mirrors, excluding the shadow decals.
  const vehicle=new T.Box3();
@@ -114,17 +164,17 @@ test('Cab and tray corners stay on the rendered road and inside the reserved tur
      const x=p.x+u*c+v*s,z=p.z-u*s+v*c;
      down.ray.origin.set(x,2,z);
      assert.ok(down.intersectObject(road,false).length,'Unpaved corner at '+m+' m');
-     if(Math.abs(z-108)<.5)assert.ok(Math.min(Math.abs(x+104),Math.abs(x+78))<4.3,'Gate post');
-     if(z<=108){
-       assert.ok(northSite.fits(x,z,.01,.01),'Turn crosses parcel');
+     if(Math.abs(z-gateZ)<.5)assert.ok(Math.min(Math.abs(x+104),Math.abs(x+78))<4.3,'Gate post');
+     if(z<=gateZ){
+       assert.ok(parcel.fits(x,z,.01,.01),'Turn crosses parcel');
        assert.ok(frontage.some(b=>Math.abs(x-b.x)<=b.width/2&&Math.abs(z-b.z)<=b.depth/2),'Outside reservation')
      }
    }
  }
 });
 
-test('Sand falls only over the parked tray and leaves with the tipper',()=>{
- const {root,update}=fixture(),truck=root.getObjectByName('Mallon tipper');
+test(tag+' · Sand falls only over the parked tray and leaves with the tipper',()=>{
+ const {root,update}=fixture(central),truck=root.getObjectByName('Mallon tipper');
  const pile=truck.getObjectByName('Screened sand in tray'),stream=root.getObjectByName('Discharge stream');
  let previous=haulCycle(0),moving=0,loaded=0;
  for(let t=.05;t<=haulDuration;t+=.05){
@@ -151,8 +201,8 @@ test('Sand falls only over the parked tray and leaves with the tipper',()=>{
  near(haulCycle(haulDuration).fill,1)
 });
 
-test('Production waits for recovered surplus and resumes independently of the wash replay',()=>{
- const {root,update,production}=fixture();
+test(tag+' · Production waits for recovered surplus and resumes independently of the wash replay',()=>{
+ const {root,update,production}=fixture(central);
  const stream=root.getObjectByName('Discharge stream'),pile=root.getObjectByName('Screened sand in tray');
  const wash=root.getObjectByName('Material and wash water'),buckets=root.getObjectByName('Ascending sand');
  const minutes=(3*haulDuration+loadingTime)/60,empty=ledger(createRun(trial));
@@ -174,6 +224,7 @@ test('Production waits for recovered surplus and resumes independently of the wa
  assert.ok(!stream.visible&&pile.visible);
  production(0,empty);idle()
 });
+}
 
 test('Grading, lift, bins and truck bridge hand over at the same 3D coordinates',()=>{
  const {root,update}=fixture(),plant=createWashPlant(T),lift=createSandLift(T);

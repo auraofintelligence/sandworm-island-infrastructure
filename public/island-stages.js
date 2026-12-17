@@ -1,4 +1,4 @@
-import {yardVariant} from './mallon-route.js';
+import {yardVariant} from './mallon-route.js?v=lot2';
 import {cutLoop,readPilot,supply,yardInputs,yardHref} from './loop-supply.js?v=routes2';
 import {machine} from './tunnel-concept.js';
 import {roadLinks} from './stage-roads.js';
@@ -420,7 +420,7 @@ export function attachStages(routes,current,junctions,southYard=false,alignment=
    box.classList.toggle('pilot',training);
    if(empty)return;
    const stations=graph.stops.filter(s=>s.edges.length&&(!pilot||s.edges.some(e=>e.block.line===pilot)));
-   $('stYardLink').href=yardHref(southYard,null,null,alignment());
+   $('stYardLink').href=yardHref(southYard,null,null,alignment()||'original');
    const home=(southYard&&stations.find(s=>s.name==='Mallon Street South'))||stations.find(s=>s.name.startsWith('Mallon Street'))||stations[0];
    const yards=stations.map(s=>[s.id,s.name]).sort((a,b)=>a[1].localeCompare(b[1]));
    choices('stYard',yards,pilot?home.id:reset?home.id:trialYard??home.id);

@@ -1,4 +1,4 @@
-import {attachYards} from './island-yards.js?v=parcels';
+import {attachYards} from './island-yards.js?v=lot2';
 import {drawOffshore,lookout} from './spaceport.js';
 let offshore=false,seabedData;
 import {profile as passenger} from './station-profile.js';
@@ -7,13 +7,14 @@ import {openStation} from './station-export.js?v=sea';
 import {excavationPath,installationClock} from './excavation-path.js?v=3';
 import {readPilot,yardHref,yardInputs,supply,launchOrder} from './loop-supply.js?v=routes2';
 import {north,south} from './gumpi-boundaries.js';
+import {mallonBlock} from './mallon-parcel.js';
 import {mallonAxis,mallonSouthAxis} from './station-axis.js?v=4';
-import {alignmentChoice,mallonStudy,moveMallonStop,yardVariant,northOnly} from './mallon-route.js?v=5';
-import {alignmentName} from './mallon-options.js?v=3';
+import {alignmentChoice,mallonStudy,moveMallonStop,yardVariant,northOnly} from './mallon-route.js?v=lot2';
+import {alignmentName,compareSite} from './mallon-options.js?v=lot2';
 import {islandKey,islandDraft,initialLine} from './island-draft.js?v=3';
 import {straddieStart,gumpiLoop,islandLabels} from './straddie-start.js?v=13';
 import {attachJunctions} from './junctions.js?v=5';
-import {attachStages} from './island-stages.js?v=11';
+import {attachStages} from './island-stages.js?v=lot2';
 import {attachWater} from './island-water.js';
 import {attachLesson} from './beach-lesson.js?v=2';
 import {shareHash,readHash} from './tunnel-links.js?v=offshore';
@@ -304,7 +305,7 @@ function controls(){
  $('stationModel').hidden=!model;
  if(model){
    const mallon=model==='north'||model==='south';
-   $('stationModel').href=mallon?'gumpi-access.html?lot='+model+'#stations':'gumpi-stations.html?site='+model;
+   $('stationModel').href=mallon?'gumpi-access.html?lot='+(model==='south'?'mallon':model)+'#stations':'gumpi-stations.html?site='+model;
    $('stationModel').textContent=mallon?'Compare Mallon stations →':'Open '+p.name+' in 3D →'
  }
  const number=plan.points.slice(0,selected+1).filter(v=>!!v.name===!!p.name).length;
@@ -798,7 +799,8 @@ function backdrop(){
  }
  water.draw(map,cam,line,dot);
  if((digging||alignment&&plan.name==='Dunwich')&&cut.hub&&scale>.1){
-   for(const boundary of [north,south]){
+   const historic=['north','shared-north','both'].includes(alignment);
+   for(const boundary of [historic?north:mallonBlock,south]){
      const area=boundary.map(p=>cam.screen(...local(p))),chosen=(boundary===south)===cut.south;
      line(map,[...area,area[0]],chosen?gold:'#8edbd8',chosen?1.8:1.2,[5,4]);
      map.fillStyle=chosen?'#ffcc6324':'#8edbd818';map.fill()
@@ -987,7 +989,7 @@ function prepareCut(){
  }
  const inputs=new URLSearchParams({metres:route.length,scope:'line',machines:drives});
  for(const k of ['diameter','density','yield','cutRate','freezeRate','lineRate','haulRate','sortRate'])if(dig[k]!=null)inputs.set(k,dig[k]);
- $('launchLink').href=yardHref(southYard,inputs,mode,alignment);
+ $('launchLink').href=yardHref(southYard,inputs,mode,alignment||'original');
  try{
    if(!dig.diameter)throw Error('Enter a cut diameter.');
    const trial=stages.trial;
@@ -1002,7 +1004,7 @@ function prepareCut(){
      result=supply(data,drives,install,1)
    }
    clock=installationClock(result);
-   $('launchLink').href=yardHref(southYard,launchOrder(result),mode,alignment);
+   $('launchLink').href=yardHref(southYard,launchOrder(result),mode,alignment||'original');
    const bore=result.order.inner;
    $('pilotClearance').textContent=bore===passenger.diameter?'':('Yard lining · '+fmt.format(Math.round(bore*1000))+' mm inside. Passenger station · '+fmt.format(passenger.diameter*1000)+' mm. These examples use different sizes.');
    $('pilotClock').textContent=fmt.format(result.p.rings)+' rings · '+result.start+' ready before launch · '+result.days+' days including preparation. Lowest capacity · '+clock.limit+'.'+(result.extra?' Extra stock needs space outside the 3D yard.':'')
@@ -1138,12 +1140,11 @@ $('prufrock').onclick=()=>{
 function renderPlant(metres,invalid){
  const f=flow(dig),plant=f.plant;
  const order=digging&&clock&&!dig.all?$('launchLink').hash.slice(1):new URLSearchParams({...dig,metres,scope:dig.all?'network':'line'});
- $('yardLink').href=yardHref(southYard,order,null,alignment);
+ $('yardLink').href=yardHref(southYard,order,null,alignment||'original');
  $('yardHeader').href=digging&&clock?$('launchLink').href:$('yardLink').href;
  const compare=new URL(location.href);
- compare.searchParams.set('site',southYard?'north':'south');
+ compareSite(compare.searchParams,alignment,southYard);
  const alternative=northOnly(alignment)||alignment==='south';
- if(alternative)compare.searchParams.set('alignment',southYard?'north':'south');
  compare.searchParams.set('service','excavate');
  const drive=$('launchMode').value;
  compare.searchParams.set('drive',!southYard&&drive==='both'?'forward':drive);
@@ -1151,7 +1152,7 @@ function renderPlant(metres,invalid){
  $('compareYard').textContent='Compare Mallon '+(southYard?'North':'South')+(alternative?' only →':' on this map →');
  const choices=new URL('mallon-yard.html',location.href);
  choices.searchParams.set('site',southYard?'south':'north');
- if(alignment)choices.searchParams.set('alignment',alignment);
+ choices.searchParams.set('alignment',alignment||'original');
  choices.searchParams.set('options','1');
  $('compareRoutes').href=choices.href;
  $('plant').hidden=!plant;$('delivery').hidden=!plant?.delivered;

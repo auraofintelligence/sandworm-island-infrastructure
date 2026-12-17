@@ -1,19 +1,21 @@
-import {frontage} from './mallon-haul.js';
-import {haulPanel} from './mallon-haul-panel.js';
-import {createRecovery} from './mallon-recovery.js';
-import {proposedStation,siteRoutes} from './mallon-future.js';
+import {frontage,centralFrontage} from './mallon-haul.js?v=lot2';
+import {streets,staffReserve,streetEnds} from './mallon-streets.js';
+import {accessPlan} from './mallon-access.js';
+import {haulPanel} from './mallon-haul-panel.js?v=lot2';
+import {createRecovery,northTransferReserve} from './mallon-recovery.js?v=lot2';
+import {proposedStation,siteRoutes} from './mallon-future.js?v=lot2';
 import {sandView} from './mallon-sand-view.js?v=side2';
 import {createGarden,gravityLink} from './mallon-garden.js?v=5';
-import {launchPreview,yardSettings,readLaunchOrder,revisedOrder,startLaunch,yardLoop} from './mallon-preview.js?v=19';
+import {launchPreview,yardSettings,readLaunchOrder,revisedOrder,startLaunch,yardLoop} from './mallon-preview.js?v=lot2';
 import {createCampus,padConflict,campusLayout} from './mallon-campus.js?v=7';
 import {mallonSouthAxis,mallonAxis} from './station-axis.js?v=4';
-import {mallonDatum,mallonRoute,alignmentChoice,yardVariant,northOnly} from './mallon-route.js?v=5';
+import {mallonDatum,mallonRoute,yardVariant,northOnly} from './mallon-route.js?v=lot2';
 import {siteHub,siteLimit} from './mallon-siting.js?v=4';
 import {pilotKey} from './loop-supply.js?v=routes2';
-import {routeChooser,alignmentName} from './mallon-options.js?v=4';
+import {routeChooser,alignmentName,compareSite,yardChoice} from './mallon-options.js?v=lot2';
 import {office} from './mallon-office.js?v=3';
 import {officeScale} from './mallon-modules.js';
-import {tour} from './mallon-tour.js?v=4';
+import {tour} from './mallon-tour.js?v=lot2';
 import {grounds,campusPins} from './mallon-grounds.js?v=4';
 import {materialBalance} from './mallon-materials.js';
 import {allocateSand,gravityStorage} from './mallon-allocation.js';
@@ -23,9 +25,9 @@ import {linerKit,inspect} from './mallon-liners.js';
 import {comparison,cassette,progress,stockPoint,linerOrder} from './mallon-production.js?v=2';
 import {handlingDistance,loadingPose,saddlePitch} from './mallon-loading.js';
 import {equipment,face} from './mallon-equipment.js?v=4';
-import {at,rear,entryPlan,buildEntry,trolley,deliveryLead,deliveryPose,dockCentre} from './mallon-entry.js?v=ev3';
+import {at,rear,entryPlan,buildEntry,trolley,deliveryLead,deliveryPose,dockCentre} from './mallon-entry.js?v=lot2';
 import {roadPanel} from './mallon-road.js';
-import {northSite,southSite,spine} from './mallon-layout.js?v=2';
+import {northSite,centralSite,southSite,spine} from './mallon-layout.js?v=lot2';
 import {clear,advance,design,createRun,ledger,streams,binVolume} from './mallon-production.js?v=2';
 import {projection,local,trace,example} from './tunnel-plan.js';
 import {satelliteLayer} from './tunnel-ground.js';
@@ -33,7 +35,7 @@ import {defaultDig,ranges,trialLining} from './tunnel-concept.js?v=production1';
 
 const $=id=>document.getElementById(id);
 const canvas=$('scene'),T=window.THREE;
-const studyUrl=new URL(location.href),choice=alignmentChoice(studyUrl.searchParams.get('alignment'));
+const studyUrl=new URL(location.href),choice=yardChoice(studyUrl.searchParams);
 const south=choice==='south'||!northOnly(choice)&&studyUrl.searchParams.get('site')==='south';
 const draft=yardLoop(),ref=mallonRoute(T,draft,choice);
 const variant=yardVariant(ref),scenario=variant==='original'?'':variant+'.';
@@ -43,12 +45,11 @@ for(const id of ['studioMap','editMap']){
  if(choice!=='original')u.searchParams.set('alignment',choice);
  $(id).href=u.href
 }
-const parcel=south?southSite:northSite,{origin,lot,fits}=parcel;
+const parcel=south?southSite:variant==='central'?centralSite:northSite,{origin,lot,fits}=parcel;
 const label=south?'Mallon South':'Mallon North';
 document.title=parcel.name+' · Mobile construction yard';
-if(south){
- $('nextSite').href='gumpi-stations.html?site=mallon'
-}
+if(south)$('nextSite').href='gumpi-stations.html?site=mallon';
+else $('nextSite').href='gumpi-stations.html?site=north&alignment='+choice;
 const renderer=new T.WebGLRenderer({canvas,antialias:true});
 renderer.setPixelRatio(Math.min(1.75,devicePixelRatio));
 renderer.shadowMap.enabled=true;
@@ -88,7 +89,7 @@ scene.add(field,base);
 // Carve the same rectangle through the map, grid and regional ground plane.
 // A negative half length disables the cut when the pilot is packed up.
 const conflict=footprints=>padConflict(footprints,campus)?'Launch held. This pad crosses a building, road or planting. Realign or move the plant.':null;
-const launch=launchPreview(T,{scene,south,alignment:choice,variant,route:ref,mapped:mallonDatum(T,ref,south),checkPads:conflict,dirty:()=>{dirty=true},focus:()=>focus(view==='shed'?'shed':'launch'),inventory:()=>$('audit').click(),
+const launch=launchPreview(T,{scene,south,alignment:choice,variant,route:ref,mapped:mallonDatum(T,ref,south,true),checkPads:conflict,dirty:()=>{dirty=true},focus:()=>focus(view==='shed'?'shed':'launch'),inventory:()=>$('audit').click(),
  newRun(machines){
    save();startLaunch(book,{...cfg,machines,enableAt:0});
    restore();focus('launch');save();sharePilot()
@@ -283,7 +284,7 @@ function discard(group){
 }
 let recovery;
 const haul=haulPanel(focus,()=>{dirty=true});
-const reservations=()=>entry&&!south?[...launch.reserve,...frontage]:launch.reserve;
+const reservations=()=>entry&&!south?[...launch.reserve,...(entry.central?[...centralFrontage,...staffReserve,northTransferReserve(entry)]:frontage)]:launch.reserve;
 let entry,entryTrack,lab,site,campus,building,groundsView,plantGroup,shopGroup,roof=false,flight=null,composition;
 const visit=tour(studyUrl.searchParams,focus,()=>{dirty=true});
 const roads=roadPanel(studyUrl,route,()=>{dirty=true});
@@ -370,6 +371,7 @@ function layout(){
  g.rotation.y=site?.plantYaw||0;
  campus=expanded||cleared?null:createCampus(T,assembly,sx,sz,cfg.bays,site,reservations(),parcel,{...entry?.pins,...cfg.placements});
  recovery=campus&&entry&&!south?createRecovery(T,assembly,entry):null;
+ if(recovery&&entry.central)recovery.root.add(streets(T,true));
  haul.attach(recovery,sim);
  document.querySelector('[data-view=wash]').hidden=$('toWash').hidden=!recovery;
  plantGroup=g;
@@ -459,7 +461,9 @@ function focus(key){
  $('aerial').setAttribute('aria-pressed',String(aerial&&!future));
  const chapter=growth?visit.chapter:aerial?0:Infinity;
  view=key;
- $('phase').textContent=future?'After works · Proposed station · '+anchor.bearing.toFixed(1)+'°':aerial?'Before works · Aerial and study boundary':officeView?'3 × 40 ft · '+officeScale:$('phase').dataset.plant;
+ const parking=parkStudy?.userData.plan;
+ $('phase').textContent=future?(parking?'After works · '+parking.spaces+' bays · '+anchor.bearing.toFixed(1)+'°':'Route only · Station does not fit'):aerial?'Before works · Aerial and study boundary':officeView?'3 × 40 ft · '+officeScale:$('phase').dataset.plant;
+ $('nextSite').hidden=!cleared&&!(future&&parking);
  visit.show(key,cfg,sim.plan,south,!!campus?.zones.length,choice);
  chapterLift=chapter===2&&cfg.pieces===6&&cfg.linerTrial&&!sim.plan.stop&&sim.plan.bound.pace>0?firstLifts({...cfg}):null;
  if(chapter===2&&!chapterLift)$('stageControls').hidden=true;
@@ -474,8 +478,7 @@ function focus(key){
  }
  const other=new URL(location.href);
  other.searchParams.delete('options');
- other.searchParams.set('site',south?'north':'south');
- if(choice==='south'||northOnly(choice))other.searchParams.set('alignment',south?'north':'south');
+ compareSite(other.searchParams,choice,south);
  other.searchParams.set('view',(key==='products'||key==='wash')&&!south?'site':key);
  if(aerial&&!future)other.searchParams.set('aerial','1');else other.searchParams.delete('aerial');
  if(future)other.searchParams.set('after','1');else other.searchParams.delete('after');
@@ -498,7 +501,9 @@ function focus(key){
  };
  if(campus){
    const [cx,cz,W,D]=campus.bounds,[px,pz,span]=campus.products;
-   views.site=[cx,0,cz,0,1.5707,Math.max(W,D)];
+   // The frontage view includes the three street links outside the
+   // construction footprint, with room for labels at either end.
+   views.site=entry?.central?[0,0,-4,0,1.5707,336]:[cx,0,cz,0,1.5707,Math.max(W,D)];
    views.products=[px,1,pz,0,1.11,span];
    campus.root.visible=chapter>=5&&!officeView;
    if(recovery)recovery.root.visible=campus.root.visible;
@@ -576,10 +581,14 @@ function focus(key){
    if(key==='site'){
      const station=ref.points.some(p=>p.name.startsWith('Mallon')&&south===(p.name==='Mallon Street South'));
      const [tx,tz]=transfer(cfg);
-     labels.unshift([station?'Station':'Transfer','routes',tx,2,tz])
+     labels.unshift([station?(variant==='central'&&entry?'Dive · Future station':'Station'):'Transfer','routes',tx,2,tz])
    }
-   if(recovery&&key==='site')labels.unshift(['Wash plant · Loadout','wash',-45,11,94]);
+   if(recovery&&key==='site')labels.unshift(['Wash plant · Loadout','wash',-45,11,recovery.wash.z]);
    if(key==='site'&&campus.zones.length)labels.push(['Sand reuse','products',campus.products[0],6,campus.products[1]]);
+ }
+ if(key==='site'&&entry?.central&&!moving&&(!aerial||future)){
+   const names=[future?'Mallon St · Parking':'Mallon St · Trucks',future?'Mitchell Cres · Parking':'Mitchell Cres · Staff','Finnegan St · Walk'];
+   streetEnds.forEach(([x,z],i)=>labels.push([names[i],'routes',x,1,z]))
  }
  pins.set(labels);
  if(garden.active){
@@ -655,6 +664,7 @@ function overviewSize(){
    const depth=Math.max(...campus.zones.map(p=>2*Math.abs(p.z-z)+p.depth));
    return size/span*fit((width+8)*1.10,depth+16)
  }
+ if(entry?.central)return size/336*fit(368,336);
  const [,,width,depth]=campus.bounds;
  return size/Math.max(width,depth)*fit(width,depth)*1.06
 }
@@ -796,7 +806,9 @@ buttons.forEach(btn=>btn.onclick=()=>{
  if(key==='launch'&&!launch.active&&launch.progress<.4)launch.cue(.4);
  focus(key)
 });
-routeChooser(T,draft,choice,()=>cfg,()=>{run=false;save();dirty=true});
+routeChooser(T,draft,choice,()=>cfg,()=>{
+ run=false;save();dirty=true;accessPlan($('northAccess'),entry,anchor,after)
+});
 $('inspectModules').onclick=()=>{roof=false;focus('modules')};
 $('toShed').onclick=()=>focus('shed');
 $('gardenFromLaunch').onclick=()=>focus('garden');

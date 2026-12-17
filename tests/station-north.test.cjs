@@ -1,5 +1,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
+const {readFileSync}=require('node:fs');
+const {join}=require('node:path');
 const T=require('../public/three.min.js');
 const {northStation,northGround,northLink,landing,passageWidth}=require('../public/station-north.js');
 const {mallonAxis}=require('../public/station-axis.js');
@@ -7,9 +9,65 @@ const {trace}=require('../public/tunnel-plan.js');
 const {gumpiLoop}=require('../public/straddie-start.js');
 const {profile}=require('../public/station-profile.js');
 const {railway}=require('../public/station-rail.js');
+const {centralStation,treePositions}=require('../public/station-central.js');
+const {mallonRoute}=require('../public/mallon-route.js');
+const {centralSite,studyCentre}=require('../public/mallon-layout.js');
+const {stationFootprint,parkingAccess}=require('../public/mallon-future.js');
+const {fitsRect}=require('../public/mallon-campus.js');
 
 const near=(a,b,tol=1e-6)=>assert.ok(Math.abs(a-b)<tol,`${a} vs ${b}`);
 const station=northStation(T);
+test('The Gumpi plan and earlier 492-space comparison have distinct destinations',()=>{
+  const page=readFileSync(join(__dirname,'../public/gumpi-access.html'),'utf8');
+  const station=page.match(/id="station-view-2"([\s\S]*?)<\/div><\/div>/)[1];
+  assert.match(station,/class="go" href="gumpi-stations.html\?site=north&amp;alignment=central"/);
+  assert.match(station,/alignment=shared-north">earlier 492-space layout/);
+  assert.match(page,/Lot 2 on D90450/);
+  assert.match(page,/B · North · 45,560 m²/);
+});
+test('The central North station, launch, solar car park and pod cameras share one frame',()=>{
+  const route=mallonRoute(T,undefined,'central');
+  const centre=centralStation(T,route),[east,south]=studyCentre(centralSite);
+  const {plan,parking,guide}=centre;
+  const x=plan.x+Math.cos(plan.angle)*plan.offset,z=plan.z-Math.sin(plan.angle)*plan.offset;
+  assert.ok(fitsRect(centralSite,{...plan,x,z}));
+  assert.deepEqual(plan,stationFootprint(centralSite,mallonAxis(T,route)));
+  assert.ok(Number.isInteger(plan.spaces)&&plan.spaces>0);
+  near(parking.position.x,east);near(parking.position.z,south);
+  near(parking.rotation.y,Math.PI/4);near(centre.bearing,45);
+  for(const name of ['Dunwich','Bummiera line','Airport line']){
+    assert.ok(guide.getObjectByName(name).geometry.attributes.position.count>0);
+  }
+  const platform=new T.Group();
+  centre.place(platform);
+  const axis=mallonAxis(T,route),line=trace(T,route);
+  for(const along of [-45,-21,0,21,45]){
+    const rail=platform.localToWorld(new T.Vector3(along,0,profile.trackZ));
+    const bay=parking.localToWorld(new T.Vector3(along,0,0));
+    const [angle,,x,,z]=centre.camera([0,0,along,0,profile.trackZ,9]);
+    near(x,rail.x);near(z,rail.z);near(angle,parking.rotation.y);
+    near(rail.x,bay.x);near(rail.z,bay.z);
+    const pin=line.sample(axis.at-along);
+    near(pin.x,rail.x+centralSite.origin[0],.01);near(pin.z,rail.z+centralSite.origin[1],.01);
+  }
+});
+
+test('The central North model leaves the solar parking area and each approach clear of trees',()=>{
+  const {plan}=centralStation(T,mallonRoute(T,undefined,'central'));
+  const trees=treePositions(plan),drives=parkingAccess(plan);
+  assert.ok(trees.length>0);assert.ok(drives.length>=2);
+  for(const [x,z] of trees){
+    assert.ok(centralSite.fits(x,z,5,5));
+    const u=(x-plan.x)*Math.cos(plan.angle)-(z-plan.z)*Math.sin(plan.angle);
+    const v=(x-plan.x)*Math.sin(plan.angle)+(z-plan.z)*Math.cos(plan.angle);
+    assert.ok(Math.abs(u-plan.offset)>=plan.width/2+5||Math.abs(v)>=plan.depth/2+5);
+    for(const [a,b] of drives){
+      const segment=new T.Line3(new T.Vector3(...a,0),new T.Vector3(...b,0));
+      const tree=new T.Vector3(x,z,0);
+      assert.ok(segment.closestPointToPoint(tree,true,new T.Vector3()).distanceTo(tree)>=9);
+    }
+  }
+});
 test('Mallon North follows the Dunwich through line, +X towards Yuli-Moopi',()=>{
   const line=gumpiLoop(), route=trace(T,line);
   const i=line.points.findIndex(p=>p.name.startsWith('Mallon'));

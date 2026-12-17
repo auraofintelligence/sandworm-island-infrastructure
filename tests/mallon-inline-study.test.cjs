@@ -10,8 +10,8 @@ const {pilotKey,readPilot}=require('../public/loop-supply.js');
 test('Vote comparisons use one bore diameter and show each loop against the saved length',()=>{
  const draft=gumpiLoop(),saved=structuredClone(draft);
  const rows=routeStudies(T,draft,5);
- assert.deepEqual(rows.map(r=>r.key),['original','shared-north','north','south','both']);
- assert.deepEqual(rows.map(r=>r.stations.length),[1,1,1,1,2]);
+ assert.deepEqual(rows.map(r=>r.key),['original','central','shared-north','north','south','both']);
+ assert.deepEqual(rows.map(r=>r.stations.length),[1,1,1,1,1,2]);
  for(const row of rows){
    assert.ok(Math.abs(row.volume-6.25*Math.PI*row.length)<1e-6);
    assert.equal(row.delta,row.length-rows[0].length);
@@ -27,7 +27,7 @@ test('Switching yards keeps stock inputs but drops stale footage and deep links'
  assert.equal(a.search,'?site=south&alignment=south&view=site');
  assert.equal(a.hash,'#diameter=4.7');
  const b=new URL(targetYard(a.href,'original',false));
- assert.equal(b.search,'?site=north&view=site')
+ assert.equal(b.search,'?site=north&alignment=original&view=site')
 });
 
 test('Preview production preferences are isolated by route and yard',()=>{
