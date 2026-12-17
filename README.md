@@ -252,6 +252,8 @@ To refresh the embedded grid, run `node scripts/point-lookout-grid.cjs` with Nod
 
 ## Deploy
 
+GoDaddy holds the registration for `sandwormsystems.xyz`. Cloudflare manages DNS and HTTPS. Keep both custom domains and `workers_dev: true` in [wrangler.jsonc](wrangler.jsonc) so existing links continue to work.
+
 Use the `main` branch of [sandworm-island-infrastructure](https://github.com/auraofintelligence/sandworm-island-infrastructure). [wrangler.jsonc](wrangler.jsonc) points at the existing Cloudflare Worker `sandworm-subterranean-systems` and publishes only `public/`. Cloudflare Workers Builds watches this repository’s `main` branch. A push to `main` runs `npx wrangler deploy` from the repository root. Changes to the original GitHub Pages project stay on its own publishing path.
 
 1. Run the [local checks](#check-a-change). After a model change, regenerate the machine archive as described [above](#machine-garden-and-gravity-battery).

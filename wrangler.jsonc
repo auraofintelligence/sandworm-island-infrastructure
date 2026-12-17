@@ -6,6 +6,10 @@
     "not_found_handling": "404-page"
   },
   "workers_dev": true,
+  "routes": [
+    { "pattern": "sandwormsystems.xyz", "custom_domain": true },
+    { "pattern": "www.sandwormsystems.xyz", "custom_domain": true }
+  ],
   "preview_urls": false,
   "build": {
     "command": "node scripts/page-history.mjs"
