@@ -79,9 +79,10 @@ export function frameTarget(target,current,scene){
  if(target.pathname!==current.pathname&&target.search===current.search&&target.hash)return {anchor:target.hash}
  return null
 }
+const linkedDocuments=new WeakSet()
 function prepareFrame(frame){
  const doc=frame.contentDocument
- if(!doc||!doc.body||!frame.isConnected)return
+ if(!doc?.body||doc.URL==='about:blank'||!frame.isConnected)return
  doc.querySelector('.direct-journey')?.remove()
  const refresh=()=>{
    const url=doc.location.href
@@ -89,6 +90,8 @@ function prepareFrame(frame){
    $('openOriginal').href=url
  }
  refresh()
+ if(linkedDocuments.has(doc))return
+ linkedDocuments.add(doc)
  frame.contentWindow.addEventListener('hashchange',refresh)
  // Keep in-page controls working. A journey destination replaces the active
  // viewer, while a link out to another chapter leaves the viewer altogether.
@@ -150,9 +153,21 @@ function player(scene){
  const frame=document.createElement('iframe')
  frame.title=scene.title
  frame.allowFullscreen=true
- frame.addEventListener('load',()=>prepareFrame(frame))
+ // Links can be visible long before images finish loading. Attach as soon as
+ // the document has a body, then refresh the full-page link on every load.
+ let waiting
+ function connect(){
+   if(!frame.isConnected)return
+   if(frame.contentDocument?.body&&frame.contentDocument.URL!=='about:blank')prepareFrame(frame)
+   else waiting=requestAnimationFrame(connect)
+ }
+ frame.addEventListener('load',()=>{
+   cancelAnimationFrame(waiting)
+   prepareFrame(frame)
+ })
  frame.src=scene.href
  $('stage').append(frame)
+ waiting=requestAnimationFrame(connect)
 }
 export function display(view){
  const [section,id]=view.split('/')

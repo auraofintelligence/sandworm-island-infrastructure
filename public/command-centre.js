@@ -1,4 +1,4 @@
-import {display,makeSearch} from './journey.js?v=navigation1';
+import {display,makeSearch} from './journey.js?v=navigation2';
 import {islandDraft} from './island-draft.js?v=3';
 import {validate,key as mainsKey} from './smbi-network.js';
 import {straddieStart} from './straddie-start.js?v=13';

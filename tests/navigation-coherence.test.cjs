@@ -22,6 +22,8 @@ test('Every Sandworm mark goes home, including the player and the technical tool
     assert.match(links[0][0],/aria-label="Sandworm home"/,file)
     const href = links[0][0].match(/href="([^"]+)"/)[1]
     assert.equal(href,file==='index.html'?'#top':'index.html',file)
+    // A visitor can follow the mark before the parent frame's load handler runs.
+    if(file!=='index.html')assert.match(links[0][0],/target="_top"/,file)
   }
   assert.match(html.get('index.html'),/href="command-centre\.html">Command centre<\/a>/)
   assert.match(read('journey.js'),/href="index.html" aria-label="Sandworm home"[^>]*><img/)
