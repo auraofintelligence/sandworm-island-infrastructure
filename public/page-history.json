@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-20T17:38:43.134Z",
+  "generatedAt": "2026-12-20T17:44:25.029Z",
   "pages": {
     "gumpi": {
       "updated": "2026-12-20T14:29:45.335Z",
@@ -1214,8 +1214,8 @@
       ]
     },
     "mobility": {
-      "updated": "2026-12-20T17:38:43.134Z",
-      "digest": "ccf91f97725435abd1015df8e489864e51d1f2a1e3f454e5c27529628e4929d9",
+      "updated": "2026-12-20T17:44:25.029Z",
+      "digest": "ab65772be19b8babd7d4090b8f5e63202d28fe59d74aead82edae476e4171972",
       "files": [
         "mobility.html",
         "beach-access.js",
@@ -5598,20 +5598,20 @@
     "yard-drawing.js": "25097aed71e1b696eb40a515b83bec4855d5c977a52d70093ddf45f7b0d96581",
     "yard-plans.js": "d9a6f5eb3fde0901ae672bd1e1e0ddf48cb9caf263f164e64b24dfd37697a716",
     "yard-terrain.json": "9e8ee0358f9fc4bcf9523b8d82fdcddd5fd29576d2b6e98b70427822dc047ce2",
-    "mobility.html": "cb0dc2e19d492e64fbecb55b0a1d87eab07db3f8dbe7dd2a82d98cc2cbe5d747",
+    "mobility.html": "03a40477ed33ab09a19312d48c2db86279d8e400b4a1f2ebf20a6c6e9379dc85",
     "borer-capacity.js": "69ee8c5dc4aa1732c26423e947aa4cfef357e49b9865d79072dc40a55d7c3ec2",
     "borer-study.js": "8f48962ce653da84e31eaa2bebca8cb7a34341a5c9aef24a6fce649b0760e140",
     "express-ride.js": "c1e6cc4b2e3468ec00b4f67ea3895e9089dbd2f235ea7e2ca39c2cd42b0d3f93",
     "growth-map.js": "001cf4d0e019a8908f9a699d35f9e2f1f91049574d182d5ef537c1d55adde2e5",
     "growth-panel.js": "5ac3ec8ccd8fe5cf4bb4ff776e72a439bbb6c61dbb77f14a6fba98ca20a5f985",
-    "growth-train.js": "cdb0e668117f30c9198ab1b8632a33b14645e7feee79cd4049d548f2f98a8022",
+    "growth-train.js": "db5ffe711c305f57ac99c288f1be2a2fa69f1098e2000c465f7125979f78cb01",
     "growth-view.js": "16ed3851d01e4bbe72866ba3a569bb16b2bcfb3e05869ce8b5fbc08b10813ce4",
     "images/autonomous-mobility.webp": "6e34b575011d73fffaefb2d11adf6ae2d52c69b017f5c39392a3d012d4019813",
     "images/landing-fleet.webp": "5ba9fb47c24d0863e039efa12b010b7e0ccdd6beb684a076487f347b5bf3f97a",
     "images/landing-people.webp": "2334435f592da4bed8cd02445f29cc5886b3636504dee02155fe8bb09784ea6e",
     "island-buses.js": "d100dd9224ef3f602841eae75d50c92ee71d124b24b49cca61f6ef7ea269e9fc",
     "island-ferries.js": "d05692997614623a51ff7dab096f50d1c3acc7b2a699c6d819d545c4fb059178",
-    "island-growth.css": "e5b699fbb103e1c6ce3b86d93ca713515273a054f74836ce13f1843bf061e57e",
+    "island-growth.css": "ac486622e7565b6f0a59398ef8ba30960cd05bc66b78ee83886e2eb6f9ba11ae",
     "island-growth.js": "a755e28ea3ac7782a07efa79b2e8961672d13674f31611646efcba6475dcd4f8",
     "landing-load.js": "d003f1ea59507b050063718141289e44204bfbfda4047ad7e06fe7c85c15d6b5",
     "landing-panel.js": "44236e793bf19f7599c40c95496c64af2a725cba436c53cb9c90bb042376cba5",
@@ -5628,7 +5628,7 @@
     "ride-motion.js": "389758e32d9b9d0f7cf6bc10ccb87d540b6ccbfc8bfd83ce20fd1c2ac0d2745d",
     "ride-playback.js": "4b0998da2b8e0802e78e870818dcf0f843a759eec1340127230790713396a975",
     "road-car.js": "c7c8b33fc76988e95acf97d8f03788cdc04a216d500e1b06e7032662bcb7b7a6",
-    "season-panel.js": "123b9093fe8a07b6eff18caeca9412bb5e054724618c83b45dad1f5cf6bd08b5",
+    "season-panel.js": "0e31dbfa91e506ab6639597b687104928f6638b17f1641efff4ca16ea7b478be",
     "season-study.js": "8bf0ff024b648dce21ef922b4e97f87350082e1ac6f44e981d03ca7f09b730ca",
     "season.css": "c7174e315f09a633fd8347bf01e9bcf7d3c2519610f4a25427aafc9a1b034dbf",
     "station-distances.csv": "1dba980d6e20c63abccecaea18298a7350df3044a3dd2447c81c7fc22e9f5ea5",
@@ -5909,6 +5909,19 @@
     "three-LICENSE.txt": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d"
   },
   "history": [
+    {
+      "at": "2026-12-20T17:44:25.029Z",
+      "pages": [
+        "mobility"
+      ],
+      "files": [
+        "growth-train.js",
+        "island-growth.css",
+        "mobility.html",
+        "season-panel.js"
+      ],
+      "message": "Open the car simulation directly while rail models load only when selected."
+    },
     {
       "at": "2026-12-20T17:38:43.134Z",
       "pages": [

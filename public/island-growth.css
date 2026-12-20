@@ -1,3 +1,10 @@
+/* A direct travel link should never flash the ferry simulator. */
+.travel-opening #traffic>div{display:none}
+.travel-opening #traffic::after{display:block;min-height:85vh;color:var(--aqua);content:"Loading the island routes…"}
+:is(html.travel-opening,body:has(#peak:target,#year:target,#borers:target)) #main>:is(.hero,.scope-line){
+ position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;margin:0;padding:0
+}
+#traffic:has(#peak:target,#year:target,#borers:target){scroll-margin-top:4.25rem}
 #peak,#year,#g-network{scroll-margin-top:6rem;font-variant-numeric:tabular-nums}
 #peak section{margin:0;padding:0;border:0}
 #peak h2,#peak h3,#peak p{margin:0 0 .75rem}

@@ -26,10 +26,17 @@ function model(scroll){
   if(link.hash===(key==='season'&&location.hash!=='#season'?'#traffic':location.hash))link.setAttribute('aria-current','page')
   else link.removeAttribute('aria-current')
  }
+ if(key!=='peak')document.documentElement.classList.remove('travel-opening')
  if(scroll&&key==='season'&&seasonPending)calculate()
  if(key==='peak')import('./growth-panel.js').then(m=>{
+  document.documentElement.classList.remove('travel-opening')
   if(!id('peak').hidden)m.openStudy(location.hash)
- }).catch(()=>{id('g-network').textContent='The travel simulation could not load. Refresh the page to try again.'})
+ }).catch(error=>{
+  document.documentElement.classList.remove('travel-opening')
+  id('g-network').hidden=false
+  id('g-network').textContent='The travel simulation could not load. Refresh the page to try again.'
+  console.error(error)
+ })
  if((scroll||key==='peak')&&['#mixed-trial','#peak','#traffic','#mallon','#borers'].includes(location.hash))requestAnimationFrame(()=>id('traffic').scrollIntoView({behavior:'instant'}))
 }
 window.addEventListener('hashchange',()=>model(true))
