@@ -50,6 +50,16 @@ See [deployment](#deploy) for recording a release. The [test suite](tests/) chec
 
 ## Island journey and technical tools
 
+### Two islands, one editor
+
+[Mulgumpin](https://sandwormsystems.xyz/tunnel-studio?view=moreton) opens the same route editor and browser draft as Minjerribah. A fresh map includes the eight main lines and the Adder Rock link. Choose **Show full network** to see both islands. **Start new line** keeps new stops off the existing routes. Any crossing must be drawn explicitly. A shared link still opens a separate copy. Local preview, the public domain and the Workers address each have their own browser storage.
+
+### Test the Dunwich proposal
+
+1. Open [the construction study](https://sandwormsystems.xyz/tunnel-studio?start=straddie&service=stages) and choose **Pace**. The editable example assumes one metre per working hour per cutter. Clear the limit to reproduce the earlier supply-only comparison. Check parallel work against pausing to fit a ring. The last comparison duplicates the entire plant. The timetable covers first pour to last ring and assumes sufficient storage. It excludes launch, recovery, outages, stations and commissioning.
+2. Choose **Follow the sand** and **Show final wash**. The first-pass percentage is a trial input. Follow untested material and separate local trials through the dry mass balance. Water and external starter stock are counted separately. The bunker check identifies the first batch needing diversion or a pause. The timeline continues to illustrate the storage that would be required.
+3. Open [the two-terminal peak test](https://sandwormsystems.xyz/mobility#traffic). Set daily attendance, trips per person, loop uptake, peak share and ferry arrivals. The model compares entire trains with available platforms, parked fleet, charging and junction capacity. It shares an optimistic pool of places between stops. Confirm real arrival times, counts, accessibility, passenger exchange and movement spacing before relying on any capacity estimate. The [mixed hour](https://sandwormsystems.xyz/mobility#mixed-trial) is a separate single-landing dispatcher for passenger and cargo experiments.
+
 The [public journey](https://sandworm-subterranean-systems.auraofintelligence.workers.dev/island-tour) has 18 stops. **All stops** opens the index. Visitors can save individual views and copy links to a specific route, camera or activity. Edit [tour-scenes.js](public/tour-scenes.js) for the stop order, titles, options and related tools. The [command centre](https://sandworm-subterranean-systems.auraofintelligence.workers.dev/command-centre#journey) is the technical index. [3D & animations](https://sandworm-subterranean-systems.auraofintelligence.workers.dev/command-centre#scenes) groups interactive scenes by topic. [All pages](https://sandworm-subterranean-systems.auraofintelligence.workers.dev/command-centre#pages) lists the underlying pages once each.
 
 The command centre remembers visited scenes and the last scene in this browser. **Clear progress** affects only that list. A link such as `command-centre.html#scene/lining` opens a specific scene. Edit [journey-catalogue.js](public/journey-catalogue.js) when adding a technical scene and [page-directory.js](public/page-directory.js) when adding a page. Run `node --test tests/journey*.test.cjs tests/island-tour.test.cjs` to check both paths.
@@ -266,6 +276,10 @@ Use the `main` branch of [sandworm-island-infrastructure](https://github.com/aur
 Run `node scripts/cloudflare-usage.mjs <wrangler-js-entry> <account-id>` from the project folder with the signed-in Wrangler installation. It reads the Cloudflare account via the official API and compares daily Worker requests, KV operations, D1 row activity, database count and storage against published Workers Free limits. The two UTC windows cover today and yesterday. Local file counts and sizes conservatively include ignored assets. The script also flags new bindings and local configuration that could invoke a Worker. Check the reported unavailable metrics before relying on the results. These are usage estimates, separate from subscription and invoice data.
 
 ## Sources
+
+The tour uses an unchanged [1986 photograph of the old schoolhouse at Amity Point](https://www.redlandscoasttoday.com.au/local-history-amity-point-shoreline-erosion/) from Redland Libraries, Local History and Heritage Collection. The [original image](public/images/amity-erosion-1986.jpg) carries the source site's [CC BY-NC-SA 3.0 Australia terms](https://creativecommons.org/licenses/by-nc-sa/3.0/au/). Keep the date, source and credit with the picture. Check permissions before commercial reuse.
+
+The [C-Hour introduction](https://auraofintelligence.github.io/C-Hour-introduction/) explains the proposal. The [Amity Point example](public/gumpi-industry.html#time) only illustrates the arithmetic. It records no contributions.
 
 See the [source catalogue](https://sandworm-subterranean-systems.auraofintelligence.workers.dev/sources), [imagery credits](public/qsat-credits.txt), [concept artwork notes](CONCEPT-IMAGES.md) and [overseas illustration notes](MARKETS-IMAGES.md). Public project commitments, scenario inputs and supplier quotes have different meanings. Keep their sources and dates with the figures.
 

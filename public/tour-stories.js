@@ -1,4 +1,4 @@
-import {markets} from './tour-markets.js?v=range';
+import {markets} from './tour-markets.js?v=sizes2';
 
 // Rounded, dry tonnes out of 100. The 80% use objective in spoil.html
 // includes the ~8.9% lining requirement in business.html#coast.
@@ -37,6 +37,9 @@ export {markets};
 export function cutScale({cut,use}){
  const r=8*cut;
  const label=cut.toFixed(1)+' m cut';
+ const diff=Math.round((cut-1.75)*100);
+ const comparison=(Math.abs(diff)<100?Math.abs(diff)+' cm':Math.abs(diff)/100+' m')+
+   (diff<0?' shorter':' taller')+' than the 1.75 m person';
  return `<svg viewBox="0 0 108 80" role="img" aria-label="${label} beside a 1.75 m person, drawn to scale">
    <path d="M2 77H106" stroke="#74999a"/>
    <g transform="translate(40 ${76-r})">
@@ -50,7 +53,7 @@ export function cutScale({cut,use}){
    <g fill="#ffcc71" transform="translate(94 48)">
     <circle cy="2.4" r="2.4"/><path d="M-3 2H3V3H-3ZM-2 5H2L4 6.5 5.5 15.5 4 16 2.4 9V15L3.8 28H1L0 17-1 28H-3.8L-2.4 15V9L-4 16-5.5 15.5-4 6.5Z"/>
    </g>
-  </svg><span><strong>${label} · ${use}</strong><small>Scale key · 1.75 m person</small></span>`
+  </svg><span><strong>${label} · ${use}</strong><small>${comparison}</small></span>`
 }
 function opportunities(host,signal){
  host.innerHTML=`<div class="markets">
@@ -73,7 +76,7 @@ function opportunities(host,signal){
  function choose(m,update=false){
    selected=m;
    buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(markets[i]===m)));
-   picture.alt='AI concept. '+m.alt;picture.src=m.photo;
+   picture.alt=m.alt;picture.src=m.photo;
    hero.setAttribute('aria-label','Enlarge '+m.place+' concept');
    find('.market-case b').textContent=m.place;
    find('.market-case .market-key').innerHTML=cutScale(m);
@@ -85,7 +88,7 @@ function opportunities(host,signal){
  }
  hero.onclick=()=>{
    const img=find('dialog img');img.src=selected.photo;img.alt=picture.alt;
-   find('dialog b').textContent=selected.place+' · AI concept';
+   find('dialog b').textContent=selected.place+' · Scale model';
    find('dialog .market-key').innerHTML=cutScale(selected);
    box.showModal()
  };

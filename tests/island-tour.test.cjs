@@ -12,6 +12,27 @@ const tour=html('island-tour.html')
 const photos={berth:'gumpi-berth-360',shore:'gumpi-foreshore-360',rocks:'gumpi-rocky-foreshore'}
 const models=['dive','rise','gravity']
 
+test('Coastal history, shift handover and community hours use their own examples and sources',()=>{
+  const erosion=stopFor('products/erosion').views.find(v=>v.key==='erosion')
+  assert.equal(erosion.image,'amity-erosion-1986.jpg')
+  assert.match(erosion.tag,/Amity Point.*1986/)
+  assert.match(erosion.credit,/Redland Libraries/)
+  assert.equal(new URL(erosion.licence[1]).hostname,'creativecommons.org')
+  assert.match(erosion.link[1],/amity-point-shoreline-erosion/)
+  assert.match(stopFor('crew').line,/wash plant.*conveyor.*fitter/)
+  for(const id of ['crew','service'])assert.doesNotMatch(JSON.stringify(stopFor(id)),/(wet|damp) joint/i)
+  const time=stopFor('voice/time').views.find(v=>v.key==='time')
+  assert.equal(time.link[1],'https://auraofintelligence.github.io/C-Hour-introduction/')
+  assert.equal(time.example[1],'gumpi-industry.html#time')
+})
+
+test('The proposed Dunwich loop connects both ferry terminals with inland parking',()=>{
+  const stop=stopFor('pod')
+  for(const place of ['Junner Street','One Mile','Mallon Street'])assert.ok(stop.line.includes(place))
+  assert.doesNotMatch([stop.title,stop.line,...stop.views.map(v=>v.hint)].join(' '),/wrong jetty|your lift home|return via One Mile|back to your car/i)
+  assert.deepEqual(stop.views.map(v=>new URL(v.action,'https://example.org').searchParams.get('site')),['junner','junner','one'])
+})
+
 test('One public journey keeps old bookmarks and offers no duration or calculator',()=>{
   assert.equal(new Set(stops.map(s=>s.id)).size,stops.length)
   assert.equal(stops[0].id,'ferry')
@@ -26,6 +47,7 @@ test('One public journey keeps old bookmarks and offers no duration or calculato
   assert.equal(stopFor('#unknown'),undefined)
   for(const id of ['straddie','bay','service','dive','sand','products','crew','brisbane','export','fund'])assert.ok(stopFor(id))
   assert.equal(stopFor('#brisbane/pair').views.find(v=>v.key==='pair').action,'pods')
+  assert.equal(stopFor('#brisbane/bags').views.find(v=>v.key==='bags').action,'layouts')
   assert.equal(stopFor('#brisbane').views[0].action,'city')
   assert.equal(stopFor('#brisbane/missing'),undefined)
   assert.ok(stopFor('crew').views.some(v=>v.action?.includes('room=plan')))
@@ -49,14 +71,14 @@ test('Each stop offers distinct choices, readable hints and a local fallback ill
       else if(!view.action.includes('.html?'))live.add(view.action)
     }
   }
-  assert.deepEqual(live,new Set([...Object.keys(photos).filter(a=>a!=='shore'),...models,'shafts','network','lines','places','services','passengers','lot','equity','costs','future','inspect','lining','outlets','residue','markets','city','pods','scale']))
+  assert.deepEqual(live,new Set(['berth',...models,'shafts','network','lines','places','services','passengers','lot','equity','costs','future','inspect','lining','outlets','residue','markets','city','pods','layouts','scale']))
   for(const [action,image] of Object.entries(photos)){
     assert.ok(tour.includes('value="'+action+'"'))
     assert.ok(html('gumpi-360.js').includes(image+'.webp'))
     images.add(image)
   }
   for(const image of images){
-    if(image==='rail-inspection.svg'||image==='smbi-qsat.jpg'){
+    if(image==='rail-inspection.svg'||image.endsWith('.jpg')){
       const asset=fs.readFileSync(file('images/'+image))
       if(image.endsWith('.svg'))assert.match(asset.toString(),/^<svg [^>]+>/)
       else assert.equal(asset.readUInt16BE(0),0xffd8)

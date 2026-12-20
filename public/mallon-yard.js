@@ -1,7 +1,8 @@
+import {checkYard,checkedAdvance,binMarkers} from './mallon-checks.js?v=1';
 import {frontage,centralFrontage} from './mallon-haul.js?v=lot2';
 import {streets,staffReserve,streetEnds} from './mallon-streets.js';
 import {accessPlan} from './mallon-access.js';
-import {haulPanel} from './mallon-haul-panel.js?v=lot2';
+import {haulPanel} from './mallon-haul-panel.js?v=review1';
 import {createRecovery,northTransferReserve} from './mallon-recovery.js?v=lot2';
 import {proposedStation,siteRoutes} from './mallon-future.js?v=lot2';
 import {sandView} from './mallon-sand-view.js?v=side2';
@@ -191,7 +192,7 @@ function newTrial(base,launching=false){
  // Open with inventory produced by the actual start-up and curing events.
  if(!s.plan.stop&&!s.plan.hold){
    while(Number.isFinite(s.next)&&!s.active.some(j=>j.stage==='feed'))advance(s,s.next);
-   if(!linked)advance(s,s.t+85)
+   if(!linked){const hold=checkedAdvance(s,s.t+85);return {d,t:s.t,hold}}
  }
  return {d,t:s.t}
 }
@@ -252,10 +253,26 @@ function sharePilot(){
 }
 function save(){
  if(replay||touringFrame)return;
- record().t=sim.t;
+ record().t=sim.t;record().hold=hold;
  try{localStorage.setItem(storeKey,JSON.stringify(book))}catch{storageWarning='Local saving unavailable'}
 }
+let hold='',markBins;
+const stockFields=['starter','sandSpace','residueSpace','externalLimit','binder','grout','binderLimit','groutLimit'];
+function limits(){
+ const read=(id,blank=null)=>!$(id).validity.valid?NaN:$(id).value===''?blank:$(id).valueAsNumber;
+ const external=read('externalLimit'),starter=read('starter',0);
+ return {sand:read('sandSpace',0),residue:read('residueSpace',0),
+    supply:external==null&&Number.isFinite(starter)?null:external+starter,
+    binder:read('binder'),grout:read('grout'),binderLimit:read('binderLimit'),groutLimit:read('groutLimit')};
+}
+function moveClock(t){
+ hold=checkedAdvance(sim,t,limits());
+ if(hold){run=false;save()}
+ return hold
+}
 function restore(){
+ hold=record().hold||'';
+ for(const id of stockFields)$(id).value=record().limits?.[id]??$(id).defaultValue;
  cfg=record().d;sim=createRun(cfg);advance(sim,record().t);
  selected=0;layout();focus(cleared?'site':'yard')
 }
@@ -364,6 +381,7 @@ function layout(){
  roads.attach(cleared?null:entry,entryTrack);
  const g=new T.Group();g.position.set(sx,.36,sz);assembly.add(g);
  sheds=[{g,tick:equipment(T,g,false,geom,cfg,sim.plan)}];
+ markBins=binMarkers(T,g);
  site=entry?.site??workshopSite(sx,sz,cfg.bays,expanded,parcel);
  g.rotation.y=site?.plantYaw||0;
  campus=expanded||cleared?null:createCampus(T,assembly,sx,sz,cfg.bays,site,reservations(),parcel,{...entry?.pins,...cfg.placements});
@@ -495,7 +513,7 @@ function focus(key){
  const views={
    site:expanded?[x,0,z+12,0,1.5707,wide*1.36]:[0,0,0,0,1.5707,352],
    yard:[x,1,z+(site?site.dz*.34:0)+(expanded?9:0),.21,.98,Math.max(expanded?132:112,wide*1.03)],
-   batch:[sx+12,3,sz-7,-.32,.66,24],cure:[a,2,(b+sz)*.5,.32,.84,22],
+   bins:[sx+9.65,1.7,sz+10,0,.92,18],batch:[sx+12,3,sz-7,-.32,.66,24],cure:[a,2,(b+sz)*.5,.32,.84,22],
    dispatch:[sx+7,4.7,sz-1,-.5,.48,22],products:[x,1,32,.23,.65,25],
    stock:[a,1.4,sz+Math.sign(b-sz)*2.25,.54,.78,13],liner:[0,.22,0,-.41,.74,Math.max(2.5,sim.plan.width*1.84)],ring:[0,0,-sim.plan.width*.57,.52,.33,Math.max(9.55,sim.plan.width*5.35)],
    face:[1.15,.28,-1,.38,.27,12.5]
@@ -549,7 +567,7 @@ function focus(key){
    views.wash=haulCamera;run=false;$('badge').hidden=true;
    $('phase').textContent='Wash plant · illustrative trip · production paused';
  }
- const stageLaunch=!!campus&&!aerial&&(['yard','site','wash','entry','dispatch','stock','cure','batch'].includes(key)||growth&&chapter>=3);
+ const stageLaunch=!!campus&&!aerial&&(['yard','site','wash','entry','dispatch','stock','cure','batch','bins'].includes(key)||growth&&chapter>=3);
  if(key==='shed'&&previous!=='shed')launch.cue(0);
  if(key==='launch'&&previous==='growth'&&visit.chapter===4)launch.cue(.4);
  launch.show(key==='launch'||key==='shed',stageLaunch,key==='site'?0:1);
@@ -602,7 +620,7 @@ function focus(key){
    const [dx,y,dz,angle,tilt,extent]=lab.camera(k);
    views[k==='shed'?'modules':k]=[sx+dx,.36+y,sz+dz,angle,tilt,extent]
  }
- if(entry&&(['batch','cure','dispatch','stock'].includes(key)||growth&&(chapter===2||chapter===5&&!campus.zones.length))){
+ if(entry&&(['batch','cure','dispatch','stock','bins'].includes(key)||growth&&(chapter===2||chapter===5&&!campus.zones.length))){
    const a=views[key],p=at(entry.hub,a[0]-sx,a[2]-sz,a[3]);
    views[key]=[p.x,a[1],p.z,p.angle,...a.slice(4)]
  }
@@ -773,7 +791,7 @@ function moveEquipment(x,z,reset=false){
  }
  // A move after dispatch starts a new trial because haul distances change.
  if(key==='hub'&&sim.shipped){
-   save();changed.enableAt=0;list().push({d:changed,t:0});book.chosen[0]=list().length-1
+   save();changed.enableAt=0;list().push({d:changed,t:0,limits:record().limits});book.chosen[0]=list().length-1
  }else record().d=changed;
  const previousSize=size;
  restore();focus('site');size=previousSize;save();sharePilot();
@@ -846,7 +864,15 @@ $('runs').onchange=()=>{book.chosen[+expanded]=+$('runs').value;restore();shareP
 $('setup').onclick=()=>{place();setup()};
 $('close').onclick=()=>{$('settings').hidden=true};
 $('audit').onclick=()=>{$('settings').hidden=true;$('records').hidden=false;dirty=true};
-$('returns').oninput=()=>{dirty=true};
+$('inspectBins').onclick=()=>{$('records').hidden=true;focus('bins')};
+$('returns').oninput=e=>{
+ if(stockFields.includes(e.target.id)){
+   hold='';run=false;
+   record().limits=Object.fromEntries(stockFields.map(id=>[id,$(id).value]));
+   save()
+ }
+ dirty=true
+};
 $('dismiss').onclick=()=>{$('records').hidden=true};
 window.addEventListener('keydown',e=>{if(e.key==='Escape'){$('settings').hidden=$('records').hidden=true;place();if(replay)endLoading()}});
 function candidate(){
@@ -898,10 +924,10 @@ function preview(){
        'Ring joints are approximate. Strength and clearance need separate checks.'].join('\n')
    }
    $('routing').textContent=[
-     'At target · '+nfmt(r.accepted)+' t/h recovered',
-     'Sand reserved for lining · '+nfmt(r.required)+' t/h',
-     'Surplus outlet · '+nfmt(r.surplus)+' t/h',
-     'Residue outlet · '+nfmt(r.residue)+' t/h',
+     'At target · '+nfmt(r.accepted)+' tonnes per hour recovered',
+     'Sand reserved for lining · '+nfmt(r.required)+' tonnes per hour',
+     'Surplus outlet · '+nfmt(r.surplus)+' tonnes per hour',
+     'Residue outlet · '+nfmt(r.residue)+' tonnes per hour',
      d.bulk?'Bunker capacity · '+nfmt(d.bulk*binVolume)+' dry tonnes each':'Enter loose dry density to check bunker capacity.'
    ].join('\n');
    const changed=edits(d),resume=sim.shipped===0&&changed.every(k=>beltFields.includes(k));
@@ -909,7 +935,7 @@ function preview(){
    $('apply').textContent=resume?'Apply to waiting run':'Start separate run';
    $('size').disabled=!Number.isFinite(p.bays)||p.bays>+$('bays').max;
    $('need').textContent=[
-     'Demand · '+nfmt(p.dry*p.bound.target/d.hours)+' dry t/h · '+nfmt(p.wetNeed)+' wet t/h',
+     'Demand · '+nfmt(p.dry*p.bound.target/d.hours)+' dry tonnes per hour · '+nfmt(p.wetNeed)+' wet tonnes per hour',
      'Minimum feed · '+nfmt(p.inletNeed*60)+' m/min at '+nfmt(p.feedPitch)+' m pitch',
      d.paths?'Mean lining path to first face · '+nfmt(mean(d.paths)+(d.linerTrial?handlingDistance(p):0))+' m. Wet path · '+nfmt(d.returnLead)+' m. Includes '+(d.linerTrial?'roller transfers, ':'')+'surface runs and depth.':'Enter the distance from the transfer point to the first face.',
      p.stop||p.hold||'Rate ceiling · '+nfmt(p.ceiling)+' m/work day before queuing and cure delays'
@@ -942,15 +968,15 @@ $('trial').onsubmit=e=>{
  if(d.metres!==cfg.metres)d.followLoop=false;
  const resume=!sim.shipped&&edits(d).every(k=>beltFields.includes(k));
  if(resume){d.enableAt=sim.t;record().d=d}
- else{d.enableAt=0;list().push({d,t:0});book.chosen[+expanded]=list().length-1}
+ else{d.enableAt=0;list().push({d,t:0,limits:record().limits});book.chosen[+expanded]=list().length-1}
  const returnView=view;
  $('settings').hidden=true;restore();save();sharePilot();run=true;
- if(['liner','ring','face','stock','cure','launch','shed','garden'].includes(returnView)||lab&&workshopView(returnView))focus(returnView)
+ if(['liner','ring','face','stock','cure','launch','shed','garden','bins'].includes(returnView)||lab&&workshopView(returnView))focus(returnView)
 };
 $('pause').onclick=()=>{run=!run;dirty=true;save()};
 const speeds=[1,5,30,120,720];
 $('speed').onclick=()=>{speed=speeds[(speeds.indexOf(speed)+1)%speeds.length];$('speed').textContent=speed+' min/s'};
-function jump(t){run=false;advance(sim,t);dirty=true;save()}
+function jump(t){run=false;moveClock(t);dirty=true;save()}
 $('next').onclick=()=>jump(sim.next);
 $('hour').onclick=()=>jump(sim.t+60);
 $('day').onclick=()=>jump(sim.t+1440);
@@ -958,7 +984,8 @@ $('follow').onclick=()=>{
  run=false;const previous=sim.active.find(j=>j.stage==='load');
  let j;
  while(Number.isFinite(sim.next)){
-   advance(sim,sim.next);j=sim.active.find(v=>v.stage==='load'&&v!==previous);
+   if(moveClock(sim.next))break;
+   j=sim.active.find(v=>v.stage==='load'&&v!==previous);
    if(j||sim.started===sim.plan.rings&&!sim.active.some(v=>['mix','cure','ready'].includes(v.stage)))break
  }
  if(j){
@@ -1169,7 +1196,26 @@ function rows(id,items){
 }
 const sandShares=[...$('allocation').querySelectorAll('.uses input')];
 const weightIndex=sandShares.indexOf($('weightShare'));
-function inventory(a){
+function inventory(a,review,blocked){
+ const state=$('checkState');
+ const note=blocked?'On hold · '+blocked:'No conflicts found in the checks run so far.';
+ if(state.textContent!==note)state.textContent=note;
+ state.toggleAttribute('data-held',!!blocked);
+ $('checkWarnings').textContent=review.unknown.join(' ');
+ const bars=$('capacityBars');
+ const meter=(index,label,value,total,unit='')=>{
+   const row=bars.children[index]||bars.appendChild(document.createElement('div'));
+   const span=row.children[0]||row.appendChild(document.createElement('span'));
+   const bar=row.children[1]||row.appendChild(document.createElement('progress'));
+   span.textContent=label+' · '+nfmt(value)+' / '+nfmt(total)+unit;
+   bar.setAttribute('aria-label',label);
+   bar.hidden=value==null||!(total>0);
+   row.toggleAttribute('data-full',value!=null&&total>0&&value>=total-1e-6);
+   if(!bar.hidden){bar.max=total;bar.value=value}
+ };
+ for(const [i,b] of review.bins.entries())meter(i,b.name+(b.extra>0?' with extra storage':''),b.volume,binVolume+b.extra,' m³');
+ meter(2,'Mould sets',review.moulds,sim.plan.beds*cfg.bays);
+ meter(3,'Roller berths',review.berths,sim.plan.slots);
  const p=sim.plan;
  const balance=materialBalance(sim,{starter:$('starter').value,binder:$('binder').value,grout:$('grout').value},a);
  const mass=x=>x==null?'—':nfmt(x)+' t';
@@ -1200,7 +1246,7 @@ function inventory(a){
  rows('weightEnergy',[['Energy stored',stored==null?'—':stored.toLocaleString('en-AU',{maximumSignificantDigits:5})+' kWh']]);
  rows('siteTreatment',[
    ['Separated water',mass(a.waterOut==null?null:Math.max(0,a.waterOut))],
-   ['Remaining dry solids',mass(balance.rejected)]
+   ['Held for further tests',mass(balance.rejected)]
  ]);
  $('summary').textContent=[stamp(sim.t)+' · '+nfmt(cfg.metres)+' m order',nfmt(sim.started)+' / '+nfmt(p.rings)+' batches started',nfmt(a.volume)+' / '+nfmt(p.volume*p.rings)+' m³ mixed',cfg.source||'Uncalibrated trial'].join('\n');
  rows('counts',[['Not started',a.pending],['In pour',a.mix],['Curing',a.cure],['Released / lifting',a.ready],['Finishing',a.finishing],['Finished stock',a.stock],['On feed deck',a.loaded],['Segments inbound',a.road],['At face',a.face],['Installed',a.installed]].map(([k,v])=>[k,nfmt(v)]));
@@ -1216,7 +1262,7 @@ function inventory(a){
    'Trolley and spoil belt · '+nfmt(a.energy)+' kWh · AUD '+nfmt(a.cost),
    'Dry recovery at yard · '+nfmt(a.recovered)+' t',
    'Water removed · '+nfmt(a.waterOut)+' t',
-   'Residue · '+nfmt(a.reject)+' t',
+   'Held for tests · '+nfmt(a.reject)+' t',
    'Reused in batches · '+nfmt(cfg.sandDose==null?null:sim.reuse)+' t',
    'Opening stock and deliveries · '+nfmt(cfg.sandDose==null?null:sim.imported)+' t',
    `Unallocated recovered sand · `+nfmt(a.surplus)+' t',
@@ -1237,7 +1283,11 @@ function display(){
  const p=sim.plan,a=ledger(sim),drive=selected%cfg.machines+1;
  if(haul.active)haul.draw();
  else if(recovery?.root.visible)recovery.production(sim.t,a);
- const stopped=!Number.isFinite(sim.next);
+ const review=checkYard(sim,limits(),a),blocked=hold||review.stop;
+ const stopped=!!blocked||!Number.isFinite(sim.next);
+ markBins(review.bins,view==='bins'||!!blocked&&['site','yard','dispatch','batch'].includes(view));
+ $('badge').toggleAttribute('data-held',!!blocked);
+ $('audit').textContent=blocked?'Hold · ledger →':'Material ledger →';
  if(stopped)run=false;
  $('pause').textContent=run?'Ⅱ Pause':'▶ Play';
  for(const k of ['pause','next','hour','day'])$(k).disabled=stopped;
@@ -1246,21 +1296,21 @@ function display(){
  $('store').textContent=cfg.linerTrial?nfmt(a.finishing)+' finishing · '+nfmt(a.stock/p.pieces)+' sets ready':'';
  $('follow').disabled=stopped||sim.started===p.rings&&!sim.active.some(j=>['mix','cure','ready','load'].includes(j.stage));
  $('capacityLine').textContent=nfmt(a.installed)+' / '+nfmt(p.rings*p.pieces)+' pieces · '+nfmt(a.cure)+' curing';
- $('limit').textContent=storageWarning||p.stop||p.hold||(a.overflow>0?nfmt(a.overflow)+' t beyond bins':stopped?'Order complete':nfmt(a.road)+' in · '+nfmt(a.received)+' t wet received');
+ $('limit').textContent=blocked||storageWarning||p.stop||p.hold||(a.overflow>0?nfmt(a.overflow)+' t in extra storage':stopped?'Order complete':nfmt(a.road)+' in · '+nfmt(a.received)+' t wet received');
  $('clock').textContent=stamp(sim.t)+' · '+(run?'running':'paused');
- if(!$('records').hidden)inventory(a);
+ if(!$('records').hidden)inventory(a,review,blocked);
  const feeding=sim.active.find(j=>j.stage==='feed'&&(j.buffer??j.bay)===selected);
  const j=view==='stock'?sim.active.find(o=>o.buffer===selected&&['waiting','seal','stock','feed'].includes(o.stage)):view==='face'?sim.active.find(j=>j.drive===drive):view==='batch'?sim.active.find(j=>j.stage==='mix'):view==='dispatch'?sim.active.find(j=>['out','load','staged'].includes(j.stage)):sim.active.find(j=>j.stage==='load'&&j.bay===selected)??sim.active.find(j=>j.bay===selected);
  const reel=cassette(a.excavated/cfg.machines);
  const unit=j?.stage==='install'?p.pieces*progress(j,sim.t,cfg):0;
  const action=unit%1<.08?(unit<1?'Dock trolley':'Reach'):unit%1<.16?'Grip':unit%1<.28?'Lift':unit%1<.475?'Transfer':unit%1<.61?'Rotate':unit%1<.74?'Seat':unit%1<.87?'Fasten':'Retract';
- const cap=haul.active?'Illustrative truck visit · Drag to orbit. Choose Gates for the complete turnaround.':after&&view==='site'&&campus?(parkStudy?.userData.plan?'Solar parking concept · Station faces along the Dunwich line at '+anchor.bearing.toFixed(1)+'° · Routes projected onto the surface.':'Parking footprint does not fit this alignment. Only the route is shown.'):view==='entry'&&entry?(south?'The EV leaves the factory, follows the diagonal and turns into the rear of the shed.':'The parts shed feeds straight onto the launch axis. The EV joins on one bend.')+' Choose Follow a ring to ride from the factory to the TBM.':bare&&view==='site'&&campus?'Aerial comparison · Study boundary only. Confirm vegetation and access on site.':view==='yard'&&campus?(entry?'First drive · Select First tunnel to follow the trolley from the ring factory.':'Factory · Select a building or follow the Campus journey. Drag to orbit and scroll to zoom.'):garden.active?'Archive · Select a machine to inspect it. Drag to orbit and scroll to zoom.':launch.active?sand.hint():view==='modules'||view==='cutter'?'Inspection model · Cutter → Shield → Thrust → Erector → Twin conveyors':
+ const cap=view==='bins'?review.bins.map(b=>b.name+' '+(b.fill==null?'unknown':Math.min(100,Math.floor(b.fill*100))+'%'+(b.fill>1.000001?' + '+nfmt(b.volume-binVolume)+' m³ extra':''))).join(' · '):blocked&&['yard','batch','dispatch'].includes(view)?blocked:haul.active?'Illustrative truck visit · Drag to orbit. Choose Gates for the complete turnaround.':after&&view==='site'&&campus?(parkStudy?.userData.plan?'Solar parking concept · Station faces along the Dunwich line at '+anchor.bearing.toFixed(1)+'° · Routes projected onto the surface.':'Parking footprint does not fit this alignment. Only the route is shown.'):view==='entry'&&entry?(south?'The EV leaves the factory, follows the diagonal and turns into the rear of the shed.':'The parts shed feeds straight onto the launch axis. The EV joins on one bend.')+' Choose Follow a ring to ride from the factory to the TBM.':bare&&view==='site'&&campus?'Aerial comparison · Study boundary only. Confirm vegetation and access on site.':view==='yard'&&campus?(entry?'First drive · Select First tunnel to follow the trolley from the ring factory.':'Factory · Select a building or follow the Campus journey. Drag to orbit and scroll to zoom.'):garden.active?'Archive · Select a machine to inspect it. Drag to orbit and scroll to zoom.':launch.active?sand.hint():view==='modules'||view==='cutter'?'Inspection model · Cutter → Shield → Thrust → Erector → Twin conveyors':
  view==='test'||view==='section'?($('insert').value==='carrier'?'Trial · 2 stacks of 3 in · Empty carrier back above · Wet belt on top · End lifts excluded':$('insert').value==='twin'?'Liners in below · Wet return above · Deck drop from bore centre · 120 mm base':$('insert').value==='empty'?'Dashed arc marks the inside of the crown':'Straight bore trial · Deck drop from bore centre · 120 mm base'):
  view==='dispatch'?'Return belt · '+nfmt(reel.left)+' m of advance left in cassette · '+reel.changes+' refills per drive':
  view==='face'&&j?'Assembly rig · R'+j.id+' · '+action+' · piece '+(Math.floor(unit)+1)+' of '+p.pieces:
  feeding&&(view==='stock'||view==='cure')?'Ring '+feeding.id+' · '+loadingPose(p,progress(feeding,sim.t,cfg),stockPoint(selected,feeding.slot??1)[0]).label:
  view==='liner'||view==='ring'?'Design detail · drag to orbit · scroll to zoom':view==='stock'?'Gaskets and checks · '+a.finishing+' pieces · '+a.stock/p.pieces+' sets ready across '+p.slots+' berths':cleared?'Pilot packed up · inventory retained':moving?notice||(sim.shipped&&cfg.paths?'Move the transfer point to start a new run. This run stays saved.':'Choose the new transfer point inside the study outline'):view==='products'?(expanded?'Reef and building prototypes · separate from ring production':'Reuse options · water recovery, reef modules, sandbags, building parts and gravity storage'):view==='site'?(expanded?'Regional plan · location open':label+(entry?' · First drive · '+entry.length.toFixed(1)+' m gate to bay':' · No EV route in this layout')+' · Teal follows the loop. Use Route options to compare stops. '+(south?'Compact layout · No dedicated reuse pads.':'Tree retention needs a site survey.')):
- stopped?(p.stop||p.hold||'All rings installed · last spoil received'):
+ stopped?(blocked||p.stop||p.hold||'All rings installed · last spoil received'):
  j?'Ring '+j.id+' · '+names[j.stage]+(Number.isFinite(j.end)?' until '+stamp(j.end):' · waiting'):'Waiting for the next set';
  if($('caption').textContent!==cap)$('caption').textContent=cap;
  if(view==='face')drawFace.tick(sim,drive);
@@ -1269,7 +1319,7 @@ function display(){
    for(const shed of sheds)shed.tick(sim);
    // Play the same approach on the production clock.
    // The fit-out and demo timelines have their own explicit controls.
-   if(entry&&cfg.pieces===6&&['site','yard','entry','dispatch','stock','cure','batch'].includes(view)){
+   if(entry&&cfg.pieces===6&&['site','yard','entry','dispatch','stock','cure','batch','bins'].includes(view)){
      const out=sim.active.find(o=>o.stage==='out');
      const feed=sim.active.find(o=>o.stage==='feed');
      const move=sim.firstDispatch!=null?1:feed?progress(feed,sim.t,cfg):0;
@@ -1293,7 +1343,7 @@ else if(openingLaunch&&studyUrl.searchParams.get('step')==='hopper'&&campus&&!cl
 else if(initialCamera==='road'&&entry&&!cleared)$('roads').click();
 else if(initialCamera==='loading')beginLoading(studyUrl.searchParams.get('step')==='entry');
 else if(buttons.some(b=>b.dataset.view===initialCamera&&!b.hidden&&!b.disabled)||
-   (lab&&!cleared&&['section','cutter'].includes(initialCamera)))focus(initialCamera);
+   (lab&&!cleared&&['section','cutter'].includes(initialCamera)||!cleared&&initialCamera==='bins'))focus(initialCamera);
 else if(initialCamera==='allocation'){
  run=false;$('audit').click();$('allocation').open=true;
  requestAnimationFrame(()=>$('allocation').scrollIntoView({block:'start'}))
@@ -1326,7 +1376,7 @@ function render(now){
      if(f===1)flight=null
    }
  }
- if(run&&!cleared&&!document.hidden){advance(sim,sim.t+speed*elapsed);dirty=true}
+ if(run&&!cleared&&!document.hidden){moveClock(sim.t+speed*elapsed);dirty=true}
  if(!dirty)return;
  if(view==='growth'){
    const t=visit.fraction;

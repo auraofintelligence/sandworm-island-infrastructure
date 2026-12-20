@@ -9,7 +9,7 @@
 .scope-line{font-size:1rem;color:var(--aqua);margin:.1rem 0 .4rem}.research-stage{font-size:.85rem;color:var(--muted);margin:0 0 1.4rem}.gumpi-field-photos{margin:1.25rem 0 2rem}.gumpi-field-photos img{aspect-ratio:2/1;object-fit:contain;background:#0b1519}
 
 /* Island infrastructure. One distinct illustration per navigation destination. */
-.isle{display:block;aspect-ratio:1;width:98px;background:url(images/island-work.webp) no-repeat;background-size:400% 400%;margin:0 auto .8rem;align-self:center}
+.isle{display:block;aspect-ratio:1;width:98px;background:url(images/island-projects.webp) no-repeat;background-size:400% 400%;margin:0 auto .8rem;align-self:center}
 .i0{background-position:0% 0%}
 .i1{background-position:33.333333333333336% 0%}
 .i2{background-position:66.66666666666667% 0%}
@@ -54,3 +54,20 @@ a{overflow-wrap:anywhere}
 
 :focus-visible{outline:3px solid #ffca73;outline-offset:4px;box-shadow:0 0 0 4px #08242c}
 @media(prefers-reduced-motion:reduce){html:focus-within,html,body{scroll-behavior:auto!important}}
+.isle.craft{background-image:url(images/design-workshop.webp);width:110px;margin:0 0 .7rem;align-self:flex-start}
+.cards.maker-cards{grid-template-columns:repeat(4,minmax(0,1fr));margin:1.45rem 0}
+.maker-cards article{display:flex;flex-direction:column;align-items:flex-start;background:linear-gradient(155deg,#183b42,var(--panel) 65%)}
+.maker-cards h3{margin:0 0 .45rem;line-height:1.22}
+.maker-cards article>a{margin-top:auto;padding-top:1rem;font-weight:650}
+@media(max-width:960px){.cards.maker-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:590px){
+ .cards.maker-cards{grid-template-columns:minmax(0,1fr);gap:.75rem}
+ .maker-cards article{display:grid;grid-template-columns:76px 1fr;column-gap:.8rem;padding:1rem}
+ .maker-cards .isle.craft{grid-row:1/4;width:76px;margin:0}
+ .maker-cards article>a{grid-column:2;padding-top:.65rem}
+}
+@media(max-width:360px){.maker-cards article{grid-template-columns:56px 1fr}.maker-cards .isle.craft{width:56px}}
+.project-start{display:flex;align-items:center;flex-wrap:wrap;gap:.8rem}
+.project-start #site-updates{order:1;flex-basis:100%}
+.project-start .quick-tour[href^="workforce"]{background:#ffcf78}
+.project-start .quick-tour[href^="workforce"]:hover{background:white}

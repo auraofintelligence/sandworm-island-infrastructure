@@ -1,10 +1,11 @@
 import {pages} from './page-directory.js?v=7';
-import {stops} from './tour-scenes.js?v=navigation1';
+import {stops} from './tour-scenes.js?v=suite1';
 
 // Editorial relationships are distinct from the build's source dependencies.
 // A related change prompts a review. It does not silently rewrite a narrative.
 export const defaultThreshold=3;
 const briefs={
+ 'site-map':['Check each reading path, scene sequence and return link.','index command-centre island-tour'],
  'gumpi':['Explain the ferry proposal. Check the arrival sequence against the terminal, access and cost studies.','gumpi-terminal gumpi-access gumpi-costs gumpi-evidence'],
  'gumpi-terminal':['Show how the ferry hall might work. Check shops, shelter and walking space against the plan.','gumpi-industry gumpi-stations gumpi-evidence'],
  'gumpi-access':['Compare parking and walking routes. Match station sites and loop distances to the map.','gumpi-stations tunnel-studio mallon-yard'],

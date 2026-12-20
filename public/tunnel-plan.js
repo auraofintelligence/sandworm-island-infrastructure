@@ -5,7 +5,7 @@ export const lonLat=([x,z])=>[153.404+x/east,-27.498-z/m];
 export const limits=[local([153.364,-27.363]),local([153.583,-27.761])];
 // Keep imagery and water layers at their actual coverage. The editor and
 // saved routes can extend farther east and north across the Coral Sea.
-const west=153.364,eastEdge=154.40,north=-26.85,south=-27.761;
+const west=153.30,eastEdge=154.40,north=-26.85,south=-27.761;
 export const studyLimits=[local([west,north]),local([eastEdge,south])];
 export const inStudy=(lon,lat)=>Number.isFinite(lon)&&lon>=west&&lon<=eastEdge&&Number.isFinite(lat)&&lat>=south&&lat<=north;
 // Digitised from the north-up Studio screenshot. Positions are approximate.

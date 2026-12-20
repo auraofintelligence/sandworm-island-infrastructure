@@ -1,5 +1,5 @@
-import {stops,stopFor} from './tour-scenes.js?v=navigation1';
-import {markets} from './tour-markets.js?v=range';
+import {stops,stopFor} from './tour-scenes.js?v=cargo1';
+import {markets} from './tour-markets.js?v=sizes2';
 const activeMarket=()=>markets.find(m=>location.hash.endsWith('/'+m.id));
 const $=id=>document.getElementById(id);
 const cover=$('cover'),story=$('story'),finish=$('finish'),drawer=$('drawer');
@@ -10,10 +10,28 @@ function read(k,otherwise){try{return JSON.parse(localStorage.getItem(key+k))??o
 function write(k,v){try{localStorage.setItem(key+k,JSON.stringify(v));return true}catch{return false}}
 const saved=new Set((read('saved',[]) instanceof Array?read('saved',[]):[]).map(k=>typeof k==='string'&&stopFor(k)?.id).filter(Boolean));
 let current,viewController,panorama,sessionOnly=false,shareTimer;
-const chapters=[['straddie','Eight lines','point-lookout'],['bay','Bay Islands','smbi-qsat.jpg'],['dive','The big dig','tunnels'],['products','Island futures','island-fish'],['brisbane','Brisbane network','brisbane-shopping'],['export','Egypt & beyond','export-egypt-range']];
-for(const [id,label,img] of chapters){
- const link=el('a');link.href='#'+id;
- link.append(picture(img,''),el('strong',label),el('span','↗'));$('jump').append(link)
+// Start only this map's dependencies together. A shared link can jump to
+// any stop, and loading a large background first slows down the controls.
+const hinted=new Set();
+function mapFiles(...files){
+ for(const file of files){
+   if(hinted.has(file))continue;
+   hinted.add(file);
+   const link=el('link');
+   if(file.endsWith('.json')){
+     link.rel='preload';link.as='fetch';link.crossOrigin='anonymous'
+   }else link.rel='modulepreload';
+   link.href=file;document.head.append(link)
+ }
+}
+const chapters=[['straddie','Eight lines','point-lookout'],['bay','Bay Islands','smbi-qsat.jpg'],['dive','The big dig','tunnels'],['products','Island futures','island-fish'],['brisbane','Brisbane network','brisbane-shopping'],['export','Egypt & beyond','export-egypt-1000mm']];
+function showCover(){
+ if(cover.classList.contains('ready'))return;
+ cover.classList.add('ready');
+ for(const [id,label,img] of chapters){
+   const link=el('a');link.href='#'+id;
+   link.append(picture(img,'',true),el('strong',label),el('span','↗'));$('jump').append(link)
+ }
 }
 $('share').onclick=async()=>{
  const url=new URL(location.hash,location.href).href;
@@ -38,14 +56,16 @@ function toggle(id){
  if(saved.has(id))saved.delete(id);else saved.add(id);
  sessionOnly=!write('saved',[...saved]);keepState()
 }
-function picture(name,alt){
- const img=new Image();img.src=path(name);img.alt=alt;
+function picture(name,alt,thumbnail=false){
+ const img=new Image();
+ if(thumbnail){img.loading='lazy';img.fetchPriority='low'}
+ img.src=path(name);img.alt=alt;
  if(name.endsWith('-site'))img.className='contain';
  return img
 }
 function listed(s,href,label=s.place){
  const a=el('a');a.href=href;
- a.append(picture(s.image,''),document.createTextNode(label),el('span',href.startsWith('#')?'→':'↗'));
+ a.append(picture(s.image,'',true),document.createTextNode(label),el('span',href.startsWith('#')?'→':'↗'));
  return a
 }
 function list(bookmarks){
@@ -134,7 +154,7 @@ function ideaPicker(views,choose){
  }
  for(const [i,v] of views.entries()){
    const b=el('button');
-   b.append(picture(v.thumb||v.image,''),el('span',v.label));
+   b.append(picture(v.thumb||v.image,'',true),el('span',v.label));
    b.onclick=()=>choose(i);tiles.append(b)
  }
  $('switches').replaceChildren(strip,tiles);
@@ -170,6 +190,12 @@ async function view(i){
  }
  if(option.heading)$('detail').prepend(el('strong',option.heading));
  if(option.link)addLink(...option.link);
+ if(option.example)addLink(...option.example);
+ if(option.credit){
+   const note=el('small',option.credit+' · '),[name,url]=option.licence;
+   const licence=el('a',name);licence.href=url;licence.target='_blank';licence.rel='noopener noreferrer';
+   note.append(licence);$('detail').append(note)
+ }
  if(action==='costs'||action==='lot'||action==='equity'){
    const link=el('a',action==='equity'?'Check council planning requirements ↗':'See the street measurements →');
    link.href=action==='equity'?'https://www.redland.qld.gov.au/Planning-building-and-development/What-approvals-do-I-need/Residential-projects/Dwellings/Building-a-house-on-SMBI':'smbi.html#street-study';
@@ -197,8 +223,8 @@ async function view(i){
    $('detail').append(document.createElement('br'),link)
  }
  const place=action==='markets'&&activeMarket();
- if(current.id!=='site'&&action!=='scale')visual.append(place?picture(place.photo.slice('images/'.length),'AI concept. '+place.alt)
-                     :picture(image||(action==='pods'?'brisbane-shopping':option.thumb||current.image),option.alt||current.place+' · '+option.label));
+ if(current.id!=='site'&&!['scale','pods','layouts'].includes(action))visual.append(place?picture(place.photo.slice('images/'.length),place.alt)
+                     :picture(image||option.thumb||current.image,option.alt||current.place+' · '+option.label));
  $('tag').textContent=option.tag||((['export-training','sandcourt','digital-manufacturing'].includes(image)||image?.startsWith('island-')||image?.startsWith('brisbane-'))?'AI concept · Hypothetical project':'Concept art');
  if(!action)return;
  try{
@@ -217,47 +243,50 @@ async function view(i){
      const host=el('div');visual.append(host);
      const {renderLand}=await import('./tour-land.js?v=street1');
      if(!signal.aborted)await renderLand(host,action,signal)
-   }else if(['city','pods','scale'].includes(action)){
+   }else if(['city','pods','layouts','scale'].includes(action)){
      const host=el('div');visual.append(host);
-     $('tag').textContent={city:'Brisbane · Concept',pods:'3D · Personal rail pods',scale:'Fleet · Same scale'}[action];
+     $('tag').textContent={city:'Brisbane · Concept',pods:'3D · Personal rail pods',layouts:'3D · Pod layouts',scale:'Fleet · Same scale'}[action];
      if(action==='city'){
        const {showNetwork}=await import('./brisbane-network.js');
        if(!signal.aborted)showNetwork(host,signal)
-     }else if(action==='pods'){
-       const {ridePods}=await import('./tour-pods.js?v=ride1');
-       if(!signal.aborted)ridePods(host,signal)
+     }else if(action==='pods'||action==='layouts'){
+       const [{ridePods}]=await Promise.all([import('./tour-pods.js?v=cargo1'),import('./three.min.js')]);
+       if(!signal.aborted)ridePods(host,signal,action==='layouts')
      }else{
-       const {showScale}=await import('./brisbane-scale.js');
+       const [{showScale}]=await Promise.all([import('./brisbane-scale.js'),import('./three.min.js')]);
        if(!signal.aborted)showScale(host,signal)
      }
    }else if(action==='inspect'){
      $('tag').textContent='3D model · Drag to turn';
      const host=el('div');visual.append(host);
-     const {inspectBorer}=await import('./tour-inspect.js?v=tandem1');
+     const [{inspectBorer}]=await Promise.all([import('./tour-inspect.js?v=shield'),import('./three.min.js')]);
      if(!signal.aborted)await inspectBorer(host,signal)
    }else if(['shafts','network'].includes(action)){
      $('tag').textContent='Station storage · Trial levels';
      const host=el('div');visual.append(host);
-     const {showStorage}=await import('./tour-storage.js');
+     const {showStorage}=await import('./tour-storage.js?v=lift1');
      if(!signal.aborted)await showStorage(host,action,signal)
    }else if(['lines','places','services','passengers','lining','outlets','residue','markets'].includes(action)){
      const host=el('div');visual.append(host);
      if(['lines','places'].includes(action)){
        $('tag').textContent='Proposed lines';
-       const [{straddie}]=await Promise.all([import('./tour-straddie.js?v=geo5'),import('./gumpi-geography.js')]);
+       mapFiles('straddie-start.js?v=13','tunnel-plan.js','tunnel-ground.js?v=map2');
+       const [{straddie}]=await Promise.all([import('./tour-straddie.js?v=map2'),import('./gumpi-geography.js'),import('./three.min.js')]);
        if(!signal.aborted)straddie(host,action,signal)
      }else if(['services','passengers'].includes(action)){
        $('tag').textContent=action==='services'?'Street map':'Proposed subway';
-       const {bay}=await import('./tour-bay.js?v=qsat1');
+       mapFiles('smbi-roads.json',action==='services'?'smbi-points.json':'coochi-roads.json',
+         'smbi-passenger.js','smbi-coverage.js','smbi-network.js','smbi-corridor.js');
+       const [{bay}]=await Promise.all([import('./tour-bay.js?v=map2'),action==='passengers'&&import('./three.min.js')]);
        if(!signal.aborted)await bay(host,action,signal)
      }else{
-       $('tag').textContent=action==='markets'?'AI concept · Hypothetical site':'Dunwich · Reuse target';
-       const {showStory}=await import('./tour-stories.js?v=range');
+       $('tag').textContent=action==='markets'?'Scale model · Proposed use':'Dunwich · Reuse target';
+       const {showStory}=await import('./tour-stories.js?v=sizes2');
        if(!signal.aborted)showStory(host,action,signal)
      }
    }else{
      $('tag').textContent='Concept animation';
-     const {machine}=await import('./tour-machine.js?v=launch2');
+     const [{machine}]=await Promise.all([import('./tour-machine.js?v=launch2'),import('./three.min.js')]);
      if(signal.aborted)return;
      const host=el('div');visual.append(host);
      await machine(host,action,signal)
@@ -277,6 +306,7 @@ function go(){
  $('choose').hidden=home;keepState();
  document.title=(current?current.place+' · ':'')+'Island journey | Sandworm';
  if(home){
+   showCover();
    const last=read('recent',{}),s=typeof last.id==='string'&&stopFor(last.id);
    $('resume').hidden=!s;
    if(s){

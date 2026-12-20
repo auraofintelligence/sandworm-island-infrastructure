@@ -195,7 +195,7 @@ header nav{max-width:96vw;overflow:auto}
 }
 @media(max-height:535px) and (max-width:575px){
  #badge,.site-overview #badge{display:block;inset:106px 8px auto auto;max-width:none;padding:4px}
- #badge>span,#badge>b,#badge>#audit{display:none}
+ #badge>span,#badge>b{display:none}
  #liftActions{margin:0}
 }
 body:not(.loading-replay) #replayNote,
@@ -309,3 +309,11 @@ body:not(.loading-replay) #replayNote,
  .haulModes{margin-top:6px}
 }
 @media(max-height:590px){.hauling #caption,.hauling header nav,.hauling #phase{display:none}#haulPanel{left:6px;padding:8px}}
+
+#checkState,#checkWarnings{color:#a3f6df}
+#checkState[data-held],#badge[data-held] #audit{color:#ffdb8a;border-color:#ffb345;background:#46280c}
+#checkState[data-held]{padding:.65em;border-left:4px solid #ffb345}
+#capacityBars{display:grid;gap:.55rem;margin-bottom:.8rem;font-size:.84rem}
+#capacityBars progress{display:block;width:100%;height:.65rem;accent-color:#5fe0c5}
+#capacityBars progress[hidden]{display:none}
+#capacityBars [data-full] progress{accent-color:#ffac43}

@@ -85,11 +85,14 @@ function graph(root){
         for(const item of set.split(','))add(item.trim().split(/\s/)[0])
       }
       for(const [,value] of text.matchAll(/<iframe\b[^>]*?\bsrc\s*=\s*["']([^"']+)/gi))add(value,true);
-      // site.css supplies this sprite only where the illustration is used.
-      if(file.endsWith('.html')&&/class=["']isle\b/.test(text))add('/images/island-work.webp');
+      // The shared stylesheet supplies two sheets. Track each only on pages that use it.
+      if(file.endsWith('.html')){
+        if(/class=["']isle i\d/.test(text))add('/images/island-projects.webp');
+        if(/class=["']isle craft i\d/.test(text))add('/images/design-workshop.webp');
+      }
       for(const path of generatedURLs[file]??[])add(path);
       if(file==='tunnel-ground.js'||file==='station-viewer.js'){
-        const pattern=file==='tunnel-ground.js'?/^images\/qsat\/(?:overview-)?\d+-\d+\.png$/:/^images\/gumpi-[\w-]+-site\.webp$/;
+        const pattern=file==='tunnel-ground.js'?/^images\/qsat\/(?:overview-)?\d+-\d+\.(?:png|webp)$/:/^images\/gumpi-[\w-]+-site\.webp$/;
         for(const path of available)if(pattern.test(path))refs.add(path)
       }
     }else if(/\.(?:txt|md|csv)$/i.test(file)){

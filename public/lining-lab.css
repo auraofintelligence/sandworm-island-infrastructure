@@ -1,0 +1,30 @@
+#lab .lab-photo{margin:0;min-width:0}
+#lab .lab-photo img{width:100%;height:auto;display:block;border-radius:16px}
+#lab figcaption,#samples .lab-note,#lab-sourcing .lab-note{font-size:.9rem;color:var(--muted);margin:.65rem 0}
+#lab h1{font-size:clamp(2.3rem,4.6vw,4rem)}
+#lab .lab-steps{padding:0;margin:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem}
+#lab .lab-steps li{border-top:2px solid var(--aqua);padding-top:1rem}
+#lab .lab-steps li:last-child{border-color:var(--gold)}
+#lab .lab-steps h3{color:var(--ink)}
+#lab .lab-steps b{color:var(--aqua);margin-right:.5rem}
+#samples{border:0;padding:1.5rem 0}
+#lab-plan{margin:0;background:var(--panel);border-radius:16px;padding:clamp(1rem,3vw,2rem)}
+#lab-plan .lab-fields,#lab-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}
+#lab-plan label{font-size:.94rem;display:flex;flex-direction:column;gap:.4rem;justify-content:flex-end;min-width:0}
+#lab-plan input{background:var(--bg);border:1px solid #53727c;border-radius:8px;padding:.55rem;color:var(--ink);width:100%;font:inherit;font-size:1rem}
+#lab-plan input:invalid{border-color:#ffc37e}
+#lab-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin:1.2rem 0}
+#lab-grid>div{background:#0a1c23;padding:1rem;border-radius:10px;font-size:.94rem}
+#lab-grid strong{display:block;font-size:1.1rem;color:var(--gold);margin-bottom:.55rem}
+#lab-grid .lab-samples{display:flex;flex-wrap:wrap;gap:.4rem .8rem;margin:.45rem 0 .75rem;color:#aabfcc}
+#lab-grid .lab-samples:last-child{color:var(--aqua);margin-bottom:0}
+#lab-grid .lab-samples span{display:flex;gap:3px}
+#lab-grid i{background:currentColor;width:clamp(8px,1.2vw,14px);height:1.15rem;border-radius:3px}
+#lab-plan output{display:block;color:var(--aqua);font-weight:650;font-size:1.1rem}
+#lab-download{background:var(--aqua);color:var(--bg);padding:.8rem 1rem;font:inherit;font-weight:650;border:0;border-radius:10px;margin:.7rem 0 0;cursor:pointer;white-space:normal}
+#lab-download:disabled{opacity:.5;cursor:default}
+@media(max-width:790px){
+ #lab .lab-steps,#lab .hero{grid-template-columns:1fr;gap:.9rem}
+ #lab-plan .lab-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:520px){#lab-grid{grid-template-columns:1fr}}

@@ -7,28 +7,29 @@
 <meta name="description" content="Start at the ferry, explore eight proposed Straddie lines and the Southern Moreton Bay Islands, then imagine living reefs, coastal protection and a citywide network under Brisbane.">
 <meta name="theme-color" content="#072c32">
 <link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="apple-touch-icon" href="sandworm-mark-full.png"><link rel="license" href="licence.html">
-<link rel="stylesheet" href="island-tour.css?v=futures1">
+<link rel="stylesheet" href="island-tour.css?v=cargo1">
 <link rel="stylesheet" href="tour-straddie.css?v=geo5">
 <link rel="stylesheet" href="tour-bay.css?v=qsat1">
-<link rel="stylesheet" href="tour-stories.css?v=range">
+<link rel="stylesheet" href="tour-stories.css?v=field3">
 <link rel="stylesheet" href="brisbane-network.css">
 <link rel="stylesheet" href="tour-land.css?v=street2">
 <link rel="stylesheet" href="tour-inspect.css">
-<link rel="preload" as="image" href="images/gumpi-hall.webp">
-<script defer src="site-updates.js"></script><script defer src="three.min.js"></script>
-<script type="module" src="island-tour.js?v=navigation1"></script>
+<link rel="modulepreload" href="tour-scenes.js?v=cargo1">
+<link rel="modulepreload" href="tour-markets.js?v=sizes2">
+<script defer src="site-updates.js"></script>
+<script type="module" src="island-tour.js?v=cargo1"></script>
 </head>
 <body id="home">
 <header>
  <a class="brand" href="index.html" target="_top" aria-label="Sandworm home"><img src="sandworm-mark-full.png" width="34" height="34" alt="">Sandworm</a>
- <nav><a id="choose" hidden href="#home">Tour start</a><button id="saved">♡ Saved <span>0</span></button></nav>
+ <nav><a class="mapIndex" href="site-map.html" target="_top">Site map</a><a id="choose" hidden href="#home">Tour start</a><button id="saved">♡ Saved <span>0</span></button></nav>
 </header>
 <main id="main">
  <section id="cover">
   <div class="welcome">
    <div class="kicker">Minjerribah &nbsp; / &nbsp; Southern Moreton Bay Islands</div>
    <h1 tabindex="-1">Next stop,<br><em>Straddie.</em></h1>
-   <p>What would you want the next generation to inherit? Start at the ferry, explore a living reef and meet the people who could build both.</p>
+   <p>Start at Junner Street, follow a tunnel under the island and explore how local skills could help restore a living reef.</p>
    <div class="start"><a id="ferry" href="#ferry">Start at the ferry <span>→</span></a><a id="resume" hidden></a></div>
   </div>
   <div class="tickets">
@@ -60,8 +61,8 @@
   </div>
  </section>
  <section id="finish" hidden>
-  <div class="kicker" id="done"></div><h2 tabindex="-1">What would you<br>show a <em>friend?</em></h2>
-  <p>Return to a favourite scene or copy its link to share.</p>
+  <div class="kicker" id="done"></div><h2 tabindex="-1">What would you<br><em>design?</em></h2>
+  <p>A sketch or a local observation can change a design. <a href="workforce.html#ideas">See how an idea can become a 3D simulation and an engineering specification →</a></p>
   <div id="more"></div><div class="step"><a id="extend" href="#ferry">Start again →</a><a href="#home">Tour start</a></div>
  </section>
 </main>

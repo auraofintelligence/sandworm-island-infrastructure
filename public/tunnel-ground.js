@@ -12,7 +12,7 @@ export function satelliteGrid(step=1){
    const u=west+col*1024*step,v=north-row*1024*step;
    const [x,z]=position(u-step,v+step),[right,bottom]=position(u+1025*step,v-1025*step);
    const file='images/qsat/'+(step===1?'':'overview-')+col+'-'+row+'.png';
-   tiles.push({file,x,z,w:right-x,h:bottom-z})
+   tiles.push({file,webp:file.replace(/\.png$/,'.webp'),x,z,w:right-x,h:bottom-z})
  }
  return tiles
 }
@@ -47,15 +47,41 @@ export function satelliteLayer(refresh,status,webgl=false,bounds=limits,backdrop
  const base=new Image();
  base.onload=refresh;base.src=backdrop.file||'images/straddie-qsat.webp';
  const [x,z]=local(backdrop.nw||[153.32,-27.32]),[right,bottom]=local(backdrop.se||[153.62,-27.82]);
- const cache=new Map(),loading=new Set(),failed=new Set();
+ // The full island fits in two overview cells. Fetch only when the map reaches north.
+ const moreton=[]
+ function northern(ctx,w,h,view){
+   if(!backdrop.moreton)return
+   const corners=[view.ground(0,0),view.ground(w,0),view.ground(0,h),view.ground(w,h)]
+   for(let i=0;i<2;i++){
+     const [left,top]=local([153.30,-26.94-i*.24]),[right,bottom]=local([153.54,-27.18-i*.24])
+     if(corners.every(([x,z])=>x<left)||corners.every(([x,z])=>x>right)||corners.every(([x,z])=>z<top)||corners.every(([x,z])=>z>bottom))continue
+     if(!moreton[i]){
+       const img=moreton[i]=new Image()
+       img.onload=refresh;img.src=i?'images/moreton-qsat-1.webp':'images/moreton-qsat-0.webp'
+     }
+     if(moreton[i].naturalWidth)ctx.drawImage(moreton[i],left,top,right-left,bottom-top+.1)
+   }
+ }
+ const cache=new Map(),loading=new Map(),failed=new Set();
  let requestTimer,remote=[],lastPixels;
+ function cancelOutside(tiles){
+   if(!loading.size)return;
+   const visible=new Set(tiles.map(t=>t.file));
+   for(const [file,cancel] of loading)if(!visible.has(file))cancel()
+ }
  function request(tile){
    const {file}=tile;
    const img=new Image();
-   loading.add(file);img.decoding='async';img.referrerPolicy='no-referrer';
+   img.decoding='async';img.referrerPolicy='no-referrer';
    // An unresponsive imagery service must not leave a loading label or occupy
    // a request slot forever. A late response cannot replace a newer retry.
    const timeout=setTimeout(()=>{finish(false);img.removeAttribute?.('src')},15000);
+   loading.set(file,()=>{
+     clearTimeout(timeout);
+     img.onload=img.onerror=null;
+     loading.delete(file);
+     img.removeAttribute?.('src')
+   });
    function finish(ok){
      clearTimeout(timeout);
      img.onload=img.onerror=null;
@@ -68,15 +94,20 @@ export function satelliteLayer(refresh,status,webgl=false,bounds=limits,backdrop
      refresh()
    }
    img.onload=()=>finish(true);
-   img.onerror=()=>finish(false);
+   img.onerror=tile.webp?()=>{
+     img.onerror=()=>finish(false);
+     img.src=file
+   }:()=>finish(false);
    if(webgl&&file.startsWith('https:'))img.crossOrigin='anonymous';
-   img.src=file
+   img.src=tile.webp||file
  }
  return function drawSatellite(ctx,w,h,pixels,view,online){
    remote=[];
    if(base.naturalWidth)ctx.drawImage(base,x,z,right-x,bottom-z);
-   // Switch before the displayed pixels outgrow each overview, including HiDPI.
-   if(pixels<.04){status('QSat 2017');return}
+   northern(ctx,w,h,view);
+   // The island overview already has 2,880 pixels over 55.6 km. Stay
+   // with that single file while it covers every displayed device pixel.
+   if(pixels<.052){cancelOutside([]);status('QSat 2017');return}
    const {ground,screen}=view;
    const corners=[ground(0,0),ground(w,0),ground(0,h),ground(w,h)];
    const xs=corners.map(p=>p[0]),zs=corners.map(p=>p[1]);
@@ -88,9 +119,11 @@ export function satelliteLayer(refresh,status,webgl=false,bounds=limits,backdrop
      return Math.abs(u-w/2)<=(w+Math.abs(a)*t.w+Math.abs(c)*t.h)/2&&
         Math.abs(v-h/2)<=(h+Math.abs(b)*t.w+Math.abs(d)*t.h)/2
    }
-   const localGrid=(pixels>=.095?full:overview).filter(visible);
+   // The 4x overview tiles supply about 0.118 pixels per metre.
+   const localGrid=(pixels>=.115?full:overview).filter(visible);
    const cells=p=>aerialGrid(left,top,rightEdge,bottomEdge,p,bounds).filter(visible);
    const aerial=online&&pixels>=.15?cells(pixels):[];
+   cancelOutside([...localGrid,...aerial]);
    function collect(tiles,list){
      for(const t of tiles){
        if(!cache.has(t.file)&&!loading.has(t.file)&&!failed.has(t.file)){
@@ -108,7 +141,9 @@ export function satelliteLayer(refresh,status,webgl=false,bounds=limits,backdrop
    function paint(tiles){
      for(const t of tiles)ctx.drawImage(cache.get(t.file),t.x,t.z,t.w,t.h)
    }
-   if(complete(localGrid))paint(localGrid);
+   // All local cells belong to the same 2017 mosaic. Show the first sharp
+   // cells immediately, but still switch survey dates as a complete layer.
+   paint(localGrid.filter(t=>cache.has(t.file)));
    let preview=[],label='QSat 2017';
    if(complete(aerial)){
      paint(aerial);lastPixels=pixels;label='Aerial · © Queensland'
@@ -145,8 +180,9 @@ export function satelliteLayer(refresh,status,webgl=false,bounds=limits,backdrop
  }
 }
 
-export function basemap(geo,refresh,status=()=>{}){
- const drawSatellite=satelliteLayer(refresh,status);
+export function basemap(geo,refresh,status=()=>{},northernCoast){
+ const bounds=northernCoast?[local([153.30,-26.94]),limits[1]]:limits
+ const drawSatellite=satelliteLayer(refresh,status,false,bounds,{moreton:!!northernCoast});
  // Replace the simplified Dunwich coast between two shared shoreline nodes.
  const coast=geo.island.land[0].slice(),detail=geo.town.land[0];
  const join=([x,y],a,b)=>Math.abs(x-a)<.00001&&Math.abs(y-b)<.00001;
@@ -155,6 +191,7 @@ export function basemap(geo,refresh,status=()=>{}){
  const start=detail.findIndex(south),end=detail.findIndex(north);
  if(i>=0&&j>i&&start>=0&&end>start)coast.splice(i,j-i+1,...detail.slice(start,end+1));
  const land=[coast,...geo.island.land.slice(1)].map(r=>r.map(local));
+ if(northernCoast)land.push(northernCoast.map(local));
  const roads=g=>g.roads.filter(([,type])=>!['footway','crossing','pedestrian','steps','path'].includes(type))
    .map(([name,type,line])=>({name,major:['secondary','tertiary','primary'].includes(type)||['Mallon Street','Yabby Street','Junner Street'].includes(name),pts:line.map(local)}));
  const town=roads(geo.town),island=roads(geo.island);

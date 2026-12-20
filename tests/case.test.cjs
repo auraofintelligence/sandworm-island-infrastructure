@@ -6,6 +6,7 @@ const path=require('node:path');
 const root=path.join(__dirname,'..','public');
 const read=file=>fs.readFileSync(path.join(root,file),'utf8');
 const pages=Object.fromEntries(fs.readdirSync(root).filter(n=>n.endsWith('.html')).map(name=>[name,read(name)]));
+const {scenes}=require('../public/journey-catalogue.js');
 const {stopFor}=require('../public/tour-scenes.js');
 const packages=JSON.parse(read('gumpi-tools.js').match(/const sources=(.*?);/)[1]);
 test('The published pages link to local files and working section IDs',()=>{
@@ -17,7 +18,7 @@ test('The published pages link to local files and working section IDs',()=>{
    if(/^(?:\w+:|\/\/)/i.test(url))continue;
    const [filePart,hash]=url.split('#'),name=filePart.split('?')[0]||file;
    const part=hash?.replace(/^panel-/,'');
-   const dynamic=(name==='island-tour.html'&&hash&&!!stopFor('#'+hash))||name==='gumpi-costs.html'&&hash?.startsWith('panel-')&&(Object.hasOwn(packages,part)||(part==='funding'&&read('gumpi-tools.js').includes("panel('bid-fields','funding'")));
+   const dynamic=(name==='command-centre.html'&&scenes.some(scene=>hash==='scene/'+scene.id))||(name==='island-tour.html'&&hash&&!!stopFor('#'+hash))||name==='gumpi-costs.html'&&hash?.startsWith('panel-')&&(Object.hasOwn(packages,part)||(part==='funding'&&read('gumpi-tools.js').includes("panel('bid-fields','funding'")));
    if(!fs.existsSync(path.join(root,name))||(hash&&pages[name]&&!pages[name].includes('id="'+hash+'"')&&!dynamic))failed.push(file+' → '+url);
   }
  }

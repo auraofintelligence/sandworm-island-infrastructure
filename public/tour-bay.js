@@ -100,6 +100,10 @@ function coveragePanel(scene,frame,bar,summary,items){
   const toggle=element(bar,'button','bay-toggle','Address dots')
   toggle.type='button'
   toggle.setAttribute('aria-pressed','false')
+  // The map opens with the address layer off. Build its paths only on demand.
+  toggle.addEventListener('click',()=>{
+    for(const item of items)addressLayer(item.group,item.coverage.points)
+  },{once:true})
   toggle.addEventListener('click',()=>{
     const on=scene.classList.toggle('bay-show-dots')
     toggle.setAttribute('aria-pressed',String(on))
@@ -121,7 +125,6 @@ function coveragePanel(scene,frame,bar,summary,items){
   for(const item of items){
     item.coverage=summary.islands.find(i=>i.name===item.name)
     item.extent=bounds([item.coverage])
-    addressLayer(item.group,item.coverage.points)
     element(item.button,'small','',number(item.coverage.addresses)+' addresses')
   }
   function update(chosen,title,desc){

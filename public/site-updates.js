@@ -25,7 +25,7 @@
       }).catch(()=>{})
     }
     if (centre) centre.prepend(note);
-    else (document.querySelector('.hero .quick-tour') || article).after(note);
+    else (document.querySelector('.hero .project-start') || document.querySelector('.hero .quick-tour') || article).after(note);
     return;
   }
 

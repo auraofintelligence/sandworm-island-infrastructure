@@ -28,7 +28,7 @@ test('The gallery uses distinct generated images with direct links and no legacy
 
 test('Reading pages have one menu, direct access to station concepts and a way back',()=>{
  const dir=path.join(__dirname,'../public');
- const pages=fs.readdirSync(dir).filter(name=>name.endsWith('.html')).map(name=>fs.readFileSync(path.join(dir,name),'utf8')).filter(html=>html.includes('href="site.css"')&&html.includes('id="main"'));
+ const pages=fs.readdirSync(dir).filter(name=>name.endsWith('.html')).map(name=>fs.readFileSync(path.join(dir,name),'utf8')).filter(html=>/href="site\.css(?:\?[^"]*)?"/.test(html)&&html.includes('id="main"'));
  assert.ok(pages.length>=21);
  for(const page of pages){
    assert.equal(page.match(/id="site-menu"/g)?.length,1);

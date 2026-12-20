@@ -2,20 +2,37 @@
 <html lang="en-AU"><head>
 <meta charset="utf-8">
 <script src="model-navigation.js"></script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Tunnel studio · Dunwich and Minjerribah</title>
-<link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="apple-touch-icon" href="sandworm-mark-full.png"><link rel="license" href="licence.html"><link rel="stylesheet" href="tunnel-studio.css?v=sea">
+<title>Tunnel studio · Minjerribah and Mulgumpin</title>
+<link rel="preload" as="image" href="images/straddie-qsat.webp">
+<link rel="modulepreload" href="island-stages.js?v=peak3">
+<link rel="modulepreload" href="smbi-coverage.js">
+<link rel="modulepreload" href="smbi-network.js">
+<link rel="modulepreload" href="smbi-corridor.js">
+<link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="apple-touch-icon" href="sandworm-mark-full.png"><link rel="license" href="licence.html"><link rel="stylesheet" href="tunnel-studio.css?v=regional1">
 <link rel="stylesheet" href="station-export.css"><link rel="stylesheet" href="station-3d.css?v=gallery">
 <link rel="stylesheet" href="junctions.css?v=3"><link rel="stylesheet" href="island-yards.css?v=parcels">
-<link rel="stylesheet" href="island-stages.css?v=6">
-<script defer src="three.min.js"></script><script defer src="gumpi-geography.js"></script><script type="module" src="tunnel-studio.js?v=navigation1"></script>
+<link rel="stylesheet" href="island-stages.css?v=peak3">
+<script defer src="three.min.js"></script><script defer src="gumpi-geography.js"></script><script type="module" src="tunnel-studio.js?v=peak3"></script>
 <script defer src="site-updates.js"></script></head><body>
 <aside id="panel">
-<header><a href="index.html" target="_top" aria-label="Sandworm home" title="Sandworm home"><img src="sandworm-mark-full.png" width="24" height="24" style="vertical-align:middle" alt=""></a> <a href="command-centre.html">← Command centre</a> · <a href="gumpi-access.html#loop-map">Ferry map</a> &nbsp; <a href="gumpi-access.html#stations">3D stations</a> · <a id="yardHeader" href="mallon-yard.html">3D yard</a> · <a href="smbi-builder.html">SMBI utilities</a> · <a href="smbi-subway.html">SMBI subway</a><h1>Tunnel studio</h1><p id="title">Dunwich · Minjerribah</p><button id="hide" aria-label="Close controls">×</button></header>
+<header><a href="index.html" target="_top" aria-label="Sandworm home" title="Sandworm home"><img src="sandworm-mark-full.png" width="24" height="24" style="vertical-align:middle" alt=""></a> <a class="mapIndex" href="site-map.html" target="_top">Site map</a> · <a href="gumpi-access.html#loop-map">Ferry map</a> &nbsp; <a href="gumpi-access.html#stations">3D stations</a> · <a id="yardHeader" href="mallon-yard.html">3D yard</a> · <a href="smbi-builder.html">SMBI utilities</a> · <a href="smbi-subway.html">SMBI subway</a><h1>Tunnel studio</h1><p id="title">Dunwich · Minjerribah</p><button id="hide" aria-label="Close controls">×</button></header>
+<section id="moretonBuilder" hidden>
+ <div class="between"><h2>Mulgumpin · Moreton Island</h2><button class="text" id="moretonClose">Close</button></div>
+ <p>Both islands share this map. Start a line here or select one below. Add stops in order. A crossing only appears if you draw one.</p>
+ <div class="row"><button id="moretonNew">Start new line</button><button id="moretonFit">Whole island</button></div>
+ <p id="moretonStatus" role="status"></p>
+ <select id="moretonKind" aria-label="Type of Moreton destination"></select>
+ <select id="moretonPlace" aria-label="Moreton destination"></select>
+ <div class="row"><button id="moretonFind">Locate</button><button id="moretonAdd" class="go">Add stop</button></div>
+ <button id="moretonNetwork">Show full network</button>
+ <p>Approximate <a id="moretonSource" target="_blank" rel="noopener">place reference ↗</a>. Queensland place markers are approximate to 100 m. Check actual access, ground levels, marine zoning and current closures. Fishing markers show broad areas only. © State of Queensland.</p>
+ <p><a href="spoil.html#amity">Amity study</a> · <a href="sources.html#permits">Rights and permits</a></p>
+</section>
 <section>
  <div class="between"><h2>Your route</h2><span id="saved"></span></div>
  <button id="showStages">Gumpi · Dunwich loop trial</button>
  <div class="between"><a href="tunnel-studio.html?site=north&amp;alignment=central">Centred North</a><a id="compareRoutes" href="mallon-yard.html?options=1">Compare routes ↗</a></div>
- <button id="showYards">Island yards · HQ &amp; depots</button>
+ <div class="between"><button id="showYards">Island yards · HQ &amp; depots</button><a href="spoil.html#amity">Amity study</a></div>
  <button id="showJunctions">Compare junctions</button>
  <button id="showFlow">Island flow · beaches &amp; peaks</button>
  <button id="showWater">Water &amp; borefields</button>
@@ -65,12 +82,12 @@
  <p>Each 250 m square contains at least one existing sub-artesian record. This includes private and monitoring bores. A shared square does not prove a clash.</p>
  <h2>Pipes &amp; pumps</h2>
  <p id="assetsNote"></p>
- <details><summary>Check a local water plan</summary>
+ <div class="studio-subgroup"><h3>Check a local water plan</h3>
  <p>Use a WGS84 GeoJSON FeatureCollection within the island map. Points represent pumps and LineStrings represent pipes. Up to 2,000 positions and 512 KiB. Pink features stay in this tab and are excluded from route saves.</p>
  <input type="file" id="assetFile" aria-label="Local water plan" accept=".geojson,.json">
  <p id="waterError" role="status"></p>
  <button id="clearWater" hidden>Remove water plan</button>
- <p>Checks use horizontal positions only. Confirm pipe depths, pump access and groundwater conditions with the asset owners.</p></details>
+ <p>Checks use horizontal positions only. Confirm pipe depths, pump access and groundwater conditions with the asset owners.</p></div>
  <h2>Water for treatment · 2024–25</h2>
  <div class="waterTotal">17.3 ML/day <small>annual average</small></div>
  <p><a target="_blank" rel="noopener" href="https://www.seqwater.com.au/files/2026-03/Water%20Security%20Program%20Annual%20Report%202025.pdf#page=13">Seqwater</a> reported 6,308 ML from 15 bores and Herring Lagoon combined. This measures raw water entering treatment. Mainland deliveries are a separate figure.</p>
@@ -80,6 +97,7 @@
  <summary>Island flow</summary>
  <p id="networkNote"></p>
  <div class="row"><button id="normalDay">2,200 people</button><button id="peakDay">30,000 peak</button></div>
+ <p><a href="mobility.html#traffic">Test both ferry queues, train sizes and charging →</a></p>
  <p>Watch the ferry rush give way to two-way travel and then the return rush.</p>
  <div class="row"><button id="flowPlay" class="go">Play</button><button id="skipFlow">+15 min</button><button id="resetFlow">Replay</button></div>
  <div id="phaseName"></div>
@@ -90,15 +108,15 @@
  <select id="campSite" aria-label="Beach stop"></select>
  <div class="row"><button id="seeCamp">See stop</button><button id="seeIsland">Fit all</button></div>
  <p id="evidence"></p>
- <details><summary>How it works</summary>
+ <div class="studio-subgroup"><h3>How it works</h3>
  <p>Each hour, 10% of the selected population requests a trip. The return share rises from 10% to 50% to 90%. Groups of up to eight use the shortest connected path. Where available, 35% of trips serve beach stops. These are teaching scenarios.</p>
  <p>160 passenger pods and six 100 kg automated waste pods share the tunnels. At the middle peak, beach bins request 20 kg per 1,000 people on the island. Collection pods go out empty and bring rubbish back to the hub. This assumes beach access without private 4WDs. It does not predict avoided driving.</p>
  <p>Stations on different lines within 25 m are treated as one interchange. Vehicles can wait and pass at every station. Sections carry one direction at a time, with 15 s entry spacing, 60 km/h travel and 15 s per section. A pod turns around in 60 s.</p>
  <p>In light traffic the older request gets priority. When four pods queue or two share a section, same-way trips run together. With opposing demand, the group ends after up to two minutes of entries. The last vehicle clears before reversal. No signalling, platform limits or safety validation are modelled.</p>
- <p>One simulated minute per second. The map shows moving passenger pods in white and collection pods in gold. Station or route changes restart the lesson. The separate pod calculator uses its own inputs.</p></details>
- <details><summary>Where the stops came from</summary>
+ <p>One simulated minute per second. The map shows moving passenger pods in white and collection pods in gold. Station or route changes restart the lesson. The separate pod calculator uses its own inputs.</p></div>
+ <div class="studio-subgroup"><h3>Where the stops came from</h3>
  <p><a href="https://minjerribahcamping.com.au/camp-grounds/main-beach/" target="_blank" rel="noopener">Main Beach</a> lists 11 camping areas. The <a href="https://minjerribahcamping.com.au/frequently-asked-questions/" target="_blank" rel="noopener">access guide</a> lists 15 tracks. Nearby tracks are grouped for this trial. <a href="https://minjerribahcamping.com.au/camp-grounds/flinders-beach/" target="_blank" rel="noopener">Flinders Beach</a> lists 12 areas. The example uses three points in one mapped campground footprint and one estimated western access. Exact zone boundaries and open status remain unverified.</p>
- <p>Dots mark reference points from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL</a> and <a href="qsat-credits.txt">Queensland aerial imagery</a>. Straight-line gaps do not establish a walking route, accessible entrance or construction suitability. Confirm with Quandamooka custodians and campground managers.</p></details>
+ <p>Dots mark reference points from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors · ODbL</a> and <a href="qsat-credits.txt">Queensland aerial imagery</a>. Straight-line gaps do not establish a walking route, accessible entrance or construction suitability. Confirm with Quandamooka custodians and campground managers.</p></div>
 </details>
 <details id="service">
  <summary>Pods &amp; electricity</summary>
@@ -114,10 +132,10 @@
   <p id="podPath"></p>
   <div id="podOutput" aria-live="polite"></div>
   <a id="podPreview" href="gumpi-stations.html?site=junner&amp;view=train">See Junner boarding in 3D →</a>
-  <details id="podSizes"><summary>Compare pod lengths</summary>
+  <div class="studio-subgroup" id="podSizes"><h3>Compare pod lengths</h3>
    <table><thead><tr><th>Length</th><th>Seats</th><th>Trips</th><th>kWh</th></tr></thead><tbody id="podRows"></tbody></table>
    <p>Same passengers and route, dispatched on demand. The highlighted row uses your settings. The others use the trial weights and seat counts.</p>
-  </details>
+  </div>
   <h2>Tightest bend</h2>
   <div id="podCurve"></div>
   <p>Static fit in a 4 m bore. Body width 2.2 m, height 2.55 m. Steering centres sit 70% of the body length apart. Dynamic clearance still needs testing.</p>
@@ -143,7 +161,7 @@
   <a id="yardLink" href="mallon-yard.html">Mallon North · 3D conveyor yard →</a>
   <a id="compareYard" href="tunnel-studio.html?site=south&amp;service=excavate">Compare Mallon South on this map →</a>
   <p>The 3D yard opens with the length selected above. Its conveyors supply the tunnel and bring back excavated material.</p>
-  <details id="rateWorksheet"><summary>Compare a target pace and lining methods</summary>
+  <div class="studio-subgroup" id="rateWorksheet"><h3>Compare a target pace and lining methods</h3>
   <p id="rateComparison">These targets give a separate time estimate. The map uses the yard and installation settings in the Dunwich loop trial.</p>
   <label>Target m/day per drive<input id="advance" type="number" step="any" placeholder="Target"></label>
   <label>Parallel drives<input id="machines" required type="number" step="1" placeholder="1"></label>
@@ -160,7 +178,7 @@
    <p id="processPath"></p>
    <p>Editable trial values. One metre means enough material to line one metre of tunnel, however many pieces that takes.</p>
    <div id="plantSummary"></div>
-   <details open><summary>Batch &amp; cure</summary>
+   <div class="studio-subgroup"><h3>Batch &amp; cure</h3>
     <label>Mix per metre (m³)<input id="mix" type="number" step="any"></label>
     <label>Mix output (m³/h)<input id="batchRate" type="number" step="any"></label>
     <label>Batch area (m²)<input id="batchArea" type="number" step="any"></label>
@@ -170,46 +188,46 @@
     <label>Reused sand (t/m)<input id="sand" type="number" step="any" placeholder="0"></label>
     <label>Make &amp; cure (kWh/m)<input id="liningEnergy" type="number" step="any" placeholder="Optional"></label>
     <p>Use release times measured for each mix. Space includes batching and curing only. Supply, access, buffers and storage need separate space.</p>
-   </details>
-   <details id="delivery" open><summary>Autonomous delivery</summary>
+   </div>
+   <div class="studio-subgroup" id="delivery"><h3>Autonomous delivery</h3>
     <label>Carriers<input id="carriers" type="number" step="1"></label>
     <label>Lining per load (m)<input id="loadLength" type="number" step="any"></label>
     <label>Round trip (min)<input id="tripMinutes" type="number" step="any"></label>
     <label>kWh per round trip<input id="tripEnergy" type="number" step="any" placeholder="Optional"></label>
     <p>Include loading, the trip to the installer, unloading and the return. Increase the time as the face moves away.</p>
-   </details>
+   </div>
    <div id="comparePlant"></div>
   </div>
-  <details id="limitsPanel"><summary>Face, installation &amp; sand</summary>
+  <div class="studio-subgroup" id="limitsPanel"><h3>Face, installation &amp; sand</h3>
    <p>Each drive has its own freezer, cutter and installer (m/h). The sand plant serves all drives in dry tonnes per hour. Blank means unknown. Zero stops a required stage.</p>
    <div id="stageInputs"></div>
    <p>‘Need’ shows the hourly capacity for the target. The slowest entered stage sets the pace. The model assumes overlapping work, steady supply and no stockpile drawdown.</p>
-  </details>
+  </div>
   <div id="daily" class="digReport"></div>
   <p id="cutFit"></p>
-  <details><summary>Prufrock comparison</summary>
+  <div class="studio-subgroup"><h3>Prufrock comparison</h3>
   <button class="text" id="prufrock">Use Prufrock trial</button>
   <h2>Compare advance rates</h2>
   <p>Calendar days including entered capacity limits with your machine count and work week. Select a rate to try it.</p>
   <div id="rates"></div>
-  <details><summary>Where the figures come from</summary>
+  <div class="studio-subgroup"><h3>Where the figures come from</h3>
    <p>The <a href="https://a16z.com/the-boring-company-the-future-underground/" target="_blank" rel="noopener">interview with Steve Davis</a> describes a 14 ft machine and 100–200 ft of advance per day. The trial uses that diameter as a nominal cut and 150 ft/day as the midpoint. The exact cutter and overcut depend on the machine.</p>
    <p><a href="https://www.boringcompany.com/prufrock" target="_blank" rel="noopener">The Boring Company</a> targets one mile per week. The target row converts this to 229.91 m per working day. Fewer than seven work days reduces the weekly distance. Local sand, groundwater, lining and spoil handling could change the rate.</p>
    <p>For a Brisbane comparison, <a href="https://crossriverrail.qld.gov.au/news/look-back-on-our-year-of-tunnelling/" target="_blank" rel="noopener">Cross River Rail</a> reports 20–30 m/day for its 1,350 tonne machines. Different tunnels and ground make this a useful comparison only.</p>
    <p>Enter net metres for a working day including routine stops. The estimate assumes equal, simultaneous drives. Launches, relocation, shafts, stations and commissioning take additional time. This comparison leaves the launch direction unchanged.</p>
-  </details>
-  </details>
-  </details>
+  </div>
+  </div>
+  </div>
   <div class="between"><h2>Spoil</h2><button class="text" id="trial">Fill material examples</button></div>
   <label>Volume gain when loose (%)<input id="swell" type="number" step="any" placeholder="Optional"></label>
   <label>Dry solids (t/m³ in place)<input id="density" type="number" step="any" inputmode="decimal" placeholder="t/m³"></label>
   <label>Quartz (% of dry mass)<input id="quartz" type="number" step="any" inputmode="decimal" placeholder="%"></label>
-  <div class="between"><label for="yield">Recovery target</label><strong id="yieldText"></strong></div>
+  <div class="between"><label for="yield">First pass assumption</label><strong id="yieldText"></strong></div>
   <input id="yield" type="range" min="0" max="100" step="1">
-  <div class="row" id="yields"><button data-recovery="90">90%</button><button data-recovery="95">95%</button><button data-recovery="99">99%</button></div>
+  <div class="row" id="yields"><button data-recovery="90">90%</button><button data-recovery="95">95%</button><button data-recovery="99">99%</button><button data-recovery="100">100%</button></div>
   <div id="recoverySummary"></div>
   <label>To paving (% left)<input id="paving" type="number" step="any" inputmode="decimal" placeholder="%"></label>
-  <p>Allocate recovered sand to lining first. Split the balance between paving and thermal storage. Test each use separately from quartz content.</p>
+  <p>Try a share that might pass the first test. Hold the rest for other uses and further testing. Give lining first priority, then split the surplus between paving and heat storage. Each use needs its own tests.</p>
   <h2>Electricity inputs</h2>
   <p>Divide metered electricity by volume cut or tonnes processed. Earlier examples of 10 kWh/m³ and 5 kWh/t were assumptions. The 24 h mean load above uses excavation electricity only.</p>
   <label>Dig, pump &amp; move<br>(kWh/m³ in place)<input id="cutPower" type="number" step="any" inputmode="decimal" placeholder="kWh/m³"></label>
@@ -233,14 +251,14 @@
  </div>
  <div class="toolbar"><div class="group"><button id="open">Controls</button><button data-tool="move">Move</button><button data-tool="stop">+ Station</button><button data-tool="bend">+ Bend</button></div>
  <div class="group"><button id="sat">Satellite</button><button id="geo">Map</button><button id="tilt">3D</button></div></div>
- <div class="places group"><button id="town">Dunwich</button><button id="island">Island</button><button id="coast" aria-pressed="false" aria-label="Offshore · Spaceport study area">Offshore</button><button id="showPods" aria-pressed="false">Pods</button><button id="digMode" aria-pressed="false">Excavate</button><button id="viewYards">Yards</button></div>
+ <div class="places group"><button id="town">Dunwich</button><button id="island">Straddie</button><button id="moreton" aria-controls="moretonBuilder" aria-pressed="false">Moreton</button><button id="coast" aria-pressed="false" aria-label="Offshore · Spaceport study area">Offshore</button><button id="showPods" aria-pressed="false">Pods</button><button id="digMode" aria-pressed="false">Excavate</button><button id="viewYards">Yards</button></div>
  <div class="zoom group"><button id="in" aria-label="Zoom in">+</button><button id="out" aria-label="Zoom out">−</button><button id="north" title="Reset north" aria-label="Reset north">↑<small>N</small></button></div>
  <div id="hint" role="status"></div>
  <div id="progress" hidden>
   <div class="between"><strong id="digTitle"></strong><button id="editDig" class="text">Inputs</button><button id="endDig" class="text" aria-label="Return to pods">Pods</button></div>
   <div id="digLine"></div>
   <div id="launchOptions" hidden>
-   <select id="launchMode" aria-label="Launch from Mallon Street North"><option value="both">Two machines · both ways</option><option value="reverse"></option><option value="forward"></option></select>
+   <select id="launchMode" aria-label="Launch from Mallon Street North"><option value="forward">One machine</option><option value="reverse"></option><option value="both">Two · timing test only</option></select>
    <a id="launchLink" href="mallon-yard.html?view=launch">3D launch ↗</a>
   </div>
   <div class="row"><button class="go" id="excavate">Play</button><input type="range" min="0" max="1000" value="0" id="chainage" aria-label="Distance excavated along active line"></div>
@@ -252,7 +270,7 @@
  <button id="scale" title="Change the vertical display scale">Height ×1</button></div>
  <span id="bar"></span></div>
  <button id="flowBadge" hidden></button>
- <a hidden id="openSea" href="spaceport.html">Spaceport island study →</a><div class="credits"><a hidden id="seaCredit" href="https://www.ncei.noaa.gov/products/etopo-global-relief-model" target="_blank" rel="noopener">NOAA ETOPO 2022 · </a><span id="credit"><a href="qsat-credits.txt"><span id="imageryStatus">QSat 2017</span> · © Planet Labs</a> · </span><a href="gumpi-geography.md">© OpenStreetMap contributors · Protomaps</a></div>
+ <a hidden id="openSea" href="spaceport.html">Spaceport island study →</a><div class="credits"><span id="moretonCredit" hidden><a href="https://www.data.qld.gov.au/dataset/coastline-queensland" target="_blank" rel="noopener">Coastline © State of Queensland 2017</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · simplified · </span><a hidden id="seaCredit" href="https://www.ncei.noaa.gov/products/etopo-global-relief-model" target="_blank" rel="noopener">NOAA ETOPO 2022 · </a><span id="credit"><a href="qsat-credits.txt"><span id="imageryStatus">QSat 2017</span> · © Planet Labs</a> · </span><a href="gumpi-geography.md">© OpenStreetMap contributors · Protomaps</a></div>
 </main>
 <dialog id="yardStudy" aria-labelledby="yardHeading">
  <div class="yardBar"><h2 id="yardHeading">Island yards</h2><button id="closeYards" aria-label="Close island yards">×</button></div>

@@ -50,26 +50,64 @@ test('Every Gumpi choice points at the corresponding panel and visual',()=>{
  assert.match(read('gumpi-terminal.html'),/gumpi-access\.html\?lot=junner#stations">underground station/);
 });
 
-test('Changing robot time cannot produce C-hours and a slower job stays visible',()=>{
- const nodes={};
- for(const [key,n] of Object.entries({manual:8,assisted:5,voluntary:0,released:0,recognised:0,'reset-time':0})){
-  nodes[key]={valueAsNumber:n,validity:{valid:true},addEventListener(event,fn){this[event]=fn}};
+test('The C-hour introduction and Amity Point example come before the optional paid comparison',()=>{
+ const intro='href="https://auraofintelligence.github.io/C-Hour-introduction/"';
+ for(const file of ['gumpi-industry.html','gumpi-costs.html','ownership.html']){
+  assert.ok(read(file).includes(intro),file);
  }
+ const [example,comparison]=read('gumpi-industry.html').split('<section id="time">')[1].split('</section>')[0].split('<details class="reading-detail" id="crew-time">');
+ assert.ok(example.includes(intro));
+ assert.match(example,/Amity Point/);
+ assert.match(example,/src="images\/amity-jetty\.webp"/);
+ assert.match(example,/Photo by Pacificwizard/);
+ assert.doesNotMatch(example,/<svg\b/);
+ assert.match(example,/checks each entry/);
+ assert.match(example,/no dollar value/);
+ assert.doesNotMatch(example,/robot/i);
+ assert.match(comparison,/Machine time and hours saved earn no C-hours/);
+});
+
+test('Verified time counts per person and paid crew inputs and resets stay separate',()=>{
+ const html=read('gumpi-industry.html');
+ const nodes={};
+ for(const [,tag,key] of html.matchAll(/(<\w+ [^>]*\bid="([^"]+)"[^>]*>)/g)){
+  const value=tag.match(/value="([^"]+)"/)?.[1];
+  nodes[key]={value,defaultValue:value,get valueAsNumber(){return parseFloat(this.value)},
+   getAttribute(name){return tag.match(new RegExp(name+'="([^"]+)"'))[1]},setAttribute(name,value){this[name]=value},
+   validity:{valid:true},addEventListener(event,fn){this[event]=fn}};
+ }
+ Object.defineProperty(nodes.recognised,'textContent',{get(){return nodes['amity-equation'].textContent+nodes['amity-total'].textContent}});
  const document={getElementById:id=>nodes[id],querySelectorAll:()=>[]};
  vm.runInNewContext(read('gumpi-bid.js'),{document,window:{addEventListener(){}},location:{hash:''}});
  assert.equal(nodes.released.textContent,'3 hours freed up');
- assert.match(nodes.recognised.textContent,/^0 C-hours/);
- nodes.voluntary.valueAsNumber=1.5;
+ assert.equal(nodes.recognised.textContent,'4 × 1.5 hours = 6 C-hours');
+ nodes.volunteers.value='11';
+ nodes.volunteers.input();
+ assert.equal(nodes.recognised.textContent,'11 × 1.5 hours = 16.5 C-hours');
+ nodes.volunteers.value='2';
+ nodes.volunteers.input();
+ assert.equal(nodes.recognised.textContent,'2 × 1.5 hours = 3 C-hours');
+ nodes.voluntary.value='0.5';
+ nodes.voluntary.input();
  for(const [hours,result] of [[9,'1 hour extra with the robot'],[8,'Same crew time either way'],[0,'8 hours freed up']]){
-  nodes.assisted.valueAsNumber=hours;
+  nodes.assisted.value=hours;
   nodes.assisted.input();
   assert.equal(nodes.released.textContent,result);
-  assert.match(nodes.recognised.textContent,/^1\.5 C-hours/);
+  assert.equal(nodes.recognised.textContent,'2 × 0.5 hours = 1 C-hour');
  }
+ nodes.volunteers.value='1.5';
+ nodes.volunteers.input();
+ assert.match(nodes.recognised.textContent,/whole number/);
+ nodes.volunteers.value='2';
  nodes.voluntary.validity.valid=false;
  nodes.voluntary.input();
  assert.match(nodes.recognised.textContent,/Enter hours/);
+ nodes.voluntary.validity.valid=true;
+ nodes['reset-time'].click();
+ assert.equal(nodes.recognised.textContent,'4 × 1.5 hours = 6 C-hours');
  assert.equal(nodes.released.textContent,'8 hours freed up');
+ nodes['reset-crew'].click();
+ assert.equal(nodes.released.textContent,'3 hours freed up');
 });
 
 test('Passenger stations and access links use the pod model and omit the obsolete freight view',()=>{

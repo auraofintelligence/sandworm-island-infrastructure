@@ -1,3 +1,4 @@
+import {mountWorkshop,buildThreshold} from './business-workshop.js';
 import {defaults,model,worksCoverage} from './business-model.js?v=works';
 import {fleetCuts,packages,priceMachine,pricingRows,forecastCSV} from './business-pricing.js?v=works';
 import {mountBelt} from './business-belt.js?v=idlers';
@@ -59,8 +60,12 @@ function previewAlternative(){
  const context='Both options include assembly on Straddie. ';
  if(!other?.bill.priced)return context+'Switch to '+label.toLowerCase()+' to price the same cut separately.';
  const {prototype,repeat}=other.bill;
- const why=specification.value.trim()&&specification.value.trim()===other.fields[0].trim()
-   ?'Check both scopes and exclusions before comparing.'
+ const match=specification.value.trim()&&specification.value.trim()===other.fields[0].trim()
+ const ranges=match&&buildThreshold(island?machine:other.bill,island?other.bill:machine)
+ const why=ranges?(ranges.first===null?'Mainland fabrication costs less for any positive number of identical machines.':
+   ranges.last?'Straddie costs the same or less for up to '+number(ranges.last)+' machine(s).':
+   'Straddie costs the same or less from machine '+number(ranges.first)+' onward.'):
+   match?'Check both scopes and exclusions before comparing.'
    :'Check the drawing revision and quote basis in both drafts.';
  return context+label+' · first '+wholeDollars(prototype)+' · repeat '+wholeDollars(repeat)+'. '+why
 }
@@ -172,11 +177,11 @@ $('reset').onclick=()=>{
  for(const id of ['order-source','pilot-source','overhead-source'])$(id).value='';
  basis.value='worksheet';update()
 };
-function download(name,rows){
+function download(name,rows,context=cut.value+'m-'+locationPicker.value){
  const csv=forecastCSV(rows);
  const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));
- a.download='Sandworm-'+cut.value+'m-'+locationPicker.value+'-'+name+'.csv';a.click();
+ a.download='Sandworm-'+context+'-'+name+'.csv';a.click();
  setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
 $('download').onclick=()=>{if(exportRows)download(value('sites')+'-orders-60-months',exportRows)};
@@ -186,5 +191,6 @@ window.addEventListener('beforeprint',()=>{closed=Array.from(document.querySelec
 window.addEventListener('afterprint',()=>closed.forEach(d=>d.open=false));
 $('print').onclick=()=>window.print();
 update();
+mountWorkshop({cut,locationPicker,update,download});
 mountBelt($('belt-study'));
 try{drawMachine($('drawing'),window.THREE)}catch{$('drawing').hidden=true}

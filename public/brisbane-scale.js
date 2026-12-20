@@ -126,12 +126,10 @@ function workshop(T,scene){
   }
 }
 
-export function scaleScene(T){
-  const scene=new T.Scene();
-  scene.background=new T.Color(0x0a232c);
-  workshop(T,scene);
+// Used by both the Brisbane line-up and the individual fleet portraits.
+export function referenceWorker(T,x,look=-.39){
   const worker=createWorker(T,0xff8325,0);
-  worker.pose({look:-.39});
+  worker.pose({look});
   const hardHat=new T.MeshStandardMaterial({color:0xffdf70,roughness:.57});
   const cap=new T.Mesh(new T.SphereGeometry(.112,20,12,0,Math.PI*2,0,Math.PI/2),hardHat);
   const brim=new T.Mesh(new T.CylinderGeometry(.123,.123,.014,24),hardHat);
@@ -142,8 +140,16 @@ export function scaleScene(T){
   const scale=height/(bounds.max.y-bounds.min.y);
   worker.root.name='Worker · 1.75 m';
   worker.root.scale.setScalar(scale);
-  worker.root.position.set(person,-bounds.min.y*scale,0);
-  scene.add(worker.root);
+  worker.root.position.set(x,-bounds.min.y*scale,0);
+  return worker.root
+}
+
+export function scaleScene(T){
+  const scene=new T.Scene();
+  scene.background=new T.Color(0x0a232c);
+  workshop(T,scene);
+  const worker=referenceWorker(T,person);
+  scene.add(worker);
   const heads=fleet.map(({diameter,x,pattern})=>{
     const head=buildHead(T,pattern),r=diameter/2;
     head.scale.setScalar(r);head.position.set(x,r+stand,0);
@@ -167,7 +173,7 @@ export function scaleScene(T){
   const fill=new T.DirectionalLight(0xcfe6ff,1.3);
   fill.position.set(7,1,5);
   scene.add(key,fill);
-  return {scene,heads,worker:worker.root,select}
+  return {scene,heads,worker,select}
 }
 
 

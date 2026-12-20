@@ -10,7 +10,7 @@ const fields=[
   ['commission','Commissioning days'],['pilot','Days to prove pilot'],['reserve','Testing reserve (days)',0,2030],
   ['drive','Metres per drive',1],['crews','Drive crews'],['advance','Metres per TBM per day',0,null,'any'],
   ['launchGap','Days between launches'],['relaunch','Days to relocate a TBM'],
-  ['plants','Lining plants'],['moulds','Sets of six moulds'],['spoil','Wet spoil (t/h)',0,null,'any']
+  ['plants','Lining plants'],['moulds','Sets of six moulds'],['spoil','Wet spoil (tonnes per hour)',0,null,'any']
 ]
 const templates=schemes.map(({name,...settings})=>settings)
 export const fleetGroups=[

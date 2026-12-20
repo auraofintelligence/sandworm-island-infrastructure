@@ -1,0 +1,156 @@
+[
+  {
+    "title": "Native Title Act 1993 (Cth)",
+    "url": "https://www.legislation.gov.au/C2004A04665/latest/text",
+    "topic": "rights",
+    "check": "Could a proposed lease, easement or approval affect native title and need a future act process?",
+    "kind": "Act"
+  },
+  {
+    "title": "National Native Title Tribunal · Indigenous land use agreement register",
+    "url": "https://www.nntt.gov.au/search-the-registers/indigenous-land-use-agreements",
+    "topic": "rights",
+    "check": "Which current registered agreements overlap the full route, work sites and access tracks?",
+    "kind": "Register"
+  },
+  {
+    "title": "Quandamooka People #1 · Native title determination QCD2011/001",
+    "url": "https://api.nntt.gov.au/api/Attachments/searchRegApps/NativeTitleRegisters/NNTR%20Extracts/QCD2011_001/NNTRExtract_QCD2011_001.pdf",
+    "topic": "rights",
+    "check": "Where do the Amity Point works fall against the mapped areas and exclusions in this determination?",
+    "kind": "Register"
+  },
+  {
+    "title": "Quandamooka People #2 · Native title determination QCD2011/002",
+    "url": "https://api.nntt.gov.au/api/Attachments/searchRegApps/NativeTitleRegisters/NNTR%20Extracts/QCD2011_002/NNTRExtract_QCD2011_002.pdf",
+    "topic": "rights",
+    "check": "Do any proposed shore or water crossings overlap this separate determination and its schedules?",
+    "kind": "Register"
+  },
+  {
+    "title": "Quandamooka State Indigenous Land Use Agreement · QI2011/038",
+    "url": "https://api.nntt.gov.au/api/Attachments/searchRegApps/NativeTitleRegisters/ILUA%20Register/2011/QI2011.038/ILUARegisterExport.pdf",
+    "topic": "rights",
+    "check": "What does the public extract cover and what must the parties confirm for the proposed Amity works?",
+    "kind": "Register"
+  },
+  {
+    "title": "Quandamooka Redland City Council Indigenous Land Use Agreement · QI2011/039",
+    "url": "https://api.nntt.gov.au/api/Attachments/searchRegApps/NativeTitleRegisters/ILUA%20Register/2011/QI2011.039/ILUARegisterExport.pdf",
+    "topic": "rights",
+    "check": "Do the location and the council’s proposed role match the activities described in the public extract?",
+    "kind": "Register"
+  },
+  {
+    "title": "Quandamooka People · Mulgumpin (Moreton Island) native title determination QCD2019/007",
+    "url": "https://api.nntt.gov.au/api/Attachments/searchRegApps/NativeTitleRegisters/NNTR%20Extracts/QCD2019_007/NNTRExtract_QCD2019_007.pdf",
+    "topic": "rights",
+    "check": "Which Moreton Island landing, yard or access options overlap the determination and its exclusions?",
+    "kind": "Register"
+  },
+  {
+    "title": "Quandamooka Tenure Resolution Indigenous Land Use Agreement · QI2019/027",
+    "url": "https://api.nntt.gov.au/api/Attachments/searchRegApps/NativeTitleRegisters/ILUA%20Register/2019/QI2019.027/ILUARegisterExport.pdf",
+    "topic": "rights",
+    "check": "Which Moreton Island parcels and proposed activities need confirmation with the agreement parties?",
+    "kind": "Register"
+  },
+  {
+    "title": "Queensland · Cultural heritage duty of care",
+    "url": "https://www.qld.gov.au/firstnations/environment-land-use-native-title/cultural-heritage/cultural-heritage-duty-of-care",
+    "topic": "rights",
+    "check": "Who is the Aboriginal party for each area and how will they be involved before ground disturbance?",
+    "kind": "Guide"
+  },
+  {
+    "title": "Aboriginal and Torres Strait Islander Heritage Protection Act 1984 (Cth)",
+    "url": "https://www.legislation.gov.au/C2004A02943/latest/text",
+    "topic": "rights",
+    "check": "Are there Commonwealth protection declarations affecting any part of the route or work sites?",
+    "kind": "Act"
+  },
+  {
+    "title": "Environment Protection and Biodiversity Conservation Act 1999 (Cth)",
+    "url": "https://www.legislation.gov.au/C2004A00485/latest/text",
+    "topic": "nature",
+    "check": "Could the whole proposal significantly affect a protected matter and need referral to the National EPA?",
+    "kind": "Act"
+  },
+  {
+    "title": "Environment Protection and Biodiversity Conservation Regulations 2025 (Cth)",
+    "url": "https://www.legislation.gov.au/F2025L01584/latest/text",
+    "topic": "nature",
+    "check": "What information and maps would a referral for the preferred route need?",
+    "kind": "Regulation"
+  },
+  {
+    "title": "Environment Protection Reform Act 2025 (Cth)",
+    "url": "https://www.legislation.gov.au/C2025A00068/latest/text",
+    "topic": "nature",
+    "check": "Which amendments have commenced for the part of the assessment under review?",
+    "kind": "Act"
+  },
+  {
+    "title": "Australian Government · National environment law transitional arrangements",
+    "url": "https://www.dcceew.gov.au/environment/epbc/epbc-act-reform/transitional-arrangements",
+    "topic": "nature",
+    "check": "Was the project referred before 1 December 2026 or does it fall under the new arrangements?",
+    "kind": "Guide"
+  },
+  {
+    "title": "National EPA · Protected Matters Search Tool",
+    "url": "https://www.nationalepa.gov.au/epbc/protected-matters-search-tool",
+    "topic": "nature",
+    "check": "Which species, habitats and heritage places flagged along the route need field checks?",
+    "kind": "Register"
+  },
+  {
+    "title": "Australian Government · Moreton Bay Ramsar wetland",
+    "url": "https://www.dcceew.gov.au/water/wetlands/australian-ramsar-wetlands/moreton-bay",
+    "topic": "water",
+    "check": "Could changes to groundwater, tidal flow or sediment affect the wetland’s ecological character?",
+    "kind": "Guide"
+  },
+  {
+    "title": "Underwater Cultural Heritage Act 2018 (Cth)",
+    "url": "https://www.legislation.gov.au/C2018A00085/latest/text",
+    "topic": "marine",
+    "check": "Could anchoring, piling or seabed surveys disturb protected wrecks, objects or protected zones?",
+    "kind": "Act"
+  },
+  {
+    "title": "Environment Protection (Sea Dumping) Act 1981 (Cth)",
+    "url": "https://www.legislation.gov.au/C2004A02478/latest/text",
+    "topic": "marine",
+    "check": "Would the proposed disposal or placement of material at sea fall within this Act and need a permit?",
+    "kind": "Act"
+  },
+  {
+    "title": "Australian Government · National artificial reef guidelines",
+    "url": "https://www.dcceew.gov.au/sites/default/files/documents/national-artificial-reef-guidelines-version-1-2023.pdf",
+    "topic": "marine",
+    "check": "What evidence would support the reef’s location, materials, purpose and monitoring plan?",
+    "kind": "Guide"
+  },
+  {
+    "title": "Marine Safety (Domestic Commercial Vessel) National Law Act 2012 (Cth)",
+    "url": "https://www.legislation.gov.au/C2012A00121/latest/text",
+    "topic": "marine",
+    "check": "What vessel and operator requirements would apply to workboats or ferries serving the project?",
+    "kind": "Act"
+  },
+  {
+    "title": "Disability Standards for Accessible Public Transport 2002 (Cth)",
+    "url": "https://www.legislation.gov.au/F2005B01059/latest/text",
+    "topic": "access",
+    "check": "Which standards apply to the ferry landing, boarding arrangements and proposed pod service?",
+    "kind": "Regulation"
+  },
+  {
+    "title": "Office of the National Rail Safety Regulator · Accreditation",
+    "url": "https://www.onrsr.com.au/operator-essentials/accreditation-registration",
+    "topic": "access",
+    "check": "How would the regulator classify each automated passenger, test or freight rail operation?",
+    "kind": "Guide"
+  }
+]

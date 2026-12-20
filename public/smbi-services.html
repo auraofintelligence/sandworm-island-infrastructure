@@ -1,12 +1,12 @@
 <!doctype html>
 <html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SMBI · Utility tunnel study</title><link rel="stylesheet" href="mallon-yard.css">
-<link rel="stylesheet" href="smbi-services.css"><script defer src="three.min.js"></script><script type="module" src="smbi-services.js?v=pod"></script><link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="apple-touch-icon" href="sandworm-mark-full.png"><link rel="license" href="licence.html">
+<link rel="stylesheet" href="smbi-services.css"><script defer src="three.min.js"></script><script type="module" src="smbi-services.js?v=drip"></script><link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="apple-touch-icon" href="sandworm-mark-full.png"><link rel="license" href="licence.html">
 <script src="tour-frame.js"></script>
 <script defer src="site-updates.js"></script></head>
 <body>
 <canvas id="scene" aria-label="Service tunnel. Drag to orbit, scroll to zoom or select a pipe to identify it."></canvas>
-<header><div><a href="index.html" target="_top" aria-label="Sandworm home" title="Sandworm home"><img src="sandworm-mark-full.png" width="24" height="24" style="vertical-align:middle" alt=""></a> <a href="command-centre.html#smbi">Command centre</a> · <a id="builder" href="smbi-builder.html">← Tunnel builder</a> · <a href="smbi.html">Southern Moreton Bay Islands</a> · <a href="smbi-shafts.html#rig">Vertical shafts</a>
+<header><div><a href="index.html" target="_top" aria-label="Sandworm home" title="Sandworm home"><img src="sandworm-mark-full.png" width="24" height="24" style="vertical-align:middle" alt=""></a> <a class="mapIndex" href="site-map.html" target="_top">Site map</a> · <a id="builder" href="smbi-builder.html">← Tunnel builder</a> · <a href="smbi.html">Southern Moreton Bay Islands</a> · <a href="smbi-shafts.html#rig">Vertical shafts</a>
 <h1>Service tunnels</h1></div>
 <nav><button id="cut">Cutaway</button><button id="end">Section</button><button id="ride">Crew pod</button></nav></header>
 <section id="controls" aria-label="Utility comparison">
@@ -21,7 +21,7 @@
 <label class="choice"><input type="checkbox" id="crew" checked>Enclosed pod · two seats &amp; tools</label>
 <div id="travel"><button type="button" id="play">Run pod</button><input aria-label="Crew pod position" type="range" min="0" max="1000" value="550" id="position"></div>
 <button type="button" id="scan" aria-pressed="false">Inspect the crew rail in 360°</button>
-<p id="scanNote" hidden>The camera robot takes a separate turn on the same rail. Drag to look around. This simulation stops at a damp joint for review. It cannot diagnose a leak.</p>
+<p id="scanNote" hidden>The camera robot takes a separate turn on the same rail. Drag to look around. This simulation stops where water is visible on a pipe. A crew member checks what caused it.</p>
 <p id="safety">The cabin stays closed during travel. Air supply, seals, fire protection, emergency exits and rescue still need engineering and testing.</p>
 <div class="dimensions"><label>Clear Ø (m)<input id="bore" type="number" value="3" min=".3" max="8" required></label>
 <label>Robot Ø (mm)<input id="robot" type="number" value="400" min="0" max="2500" required></label></div>

@@ -71,3 +71,53 @@ test('Ground overrides stay separate, inadequate travel gives zero and missing v
    assert.throws(()=>stationStorage(terrain,bad),RangeError)
  }
 });
+
+test('The tour scales the weight, compares the same six shafts and changes power without changing energy',async t=>{
+ const {showStorage}=require('../public/tour-storage.js');
+ const terrain=require('../public/station-terrain.json');
+ const makeButton=()=>({
+   setAttribute(key,value){this[key]=value},
+   addEventListener(type,handler){this[type]=handler}
+ });
+ const previous=global.document;
+ global.document={createElement:makeButton};
+ t.after(()=>{if(previous===undefined)delete global.document;else global.document=previous});
+ t.mock.method(global,'fetch',async()=>new Response(JSON.stringify(terrain)));
+ async function render(mode){
+   const picker={children:[],append(b){this.children.push(b)}},hill={},readout={},maths={};
+   const hours=Array.from({length:3},makeButton);
+   const nodes={'.pick-site':picker,'.shaft-hours':{children:hours},'.hill':hill,'.hill-readout':readout,'.shaft-maths':maths};
+   const host={querySelector:key=>nodes[key]};
+   await showStorage(host,mode,new AbortController().signal);
+   return {html:host.innerHTML,sites:picker.children,hours,hill,readout,maths}
+ }
+ const {html,sites,hours,hill,readout,maths}=await render('shafts');
+ for(const label of ['4.5 m trial bore','0.5 m each side','3.5 m inside','5.6 m tall','1.8 m person','80 t','50 m³']){
+   assert.ok(html.includes(label),label)
+ }
+ assert.equal(sites.length,4);
+ assert.equal((hill.innerHTML.match(/class="shaft-weight"/g)||[]).length,6);
+ assert.match(hill.innerHTML,/113\.5 m deep.*104\.9 metres/s);
+ assert.match(maths.innerHTML,/5\.2 m of sand plus 0\.4 m/);
+ assert.match(readout.innerHTML,/152\.5 kWh.*116\.6 kWh.*58\.3 kW.*11 h 40 min/s);
+ assert.equal(hours[1]['aria-pressed'],'true');
+ sites[1].click();
+ assert.match(hill.innerHTML,/East Coast Road.*105\.3 m deep.*96\.7 metres/s);
+ for(const [i,power] of ['107.5','53.8','26.9'].entries()){
+   hours[i].click();
+   assert.equal(hours[i]['aria-pressed'],'true');
+   assert.match(readout.innerHTML,/140\.5 kWh.*107\.5 kWh.*10 h 45 min/s);
+   assert.ok(readout.innerHTML.includes(power+' kW</b>'))
+ }
+ sites[3].click();
+ assert.match(readout.innerHTML,/23\.9 kWh.*6 kW.*2 h 23 min/s);
+ const network=await render('network');
+ assert.match(network.html,/360 shafts at 60 stops.*2\.23 MWh/);
+ const rows=stationStorage(terrain);
+ for(const row of rows){
+   assert.ok(network.hill.innerHTML.includes(row.name));
+   assert.ok(network.readout.innerHTML.includes((row.kwh/2).toLocaleString('en-AU',{maximumFractionDigits:1})+' kW</b>'));
+   network.sites[2].click()
+ }
+ assert.ok(network.hill.innerHTML.includes(rows[0].name))
+});

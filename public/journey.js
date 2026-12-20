@@ -1,5 +1,6 @@
-import {scenes,sceneTypes} from './journey-catalogue.js?v=navigation1'
-import {pageGroups,pages,pageKeywords,searchLinks} from './page-directory.js?v=7'
+import {sceneStep} from './reading-routes.js'
+import {scenes,sceneTypes} from './journey-catalogue.js?v=ideas1'
+import {pageGroups,pages,pageKeywords,searchLinks} from './page-directory.js?v=paths1'
 
 const byId=new Map(scenes.map(s=>[s.id,s]))
 const groups=[...new Set(scenes.map(s=>s.group))]
@@ -24,26 +25,23 @@ function link(href,title,meta='',klass=''){
 }
 function intro(){
  const ferry=byId.get('ferry')
- const choices=ferry.next.map((id,i)=>{
-  const s=byId.get(id)
-  return '<a class="fork" href="'+route(s)+'"><span class="branch">'+('0'+(i+1))+'</span><span><b>'+s.title+'</b><small>'+s.description+'</small></span><i aria-hidden="true">→</i></a>'
- }).join('')
+ const choices=link('site-map.html','Site map','Six routes through the project')
  const paths=[
-   ['yard','workshop','Build the tunnel','Mallon North and South, the TBM and lining'],
+   ['stages','workshop','Build the tunnel','Mallon North and South, the TBM and lining'],
    ['reuse','materials','Follow the sand','From the tunnel to reusable products'],
-   ['tracker','island-work','Follow the money','Funding, costs and patient capital']
+   ['tracker','mutual-ownership','Funding island projects','What local projects need and who could contribute']
  ]
  return '<div class="openingGrid"><section class="leadImage">'+
   '<div><div class="kicker">Dunwich &nbsp; / &nbsp; Start here</div><h2>Gumpi ferry<br>terminal upgrade</h2>'+
   '<p>Keep One Mile, rebuild Junner Street and connect the two landings by underground pod.</p>'+
   '<a class="start" href="'+route(ferry)+'">Explore the ferry proposal <i>→</i></a></div></section>'+
-  '<section class="forks"><h2>Where would you go first?</h2>'+choices+
+  '<section class="forks"><h2>Find your way</h2>'+choices+
   '<div class="visited">'+(latest?link(route(latest),'Resume · '+latest.title,seen.size+' of '+scenes.length+' scenes visited')+'<button type="button" id="clearJourney" title="Clear your visited scenes on this device">Clear progress</button>' :
    link('#scenes','See all '+scenes.length+' scenes','Choose any 3D model, animation or study'))+'</div></section></div>'+
-  '<div class="jumpHeading"><h2>Jump ahead</h2><a href="#pages">All '+pages.length+' pages →</a></div>'+
+  '<div class="jumpHeading"><h2>Jump ahead</h2><a href="site-map.html">Site map →</a></div>'+
   '<div class="shortPaths">'+paths.map(([id,image,title,desc])=>'<a href="'+route(byId.get(id))+'"><img alt="" src="images/'+image+'.webp"><span><b>'+title+'</b><small>'+desc+'</small></span><i>→</i></a>').join('')+'</div>'
 }
-const posters=['gumpi-hall','station-inside','smbi-qsat','workshop','tunnels','materials','point-lookout','island-work']
+const posters=['gumpi-hall','station-inside','smbi-qsat','workshop','tunnels','materials','point-lookout','gumpi-consultation']
 const types=['3D','Animation','360°','Map','Study']
 function collection(filter){
  const chosen=types.find(kind=>encodeURIComponent(kind)===filter||kind===filter)
@@ -59,7 +57,7 @@ function collection(filter){
   }).join('')+'</div>'
 }
 function directory(){
- return '<div class="collectionHeading"><h2>'+pages.length+' pages</h2><nav aria-label="Page tools">'+
+ return '<aside class="featured"><div><strong>Site map</strong><p>Six illustrated routes through the project.</p></div><a href="site-map.html" target="_top">Choose a route →</a></aside><div class="collectionHeading"><h2>'+pages.length+' pages</h2><nav aria-label="Page tools">'+
   '<a href="page-register.html">Page register</a><a href="updates.html">Update log</a><a href="#scenes">Browse '+scenes.length+' scenes →</a></nav></div><div class="shelves directories">'+
  pageGroups.map(([title,rows])=>'<section><h2>'+title+'</h2>'+rows.map(([file,label])=>link(file+'.html',label)).join('')+'</section>').join('')+'</div>'
 }
@@ -127,9 +125,12 @@ function player(scene){
    '<a href="#journey" aria-label="Explore projects">Explore</a>'+
    (back&&back!==scene?'<button type="button" id="journeyBack" aria-label="Back to '+back.title+'">‹ Back</button>':'')+
    '<div class="where"><small>'+scene.group+'</small><strong>'+scene.title+'</strong></div>'+
-   '<a href="#scenes">All scenes</a><a id="openOriginal" href="'+scene.href+'" title="View this page outside the command centre">Full page ↗</a>'
- host.querySelector('.nextChoices').innerHTML='<b>Where next?</b>'+
-   scene.next.map(id=>link(route(byId.get(id)),byId.get(id).title)).join('')
+   '<a href="site-map.html">Site map</a><a id="openOriginal" href="'+scene.href+'" title="View this page outside the command centre">Full page ↗</a>'
+ const step=sceneStep(scene.id)
+ const next=byId.get(step?.next)
+ const map='site-map.html'+(step?'#'+step.route:'')
+ host.querySelector('.nextChoices').innerHTML='<b>'+(step?step.title+' · '+step.position+' / '+step.ids.length:'')+'</b>'+
+   (next?link(route(next),'Next · '+next.title):link(map,'Return to the site map'))
  if($('journeyBack'))$('journeyBack').onclick=()=>history.back()
  const full=$('openOriginal')
  // Viewers can change their URL with replaceState, e.g. a garden revision.

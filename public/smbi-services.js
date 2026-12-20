@@ -246,7 +246,7 @@ function draw(){
  }
  if(inspector&&!quick){
    $('guide').textContent=outside?'Rail inspection · Drag to orbit':'360° inspection · Drag to look around';
-   if(!chosen)$('selection').textContent=leak&&progress===1?'Damp joint flagged for review':'Camera run · pod parked'
+   if(!chosen)$('selection').textContent=leak&&progress===1?'Water spotted where the pipes join':'Camera run · pod parked'
  }
  if(leak){
    leak.update(seconds);
@@ -256,7 +256,7 @@ function draw(){
    const visible=leak.pipe.g.visible&&Math.abs(anchor.z)<1&&x>0&&x<w&&y>0&&y<h;
    display(issue,visible);
    if(visible){
-     const label=crawler?'Water leak':progress===1?'Damp joint · review':'Checking joint';
+     const label=crawler?'Water leak':progress===1?'Check for a leak':'Checking the pipe';
      if(issue.textContent!==label)issue.textContent=label;
      issue.style.left=canvas.offsetLeft+Math.max(8,Math.min(w-issue.offsetWidth-8,x-issue.offsetWidth/2))+'px';
      issue.style.top=canvas.offsetTop+(y<h-105?y+42:y-58)+'px'

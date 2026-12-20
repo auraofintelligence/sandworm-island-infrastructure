@@ -15,8 +15,13 @@ test('Four sites compare cut diameter with a 1.75 m adult on the same scale',()=
     assert.ok(key.includes('translate(94 48)')&&key.includes('1.75 m person'))
     assert.ok(key.includes(m.use)&&key.includes(m.cut.toFixed(1)+' m cut'))
     const bytes=fs.readFileSync(path.join(__dirname,'../public',m.photo))
-    assert.equal(bytes.toString('ascii',8,16),'WEBPVP8 ')
-    assert.deepEqual([bytes.readUInt16LE(26),bytes.readUInt16LE(28)],[1536,1024])
+    const header=bytes.toString('ascii',8,16)
+    assert.match(header,/^WEBPVP8[ X]$/)
+    const dimensions=header.endsWith('X')?
+      [bytes.readUIntLE(24,3)+1,bytes.readUIntLE(27,3)+1]:
+      [bytes.readUInt16LE(26),bytes.readUInt16LE(28)]
+    assert.deepEqual(dimensions,[1536,1024])
+    if(m.id==='doha')assert.match(key,/5 cm taller than the 1.75 m person/)
     assert.equal(stopFor('export/'+m.id).id,'export')
   }
 })

@@ -1,8 +1,8 @@
 import {brisbaneCuts} from './brisbane-model.js?v=threefleets'
 import {dimensions,section,hop} from './brisbane-links.js?v=threefleets'
 import {branchPlan,serviceDefaults} from './brisbane-dispatch.js?v=threefleets'
-import {mountPods} from './brisbane-3d.js?v=ride1'
-import {renderFleet} from './brisbane-fleet.js?v=threefleets'
+import {mountPods} from './brisbane-3d.js?v=cargo1'
+import {renderFleet} from './brisbane-fleet.js?v=review1'
 import {renderJunction} from './brisbane-junction.js?v=branch1'
 
 const $=id=>document.getElementById(id)

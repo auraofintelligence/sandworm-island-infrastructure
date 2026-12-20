@@ -90,24 +90,43 @@
 })();
 (function communityTime(){
  const byId=id=>document.getElementById(id);
- const reset=byId('reset-time');
- if(!reset)return;
- const inputs=['manual','assisted','voluntary'].map(byId);
  const format=n=>n.toLocaleString('en-AU',{maximumFractionDigits:2});
  const count=n=>format(n)+(n===1?' hour':' hours');
- function update(){
-   const [manual,assisted,voluntary]=inputs.map(el=>el.validity.valid ? el.valueAsNumber : NaN);
+ const help='Enter hours of zero or more, with up to two decimal places.';
+ function trial(resetId,outputId,render){
+   const reset=byId(resetId);
+   if(!reset)return;
+   const output=byId(outputId);
+   const inputs=output.getAttribute('for').split(' ').map(byId);
+   function update(){
+     render(...inputs.map(el=>el.validity.valid?el.valueAsNumber:NaN));
+   }
+   for(const el of inputs)el.addEventListener('input',update);
+   reset.addEventListener('click',()=>{
+     for(const el of inputs)el.value=el.defaultValue;
+     update();
+   });
+   update();
+ }
+ for(const button of document.querySelectorAll('#time [data-add]')){
+   button.addEventListener('click',()=>{
+     const input=byId(button.dataset.field);
+     const start=Number.isFinite(input.valueAsNumber)?input.valueAsNumber:Number(input.min);
+     const next=Math.max(Number(input.min),start+Number(button.dataset.add));
+     input.value=Number(next.toFixed(2));
+     input.dispatchEvent(new Event('input',{bubbles:true}));
+   });
+ }
+ trial('reset-time','recognised',(volunteers,hours)=>{
+   const validTeam=Number.isSafeInteger(volunteers)&&volunteers>=1;
+   const total=volunteers*hours;
+   const error=!validTeam?'Enter a whole number of volunteers, starting at 1.':!Number.isFinite(total)?help:'';
+   byId('amity-equation').textContent=error||format(volunteers)+' × '+count(hours)+' = ';
+   byId('amity-total').textContent=error?'':format(total)+(total===1?' C-hour':' C-hours');
+ });
+ trial('reset-crew','released',(manual,assisted)=>{
    const saved=Math.round((manual-assisted)*100)/100;
-   const help='Enter hours of zero or more, with up to two decimal places.';
    byId('released').textContent=!Number.isFinite(saved)?help:
      saved===0?'Same crew time either way':saved>0?count(saved)+' freed up':count(-saved)+' extra with the robot';
-   byId('recognised').textContent=Number.isFinite(voluntary)?
-     format(voluntary)+(voluntary===1?' C-hour':' C-hours')+' in this example':help;
- }
- for(const el of inputs)el.addEventListener('input',update);
- reset.addEventListener('click',()=>{
-   for(const el of inputs)el.value=el.defaultValue;
-   update();
  });
- update();
 })();

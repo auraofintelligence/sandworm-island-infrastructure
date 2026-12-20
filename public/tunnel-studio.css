@@ -123,12 +123,12 @@ dialog p{margin:10px 0}dialog p:last-child{margin-bottom:0}dialog label{margin:1
 #daily b,#rates b{color:var(--mint);text-align:right}
 #rates button{min-height:34px;padding:0;font-size:12px}
 #rates button[aria-pressed="true"]{background:none;color:#ffdc98;text-decoration:underline}
-#materials details p{margin-top:8px}
+#materials .studio-subgroup p{margin-top:8px}
 #materials #cutFit{color:#ffdc98}
 #materials [hidden]{display:none}
 
-#materials details{padding:9px 0}
-#materials details label{margin:8px 0}
+#materials .studio-subgroup{padding:9px 0}
+#materials .studio-subgroup label{margin:8px 0}
 #materials #stageInputs small{display:block;color:var(--mint)}
 #materials #stageInputs small.short,#paceCard.limited b{color:#ffcc84}
 #paceCard,#plantSummary,#comparePlant,#recoverySummary{background:#061921;padding:10px;border-radius:9px;line-height:1.7;font-variant-numeric:tabular-nums}
@@ -142,7 +142,7 @@ dialog p{margin:10px 0}dialog p:last-child{margin-bottom:0}dialog label{margin:1
 #flowLesson button{font-size:12px;padding:6px}
 #flowLesson select{width:100%;margin-bottom:8px}
 #flowLesson h2{margin-top:16px}
-#flowLesson details{padding:10px 0}
+#flowLesson .studio-subgroup{padding:10px 0}
 #phaseName{margin-top:13px;font-weight:700;color:var(--mint)}
 #flowStats div{display:flex;justify-content:space-between;margin:4px 0;gap:6px}
 #flowStats b{font-variant-numeric:tabular-nums;color:white}
@@ -155,7 +155,7 @@ dialog p{margin:10px 0}dialog p:last-child{margin-bottom:0}dialog label{margin:1
 #waterLesson{scroll-margin-top:35px}
 #waterLesson p{font-size:13px;line-height:1.45;margin:7px 0 10px;color:var(--dim)}
 #waterLesson h2{margin:17px 0 6px}
-#waterLesson details{padding:6px 0 10px}
+#waterLesson .studio-subgroup{padding:6px 0 10px}
 #waterLesson input{max-width:100%;font-size:12px}
 #waterLesson button{font-size:12px}
 #shoreNote,#waterLesson #waterNote,#waterLesson #waterError{color:#ffd58a}
@@ -190,3 +190,7 @@ dialog p{margin:10px 0}dialog p:last-child{margin-bottom:0}dialog label{margin:1
 
 #openSea{position:absolute;right:var(--pad);bottom:82px;font-weight:700;padding:10px 14px;color:#132427;background:#ffda96;border-radius:12px}
 @media(max-width:535px){.places button{font-size:12px;padding-inline:6px}.places{max-width:calc(100% - 18px);overflow-x:auto}#openSea{bottom:132px;font-size:12px;padding:8px 10px}}
+.studio-subgroup{padding:10px 0;border-top:1px solid var(--border)}
+.studio-subgroup h3{font-size:1rem;color:var(--aqua, #8ee4d3);margin:.45rem 0}
+
+#moretonBuilder{background:#11333b;font-size:13px;line-height:1.45}#moretonBuilder h2,#moretonStatus{color:var(--mint)}#moretonBuilder select{min-width:0;width:100%}#moretonBuilder .row>*{padding:5px}.places{max-width:calc(100% - 2 * var(--pad));overflow:auto;white-space:nowrap;scrollbar-width:thin}.places button{flex:none}.credits{max-width:100%;text-align:right}@media(max-width:535px){.places.group button{padding-inline:5px;font-size:11px}}

@@ -1,4 +1,4 @@
-import {display,makeSearch} from './journey.js?v=navigation2';
+import {display,makeSearch} from './journey.js?v=paths1';
 import {islandDraft} from './island-draft.js?v=3';
 import {validate,key as mainsKey} from './smbi-network.js';
 import {straddieStart} from './straddie-start.js?v=13';
@@ -28,7 +28,7 @@ const areas={
  ['yard','Junner Street station design','Compare entrances with the Junner Street map',studio+'&stop=junner&service=station3d'],
  ['loop','Pods & electricity','Choose two stops and compare energy use',studio+'&service=pods'],
  ['map','Parking & access','Compare the two Mallon Street parking sites','gumpi-access.html#sites'],
- ['book','Time & C-hours','Compare crew time with and without a robot','gumpi-industry.html#time'],
+ ['book','Community time','Try the Amity Point foreshore clean-up example in C-hours','gumpi-industry.html#time'],
  ['cost','Jobs & costs','Explore the paid roster and budget','gumpi-costs.html'],
  ['book','Evidence register','Funding, site questions and sources','gumpi-evidence.html']]],
  straddie:['Minjerribah transport','Explore the wider Straddie proposal. Studio resumes your saved map. The construction trial begins in Dunwich.','Open the island map →',studio,'Island simulations','#ffc588',[
@@ -76,7 +76,7 @@ const areas={
  ['water','Wet-sand engineering','Ground conditions and cutting systems','wet-sand.html'],
  ['link','Sand from tunnels','Explore living reefs, surf, wave energy and island workshops','spoil.html'],
  ['book','Local industry','Workshop, orders and learning','gumpi-industry.html'],
- ['loop','Community time','Robots, voluntary work and C-hours','gumpi-industry.html#time']]]
+ ['loop','C-hours','How volunteers could record time at Amity Point','gumpi-industry.html#time']]]
 };
 const extra=[['Overview','index'],['Workforce','workforce'],['Solar paving','solar-paving'],['Aquaculture','aquaculture'],['Resilience','resilience'],['Building materials','materials'],['Ownership','ownership'],['Development pathway','pathway'],['Sensors and computers','sensorium'],['Side tunnels','lateral'],['Sources','sources']].map(([title,url])=>['book',title,'Project chapters',url+'.html']);
 extra.push(['book','Gumpi songs · Music by i C. infinity','Ferry tracks, A Protopian Gambit and the Music Universe','gumpi.html#ferry-songs']);

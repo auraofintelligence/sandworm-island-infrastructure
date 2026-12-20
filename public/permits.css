@@ -1,0 +1,9 @@
+#permits .permChoices,#permRows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1rem 0}
+#permits label{display:flex;flex-direction:column;gap:.4rem;justify-content:flex-end;color:var(--muted)}
+#permits :is(input,select,button){font:inherit;border:1px solid #547578;min-width:0;padding:.65rem;border-radius:.6rem;background:#102932;color:var(--ink);min-height:44px}
+#permits button{cursor:pointer;margin:.3rem 0;color:var(--aqua)}
+#permits #permBrief{border-left:4px solid var(--gold);padding:.8rem 1rem;background:#103337}
+#permRows article{padding:.8rem 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+#permRows small{display:block;color:var(--gold);margin-bottom:.35rem}
+#permRows p{margin:.5rem 0;font-size:1rem}
+@media(max-width:700px){#permits .permChoices,#permRows{grid-template-columns:1fr}}

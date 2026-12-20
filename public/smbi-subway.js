@@ -15,7 +15,25 @@ const canvas=$('plan'),ctx=canvas.getContext('2d'),bg=$('base').getContext('2d')
 const bounds=[local([153.31,-27.55]),local([153.42,-27.716])];
 let dirty=true,cam,w,h,cx,cz,scale,tilt=false,selected=0,tab='main',mode='move',running=!matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lines=['main','russell','spur'];
-let addresses;
+let addresses,loadingAddresses=false;
+async function showRussellReach(){
+ if(!addresses){
+   if(loadingAddresses)return;
+   loadingAddresses=true;
+   text('reachText','Loading Russell Island addresses…');
+   try{
+     const response=await fetch('smbi-points.json');
+     if(!response.ok)throw Error('Address records unavailable');
+     addresses=(await response.json()).filter(p=>p[2]==='R').map(local)
+   }catch{
+     text('reachText','Address records unavailable. Select Russell local again to retry.');
+     return
+   }finally{loadingAddresses=false}
+ }
+ if(tab!=='russell')return;
+ const {existing,extra,total}=russellReach(m,addresses);
+ text('reachText',(extra+existing).toLocaleString('en-AU')+' of '+total.toLocaleString('en-AU')+' Russell address records nearby, including '+extra.toLocaleString('en-AU')+' beyond the island line’s reach. Straight-line distances include vacant lots.')
+}
 let last=0,t=0,roads,plan,m,drag,pinch;
 const undo=[],redo=[],touches=new Map();
 const satellite=satelliteLayer(()=>dirty=true,status=>text('credit',status+' · © Planet Labs · Map credits'),false,bounds,bayAerial);
@@ -88,10 +106,7 @@ function panel(){
  $('localOn').checked=plan.localOn;
  $('russell').disabled=!plan.localOn;
  $('access').hidden=tab!=='russell';
- if(tab==='russell'){
-   const {existing,extra,total}=russellReach(m,addresses);
-   text('reachText',(extra+existing).toLocaleString('en-AU')+' of '+total.toLocaleString('en-AU')+' Russell address records nearby, including '+extra.toLocaleString('en-AU')+' beyond the island line’s reach. Straight-line distances include vacant lots.')
- }
+ if(tab==='russell')showRussellReach();
  $('undo').disabled=!undo.length;$('redo').disabled=!redo.length;
  $('include').checked=plan.include;$('loop').checked=plan.loop;
  $('spur').disabled=!plan.include;
@@ -347,8 +362,7 @@ function controls(){
 }
 
 async function start(){
- const data=await Promise.all(['smbi-roads','coochi-roads','smbi-points'].map(async file=>(await fetch(file+'.json')).json()));
- addresses=data.pop().filter(p=>p[2]==='R').map(local);
+ const data=await Promise.all(['smbi-roads','coochi-roads'].map(async file=>(await fetch(file+'.json')).json()));
  roads=roadIndex(data.flat());
  plan=initial(roads);
  let warning;

@@ -19,10 +19,45 @@ test('The native QSat grid covers the entire editable area with overlapping PNGs
      assert.equal(header.toString('ascii',1,4),'PNG');
      assert.equal(header.readUInt32BE(16),1026);
      assert.equal(header.readUInt32BE(20),1026);
+     const packed=fs.readFileSync(path.join(__dirname,'../public',t.webp));
+     assert.match(packed.toString('ascii',8,16),/^WEBPVP8[ X]$/);
+     assert.equal(packed.readUInt32LE(4)+8,packed.length);
+     // Extended WebP files store canvas dimensions minus one in 24 bits.
+     const extended=packed.toString('ascii',12,16)==='VP8X';
+     const size=axis=>extended?1+packed.readUIntLE(24+3*axis,3):packed.readUInt16LE(26+2*axis)&0x3fff;
+     assert.deepEqual([size(0),size(1)],[1026,1026],t.webp);
      if(i%cols)assert.ok(tiles[i-1].x+tiles[i-1].w>t.x);
      if(i>=cols)assert.ok(tiles[i-cols].z+tiles[i-cols].h>t.z)
    }
  }
+});
+
+test('The overview covers wide views and local detail fills progressively with a PNG fallback',t=>{
+ const previous=global.Image,requested=[],painted=[];
+ global.Image=class{
+   set src(file){this.file=file;requested.push(this)}
+   removeAttribute(name){if(name==='src')this.cancelled=true}
+ };
+ t.after(()=>{if(previous)global.Image=previous;else delete global.Image});
+ t.mock.timers.enable({apis:['setTimeout']});
+ const draw=satelliteLayer(()=>{},()=>{}),ctx={drawImage:img=>painted.push(img.file)};
+ const render=scale=>draw(ctx,1014,900,scale,projection(...local([153.404,-27.497]),507,450,scale,0,0,1),false);
+ render(.049);
+ assert.deepEqual(requested.map(img=>img.file),['images/straddie-qsat.webp']);
+ requested.shift().onload();
+ render(.4);
+ assert.ok(requested.length>1&&requested.every(img=>img.file.endsWith('.webp')));
+ const first=requested.shift(),fallback=requested.shift();
+ first.onload();render(.4);
+ assert.deepEqual(painted,[first.file]);
+ const png=fallback.file.replace(/\.webp$/,'.png');
+ fallback.onerror();
+ assert.equal(fallback.file,png);
+ fallback.onload();render(.4);
+ assert.ok(painted.includes(png));
+ render(.03);
+ assert.ok(requested.some(img=>img.cancelled));
+ assert.ok(requested.filter(img=>img.cancelled).every(img=>!img.onload&&!img.onerror));
 });
 
 test('Aerial grid covers the three ferry views and reaches the same scale island-wide',()=>{

@@ -1,4 +1,4 @@
-import {design,linerOrder,after,work} from './mallon-production.js?v=2';
+import {design,linerOrder,after,work,binVolume} from './mallon-production.js?v=2';
 import {gumpiLoop} from './straddie-start.js?v=12';
 import {loadingMinutes,entry} from './mallon-loading.js';
 import {spine} from './mallon-layout.js';
@@ -65,10 +65,19 @@ export function supply(d,drives,install,buffer=1){
    ['Trolley lane',day/(loadingMinutes(p,layout.beds[0][0],d.inSpeed)+(layout.beds[0][0]-entry)/(60*d.inSpeed))],
    ['Wet return',d.wetRate*d.hours/(wet*width)],['Ring installation',drives*day/install]
  ];
+ if(d.washRate!=null){
+   if(!Number.isFinite(d.washRate)||d.washRate<=0)throw Error('Check wash plant capacity.');
+   limits.push(['Washing and sorting',d.washRate*d.hours/(wet*width)])
+ }
+ const pours=[],returns=[];
  const entered=p.bound.stages.filter(s=>['cutRate','lineRate','freezeRate','haulRate','sortRate'].includes(s.id)&&s.rate!=null);
  for(const s of entered)limits.push([s.name,s.rate/width]);
- const cycle=Math.max(install,...entered.filter(s=>s.perDrive).map(s=>day*width*drives/s.rate));
- const shared=Math.max(wet*width*60/d.wetRate,...entered.filter(s=>!s.perDrive).map(s=>day*width/s.rate));
+ const faceMinutes=Math.max(0,...entered.filter(s=>s.perDrive).map(s=>day*width*drives/s.rate));
+ const shared=Math.max(wet*width*60/Math.min(d.wetRate,d.washRate??Infinity),...entered.filter(s=>!s.perDrive).map(s=>day*width/s.rate));
+ // Each face can either fit during the cutting cycle or must pause to fit.
+ // The common return line is available to the other machine during a pause.
+ const cycle=d.pauseToFit?Math.max(faceMinutes,shared)+install:Math.max(faceMinutes,install);
+ if(d.pauseToFit)limits.push(['Cut then fit',drives*day/cycle]);
  if(!Number.isFinite(shared+cycle)||!(d.inSpeed>0&&d.outSpeed>0&&d.wetRate>0&&d.pick>0&&d.lead!=null))
    throw Error('Check the installation, conveyor and removal capacities in the yard.');
  const feed=p.feedPitch/(60*d.inSpeed);
@@ -91,10 +100,12 @@ export function supply(d,drives,install,buffer=1){
    // removal and the next drive can work while the first installs.
    returnFree=after(at,shared,d);
    const done=Math.max(returnFree,after(at,cycle,d));
+   returns.push(after(done,((d.returnLead??d.lead)+face.length*width)/(60*d.outSpeed),d));
    first=Math.min(first,at);end=Math.max(end,done);face.push(done)
  }
  for(let i=0;i<rings;i++){
-   mixer=after(Math.max(mixer,mould[i-bedCount]||0),p.pour,d);
+   pours.push(Math.max(mixer,mould[i-bedCount]||0));
+   mixer=after(pours[i],p.pour,d);
    hoist=after(Math.max(mixer+p.cure,hoist,dispatch[i-slots]||0),p.load,d);
    mould.push(hoist);
    checks=after(Math.max(hoist,checks),d.finishMin,d);
@@ -108,7 +119,7 @@ export function supply(d,drives,install,buffer=1){
    const installed=counts.reduce((a,b)=>a+b,0),ready=count(stock,time);
    return {ready,installed,stored:ready-count(dispatch,time),counts,metres:installed===rings?d.metres:installed*width}
  };
- return {p,order:{...d,machines:drives},limits,faces,at,start,extra:slots-p.slots,first,end,waiting,days:Math.ceil(end/1440),
+ return {p,pours,returns:returns.sort((a,b)=>a-b),order:{...d,machines:drives},limits,faces,at,start,extra:slots-p.slots,first,end,waiting,shared,cycle,install,days:Math.ceil(end/1440),
    average:d.metres*1440/end,workRate:d.metres*day/work(end,d)}
 }
 
@@ -144,10 +155,80 @@ export function cutLoop(plan,run,reverse=false){
 export function launchOrder(run){
  const d=run.order,params=new URLSearchParams({metres:d.metres,scope:'line',machines:d.machines,pitch:d.width});
  for(const k of ['diameter','density','yield','inner','outer','pieces','bays','pick','batchRate','cureHours','cureArea',
-    'finishMin','water','wetRate','inSpeed','outSpeed','hours','workDays','spacing','sandDose','bulk',
+    'finishMin','water','wetRate','washRate','inSpeed','outSpeed','hours','workDays','spacing','sandDose','bulk',
     'cutRate','lineRate','freezeRate','haulRate','sortRate'])if(Number.isFinite(d[k]))params.set(k,d[k]);
  // The 3D yard has three physical slots per bank. Larger pre-batches in
  // the timing exercise include extra storage beyond the illustrated yard.
  params.set('reserve',Math.min(run.start,run.p.slots));
  return params
+}
+
+// Credit a complete cut only once its tail has arrived and cleared the plant.
+// Reserve every unpoured ring first. Offsite starter stock covers early pours.
+export function batches(run){
+ const {p,order:d,pours,returns}=run,rate=d.washRate??d.wetRate;
+ if(![d.density,d.yield,d.sandDose,d.water,rate].every(Number.isFinite)||d.density<=0||
+    d.water<0||d.yield<0||d.yield>100||d.sandDose<0||rate<=0)throw Error('Check sand density, water, mix dose and first pass percentage.');
+ const dry=p.dry*p.width,wet=p.wet*p.width,dose=d.sandDose*p.volume,good=dry*(d.yield/100);
+ const washed=[],used=[0];
+ for(const t of returns)washed.push(after(Math.max(t,washed.at(-1)||0),60*wet/rate,d));
+ for(const t of pours)used.push(Math.min(count(washed,t)*good,used.at(-1)+dose));
+ // Surplus rises only when a wash finishes. A pour consumes an equal
+ // quantity of reserved stock, or draws on starter supplies while free = 0.
+ // The release limit is in equivalent in-place m³ per calendar day. Unused
+ // handling capacity before a batch is available cannot carry forward.
+ const surplus=(b,c)=>Math.max(0,b*good-used[c]-(p.rings-c)*dose);
+ const atWash=washed.map((t,i)=>surplus(i+1,count(pours,t)));
+ let lastLimit,through,lastShare,overflow;
+ return function inventory(days,{retest=0,release=0,split=[]}={}){
+   const share=split.reduce((sum,s)=>sum+s,0);
+   if(!Number.isFinite(days)||days<0||!Number.isFinite(retest)||retest<0||retest>100||
+      !Number.isFinite(release)||release<0||split.some(s=>!Number.isFinite(s)||s<0)||
+      share>1+1e-10)throw Error('Check day, retest share, release limit and allocations.');
+   const time=1440*days,n=run.at(days).installed,a=count(returns,time),b=count(washed,time),c=count(pours,time);
+   const stock=Math.max(0,b*good-used[c]),free=surplus(b,c),reserved=stock-free;
+   if(b>a||a>n||used[c]>b*good+1e-6)throw Error('Check batch timings.');
+   const perMinute=release*d.density/1440;
+   if(release!==lastLimit){
+     lastLimit=release;through=[0];lastShare=undefined;
+     for(let i=1;i<washed.length;i++)
+       through.push(Math.min(atWash[i-1],through[i-1]+(washed[i]-washed[i-1])*perMinute))
+   }
+   const available=b?Math.min(free,through[b-1]+(time-washed[b-1])*perMinute):0;
+   const allocations=split.map(s=>s*available),assigned=allocations.reduce((sum,t)=>sum+t,0);
+   const unassigned=Math.max(0,free-assigned);
+   // Retesting is a separate local-use scenario. It never credits the same
+   // material to linings, first-pass allocations or a second destination.
+   const initialHold=b*(dry-good),secondary=initialHold*(retest/100),held=initialHold-secondary;
+   const inTransit=(n-a)*dry,queue=(a-b)*dry,lining=c*dose,imported=Math.max(0,lining-used[c]);
+   const input=n*dry+imported,accounted=inTransit+queue+lining+reserved+held+secondary+assigned+unassigned;
+   if(Math.abs(input-accounted)>Math.max(1e-6,input*1e-9))throw Error('Dry tonnes entering and leaving the ledger differ.');
+   // Compare with the two standard Mallon bunkers, one per stream.
+   // This is a lower bound if assigned material is still awaiting collection.
+   let storage=null;
+   if(Number.isFinite(d.bulk)&&d.bulk>0){
+     const first=(reserved+unassigned)/d.bulk,other=(held+secondary)/d.bulk;
+     const extra=Math.max(0,first-binVolume)+Math.max(0,other-binVolume);
+     // Peak stock occurs as a washed batch lands, before a simultaneous pour.
+     // Subtract only earlier pours from this cut and loads already released.
+     // Check the full schedule, even if a later collection hides the overflow.
+     if(lastShare!==share){
+       lastShare=share;overflow=null;
+       const capacity=binVolume*d.bulk;
+       for(let i=0,j=0;i<washed.length;i++){
+         while(j<pours.length&&pours[j]<washed[i])j++;
+         const fullFirst=(i+1)*good-used[j]-through[i]*share>capacity+1e-7;
+         const fullOther=(i+1)*(dry-good)>capacity+1e-7;
+         if(fullFirst||fullOther){
+           overflow={minute:washed[i],batch:i+1,stream:fullFirst?(fullOther?'both':'first'):'held'};
+           break
+         }
+       }
+     }
+     storage={first,other,volume:first+other,binVolume,extra,overflow}
+   }
+   return {dry:n*dry,water:n*(wet-dry),inTransit,queue,initialHold,held,secondary,
+    stock,free,reserved,used:used[c],imported,lining,available,allocations,assigned,unassigned,
+    input,accounted,storage,washed:b,first:washed[0],last:washed.at(-1)}
+ }
 }

@@ -1,5 +1,7 @@
+import {steps,findings,exitReview} from './loop-panels.js?v=peak3';
+import {makeEstimate,showRates} from './loop-review.js?v=peak3';
 import {yardVariant} from './mallon-route.js?v=lot2';
-import {cutLoop,readPilot,supply,yardInputs,yardHref} from './loop-supply.js?v=routes2';
+import {batches,launchOrder,cutLoop,readPilot,supply,yardInputs,yardHref} from './loop-supply.js?v=peak3';
 import {machine} from './tunnel-concept.js';
 import {roadLinks} from './stage-roads.js';
 import {junctionGraph,shortest} from './junction-model.js?v=12';
@@ -23,11 +25,10 @@ function choices(id,items,selected){
 export function attachStages(routes,current,junctions,southYard=false,alignment=()=>null){
  const box=dialog('stages','stTitle',`
  <div class="stTop"><div><small id="stKicker">Community simulation</small><h2 id="stTitle">Island connections</h2></div>
- <a id="stBid" href="command-centre.html">Command centre ↗</a><button id="stVote" class="go">Vote on priorities</button><button id="stClose" aria-label="Close island connections">×</button></div>
+ <a id="stBid" href="site-map.html#build" target="_top">Site map</a><button id="stVote" class="go">Vote on priorities</button><button id="stClose" aria-label="Close island connections">×</button></div>
  <p id="stEmpty" hidden>Add two named stations on a connected line to start a trial.</p>
  <div id="stContent">
- <div id="stIntro" hidden><h3>Keep One Mile. Rebuild Junner Street.</h3>
- <p><a href="gumpi.html#town-loop">The ferry proposal</a> keeps both landings. One solar park-and-ride on Mallon Street could serve both ferries. Try the proposed underground pod loop to the Stradbroke Flyer at One Mile and SeaLink at Junner Street.</p></div>
+ <div id="stIntro" hidden>${steps}</div>
  <div class="stBar">
  <select aria-label="Build order" id="stPolicy"><option value="demand">Most trips per km</option><option value="short">Shortest section</option><option value="lines" disabled>Lines first · awaiting votes</option><option value="stations" disabled>Stations first · awaiting votes</option></select>
  <select aria-label="Scenario population" id="stPop"><option value="0">2,200 people</option><option value="1" selected>30,000 peak</option></select>
@@ -39,17 +40,41 @@ export function attachStages(routes,current,junctions,southYard=false,alignment=
  <div class="stRouteBox"><div id="stRoute"></div><small id="stStreetCredit" hidden>Violet · surface roads<br>© OpenStreetMap contributors</small></div></div>
  <div class="stData">
  <div id="stPlant" hidden>
- <div class="stAcross"><h3>Mallon Street ${southYard?'South':'North'} · liner supply</h3><b id="stOrderSize"></b></div>
+ <div id="stRouteStudy"><small>Lining simulation · proposal</small><div class="stAcross"><h3>Mallon Street ${southYard?'South':'North'}</h3><b id="stOrderSize"></b></div>
  <p id="stSource"></p>
  <div class="stLaunch" id="stLaunch">
- <button value="reverse"></button><button value="both" aria-pressed="true"></button><button value="forward"></button>
+ <button value="forward"></button><button value="reverse"></button><button value="both"></button>
  </div>
- <div class="stInputs">
- <label>Stage before launch<select id="stBatch"><option value="1">First ready ring</option><option value="yard">Yard buffer</option><option value="custom">Custom batch</option><option value="all">Entire loop</option></select></label>
- <label id="stStockLabel" hidden>Rings before launch<input type="number" min="1" step="1" value="100" id="stReserve" required></label>
- <label>Installation (min/ring per TBM)<input id="stInstall" type="number" min="0.01" step="any" value="12" required></label>
- </div>
+ <p id="stDirection"></p>
+ <label id="stBoreLabel">Cut diameter<select id="stBore"><option value="fleet">4.5 m · fleet study</option><option value="map">Original map comparison</option></select></label>
+ <p id="stResult"></p><p id="stWarning"></p></div>
  <p id="stLimit" role="status"></p>
+ <button id="stStorageHold" hidden></button>
+ <div id="stPace">
+ <h3>What changes with a second borer?</h3>
+ <p id="stContext"></p>
+ <div id="stRace"></div>
+ <p id="stCompareTime"></p>
+ <p>From first pour to last ring. Try 1 metre an hour as an example, then clear the cutting limit to see what the yard alone can supply. Replace it with measured rates after trials.</p>
+ <div class="stInputs">
+ <label>Metres cut per hour per machine<input type="number" id="stCutRate" step="any" min="0.001" max="1000000" placeholder="No cutting limit"></label>
+ <label>When to fit a ring<select id="stOverlap"><option value="during">During cutting</option><option value="after">Pause cutting to fit</option></select></label>
+ </div>
+ <div class="stInputs"><button id="stSupplyOnly">Clear cutting limit</button><button id="stCutTrial">Test 1 m per hour</button></div>
+ <p id="stCutNote"></p><p id="stFlow"></p>
+ <div class="stInputs">
+ <label>Wash plant (wet tonnes per hour)<input type="number" id="stWash" step="any" value="120" min="0.001" max="1000000" required></label>
+ <label>Wet sand conveyor (tonnes per hour)<input type="number" id="stBelt" step="any" min="0.001" max="1000000" required></label>
+ <label>Minutes to fit one ring per machine<input id="stInstall" type="number" min="0.01" step="any" value="12" required></label>
+ </div>
+ <h3>What if we doubled conveyor capacity?</h3><p id="stExperiment"></p>
+ <h3>How many rings can each step handle?</h3>
+ <p>Four lowest rates, in rings per shift. The shortest bar shows the tightest limit under continuous operation.</p>
+ <div id="stBars"></div>
+ <div class="stInputs">
+ <label>Stock before launch<select id="stBatch"><option value="1">First ready ring</option><option value="yard">Yard buffer</option><option value="custom">Custom batch</option><option value="all">Entire loop</option></select></label>
+ <label id="stStockLabel" hidden>Rings before launch<input type="number" min="1" step="1" value="100" id="stReserve" required></label>
+ </div>
  <div class="stMetrics" id="stMetrics"></div>
  <p id="stStaging"></p>
  <details id="stCalculation">
@@ -59,16 +84,17 @@ export function attachStages(routes,current,junctions,southYard=false,alignment=
  <p id="stCapacityNote"></p>
  <table><thead><tr><th>Shared supply &amp; drives</th><th>Rings / shift</th><th>m / shift</th></tr></thead><tbody id="stLimits"></tbody></table>
  <p id="stTiming"></p>
- <p>The installation time is an editable example. The cutter keeps up unless a cutting limit is entered in Excavate. The return belt shares its capacity across both drives. Staging beyond the roller berths needs extra space and handling.</p>
- <div class="stAcross"><button id="stReload">Reload yard settings</button><a id="stYardLink" target="_blank" rel="noopener">Open Mallon 3D yard ↗</a></div>
+ <p>The return belt shares its capacity across both drives. Staging beyond the roller berths needs extra space and handling. The separate plant comparison splits the initial stock between yards, with at least one ring per yard. The map, quantities and costs use the selected route and one shared yard.</p>
+ <div class="stAcross"><button id="stReload">Reload yard settings</button><a id="stYardLink" target="_blank" rel="noopener">Open Mallon 3D yard ↗</a></div><p>The 3D yard runs its own clock. Check wash capacity here before comparing the yard animation.</p>
  </details>
- <details id="stPilotOrder"><summary>Section timing</summary><div id="stStops"></div></details>
+ </div><details id="stPilotOrder"><summary>Section timing</summary><div id="stStops"></div></details>
  </div>
  <div id="stFerries" hidden>
  <div class="stAcross"><h3>Mallon Street ↔ ferry landings</h3><b id="stPilotLength"></b></div>
  <p>Pods can travel both ways. Choose a ferry to see the shorter trip, then try the return journey.</p>
  <div class="stTwo" id="stLandings"></div>
  <p id="stCircuit" aria-live="polite"></p>
+ <a id="stPeak" href="mobility.html#traffic" target="_top">Test peak crowds at both ferries →</a>
  <div class="stTwo"><button id="stSwap">⇄ Swap direction</button><button id="stOther"></button></div>
 
  </div>
@@ -77,7 +103,7 @@ export function attachStages(routes,current,junctions,southYard=false,alignment=
  <label id="stTuning" hidden><input type="checkbox" id="stTune" checked>Try the suggested station locations</label>
  <p id="stShift"></p>
  <details id="stOrder"><summary>Explore the timeline by line or station</summary><div id="stScores"></div></details></div>
- <div id="stJourneys"><div class="stAcross"><h3>Everyday journeys</h3><b id="stTotal"></b></div>
+ <div id="stJourneys"><div class="stAcross"><h3>Everyday journeys</h3><b id="stJourneyTotal"></b></div>
  <label class="stRoadSwitch"><input id="stRoads" role="switch" type="checkbox">Include surface roads in the shuttle trial</label>
  <p id="stMode"></p>
  <p>Pick a starting point to explore where people might head next. Each build order uses the same example journeys.</p>
@@ -93,16 +119,17 @@ export function attachStages(routes,current,junctions,southYard=false,alignment=
  <p id="stFronts"></p><p id="stFace"></p><p id="stInventory"></p>
  <p id="stDelta"></p>
  <div id="stReview" hidden>
- <h3>Full loop connected in the model</h3>
+ <h3>Last ring installed in the model</h3>
  <p id="stReviewText"></p>
  <p>The next step would be to test real ferry arrivals, accessible boarding, reliability and costs with the island community. Completing the drawing alone cannot establish success or funding.</p>
- <button id="stExpand" class="go">Assume a successful trial and explore the island</button>
+ <button id="stExpand" class="go">Explore a hypothetical island expansion</button>
  </div>
  <button id="stReturn" hidden>Back to the Dunwich trial</button>
  <button id="stSandJump" class="text">Explore uses for the sand ↓</button>
  <label id="stYardLabel">Start &amp; spoil yard<select id="stYard"></select></label>
  <button id="stCompare">Compare junctions at this stage →</button>
  <p id="stException"></p></div>
+ ${findings}
  <details id="stShop"><summary>Straddie &amp; SMBI · TBM production by size</summary>
  <p>Two projects start together. The first size follows this map. The second is for SMBI street mains, with property branches and passenger lines excluded.</p>
  <label class="stAcross">Years of production <input type="number" id="stYears" value="5" min="1" max="100" required></label>
@@ -112,7 +139,7 @@ export function attachStages(routes,current,junctions,southYard=false,alignment=
  <div class="stTwo">
  <label>Working shifts per year<input type="number" id="stWorkYear" value="250" min="1" max="366" required></label>
  <label>SMBI example m / drive / shift<input type="number" id="stMainsPace" value="${machine.mid}" min="0.01" step="any" required></label>
- <label>Local drive limit<input type="number" id="stLocalLimit" value="2" min="1" max="2" required></label>
+ <label>Local drive limit<input type="number" id="stLocalLimit" value="1" min="1" max="2" required></label>
  <label>SMBI drive limit<input type="number" id="stMainsLimit" value="4" min="1" max="32" required></label>
  </div>
  <p id="stDrives"></p>
@@ -123,6 +150,22 @@ export function attachStages(routes,current,junctions,southYard=false,alignment=
  <p>Example output at a steady rate. These figures stay in this tab. Production is separate from deployment. The loop animation uses the selected launch above.</p>
  </details>
  <div id="stMaterial"><div class="stAcross"><h3>Sand from tunnelling</h3><b id="stCut"></b></div>
+ <div id="stSandTime">
+ <p id="stWholeCut"></p>
+ <div class="stTwo" id="stSort">
+ <label>Pass the first test (%)<input id="stPass" type="number" min="0" max="100" step="any" required></label>
+ <label>Pass a different test (% of held stock)<input id="stRetest" type="number" min="0" max="100" step="any" value="0" required></label>
+ </div>
+ <p>Try 100% in either box. Fine grains could suit another mix. Mineral-rich grains need a lab analysis. Keep any second pass separate for local trials.</p>
+ <div class="stAcross"><label for="stSandClock">Day <b id="stSandDay"></b></label><button id="stLastWash">Show final wash</button></div>
+ <input type="range" id="stSandClock" min="0" step="1">
+ <div id="stDryTotals" class="stAcross"><h3>Dry tonnes</h3><b id="stDryCheck"></b></div>
+ <p id="stBatchAudit"></p>
+ <div id="stSolidsBar" aria-hidden="true"></div><div id="stSolidsRows"></div>
+ <p id="stLinerSand"></p>
+ <div id="stStorage"><h3>Will it fit at Mallon?</h3><p id="stOverflow"></p><p id="stSpace"></p><strong id="stSpaceGap"></strong>
+ <p>This check assumes assigned loads leave as soon as the yard can release them.</p></div>
+ </div>
  <p id="stBalance"></p>
  <label>Yard release limit (m³ / day)<input id="stCapacity" type="number" min="0" max="1000000" value="250" step="1"></label>
  <div class="stAcross"><h3>Ideas for using the sand</h3><b id="stAvailable"></b></div>
@@ -130,8 +173,9 @@ export function attachStages(routes,current,junctions,southYard=false,alignment=
  <div id="stUses"></div>
  <div class="stAcross"><button id="stSplit">Split evenly</button><button id="stStock">Keep in stock</button></div>
  <p id="stRecipe" role="status"></p>
+ <a id="stAmity" hidden href="spoil.html#amity" target="_blank" rel="noopener">Test a delivery to Amity Point ↗</a>
  <p>Trial volumes only. Erosion works and reefs need site and material assessment. Both storage ideas need energy to charge.</p></div>
- <details><summary>How the trial works</summary>
+ <details id="stNotes"><summary>How the trial works</summary>
  <p id="stPilotMethod" hidden>The Dunwich trial follows the six stations on the starting map. A solid route shows completed sections. A dashed route shows the planned connection. Distances follow the tunnel centreline. The clock starts with the first pour and counts elapsed days through installation. Two drives alternate deliveries and meet along the loop. Launch works, retrieval, fit-out, testing and approvals are excluded. The ferry proposal and its funding are separate from this simulation.</p>
  <div id="stIslandMethod"><p>In the example, 10% of the population moves in groups of up to eight. On a peak day 70% of groups are drawn from the ferry stops, versus 20% on an ordinary day. Others start in neighbourhoods. Morning favours town stops (65%), midday favours the coast (70%) and evening returns home. These are invented preferences. Each hour measures intended trips independently, even if the previous trip required a different form of transport.</p>
  <p>Each vote ranks up to three lines and three stations for 3, 2 and 1 points. Ties use map order. Lines first takes the shortest approach and completes each ranked line. Stations first connects the ranked stops by the shortest available approach. Then the other list is applied, followed by demand. Stops along the way can open earlier. Station shifts use the most popular offset per first-choice stop. A tie keeps the original position. All connected markers move together in a temporary copy.</p>
@@ -143,6 +187,7 @@ export function attachStages(routes,current,junctions,southYard=false,alignment=
  <p id="stDig"></p>
  <p>All spoil goes to the chosen trial yard. Amounts use equivalent in-place volume, before bulking. The yard releases up to its daily limit and holds the rest. Allocations are feedstock ideas only. Heat storage requires an external heat source. Walls, building products and reef modules need material testing and independent review. No marine placement is assumed. This trial excludes haul capacity, land availability and environmental clearance.</p>
  </details>
+ <nav id="stWalk" aria-label="Continue the trial"><button id="stPrev"></button><button class="go" id="stContinue"></button></nav>
  </div></div></div>`);
  const poll=dialog('stPoll','stQuestion',`
  <div class="stAcross"><h2 id="stQuestion">Vote on priorities</h2><button id="stCancel" aria-label="Close build survey">×</button></div>
@@ -165,13 +210,53 @@ export function attachStages(routes,current,junctions,southYard=false,alignment=
  let inbound=false,longWay=false;
  $('stSwap').onclick=()=>{inbound=!inbound;paintLoop()};
  $('stOther').onclick=()=>{longWay=!longWay;paintLoop()};
- let mode='both',inputs,localRun,loop,single,pair,modified=false,savedPilot=false;
+ let mode='forward',inputs,localRun,inventory,loop,single,pair,modified=false,savedPilot=false;
  const decimal=n=>n.toLocaleString('en-AU',{maximumFractionDigits:2});
+ let step=new URLSearchParams(location.search).has('workshop')?'price':'route',mapDiameter;
+ const estimate=makeEstimate();
+ const labels={route:'Route',pace:'Find the bottleneck',proof:'Test the assumptions',price:'Price the work',sand:'Sand uses'};
+ const orderSteps=['route','pace','proof','price'];
+ function chooseDiameter(){
+   dig.diameter=pilot&&$('stBore').value==='fleet'?Math.min(mapDiameter,4.5):mapDiameter;
+   if($('stSizes').children.length)$('stSizes').firstElementChild.firstElementChild.value=dig.diameter;
+   put('stDig',(pilot?(training?'The lining trial uses its own cut diameter. The saved map is unchanged. ':'Loop timing comes from Mallon. Later island sections extrapolate the one-drive average. '):'')+dig.diameter+' m cut · '+dig.yield+'% first pass assumption. Hold the rest for testing.')
+ }
+ function review(){
+   if(!training||!localRun)return;
+   const method=$('stMethod'),exit=exitReview(method.selectedIndex,localRun,loop,yard().name);
+   put('stExit',exit.place);put('stProof',exit.proof);
+   estimate(localRun,method.value,plan.steps.length,yard().name+' · '+mode)
+ }
+ $('stMethod').onchange=review;
+ function selectStep(next,move=true){
+   if(move)stop();
+   if(next!=='island')step=next;
+   box.dataset.step=next;
+   const blocked=box.classList.contains('stBlocked');
+   for(const button of $('stSteps').children){
+     button.setAttribute('aria-pressed',button.value===step);
+     button.disabled=blocked&&button.value!=='pace'
+   }
+   $('stWalk').hidden=!training||blocked;
+   $('stSandJump').textContent=training?'Follow the sand →':'Explore uses for the sand ↓';
+   const i=step==='sand'?0:orderSteps.indexOf(step);
+   $('stPrev').hidden=i===0&&step!=='sand';
+   $('stPrev').onclick=()=>selectStep(orderSteps[i-1]||'route');
+   $('stPrev').textContent='← '+(labels[orderSteps[i-1]]||'Route');
+   const target=orderSteps[i+1]||'route';
+   $('stContinue').textContent=(target==='route'?'Back to the route':labels[target])+' →';
+   $('stContinue').onclick=()=>selectStep(target);
+   if(move){
+    box.scrollTop=0;
+    ($('stSteps').querySelector('[aria-pressed=true]')||$('stPrev')).focus({preventScroll:true})
+   }
+ }
+ for(const button of $('stSteps').children)button.onclick=()=>selectStep(button.value);
  const fields=[
    ['bays','Curing banks',1,22,1],['width','Max ring width (m)',.2,2],
    ['batchRate','Mixer (m³/h)',0,1e6],['cureHours','Cure time (h)',.01,1e4],
    ['pick','Hoist min / piece',.01,1440],['finishMin','Check min / ring',.01,1440],
-   ['wetRate','Wet return (t/h)',0,1e6],['water','Water (% dry mass)',0,1000],
+   ['water','Water (% dry mass)',0,1000],
    ['inSpeed','Feed belt (m/s)',0,100],['hours','Shift (h)',.01,24],
    ['workDays','Shifts / week',.1,7],['cureArea','Mould area / bank (m²)',0,1e7]
  ];
@@ -188,11 +273,21 @@ export function attachStages(routes,current,junctions,southYard=false,alignment=
    inputs=yardInputs(plan.trialLength,dig,saved);
    for(const [key,el] of plantFields)el.value=inputs[key]??'';
    $('stInstall').value=inputs.lineRate>0?+(60*inputs.width/inputs.lineRate).toFixed(3):12;
+   $('stCutRate').value=inputs.cutRate??(training?1:'');
+   $('stOverlap').value='during';
+   $('stWash').value=inputs.washRate??120;
    $('stReserve').value=inputs.reserve;
+   $('stBelt').value=inputs.wetRate;
+   $('stBoreLabel').hidden=mapDiameter<=4.5;
+   $('stBore').options[1].textContent=mapDiameter+' m · original map, outside fleet';
  }
  $('stReload').onclick=()=>{loadYard();rebuild(true)};
+ for(const [id,value] of [['stSupplyOnly',''],['stCutTrial',1]])$(id).onclick=()=>{
+   $('stCutRate').value=value;modified=true;rebuild(true)
+ };
  $('stPlant').onchange=e=>{
-   if(e.target.closest('#stPlantInputs'))modified=true;
+   if(e.target.matches('input,select'))modified=true;
+   if(e.target.id==='stBore')chooseDiameter();
    if(e.target.matches('select,input'))rebuild(true)
  };
  for(const b of $('stLaunch').children)b.onclick=()=>{mode=b.value;rebuild(true)};
@@ -201,29 +296,40 @@ export function attachStages(routes,current,junctions,southYard=false,alignment=
    const d={...inputs,metres:plan.trialLength,diameter:dig.diameter,yield:dig.yield,density:dig.density??inputs.density};
    for(const [key,el] of plantFields)d[key]=el.valueAsNumber;
    if(modified&&d.bays!==inputs.bays)d.paths=null;
+   d.washRate=$('stWash').valueAsNumber;
+   d.wetRate=$('stBelt').valueAsNumber;
+   d.cutRate=$('stCutRate').value===''?null:$('stCutRate').valueAsNumber;
+   d.pauseToFit=$('stOverlap').value==='after';
+   // The loaded rate has already set stInstall. Keeping both silently
+   // throttles a later edit to the old value.
+   delete d.lineRate;
    const opt=$('stBatch').value;
    $('stStockLabel').hidden=opt!=='custom';
    const source=modified?'Trial adjustments':savedPilot?'Saved Mallon pilot':'Mallon example';
-   put('stSource',source+' · '+d.bays+' banks · '+d.hours+' h × '+d.workDays+' shifts/week. Compare launches from Mallon. Two TBMs share one yard.');
+   put('stSource',source+' · '+decimal(d.metres)+' m loop · '+d.diameter+' m cut. Each ring lines one short section of the tunnel.');
    const count=Math.ceil(d.metres/d.width);
    $('stReserve').max=count;
    const reserve=opt==='all'?count:opt==='custom'?+$('stReserve').value:opt==='yard'?d.reserve:1;
    const install=+$('stInstall').value;
    const order=$('stPilotOrder');
    try{
-     if(plantFields.some(([,el])=>!el.checkValidity())||!$('stInstall').checkValidity()||opt==='custom'&&!$('stReserve').checkValidity())
+     if(!$('stCutRate').checkValidity()||!$('stWash').checkValidity()||!$('stBelt').checkValidity()||plantFields.some(([,el])=>!el.checkValidity())||!$('stInstall').checkValidity()||opt==='custom'&&!$('stReserve').checkValidity())
        throw Error('Check the highlighted settings. The starter batch must fit the ring order.');
      const run=n=>supply(d,n,install,reserve);
-     single=run(1);pair=run(2);
+     single=run(1);pair=southYard?single:run(2);
      localRun=mode==='both'?pair:single;
+     inventory=batches(localRun);
      if(training)loop=cutLoop(plan,localRun,mode==='reverse');
    }catch(e){
      loop=localRun=single=pair=null;
+     box.classList.add('stBlocked');
+     $('stCalculation').open=true;
      put('stLimit','On hold · '+e.message);
      for(const id of ['stOrderSize','stMetrics','stStaging','stMath','stLimits','stTiming','stCapacityNote','stProjects','stYearsTable','stDrives'])put(id,'');
      for(const b of $('stLaunch').children)b.textContent=b.value==='both'?'Two drives':'One drive';
      return false
    }
+   box.classList.remove('stBlocked');
    const {p,days,limits,average,first,end,waiting,extra,start}=localRun;
    const dir=mode==='both'?2:1;
    plan.pilotDays=baseline.pilotDays=days;
@@ -234,12 +340,24 @@ export function attachStages(routes,current,junctions,southYard=false,alignment=
      const both=b.value==='both';
      b.setAttribute('aria-pressed',b.value===mode);
      const title=document.createElement('b');
-     title.textContent=both?'Both ways':'Via '+label(b.value==='reverse'?plan.steps.at(-1).from:plan.steps[0].to);
-     b.replaceChildren(title,both?'2 TBMs · '+pair.days+' days':'1 TBM · '+single.days+' days')
+     b.hidden=both&&southYard;
+     title.textContent=both?'Two machines':'Via '+label(b.value==='reverse'?plan.steps.at(-1).from:plan.steps[0].to);
+     b.replaceChildren(title,both?'Timing test only':'One machine')
    }
    put('stOrderSize',num(p.rings)+' rings · '+num(p.rings*p.pieces)+' pieces');
+   $('stPeak').href='mobility.html?loop='+Math.round(d.metres)+'&bore='+Math.min(4.5,d.diameter)+'#traffic';
    const sorted=limits.slice().sort((a,b)=>a[1]-b[1]);
-   put('stLimit','Lowest capacity · '+sorted[0][0]+' at '+decimal(sorted[0][1])+' rings/shift. '+decimal(average)+' m/day including preparation.');
+   put('stDirection',mode==='both'?'Two tunnel boring machines (TBMs) would need separate launches and a way out before meeting. This tests timing before any recovery work.':'One tunnel boring machine (TBM) starts at Mallon and returns to the yard. Reversing it changes which stop comes first. The model assumes uniform ground.');
+   put('stResult',decimal(end/1440)+' days from first pour to last ring. '+(d.cutRate?'Assumed cutting speed · '+d.cutRate+' metres per hour per machine.':'No cutting limit set. This tests supply alone.')+' See Pace to compare.');
+   put('stWarning','Recovery unresolved. Launch, breakdowns, retrieval, stations and commissioning are outside this clock.');
+   $('stYardLink').href=yardHref(southYard,launchOrder(localRun),mode,alignment()||'original');
+   put('stContext',d.bays+' casting banks · '+d.hours+' hours per shift · '+d.workDays+' shifts a week · '+num(p.rings)+' rings.');
+   showRates(localRun,single,southYard?null:pair,install);
+   review();
+   $('stLabPlan').href='materials.html?cureHours='+d.cureHours+'#lab';
+   put('stLabMix',decimal(p.volume*p.rings)+' cubic metres of lining mix for this loop. The trial assumes '+d.cureHours+' hours in the mould before lifting.');
+   const delay=supply({...d,cureHours:d.cureHours*2},dir,install,reserve);
+   put('stCureTest','If curing took '+decimal(2*d.cureHours)+' hours, the same order would take '+decimal(delay.end/1440)+' days. Replace this sensitivity test with a measured release time under Pace.');
    const duration=t=>t<1440?decimal(t/60)+' h':decimal(t/1440)+' days';
    $('stMetrics').replaceChildren(...[['Before first install',first],['First install to finish',end-first],['Total elapsed',end]].map(([title,t])=>{
      const cell=document.createElement('div'),b=document.createElement('b');
@@ -250,15 +368,15 @@ export function attachStages(routes,current,junctions,southYard=false,alignment=
    const faceTime=end-first;
    put('stStaging',num(start)+' ring'+(start===1?'':'s')+' ready before dispatch. '+(extra?num(extra)+' extra storage positions needed. ':'')+
      (start===1?'Try casting ahead to compare time at the face.':'Compared with immediate dispatch, time at the face is '+delta(faceTime-(plain.end-plain.first))+'. Total time is '+delta(end-plain.end)+'.'));
-   put('stMath',decimal(d.metres)+' m ÷ '+d.width+' m max, rounded up to '+num(p.rings)+' rings × '+p.pieces+' pieces. Each ring uses '+decimal(p.volume)+' m³ of mix and produces '+decimal(p.wet*p.width)+' t of wet spoil from a '+d.diameter+' m cut.');
-   put('stCapacityNote',num(p.beds*d.bays)+' mould sets × '+p.day+' shift minutes ÷ ('+decimal(p.pour)+' pour + '+decimal(p.cure)+' cure + '+decimal(p.load)+' lift minutes). Wet return = '+d.wetRate+' t/h × '+d.hours+' h ÷ '+decimal(p.wet*p.width)+' t/ring. Installation = '+dir+' × '+p.day+' ÷ '+install+' min/ring.');
+   put('stMath',d.bays+' casting banks · '+d.hours+' hours per shift · '+d.workDays+' shifts per week. '+decimal(d.metres)+' m ÷ '+d.width+' m max, rounded up to '+num(p.rings)+' rings × '+p.pieces+' pieces. Each ring uses '+decimal(p.volume)+' m³ of mix and produces '+decimal(p.wet*p.width)+' wet tonnes. Cut area = π × diameter² ÷ 4. Multiply by the actual ring width, '+d.density+' dry tonnes per cubic metre and a water factor of '+(1+d.water/100)+'. Total to remove · '+decimal(p.wet*d.metres)+' wet tonnes.');
+   put('stCapacityNote',num(p.beds*d.bays)+' mould sets × '+p.day+' shift minutes ÷ ('+decimal(p.pour)+' pour + '+decimal(p.cure)+' cure + '+decimal(p.load)+' lift minutes). Conveyor = '+d.wetRate+' tonnes per hour × '+d.hours+' hours ÷ '+decimal(p.wet*p.width)+' tonnes per ring. Installation = '+dir+' × '+p.day+' ÷ '+install+' min/ring.');
    $('stLimits').replaceChildren(...sorted.map(([k,v])=>{
      const row=document.createElement('tr');
      for(const text of [k,decimal(v),decimal(v*p.width)])row.insertCell().textContent=text;
      return row
    }));
    put('stTiming','These limits assume continuous shifts. Playback follows each ring through curing, staging, delivery and installation. Curing continues off shift. Combined waiting for liners after the first deliveries is '+duration(waiting)+'. Changes here stay in this trial.');
-   put('stDrives','Fleet estimates use the Mallon trial average per working shift. One drive averages '+decimal(single.workRate)+' m and two together average '+decimal(pair.workRate)+' m. Additional machines need their own supply.');
+   put('stDrives','Fleet estimates use the Mallon trial average per working shift. One drive averages '+decimal(single.workRate)+' m.'+(southYard?' South models one machine.':' Two together average '+decimal(pair.workRate)+' m with shared supply.'));
    order.querySelector('summary').textContent='Section timing · '+plan.steps.length+' sections';
    $('stStops').replaceChildren(...loop.directed.map(s=>{
      const b=document.createElement('button');
@@ -387,6 +505,7 @@ export function attachStages(routes,current,junctions,southYard=false,alignment=
  function show(){
    const key=JSON.stringify([current().lines,current().dig]),changed=signature!==key;
    if(changed){
+     $('stBore').value='fleet';
      inputs=null;votes.length=0;wave=0;signature=key;selected=null;expanded=false;landing=null;trialYard=null;inbound=longWay=false;
      $('stPolicy').value='demand'
    }
@@ -420,7 +539,7 @@ export function attachStages(routes,current,junctions,southYard=false,alignment=
    box.classList.toggle('pilot',training);
    if(empty)return;
    const stations=graph.stops.filter(s=>s.edges.length&&(!pilot||s.edges.some(e=>e.block.line===pilot)));
-   $('stYardLink').href=yardHref(southYard,null,null,alignment()||'original');
+
    const home=(southYard&&stations.find(s=>s.name==='Mallon Street South'))||stations.find(s=>s.name.startsWith('Mallon Street'))||stations[0];
    const yards=stations.map(s=>[s.id,s.name]).sort((a,b)=>a[1].localeCompare(b[1]));
    choices('stYard',yards,pilot?home.id:reset?home.id:trialYard??home.id);
@@ -435,13 +554,15 @@ export function attachStages(routes,current,junctions,southYard=false,alignment=
      }))
    }
    const data=current().dig;
-   dig={...data,diameter:data.diameter??5,advance:data.advance??machine.mid};
+   mapDiameter=data.diameter??machine.diameter;
+   dig={...data,diameter:mapDiameter,advance:data.advance??machine.mid};
+   $('stPass').value=dig.yield;
+   chooseDiameter();
    if(!$('stSizes').children.length){
      addSize(dig.diameter,true);
      addSize(dig.diameter===3.3?'':3.3)
    }else $('stSizes').firstElementChild.firstElementChild.value=dig.diameter;
-   loadMains();
-   put('stDig',(pilot?'Loop timing comes from Mallon. Later island sections extrapolate the one-drive average. ':'')+dig.diameter+' m cut · '+dig.yield+'% assumed usable.');
+   if(!training||$('stShop').open)loadMains();
    unlock();rebuild(reset)
  }
  $('stExpand').onclick=()=>{
@@ -506,6 +627,8 @@ export function attachStages(routes,current,junctions,southYard=false,alignment=
    const offsets=[...priorities.shifts].map(([id,[e,n]])=>base.stops[id].name+' '+Math.abs(e)+' m '+(e<0?'W':'E')+' / '+Math.abs(n)+' m '+(n<0?'S':'N'));
    put('stShift',offsets.length?offsets.join(' · ')+(graph===base?' · off':' · '+(plan.length-baseline.length).toFixed(1)+' m difference across the plan'):'');
    const blocked=!!pilot&&!calculate();
+   if(!pilot)box.classList.remove('stBlocked');
+   selectStep(training?(blocked?'pace':step):'island',false);
    for(const id of ['stClock','stMaterial','stPilotOrder','stShop'])$(id).hidden=blocked;
    $('stFerries').hidden=!training||blocked;
    if(blocked){
@@ -513,7 +636,7 @@ export function attachStages(routes,current,junctions,southYard=false,alignment=
    }
    if(training)put('stPilotLength',km(plan.length));
    else schedule();
-   showOutput();
+   if(!training||$('stShop').open)showOutput();
    const slider=$('stProgress');
    slider.min=expanded?due(plan.trialLength):0;
    slider.max=due(plan.length);
@@ -573,15 +696,83 @@ export function attachStages(routes,current,junctions,southYard=false,alignment=
    };
    cell.append(name,b,slider);$('stUses').append(cell);return {b,slider}
  });
- $('stSandJump').onclick=()=>$('stCut').scrollIntoView({block:'center'});
+ let washDay=0,retest=0;
+ $('stSandClock').oninput=()=>{washDay=+$('stSandClock').value;seek(washDay)};
+ $('stLastWash').onclick=()=>{washDay=+$('stSandClock').max;seek(washDay)};
+ $('stPass').oninput=()=>{
+   if(!$('stPass').checkValidity())return;
+   dig.yield=$('stPass').valueAsNumber;
+   chooseDiameter();rebuild()
+ };
+ $('stPass').onchange=()=>{$('stPass').value=dig.yield};
+ $('stRetest').oninput=()=>{
+   if(!$('stRetest').checkValidity())return;
+   retest=$('stRetest').valueAsNumber;materials()
+ };
+ $('stRetest').onchange=()=>{$('stRetest').value=retest};
+ const solidRows=[
+   ['inTransit','Travelling to the yard'],['queue','Waiting for washing to finish'],
+   ['lining','In lining mixes'],['reserved','Saved for later pours'],
+   ['held','Held for testing'],['secondary','Separate local trials'],
+   ['assigned','Assigned to ideas below'],['unassigned','Surplus at the yard']
+ ].map(([key,label],i)=>{
+   const bar=document.createElement('i'),row=document.createElement('div'),value=document.createElement('b');
+   row.className='stAcross';
+   bar.style.background=row.style.borderColor=[...palette,'#c0eca7','#9baeb8'][i];
+   row.append(label,value);$('stSolidsRows').append(row);$('stSolidsBar').append(bar);
+   return {key,bar,value}
+ });
+ function showSolids(m){
+   const whole=localRun.p.dry*localRun.order.metres;
+   put('stWholeCut','The '+dig.yield+'% first pass is a scenario. We need samples to measure it. Across the whole loop, that would leave '+num(whole*(1-dig.yield/100))+' of '+num(whole)+' dry tonnes for further testing. Nothing is written off.');
+   put('stDryCheck',m.input?'100% accounted for · '+decimal(m.accounted)+' t':'No material yet');
+   put('stBatchAudit',decimal(m.dry)+' t excavated + '+decimal(m.imported)+' t brought in. Water adds '+decimal(m.water)+' t separately. Figures rounded after checking.');
+   solidRows.forEach(({key,bar,value})=>{
+     bar.style.width=(m.input?100*m[key]/m.input:0)+'%';
+     value.textContent=decimal(m[key])+' t'
+   });
+   put('stLinerSand','Of '+decimal(m.initialHold)+' t held back, '+decimal(m.secondary)+' t move to separate trials. Linings use '+decimal(m.used)+' t from the cut. We assume outside supplies cover the shortfall.');
+   const s=m.storage;
+   const alert=s?.overflow;
+   $('stStorageHold').hidden=!alert;
+   if(alert){
+     const which={first:'the first pass bunker',held:'the bunker for held and trial stock',both:'both bunkers'}[alert.stream];
+     const elapsed=Math.floor(alert.minute/60)+' h '+Math.floor(alert.minute%60)+' min';
+     put('stStorageHold','Storage shortfall after '+elapsed+'. Check batch '+num(alert.batch)+' before relying on these times →');
+     put('stOverflow','Pause or divert washed batch '+num(alert.batch)+' about '+elapsed+' after the first pour. It would overfill '+which+'. The clock keeps running to show what could happen if more space were available. All later figures are hypothetical.')
+   }else put('stOverflow',s?'Both bunkers fit every washed batch in this scenario.':'');
+   put('stSpace',s?'At '+decimal(localRun.order.bulk)+' dry tonnes per loose cubic metre, surplus and lining reserves need '+num(s.first)+' m³. Held and trial stock need '+num(s.other)+' m³. Together that covers about '+num(s.volume/3)+' m² at an average depth of 3 m, before access lanes.':'Enter loose dry density in the yard to estimate storage.');
+   put('stSpaceGap',s?'One '+decimal(s.binVolume)+' m³ bunker per stream. '+(s.extra>0?'Find another '+num(Math.ceil(s.extra))+' m³ of storage or arrange collection.':'Both fit at this instant.'):'Capacity unknown.')
+ }
+ $('stSandJump').onclick=()=>training?selectStep('sand'):$('stCut').scrollIntoView({block:'center'});
+ $('stStorageHold').onclick=()=>{selectStep('sand');$('stStorage').scrollIntoView({block:'center'})};
  $('stSplit').onclick=()=>{shares.forEach((_,i)=>shares[i]=i<4?17:16);materials()};
  $('stStock').onclick=()=>{shares.fill(0);materials()};
  function materials(){
    const cap=Math.min(1000000,Math.max(0,+$('stCapacity').value));
    const releaseDays=pilot?Math.max(0,day()-localRun.first/1440):day();
    const mat=ledger(state.metres,dig,releaseDays,cap,shares);
+   $('stAmity').hidden=true;
+   if(training){
+     const finish=+$('stProgress').max,density=localRun.order.density;
+     const options={retest,release:cap,split:mat.split},now=inventory(day(),options);
+     const finalDay=Math.max(finish,Math.ceil(now.last/1440));
+     if(day()<finish)washDay=0;
+     const clock=Math.min(finalDay,Math.max(day(),washDay));
+     const m=clock===day()?now:inventory(clock,options);
+     $('stSandClock').max=finalDay;$('stSandClock').value=clock;put('stSandDay',clock);
+     $('stLastWash').disabled=clock===finalDay;
+     mat.usable=m.free/density;
+     mat.available=m.available/density;
+     mat.allocated=m.allocations.map(t=>t/density);
+     mat.stock=m.unassigned/density;
+     const amity=Math.floor(m.allocations[2]*100)/100;
+     $('stAmity').hidden=amity<=0;
+     $('stAmity').href='spoil.html?tonnes='+amity+'#amity';
+     showSolids(m);
+   }
    put('stCut',num(mat.gross)+' m³ cut');
-   put('stBalance',yard().name+' yard · '+dig.yield+'% assumed usable ('+num(mat.usable)+' m³) · '+num(mat.rest)+' m³ set aside for assessment.');
+   put('stBalance',training?'First pass surplus after lining reserves · '+num(mat.usable)+' m³ at the original ground density. Each batch can leave only after washing and reserving sand for future rings. The release limit applies continuously from then on.':yard().name+' yard · '+dig.yield+'% first pass assumption ('+num(mat.usable)+' m³) · '+num(mat.rest)+' m³ held for testing.');
    put('stAvailable',num(mat.available)+' m³ available');
    controls.forEach(({b,slider},i)=>{
      slider.value=shares[i];b.textContent=shares[i]+'% · '+num(mat.allocated[i])+' m³'
@@ -618,7 +809,7 @@ export function attachStages(routes,current,junctions,southYard=false,alignment=
    const complete=!next&&loopCheck(graph,state.opened);
    $('stReview').hidden=!complete;
    $('stExpand').hidden=!routes().some(l=>l!==pilot&&l.length>0);
-   if(complete)put('stReviewText',km(plan.length)+' · '+num(day())+' elapsed days. The model links every stop in both directions. Playback stops here.');
+   if(complete)put('stReviewText',km(plan.length)+' · '+decimal(localRun.end/1440)+' lining days. Recovery and testing remain open.');
    draw()
  }
  function paint(){
@@ -636,7 +827,7 @@ export function attachStages(routes,current,junctions,southYard=false,alignment=
    put('stMode','Clean electric only · '+($('stRoads').checked?'Surface trial · '+roads.paths.size+' potential street access points.':'Underground only.')+
      (both+only?' Votes · '+only+' underground only / '+both+' both.':''));
    put('stModes',!$('stRoads').checked?'':num(w.tunnel)+' underground · '+num(w.mixed)+' mixed · '+num(w.road)+' road only · '+num(w.mixed+w.road)+' extra trips with roads.');
-   put('stTotal',num(w.requested)+(w.requested===1?' trip':' trips'));
+   put('stJourneyTotal',num(w.requested)+(w.requested===1?' trip':' trips'));
    const delta=w.connected-comparison.waves[wave].connected;
    put('stDelta',results.waves===comparison.waves?'Try a different build order to compare the same journeys on this day.':
      'Compared with the original demand-first plan at day '+num(day())+' · '+(delta===0?'same number of trips connected':num(Math.abs(delta))+(delta>0?' more':' fewer')+' trips connected')+' this hour.');
@@ -684,7 +875,7 @@ export function attachStages(routes,current,junctions,southYard=false,alignment=
    put('stRoute',preview?'A   '+preview.from.name+'\nB   '+preview.to.name:training?'Mallon Street · '+(loop?mode==='both'?'Two drives':'One drive':'On hold'):'No trips this hour')
  }
  new ResizeObserver(draw).observe($('stCanvas'));
- return {open:show,close:()=>box.close(),get launch(){return mode},set launch(m){mode=m},
+ return {open:show,close:()=>box.close(),get launch(){return mode},set launch(m){mode=southYard&&m==='both'?'forward':m},
    get trial(){return training&&localRun?{single,pair,signature}:null}}
 }
 

@@ -51,7 +51,7 @@ p+p,article p+a,.bar+.fine,details p{display:block;margin-top:14px}
 .inset{margin-top:40px}.inset>.eyebrow+h3{margin-top:10px}.inset p,.mass+p,#fund>p,.inset+.sub+p,li{max-width:95ch}
 #belt-study,.loss,.quick,.fields{margin:22px 0}.loss input{max-width:105px}.loss{gap:10px}
 .answer{color:var(--ink);font-weight:560}.quick{gap:15px}.quick:last-child{margin-bottom:0}
-.mass{margin-bottom:18px}.massbar{height:22px;display:grid;grid-template-columns:8.88fr 71.12fr 10fr 10fr;gap:3px;margin:14px 0}.legend{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:14px}
+.mass{margin-bottom:18px}.massbar{height:22px;display:grid;grid-template-columns:10.97fr 69.03fr 10fr 10fr;gap:3px;margin:14px 0}.legend{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:14px}
 .legend span:before{content:'';display:inline-block;width:10px;height:10px;margin-right:7px}
 .massbar i:first-child,.legend span:first-child:before{background:var(--mint)}
 .massbar i:nth-child(2),.legend span:nth-child(2):before{background:var(--sand)}
@@ -112,3 +112,24 @@ body{font-size:10pt}header,button,.action,.quick,.plain,.skip,footer{display:non
  .component output{grid-column:2}
 }
 @media print{#machine-cost,#packages details{break-inside:auto}.component{font-size:9pt}}
+
+.readingPath{display:flex;justify-content:space-between;gap:1rem;padding:1rem;flex-wrap:wrap}
+
+#benchmarks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin:14px 0}
+#benchmarks button{display:block;text-align:left;padding:14px;background:var(--paper)}
+#benchmarks button[aria-pressed=true]{background:var(--mint)}
+#benchmarks strong{display:block;font-size:1.4rem;font-variant-numeric:tabular-nums}
+#crew-chart{max-width:820px;margin-bottom:1.4rem}
+#crew-chart .bar{font-size:.9rem;margin-top:12px}
+#crew-note{color:var(--sand)}
+#crew-total{font-weight:650}
+#fund .crew h3{margin:1.5em 0 .25em}
+#fund .crew{margin-bottom:1.6rem;padding-bottom:1.3rem;border-bottom:1px solid var(--rule)}
+#fund .crew .fields input{max-width:100%;width:100%}
+#fund .crew .fields label{min-width:0}
+#fund .crew .quick{margin-bottom:8px}
+#fund .crew dl{display:grid;grid-template-columns:1fr 2.5fr;gap:.7rem 1rem}
+#fund .crew dd{margin:0}
+#fund .crew dt{color:var(--sand);font-weight:600}
+@media(max-width:600px){#fund .crew dl{display:block}#fund .crew dt{margin-top:1rem}}
+@media print{#benchmarks button[aria-pressed=true]{display:block}}

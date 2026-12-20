@@ -27,11 +27,7 @@
   const shortcut=document.createElement('div');
   shortcut.className='directory-shortcuts';
   add(shortcut,'island-tour.html','Island journey');
-  add(shortcut,'command-centre.html#journey','Ferry proposal');
-  add(shortcut,'command-centre.html#scenes','3D & animations');
-  add(shortcut,'command-centre.html#pages','All pages');
-  add(shortcut,'business.html#tracker','Funding tracker');
-  add(shortcut,'updates.html','Update log');
+  add(shortcut,'site-map.html','Site map');
   add(shortcut,'page-register.html','Page register');
   search.before(shortcut);
   const complete = dialog.querySelector('.all-tools');
@@ -69,16 +65,11 @@
     if (!label) continue;
     section.id ||= 'topic-' + (index+1);
     add(here,'#'+section.id,label);
-    if(section.classList.contains('quick-access') || main.classList.contains('cost-book')) continue;
-    const details = document.createElement('details');
-    details.className = 'topic';
-    const summary = document.createElement('summary');
-    summary.textContent = label;
-    if (heading && label===heading.textContent.trim()) heading.classList.add('topic-heading');
-    section.before(details);
-    details.append(summary,section);
-    // The evidence register and cost inputs stay in view on their dedicated pages.
-    if (['register','packages','works'].includes(section.id)) details.open=true;
+    if (!heading) {
+      const title = document.createElement('h2');
+      title.textContent = label;
+      section.prepend(title);
+    }
   }
 
   const model = tools.querySelector('a[href^="gumpi-stations"]');
@@ -86,6 +77,7 @@
   add(tools,'tunnel-studio.html?view=loop&start=original&alignment=central','Dunwich loop');
   add(tools,'spoil.html#material-form','Sand and materials');
   const parking=add(tools,page==='gumpi-access.html'?'#capacity':'gumpi-access.html#capacity','Parking capacity');
+  add(tools,'workforce.html#ideas','Bring an idea into 3D');
   add(tools,'gumpi-industry.html#time','Time and C-hours');
   add(tools,'mallon-yard.html?view=shed','Machine assembly shed');
   function selectStation(site,label){
@@ -138,6 +130,7 @@
     let total=direct.length;
     for(const group of dialog.querySelectorAll('nav > div')){
       if(group===matches)continue;
+      if(!query && group!==here){group.hidden=true;continue}
       let count=0;
       for(const a of group.querySelectorAll('a')){
         const href=a.getAttribute('href');
@@ -152,7 +145,7 @@
     dialog.querySelector('[role=status]').hidden=!!total;
   }
   // Supplement the static chapter links with any new destinations.
-  import('./page-directory.js?v=7').then(({pages,pageKeywords,articleShortcuts})=>{
+  import('./page-directory.js?v=paths1').then(({pages,pageKeywords,articleShortcuts})=>{
     keywords=pageKeywords;
     shortcuts=articleShortcuts;
     const listed=new Set(Array.from(dialog.querySelectorAll('nav a'),a=>a.getAttribute('href').split(/[?#]/)[0]));
@@ -164,7 +157,7 @@
   }).catch(()=>{}); // The original HTML links remain available offline.
   search.addEventListener('input',filter);
   search.addEventListener('keydown',e=>{
-    if(e.key==='Enter')dialog.querySelector('nav a:not([hidden])')?.click();
+    if(e.key==='Enter')dialog.querySelector('nav > div:not([hidden]) a:not([hidden])')?.click();
   });
   open.hidden=false;
   open.onclick=()=>{
@@ -189,8 +182,8 @@
     }
     if(target.closest('.design-book')){
       requestAnimationFrame(()=>window.scrollTo({top:0,behavior:'instant'}));
-    }else if(target.closest('.topic')){
-      const dest=target.closest('[data-switch]') || (target.matches('section')?target.parentElement:target);
+    }else if(main.contains(target)){
+      const dest=target.closest('[data-switch]') || target;
       requestAnimationFrame(()=>dest.scrollIntoView({block:'start',behavior:'instant'}));
     }
   }
@@ -202,7 +195,7 @@
     if(a && a.hash===location.hash)reveal();
   });
   window.addEventListener('beforeprint',()=>{
-    for(const el of main.querySelectorAll('details.topic:not([open])')){
+    for(const el of main.querySelectorAll('details:not([open])')){
       el.dataset.forPrint='';el.open=true;
     }
   });

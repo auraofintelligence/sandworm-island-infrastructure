@@ -1,0 +1,22 @@
+#maker-lab h3{margin:1.4rem 0 .5rem}
+#maker-lab .trayRow,#maker-lab .trayOptions,#maker-lab .trayNotes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin:1.2rem 0}
+#maker-lab .trayRow{grid-template-columns:1.2fr 1fr;align-items:center;gap:1.6rem}
+#maker-lab .trayRow h3{margin:0 0 .6rem}
+#maker-lab figure,#maker-lab fieldset{min-width:0;border:1px solid var(--line);border-radius:14px;background:#102b34;padding:1rem;margin:0}
+#maker-lab figure{background:radial-gradient(ellipse at 50% 35%,#275464,#0b232d 74%)}
+#maker-lab canvas{display:block;width:100%;height:auto}
+#maker-lab figcaption{font-size:.97rem;color:var(--ink);text-align:center}
+#maker-lab [type=range]{accent-color:var(--aqua);width:100%;padding:0;margin:0;cursor:pointer;min-height:34px}
+#maker-lab fieldset{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;grid-template-rows:1fr auto}
+#maker-lab legend{font-size:1.1rem;font-weight:650;padding:0 .45rem;color:var(--gold)}
+#maker-lab fieldset p{margin:0;grid-column:1/-1}
+#maker-lab input{min-width:0;width:100%}
+#maker-lab output,#trayTrade{color:var(--aqua);font-weight:650}
+#maker-lab .trayFine{color:var(--muted);font-size:.92rem;margin:.6rem 0}
+#maker-lab .trayNotes{grid-template-columns:7rem 1fr 1fr;align-items:end}
+#maker-lab button{font:inherit;font-weight:650;padding:.7rem 1rem;color:#062833;background:var(--aqua);border:0;border-radius:.6rem;cursor:pointer}
+#maker-lab button:hover{background:var(--gold)}
+@media(max-width:780px){
+ #maker-lab .trayRow,#maker-lab .trayOptions,#maker-lab .trayNotes{grid-template-columns:1fr;gap:.85rem}
+ #maker-lab fieldset{padding:.7rem}
+}

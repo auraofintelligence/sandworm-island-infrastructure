@@ -17,7 +17,7 @@ export function yardSettings(args){
  for(const [key,[min,max,integer]] of Object.entries({
    ...ranges,metres:[.1,1e6],diameter:[1,6],yield:[0,100],machines:[...ranges.machines,true],
    pitch:[.2,2],bays:[1,22,true],reserve:[1,66,true],finishMin:[.01,1440],
-   pick:[.01,1440],water:[0,1000],inSpeed:[0,100],outSpeed:[0,100],wetRate:[0,1e6],
+   pick:[.01,1440],water:[0,1000],inSpeed:[0,100],outSpeed:[0,100],wetRate:[0,1e6],washRate:[.001,1e6],
    sandDose:[0,10],bulk:[.01,10],spacing:[0,1000],lead:[1,1e5],
    inner:[.5,6],outer:[.5,6],pieces:[3,12,true],curedDensity:[.01,12]
  })){

@@ -8,13 +8,13 @@
 <meta name="description" content="Explore a citywide Brisbane network with 1 to 4.5 m machines and personal rail pods. Test cabin space, local demand and service frequency. Compare short trips with walking and model continuous tunnel boring machine production for Brisbane 2032.">
 <link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="apple-touch-icon" href="sandworm-mark-full.png"><link rel="license" href="licence.html">
 <link rel="stylesheet" href="brisbane-2032.css?v=branch1"><link rel="stylesheet" href="brisbane-junction.css"><link rel="stylesheet" href="brisbane-fleet.css?v=threefleets">
-<script defer src="site-updates.js"></script><script defer src="three.min.js"></script><script type="module" src="brisbane-2032.js?v=threefleets"></script>
+<script defer src="site-updates.js"></script><script defer src="three.min.js"></script><script type="module" src="brisbane-2032.js?v=cargo1"></script>
 <link rel="stylesheet" href="brisbane-network.css"><link rel="stylesheet" href="brisbane-benchmark.css">
 <script type="module" src="brisbane-study.js"></script></head>
 <body>
 <a href="#main" class="skip">Skip to study</a>
 <header><a class="brand" href="index.html" target="_top" aria-label="Sandworm home"><img src="sandworm-mark-full.png" alt="" width="36" height="36">Sandworm</a>
-<nav><a href="island-tour.html#brisbane">Island journey</a><a href="command-centre.html#pages">Command centre</a><a href="updates.html">Update log ↗</a></nav></header>
+<nav><a href="island-tour.html#brisbane">Island journey</a><a class="mapIndex" href="site-map.html" target="_top">Site map</a><a href="updates.html">Update log ↗</a></nav></header>
 <main id="main">
 <div class="lead">
  <figure><img src="images/brisbane-shopping.webp" alt="A personal rail pod with a passenger, a grocery tote and a travel bag." fetchpriority="high"><figcaption>Personal rail pod · AI concept</figcaption></figure>
@@ -63,11 +63,12 @@
   </div>
  </div>
  <div class="figures" id="metrics"></div>
+ <p class="trial-note"><a href="island-tour.html?pod=camp#brisbane/bags">See camping and freight pods in 3D →</a> The 3 m branch pods share a 4.5 m bore in pairs. The island study uses a different station profile. <a href="mobility.html#traffic">Test mixed traffic and parking →</a></p>
  <p class="trial-note">The box measures interior space. Even when the seat fits, rider comfort, access, air flow and evacuation still need testing.</p>
  <details class="math"><summary>What fits, and what still needs a test?</summary>
  <p>The 3 m trial reserves 120 mm of lining and a 30 mm gap all round. All Brisbane sizes share that provisional allowance. A 4.5 m cut leaves 4.2 m inside in this study. The outer space around a cabin includes the wall hardware and movement allowance.</p>
  <p>The dotted box is your requested interior. A seat in the model needs 560 × 991 mm. Its dimensions alone tell us nothing about a rider’s headroom or ability to board. All four corners must clear the 40 mm shell. For one pod, the model moves the flat face across the centre in 1% steps of shell radius, up to a trial limit of 65%. You can change that shape. A wider single pod may need replacing to add a second. A smaller cabin needs its own seating and boarding checks.</p>
- <p>Each dot marks one contact in cross-section. The pod has a set at each end, with room for one bag behind the seat in the 3 m example. Test the rollers under load, the full cabin through bends, doors at a widened stop and movement if one guide fails. The centre gap in a pair is empty passing clearance. A stalled rider still needs an independent rescue plan.</p>
+ <p>Each dot marks one contact in cross-section. The pod has a set at each end, with two shelves behind the seat in the 3 m example. <a href="island-tour.html#brisbane/bags">Explore ten layouts →</a> Test the rollers under load, the full cabin through bends, doors at a widened stop and movement if one guide fails. The centre gap in a pair is empty passing clearance. A stalled rider still needs an independent rescue plan.</p>
  <p>Air has to move around both pods as they pass. The percentage counts their shells before guides or other equipment. Test pressure pulses, noise, heat and smoke in a closed rig with instrumented passes, blocked openings and power loss. A geometric fit alone cannot establish passenger safety.</p>
  </details>
 </section>
@@ -98,7 +99,7 @@
  </div>
  <details class="math"><summary>How does the model pick a starting point?</summary>
  <p>These are editable examples. Multiply the local population by the share taking one ride during the hour. Split those rides between the two ends. Fractional results are average rates. A crowd arriving together may still queue.</p>
- <p>Each pod has one seat. A round trip includes 20 seconds at each end, even on an empty return. Two pods run on separate walls, half a cycle apart. A timetable runs at the chosen interval or as fast as the cycle allows. On request, the model matches return riders where possible and only runs enough trips to cover the busier end, up to capacity. The average departure interval gives no guarantee of waiting time.</p>
+ <p>This calculation uses single-seat pods. A round trip includes 20 seconds at each end, even on an empty return. Two pods run on separate walls, half a cycle apart. A timetable runs at the chosen interval or as fast as the cycle allows. On request, the model matches return riders where possible and only runs enough trips to cover the busier end, up to capacity. The average departure interval gives no guarantee of waiting time.</p>
  <p>We check the seven cuts against your cabin dimensions, guide allowance and shell shape. Among layouts that meet demand, the timetable and the investment limit, we show the smallest cut, favouring fewer pods in a tie. The investment limit counts pod and guide sets. Costs for the bore, stations, power and operation still need local quotes. Excavation assumes a straight, circular cut.</p>
  </details>
 </section>

@@ -53,6 +53,16 @@ test('The removable cover stops at the shield and the original bed rests on the 
   assert.ok(box(skin).min.z>box(pick('Thrust shoes')).max.z)
   assert.ok(box(skin).max.z<box(pick('Cutterhead · rollerCross')).min.z)
   assert.equal(skin.getObjectByName('Shield'),undefined)
+  // No external lugs, hose runs or bolt heads outside the cutter circle.
+  const point=new T.Vector3()
+  skin.traverse(part=>{
+    if(!part.isMesh)return
+    const vertices=part.geometry.attributes.position
+    for(let i=0;i<vertices.count;i++){
+      point.fromBufferAttribute(vertices,i).applyMatrix4(part.matrixWorld)
+      assert.ok(Math.hypot(point.x,point.y-1)<=1.000001)
+    }
+  })
 })
 
 test('The open camera angles reveal the actual drive, rollers and ram stages',()=>{

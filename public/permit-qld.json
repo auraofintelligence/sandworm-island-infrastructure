@@ -1,0 +1,219 @@
+[
+  {
+    "title": "Planning Act 2016",
+    "url": "https://www.legislation.qld.gov.au/view/whole/html/inforce/current/act-2016-025",
+    "topic": "land",
+    "check": "Which development approvals would the launch yard, stations and underground route need?",
+    "kind": "Act"
+  },
+  {
+    "title": "Planning Regulation 2017",
+    "url": "https://www.legislation.qld.gov.au/view/whole/html/inforce/current/sl-2017-0078",
+    "topic": "land",
+    "check": "Which parts of the works trigger assessment or referral to a state agency?",
+    "kind": "Regulation"
+  },
+  {
+    "title": "Land Act 1994",
+    "url": "https://www.legislation.qld.gov.au/view/whole/html/inforce/current/act-1994-081",
+    "topic": "access",
+    "check": "What authority would allow access to state land, reserves or land below high water?",
+    "kind": "Act"
+  },
+  {
+    "title": "Economic Development Act 2012",
+    "url": "https://www.legislation.qld.gov.au/view/whole/html/inforce/current/act-2012-043",
+    "topic": "land",
+    "check": "Does a declared priority development area cover the site and which development scheme applies?",
+    "kind": "Act"
+  },
+  {
+    "title": "State Development and Public Works Organisation Act 1971",
+    "url": "https://www.legislation.qld.gov.au/view/whole/html/inforce/current/act-1971-055",
+    "topic": "land",
+    "check": "Is the route in a state development area or subject to a coordinated project declaration?",
+    "kind": "Act"
+  },
+  {
+    "title": "Aboriginal Cultural Heritage Act 2003",
+    "url": "https://www.legislation.qld.gov.au/view/whole/html/inforce/current/act-2003-079",
+    "topic": "rights",
+    "check": "Which Aboriginal parties should guide cultural heritage checks before surveys or ground disturbance?",
+    "kind": "Act"
+  },
+  {
+    "title": "Queensland Heritage Act 1992",
+    "url": "https://www.legislation.qld.gov.au/view/whole/html/inforce/current/act-1992-009",
+    "topic": "rights",
+    "check": "Could excavation affect a registered place or uncover archaeological evidence that must be reported?",
+    "kind": "Act"
+  },
+  {
+    "title": "Water Act 2000",
+    "url": "https://www.legislation.qld.gov.au/view/whole/html/inforce/current/act-2000-034",
+    "topic": "water",
+    "check": "Would tunnel dewatering or pumping groundwater for the wash plant require authorisation?",
+    "kind": "Act"
+  },
+  {
+    "title": "Water Regulation 2016",
+    "url": "https://www.legislation.qld.gov.au/view/whole/html/inforce/current/sl-2016-0216",
+    "topic": "water",
+    "check": "Which groundwater area, bore requirements and reporting rules apply at this location?",
+    "kind": "Regulation"
+  },
+  {
+    "title": "Coastal Protection and Management Act 1995",
+    "url": "https://www.legislation.qld.gov.au/view/whole/html/inforce/current/act-1995-041",
+    "topic": "marine",
+    "check": "Would reclamation, dredging or placing sand on the foreshore involve tidal works or quarry material allocations?",
+    "kind": "Act"
+  },
+  {
+    "title": "Marine Parks Act 2004",
+    "url": "https://www.legislation.qld.gov.au/view/whole/html/inforce/current/act-2004-031",
+    "topic": "marine",
+    "check": "Would a reef, cable crossing or offshore structure need marine park permission?",
+    "kind": "Act"
+  },
+  {
+    "title": "Marine Parks (Moreton Bay) Zoning Plan 2019",
+    "url": "https://www.legislation.qld.gov.au/view/whole/html/inforce/current/sl-2019-0175",
+    "topic": "marine",
+    "check": "Which zone and designated area rules apply at the proposed oyster bed or surf reef?",
+    "kind": "Plan"
+  },
+  {
+    "title": "Fisheries Act 1994",
+    "url": "https://www.legislation.qld.gov.au/view/whole/html/inforce/current/act-1994-037",
+    "topic": "marine",
+    "check": "Could the works disturb marine plants, block fish passage or affect a declared fish habitat area?",
+    "kind": "Act"
+  },
+  {
+    "title": "Approvals for aquaculture operations",
+    "url": "https://www.business.qld.gov.au/industries/farms-fishing-forestry/fisheries/aquaculture/approvals/industry",
+    "topic": "marine",
+    "check": "Would the proposed oyster project count as aquaculture and need an aquaculture authority?",
+    "kind": "Guide"
+  },
+  {
+    "title": "Nature Conservation Act 1992",
+    "url": "https://www.legislation.qld.gov.au/view/whole/html/inforce/current/act-1992-020",
+    "topic": "nature",
+    "check": "Would a portal or subsurface route affect protected areas, native animals or protected plants?",
+    "kind": "Act"
+  },
+  {
+    "title": "Vegetation Management Act 1999",
+    "url": "https://www.legislation.qld.gov.au/view/whole/html/inforce/current/act-1999-090",
+    "topic": "nature",
+    "check": "What mapped vegetation would the yard, haul roads or station entrances clear?",
+    "kind": "Act"
+  },
+  {
+    "title": "Environmental Protection Act 1994",
+    "url": "https://www.legislation.qld.gov.au/view/whole/html/inforce/current/act-1994-062",
+    "topic": "water",
+    "check": "How would the project prevent groundwater contamination and manage wash water, dust and noise?",
+    "kind": "Act"
+  },
+  {
+    "title": "Environmental Protection Regulation 2019",
+    "url": "https://www.legislation.qld.gov.au/view/whole/html/inforce/current/sl-2019-0155",
+    "topic": "industry",
+    "check": "Do proposed screening, processing or waste volumes trigger an environmentally relevant activity threshold?",
+    "kind": "Regulation"
+  },
+  {
+    "title": "North Stradbroke Island Protection and Sustainability Act 2011",
+    "url": "https://www.legislation.qld.gov.au/view/whole/html/inforce/current/act-2011-011",
+    "topic": "industry",
+    "check": "Would recovering minerals for local use conflict with restrictions on mining interests in the mapped island region?",
+    "kind": "Act"
+  },
+  {
+    "title": "Mineral Resources Act 1989",
+    "url": "https://www.legislation.qld.gov.au/view/whole/html/inforce/current/act-1989-110",
+    "topic": "industry",
+    "check": "Would separating rutile, ilmenite or zircon from tunnel spoil constitute mining or require a resource authority?",
+    "kind": "Act"
+  },
+  {
+    "title": "Radiation Safety Act 1999",
+    "url": "https://www.legislation.qld.gov.au/view/whole/html/inforce/current/act-1999-020",
+    "topic": "industry",
+    "check": "Could concentrating monazite create material subject to radiation safety controls?",
+    "kind": "Act"
+  },
+  {
+    "title": "Waste Reduction and Recycling Act 2011",
+    "url": "https://www.legislation.qld.gov.au/view/whole/html/inforce/current/act-2011-031",
+    "topic": "industry",
+    "check": "How would excavated sand, fines and rejected batches be classified before local reuse?",
+    "kind": "Act"
+  },
+  {
+    "title": "End of waste framework",
+    "url": "https://www.business.qld.gov.au/running-business/environment/waste-management/regulated-waste/eow-framework",
+    "topic": "industry",
+    "check": "Is there an applicable end of waste code or approval for this material and its proposed use?",
+    "kind": "Guide"
+  },
+  {
+    "title": "Work Health and Safety Regulation 2011",
+    "url": "https://www.legislation.qld.gov.au/view/whole/html/inforce/current/sl-2011-0240",
+    "topic": "access",
+    "check": "Which construction safety duties apply to the tunnel, shafts and remote machine recovery?",
+    "kind": "Regulation"
+  },
+  {
+    "title": "Tunnelling",
+    "url": "https://www.worksafe.qld.gov.au/safety-and-prevention/hazards/workplace-hazards/construction/tunnelling",
+    "topic": "access",
+    "check": "How would crews handle flooding, collapse and machinery failures without entering the tunnel?",
+    "kind": "Guide"
+  },
+  {
+    "title": "Recreation Areas Management Act 2006",
+    "url": "https://www.legislation.qld.gov.au/view/whole/html/inforce/current/act-2006-020",
+    "topic": "access",
+    "check": "Where do recreation area boundaries and management rules affect access, equipment or work sites?",
+    "kind": "Act"
+  },
+  {
+    "title": "Biosecurity Act 2014",
+    "url": "https://www.legislation.qld.gov.au/view/whole/html/inforce/current/act-2014-007",
+    "topic": "nature",
+    "check": "What controls apply to moving soil, water, organisms and machinery between sites?",
+    "kind": "Act"
+  },
+  {
+    "title": "Marine aquaculture · Queensland",
+    "url": "https://www.business.qld.gov.au/industries/farms-fishing-forestry/fisheries/aquaculture/production/marine",
+    "topic": "marine",
+    "check": "Which growing area, stock collection, tidal works and tenure requirements apply to this species and trial?",
+    "kind": "Guide"
+  },
+  {
+    "title": "Safe Food Queensland · Bivalve molluscs",
+    "url": "https://www.safefood.qld.gov.au/food-business/want-sell-supply/seafood-scheme/seafood-bivalve-molluscs/",
+    "topic": "marine",
+    "check": "Would growing or harvesting oysters for supply require producer or processor accreditation?",
+    "kind": "Guide"
+  },
+  {
+    "title": "Tidal works · Queensland",
+    "url": "https://www.qld.gov.au/environment/coasts-waterways/plans/development/tidal-works",
+    "topic": "marine",
+    "check": "Which approvals and owner consents could apply to each coastal structure, fill placement and removal?",
+    "kind": "Guide"
+  },
+  {
+    "title": "State development area map",
+    "url": "https://www.statedevelopment.qld.gov.au/__data/assets/pdf_file/0014/31730/sda-map.pdf",
+    "topic": "land",
+    "check": "Does any footprint fall inside a currently declared area and its development scheme?",
+    "kind": "Plan"
+  }
+]

@@ -3,6 +3,8 @@
 const {PI,sin,cos}=Math;
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
 import {seatMockup} from './brisbane-links.js?v=threefleets'
+import {toolbox,workGear,daypack,cargoModule,carriers} from './pod-kits.js?v=cargo1';
+import {wheelchair,walker} from './pod-mobility.js';
 const {width:seatWidth,bottom:seatBottom,top:seatTop}=seatMockup;
 
 // The requested clear rectangle can fit even when the actual seat cannot.
@@ -87,6 +89,92 @@ export function wallGuides(T,track,pod,{r,p,f,contactAngle,end,stations=[0]},{ir
  return {wheels,wheelRadius,sideRailX:tread};
 }
 
+// Round the edges of a full-size box without changing its envelope.
+// Each face has two bevel strips on either side of its flat centre.
+function pad(T,parent,mat,x,y,z,w,h,d,r,name=''){
+ const g=new T.BoxGeometry(2,2,2,5,5,5);
+ const {position,normal}=g.attributes,n=new T.Vector3(),q=new T.Vector3();
+ for(let i=0;i<position.count;i++){
+   q.fromBufferAttribute(position,i);
+   const sx=Math.sign(q.x),sy=Math.sign(q.y),sz=Math.sign(q.z);
+   n.set(q.x-sx*.2,q.y-sy*.2,q.z-sz*.2).normalize();
+   position.setXYZ(i,sx*(w/2-r)+r*n.x,sy*(h/2-r)+r*n.y,sz*(d/2-r)+r*n.z);
+   normal.setXYZ(i,n.x,n.y,n.z);
+ }
+ const obj=new T.Mesh(g,mat);
+ obj.name=name;obj.position.set(x,y,z);parent.add(obj);
+ return obj;
+}
+
+// The seat stays within the same 560 × 991 mm mock-up as the section
+// study. Chair-local +Z faces the windscreen, on either track.
+function passengerSeat(T,parent,seat,{iron,steel,gasket,amber,paint,lamp}){
+ const {box,part}=podParts(T);
+ const chair=new T.Group();parent.add(chair);
+ chair.name='Seat';chair.position.set(seat.x,seat.y,.14);
+ const fabric=color=>new T.MeshStandardMaterial({color,roughness:.88});
+ const weave=fabric(0x247484),piping=fabric(0xb4e1d3),shell=fabric(0x12323d);
+ const fibres=new Uint8Array(128*128*4);
+ for(let y=0;y<128;y++)for(let x=0;x<128;x++){
+   const n=(x+y*128)*4,shade=(x+y)%4===0?133:211+(x*11+y*29)%45;
+   fibres[n]=fibres[n+1]=fibres[n+2]=shade;fibres[n+3]=255;
+ }
+ weave.map=new T.DataTexture(fibres,128,128);
+ weave.map.wrapS=weave.map.wrapT=T.RepeatWrapping;
+ weave.map.repeat.set(3,3);weave.map.magFilter=T.LinearFilter;
+ weave.map.generateMipmaps=true;weave.map.minFilter=T.LinearMipmapLinearFilter;
+ weave.map.needsUpdate=true;
+ const leather=fabric(0xe1ae74),edge=fabric(0x925430);
+ const block=(...args)=>pad(T,...args);
+ block(chair,iron,0,-.364,0,.50,.054,.445,.024,'Seat base');
+ block(chair,shell,0,-.332,.017,.527,.06,.488,.029);
+ block(chair,weave,0,-.274,.032,.436,.109,.46,.051,'Seat cushion');
+ const back=new T.Group();
+ chair.add(back);back.position.set(0,.054,-.191);back.rotation.x=-.145;
+ block(back,shell,0,.006,-.037,.526,.726,.095,.047,'Reclining shell');
+ block(back,shell,0,.023,.025,.346,.625,.07,.034);
+ block(back,weave,0,.025,.019,.333,.616,.078,.038,'Back cushion');
+ // Lumbar support, stitched ribs and adjustable head pad.
+ for(let i=0;i<6;i++){
+   const bulge=i===0?.022:i===1?.012:0;
+   block(back,weave,0,-.167+i*.086,.049+bulge,.309,.084,.058,.028);
+ }
+ for(const s of [-1,1]){
+   block(back,weave,.198*s,.028,.022,.098,.607,.142,.048,'Side bolster').rotation.y=-s*.16;
+   block(back,piping,.159*s,.028,.079,.005,.526,.006,.002);
+   block(chair,weave,s*.202,-.261,.021,.062,.112,.438,.03);
+   box(back,steel,s*.078,.367,-.04,.023,.114,.018);
+   block(back,paint,s*.261,.09,-.024,.007,.409,.031,.003);
+ }
+ block(chair,shell,0,.484,-.248,.377,.214,.123,.058);
+ block(chair,edge,0,.496,-.211,.36,.208,.111,.052);
+ block(chair,leather,0,.496,-.182,.352,.196,.119,.056,'Headrest');
+ // The two ends of a lap belt meet on the empty cushion.
+ const belt=fabric(0x182630);
+ for(const s of [-1,1]){
+   const web=block(chair,belt,s*.117,-.2,.005,.186,.006,.046,.003);
+   web.rotation.z=s*.096;
+ }
+ block(chair,steel,0,-.207,.005,.077,.017,.052,.007,'Lap buckle');
+ block(chair,belt,.013,-.201,.005,.055,.024,.06,.01);
+ block(chair,amber,.013,-.188,.005,.031,.005,.031,.002);
+ for(const s of [-1,1]){
+   const x=s*.246;
+   block(chair,iron,x,-.177,-.032,.047,.291,.109,.021).rotation.x=-.21;
+   block(chair,shell,x,-.052,.044,.068,.074,.394,.031);
+   block(chair,leather,x,-.018,.005,.067,.047,.313,.022,'Armrest');
+   if(s===1){
+     // Recessed help and reading light buttons at the end of one arm.
+     const control=block(chair,gasket,x,-.015,.206,.061,.031,.1,.012,'Passenger controls');
+     for(const [m,z] of [[lamp,-.021],[amber,.021]]){
+       part(control,new T.CylinderGeometry(.016,.016,.004,18),steel,0,.016,z);
+       part(control,new T.CylinderGeometry(.012,.012,.005,18),m,0,.018,z);
+     }
+   }else block(chair,leather,x,-.02,.195,.063,.043,.083,.02);
+ }
+ return chair;
+}
+
 // A shallow shelf behind the seat leaves the footwell clear. All loads
 // are full size and use the seat's checked cross-section, even in a
 // smaller one-way bore. The belt runs around the case or shopping tote.
@@ -97,20 +185,23 @@ function luggage(T,parent,grocery,palette){
  const bag=new T.Group();bag.name=grocery?'Grocery tote':'Cabin case';
  parent.add(bag);
  const strap=paint(0x143844),web=paint(0x1c7760),fabric=paint(0xe5ab60);
- box(bag,iron,0,.005,0,.512,.036,.422);
- for(const side of [-1,1])box(bag,steel,0,.053,side*.202,.512,.067,.018);
+ pad(T,bag,iron,0,.005,0,.512,.036,.422,.014,'Luggage tray');
+ for(const side of [-1,1]){
+   pad(T,bag,steel,0,.053,side*.202,.512,.067,.018,.008);
+   pad(T,bag,steel,side*.247,.041,0,.018,.042,.386,.008);
+ }
  const tube=(material,path,size)=>{
    const curve=new T.CatmullRomCurve3(path.map(p=>new T.Vector3(...p)));
    part(bag,new T.TubeGeometry(curve,16,size,8),material);
  };
  if(grocery){
    // Open canvas tote with folded hem, apples, oranges, greens and bread.
-   box(bag,fabric,0,.032,0,.42,.018,.294);
+   pad(T,bag,fabric,0,.04,0,.42,.034,.294,.016);
    for(const s of [-1,1]){
-     box(bag,fabric,s*.202,.184,0,.016,.302,.294);
-     box(bag,fabric,0,.184,s*.14,.39,.302,.014);
-     box(bag,web,s*.201,.33,0,.02,.026,.30);
-     box(bag,web,0,.33,s*.141,.39,.026,.019);
+     pad(T,bag,fabric,s*.198,.184,0,.024,.302,.294,.011);
+     pad(T,bag,fabric,0,.184,s*.136,.394,.302,.022,.01);
+     pad(T,bag,web,s*.201,.33,0,.02,.026,.30,.008);
+     pad(T,bag,web,0,.33,s*.141,.39,.026,.019,.008);
      const x=s*.214;
      tube(web,[[x,.132,-.076],[x,.32,-.076],[x*.9,.413,-.059],[x*.86,.44,0],
        [x*.9,.413,.059],[x,.32,.076],[x,.132,.076]],.011);
@@ -133,10 +224,10 @@ function luggage(T,parent,grocery,palette){
    for(let n=0;n<5;n++)oval(n%2?leaf:fruit[1],.04,.417,.057,.021,.115,.025,-.73+n*.36);
  }else{
    const caseBlue=paint(0x197695);
-   box(bag,caseBlue,0,.243,0,.344,.44,.276);
+   pad(T,bag,caseBlue,0,.243,0,.344,.44,.276,.036);
    for(const side of [-1,1]){
-     box(bag,strap,side*.164,.249,0,.018,.44,.286);
-     for(const z of [-.102,-.054,.054,.102])box(bag,caseBlue,side*.179,.24,z,.015,.38,.029);
+     pad(T,bag,strap,side*.164,.249,0,.018,.44,.286,.009);
+     for(const z of [-.102,-.054,.054,.102])pad(T,bag,caseBlue,side*.179,.24,z,.015,.38,.029,.007);
      for(const z of [-.146,.146])box(bag,strap,side*.146,.237,z,.041,.429,.018);
      box(bag,steel,.08*side,.489,0,.018,.055,.031);
    }
@@ -153,16 +244,113 @@ function luggage(T,parent,grocery,palette){
  return bag;
 }
 
+// Keep each item at its measured size. The lower shelf is just above
+// the deck. The upper tray rests directly on the crossbar of the rack.
+function storage(T,interior,layout,seat,deck,nose,side,palette){
+ const {box}=podParts(T),{iron,amber,steel,gasket}=palette;
+ const work=layout==='work',family=layout==='family';
+ const z=family||layout==='wheelchair'?-nose+.335:layout==='easy'?-.83:-.53;
+ const rack=new T.Group();rack.name='Rear shelves';interior.add(rack);
+ rack.position.set(seat.x,deck,z);
+ const columns=family?[-.303,.303]:[0];
+ const levels=work?[.036,.41,.784]:[.036,seat.y-deck-.013];
+ const width=family?1.19:.58;
+ const frame=new T.Group();frame.name='Luggage support';rack.add(frame);
+ for(const y of levels){
+   box(frame,iron,0,y-.018,0,width,.036,.49).name='Shelf';
+   for(const s of [-1,1])box(frame,amber,s*(width/2-.005),y-.01,0,.012,.013,.475);
+ }
+ for(const x of [-(width/2-.016),width/2-.016])for(const end of [-1,1]){
+   const height=levels.at(-1);
+   box(frame,steel,x,height/2,end*.228,.03,height,.03);
+ }
+ let load;
+ for(const [i,y] of levels.entries())for(const x of columns){
+   const pack=family?i===1:side<0&&i===0;
+   const kit=work?[toolbox,workGear,daypack][i]:pack?daypack:null;
+   if(kit){
+     load=kit(T,rack);
+     load.position.set(x,y,0);
+     for(const s of [-1,1]){
+       box(rack,gasket,x+s*.216,y+.112,0,.015,.044,.402).name='Retaining strap';
+       box(rack,amber,x+s*.226,y+.112,0,.011,.05,.072);
+       for(const end of [-1,1])box(rack,steel,x+s*.216,y+.06,end*.203,.019,.12,.018);
+     }
+   }else{
+     load=luggage(T,rack,i===1?side>0:family&&x>0,palette);
+     load.position.set(x,y+.013,0);
+   }
+ }
+ return load;
+}
+
+function mobilityBay(T,interior,layout,seat,deck,palette){
+ const {box,part}=podParts(T),{iron,amber,gasket}=palette;
+ const x=seat.x;
+ if(layout==='easy'){
+   walker(T,interior).position.set(x,deck,-.351);
+   for(const side of [-1,1]){
+     const grip=x+side*.339;
+     box(interior,iron,grip,deck+.27,.36,.041,.54,.041);
+     pad(T,interior,amber,grip,deck+.783,.36,.042,.59,.042,.02,'Standing grip');
+     pad(T,interior,gasket,grip,deck+.023,.36,.09,.046,.1,.018);
+   }
+ }else{
+   wheelchair(T,interior).position.set(x,deck,.05);
+   for(const s of [-1,1])for(const end of [-1,1]){
+     const anchor=new T.Vector3(x+s*.402,deck+.012,.05+end*.544);
+     const pickup=new T.Vector3(x+s*.226,deck+.28,.05+(end<0?-.21:.185));
+     const strap=part(interior,new T.TubeGeometry(new T.LineCurve3(anchor,pickup),1,.015,8),amber);
+     strap.name='Wheelchair tie-down';
+     box(interior,iron,anchor.x,anchor.y,anchor.z,.111,.024,.09);
+   }
+   for(const z of [-.58,.68])box(interior,iron,x+.52,deck+.47,z,.045,.94,.045);
+   pad(T,interior,amber,x+.52,deck+.94,.05,.05,.05,1.36,.025,'Support rail');
+   box(interior,amber,.193,deck+.004,.05,.038,.008,1.42).name='Door edge';
+ }
+}
+
 // Roll about a transverse axle at the running speed of each carriage.
 export function movePod(car,z){
  car.pod.position.z=z;
  for(const wheel of car.wheels)wheel.rotation.y=z/car.wheelRadius;
 }
 
-export function buildPodTunnel(T,root,data){
+// Look back from inside the front window. Transform from the chair's
+// local axes so this also works on the mirrored, reversible carriage.
+export function lookInside(T,camera,car,aspect,turn=0,tilt=0){
+ if(carriers.includes(car.layout)&&car.layout!=='camp'){
+   const rack=car.interior.getObjectByName('Rear shelves')
+   // The camera looks across the free end of the dedicated cargo bay.
+   const target=rack.localToWorld(new T.Vector3(0,.58,.55))
+   const x=clamp(.34+turn,-.48,.61),y=clamp(.83+tilt,.22,1.2)
+   camera.position.copy(rack.localToWorld(new T.Vector3(x,y,1.36)))
+   camera.fov=82;camera.clearViewOffset();camera.aspect=aspect;camera.updateProjectionMatrix()
+   camera.up.set(0,1,0);camera.lookAt(target);return
+ }
+ const accessible=car.layout==='wheelchair',family=car.layout==='family'||car.layout==='camp';
+ const chair=car.interior.getObjectByName(accessible?'Wheelchair':'Seat');
+ const lift=accessible?.49:.02,offset=family?.303:0;
+ const yaw=clamp(.26+turn,-.26,.54),pitch=clamp(.17+tilt,-.19,.47),d=car.layout==='camp'?.84:accessible?1.27:family?1.07:.86;
+ const aim=chair.localToWorld(new T.Vector3(offset,lift,0));
+ // Keep the lens inside the glass even on the smallest seat trials.
+ const y=lift+d*sin(pitch),x=chair.position.x+offset;
+ const reach=Math.sqrt((car.inner-.04)**2-(chair.position.y+y)**2);
+ const dx=clamp(d*sin(yaw)*cos(pitch),Math.max(-reach,car.door+.04)-x,reach-x);
+ camera.position.copy(chair.localToWorld(new T.Vector3(offset+dx,y,d*cos(yaw)*cos(pitch))));
+ camera.fov=2*Math.atan(Math.max(.9,.58/aspect)/d)*180/PI;
+ camera.clearViewOffset();camera.aspect=aspect;camera.updateProjectionMatrix();
+ camera.up.set(0,1,0);camera.lookAt(aim);
+}
+
+export function buildPodTunnel(T,root,data,layout='solo'){
+ const carrier=carriers.includes(layout),camp=layout==='camp',cargo=carrier&&!camp;
+ const family=layout==='family',accessible=layout==='wheelchair',easy=layout==='easy';
  const {r,p,f,h,lanes,contactAngle,outer=r+.12,skin=.04}=data;
- const seat=seatPosition(data);
- const edge=Math.acos(f/p),end=Math.max(4.7,6.2*p),nose=Math.max(1,.86*p);
+ const seat=carrier&&(data.cut!==4.5||data.width<1.45||data.height<1.9||lanes!==2)?null:seatPosition(data);
+ // Each end adds 0.137 p for taper, 0.016 p for the headlight centre
+ // and half the 0.009 p lens. Keep service variants at 3 m overall.
+ const edge=Math.acos(f/p),end=Math.max(4.7,6.2*p),nose=carrier?1.5-.1575*p:Math.max(1,.86*p);
  const mat=(color,metalness=.12,roughness=.45)=>new T.MeshStandardMaterial({color,metalness,roughness});
  const pearl=mat(0xe7eff1,.28,.31),steel=mat(0xa5b7c1,.65,.31),iron=mat(0x344752,.62,.42);
  const gasket=mat(0x0c2028,.16,.67),rubber=mat(0x0d141b,.05,.94),amber=mat(0xf8a626,.27,.35);
@@ -247,7 +435,8 @@ export function buildPodTunnel(T,root,data){
  function carriage(side){
    const track=radial(root,0);track.scale.x=side;
    const pod=radial(track,0),lamps=[],caps=[];
-   const paint=mat(side<0?0x049a9a:0xf19325,.32,.28);
+   const stripeColour={camp:0xd27828,goods:0x009b87,chilled:0x0fa9c5,frozen:0x3156bd,waste:0xb13726}[layout];
+   const paint=mat(stripeColour??(side<0?0x049a9a:0xf19325),.32,.28);
    paint.polygonOffset=true;paint.polygonOffsetFactor=-1;paint.polygonOffsetUnits=-2;
    // The swept D section is unchanged. Glazed apertures now continue
    // through both skins, so luggage and the seat can be seen side-on.
@@ -255,7 +444,7 @@ export function buildPodTunnel(T,root,data){
    pane.transparent=true;pane.opacity=.18;pane.depthWrite=false;pane.side=T.DoubleSide;
    pane.forceSinglePass=true;
    const gap=r-p,truckZ=nose-.61*gap,pillar=truckZ-.51*gap;
-   const lower=-.38*h,upper=.73*h;
+   const lower=accessible||family||carrier?-.643:-.38*h,upper=.73*h;
    const base=Math.asin(lower/p),top=Math.asin(upper/p);
    function shellBand(a,b,m,z0,z1){
      const geo=band(p-skin,p,a,b,z1-z0);
@@ -285,7 +474,7 @@ export function buildPodTunnel(T,root,data){
      shellBand(base,top,pearl,middle-(nose-pillar)/2,middle+(nose-pillar)/2);
      box(pod,pearl,f+skin/2,(upper+lower)/2,middle,skin,upper-lower,nose-pillar);
    }
-   const mid=side>0?-.19:.19;
+   const mid=-side*(accessible?.77:family?.53:.19);
    const paneHeight=upper-lower-.068*p;
    for(const [a,b] of [[-pillar,mid],[mid,pillar]]){
      const frame=.019*p;
@@ -299,43 +488,77 @@ export function buildPodTunnel(T,root,data){
    }
    outer(base-.19,base-.065,paint,-nose,nose).renderOrder=1;
    box(pod,paint,f+.004*p,-.55*h,0,.008*p,.096*h,nose*2);
-   const charcoal=mat(0x253437,.18,.58),leather=mat(0xc69a62,.03,.66);
-   const rounded=(parent,m,x,y,z,w,d,l)=>{
-     const obj=part(parent,new T.SphereGeometry(1,26,16),m,x,y,z);
-     obj.scale.set(w/2,d/2,l/2);
-   };
-   let load;
+   let load,interior,hasFloor=false;
    if(seat){
-     const interior=radial(pod,0);interior.scale.z=side;
-     function pedestal(top,z,length,name){
+     interior=radial(pod,0);interior.scale.z=side;
+     interior.name=cargo?'Dedicated cargo bay':'Passenger cabin';
+     const deck=seat.y-.643;
+     hasFloor=Math.max(floorAt(seat.x-.291),floorAt(seat.x+.291))<deck-.034;
+     function pedestal(top,z,length,name,x=seat.x){
+       if(hasFloor){
+         const w=name==='Seat pedestal'?.29:.384;
+         pad(T,interior,iron,x,(deck+top)/2,z,w,top-deck,length,.026,name);
+         pad(T,interior,gasket,x,deck+.014,z,w+.048,.028,length+.043,.013);
+         return;
+       }
        const post=new T.Shape(),l=seat.x-.035,u=seat.x+.035;
        post.moveTo(l,top);post.lineTo(l,floorAt(l));
        for(const q of bowl)if(q.x>l&&q.x<u)post.lineTo(q.x,q.y);
        post.lineTo(u,floorAt(u));post.lineTo(u,top);post.closePath();
        part(interior,solid(post,length),iron,0,0,z-length/2).name=name;
      }
-     pedestal(seat.y+seatBottom,.14,.24,'Seat pedestal');
-     pedestal(seat.y-.013,-.53,.25,'Luggage support');
-     // The footrest sits in front of the chair. The tighter section
-     // studies can fit a chair without providing room for the step.
-     const deck=seat.y-.63;
-     if(Math.max(floorAt(seat.x-.245),floorAt(seat.x+.245))<deck-.032){
-       pedestal(deck-.032,.65,.17,'Footrest support');
-       box(interior,charcoal,seat.x,deck-.016,.65,.49,.032,.404).name='Footrest';
-       for(const sign of [-1,1])box(interior,iron,seat.x+.116*sign,deck+.002,.65,.165,.004,.31);
+     const palette={iron,steel,gasket,amber,paint,lamp};
+     if(!accessible&&!cargo){
+       const y=seat.y+(easy?.102:0);
+       for(const x of family||camp?[seat.x-.303,seat.x+.303]:[seat.x]){
+         for(const z of family?[-.726,.726]:[.14]){
+           const chair=passengerSeat(T,interior,{x,y},palette);
+           chair.position.z=z;
+           if(family&&z>0)chair.rotation.y=PI;
+           pedestal(y+seatBottom,z,.24,'Seat pedestal',x);
+         }
+       }
      }
-     load=luggage(T,interior,side>0,{gasket,steel,iron,amber});
-     load.position.set(seat.x,seat.y,-.53);
-     const chair=radial(interior,0);
-     chair.name='Seat';chair.position.set(seat.x,seat.y,.14);
-     box(chair,charcoal,0,-.355,0,.50,.072,.50);
-     rounded(chair,leather,0,-.29,0,.51,.145,.54);
-     rounded(chair,charcoal,0,.058,-.2,.56,.88,.194);
-     rounded(chair,leather,0,.06,-.147,.49,.79,.146);
-     rounded(chair,leather,0,.47,-.20,.36,.26,.179);
-     for(const i of [-1,1]){
-        box(chair,charcoal,.247*i,-.232,0,.043,.233,.258);
-        rounded(chair,leather,.247*i,-.113,.01,.064,.064,.367);
+     // Reserve space down to the deck throughout the footwell. Some
+     // smaller study sections can show the chair but lack this depth.
+     if(hasFloor){
+       const reach=Math.sqrt(inner**2-(deck-.034)**2)-.002;
+       const left=Math.max(f+skin,-reach);
+       box(interior,mat(0x48575b,.08,.94),(left+reach)/2,deck-.017,0,reach-left,.034,nose*2).name='Cabin floor';
+       if(!accessible&&!family&&!carrier){
+         pad(T,interior,rubber,seat.x,deck+.006,.65,.49,.012,.404,.005,'Footrest');
+         for(let i=-5;i<=5;i++)box(interior,iron,seat.x,deck+.013,.65+i*.034,.443,.002,.008);
+       }
+       load=carrier?cargoModule(T,interior,layout,seat,deck,nose):storage(T,interior,layout,seat,deck,nose,side,palette);
+       if(easy||accessible)mobilityBay(T,interior,layout,seat,deck,palette);
+       for(const x of [left+.015,reach-.015]){
+         box(interior,steel,x,deck+.018,0,.029,.036,nose*2);
+         box(interior,lamp,x,deck+.037,0,.011,.003,nose*1.86).name='Floor light';
+       }
+     }else{
+       pedestal(seat.y-.013,-.53,.25,'Luggage support');
+       load=luggage(T,interior,side>0,palette);
+       load.position.set(seat.x,seat.y,-.53);
+     }
+     // Tight sections need the grip on the front jamb. When the seat
+     // clears it, mount the handle on the door by the armrest.
+     const x=f+skin,bySeat=seat.x-seatWidth/2>x+.084;
+     const frameZ=carrier?.61:accessible?.81:family?.457:easy?.52:bySeat?.238:(nose+pillar)/2,gripTop=Math.min(.43,upper-.04);
+     if(bySeat)box(interior,gasket,x+.006,(upper+lower)/2,frameZ,.012,upper-lower,.052).name='Door jamb';
+     if(!cargo){
+       pad(T,interior,amber,x+.063,(gripTop-.07)/2,frameZ,.035,gripTop+.104,.035,.017,'Grab handle');
+       for(const y of [-.07,gripTop]){
+         pad(T,interior,amber,x+.04,y,frameZ,.08,.034,.034,.016);
+         box(interior,iron,x+.009,y,frameZ,.018,.065,.054);
+       }
+     }
+     // Follow the curved ceiling so a smaller study can't put the lamp
+     // through the lining or inside the checked seat envelope.
+     const a=(top+.038+innerEdge)/2;
+     if(a>top+.098&&inner*sin(a-.055)>seat.y+seatTop+.04){
+       const cove=radial(interior,a);
+       box(cove,gasket,inner-.012,0,0,.018,.104,nose*1.74);
+       box(cove,lamp,inner-.023,0,0,.006,.065,nose*1.69).name='Ceiling light';
      }
    }
    const edgeShape=profile(1);
@@ -371,7 +594,12 @@ export function buildPodTunnel(T,root,data){
      windowShape.closePath();
      const surround=profile(.915),seal=profile(.835);
      surround.holes.push(windowShape);seal.holes.push(windowShape);
-     part(cap,new T.ShapeGeometry(surround,48),pearl,0,0,z);
+     const endHousing=new T.ShapeGeometry(surround,48);
+     part(cap,endHousing,pearl,0,0,z);
+     if(seat){
+       const lining=mat(0x325460,.08,.77);lining.side=T.BackSide;
+       part(cap,endHousing,lining,0,0,z-.002*p);
+     }
      part(cap,new T.ShapeGeometry(seal,48),gasket,0,0,z+.002*p);
      part(cap,new T.ShapeGeometry(windowShape,48),seat?pane:glass,0,0,z+.004*p);
      const trim=band(.78*p,.796*p,-.24*edge,.89*edge,.002*p);
@@ -419,7 +647,7 @@ export function buildPodTunnel(T,root,data){
      }
      guide.add(clamps,markers);
    }
-   train.push({side,pod,wheels,wheelRadius,lamps,caps,load,truckZ});
+   train.push({side,layout,pod,wheels,wheelRadius,lamps,caps,load,truckZ,interior,hasFloor,inner,door:f+skin});
  }
  carriage(-1);
  if(lanes===2)carriage(1);
@@ -449,7 +677,7 @@ export function mountPods(host){
  let root,model,data,w,h,yaw=0,tilt=0,seconds=0,playing=false,mode='front',drag,last=0,raf=0,gone=false;
  function control(title,click){
    const button=document.createElement('button');button.type='button';button.textContent=title;
-   button.style.cssText='font:600 clamp(11px,3.5vw,13px)/1.15 system-ui;min-height:39px;padding:5px clamp(6px,2vw,12px);color:white;border:0;border-radius:22px;cursor:pointer;background:transparent;touch-action:manipulation';
+   button.style.cssText='font:600 clamp(11px,3.5vw,13px)/1.15 system-ui;min-height:39px;padding:5px clamp(4px,1.4vw,12px);color:white;border:0;border-radius:22px;cursor:pointer;background:transparent;touch-action:manipulation';
    button.addEventListener('click',click);controls.append(button);return button;
  }
  let focus=0;
@@ -466,6 +694,7 @@ export function mountPods(host){
  });
  const front=control('Front',()=>select('front'));
  const cut=control('Cutaway',()=>select('cut'));
+ const cabin=control('Cabin',()=>select('cabin'));
  const roller=control('Roller',()=>select('roller'));
  const play=control('Pass',()=>{
    if(mode!=='pass')select('pass');
@@ -474,7 +703,7 @@ export function mountPods(host){
  function select(value){
    mode=value;playing=false;seconds=0;
    const single=data?.lanes===1;
-   if(mode==='front'){yaw=0;tilt=0}
+   if(mode==='front'||mode==='cabin'){yaw=0;tilt=0}
    else if(mode==='roller'){yaw=.74;tilt=1.03}
    else if(mode==='cut'){yaw=single ? -.25 : .91;tilt=single ? .11 : .21}
    else{yaw=single?-1.17:1.17;tilt=.21}
@@ -482,12 +711,16 @@ export function mountPods(host){
  }
  function refresh(){
    points.hidden=mode!=='roller';
+   canvas.setAttribute('aria-label',mode==='cabin'?
+     'Inside the pod, facing the seat and armrest controls. Drag or use the arrow keys to look around. Home restores the front view.':
+     'Wall-guided pods. Drag to turn the cutaway, or use the arrow keys. Home restores the front view.');
    for(const [i,btn] of focuses.entries()){
      const active=focus===1-i;
      btn.setAttribute('aria-pressed',String(active));
      btn.style.background=active?'#ffcc71':'transparent';btn.style.color=active?'#06282d':'#fff';
    }
-   for(const [btn,active] of [[front,mode==='front'],[cut,mode==='cut'],[roller,mode==='roller'],[play,mode==='pass']]){
+   cabin.hidden=!model.seat;
+   for(const [btn,active] of [[front,mode==='front'],[cut,mode==='cut'],[cabin,mode==='cabin'],[roller,mode==='roller'],[play,mode==='pass']]){
      btn.style.background=active?'#97f1d9':'transparent';btn.style.color=active?'#06282d':'#fff';
      if(btn!==play)btn.setAttribute('aria-pressed',String(active));
    }
@@ -523,10 +756,18 @@ export function mountPods(host){
    }
    let message='';
    if(single&&passing)message=!playing?'Paused':stopped?'Stopped · reversing':direction>0?'Outbound':'Return · same guides';
+   else if(model.seat&&!model.train[0].hasFloor&&mode!=='roller')message='Seat fits, but the footwell needs more room.';
    else if(!model.seat&&mode!=='roller'&&typeof data.fits==='boolean'){
      message=data.fits?'Shell only · Try another seat or interior size':'Shell only · Check the measured section';
    }
    if(notice.textContent!==message){notice.textContent=message;notice.hidden=!message}
+   if(mode==='cabin'){
+     for(const {wall} of model.halves)wall.visible=true;
+     lookInside(T,camera,model.train.at(-1),w/h,yaw,tilt);
+     fill.position.copy(camera.position);fill.intensity=.36;
+     renderer.render(scene,camera);return;
+   }
+   if(camera.fov!==32){camera.fov=32;camera.setViewOffset(w,h,0,22,w,h)}
    const close=mode==='roller',sign=close&&data.lanes===1?-1:1;
    for(const {side,wall} of model.halves)wall.visible=straight||side*sign*sin(yaw)<0;
    const aspect=w/h,tan=Math.tan(camera.fov*PI/360);
@@ -555,6 +796,9 @@ export function mountPods(host){
  }
  function orbit(dx,dy){
    if(mode==='front'){mode='cut';refresh()}
+   if(mode==='cabin'){
+     yaw=clamp(yaw+dx,-.52,.28);tilt=clamp(tilt+dy,-.36,.3);request();return;
+   }
    if(mode==='roller'){
      yaw=clamp(yaw+dx,.12,PI-.12);tilt=clamp(tilt+dy,.57,1.47);request();return;
    }
@@ -592,7 +836,7 @@ export function mountPods(host){
      if(root){scene.remove(root);releasePods(root)}
      root=new T.Group();scene.add(root);data=nextData;
      model=buildPodTunnel(T,root,data);
-     if(changedLanes&&mode==='cut')select('cut');
+     if((changedLanes&&mode==='cut')||(mode==='cabin'&&!model.seat))select('cut');
      else{
        if(changedLanes&&mode==='pass'){seconds=0;last=0;yaw=data.lanes===1?-1.17:1.17}
        refresh();

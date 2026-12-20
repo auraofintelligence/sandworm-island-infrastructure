@@ -1,0 +1,114 @@
+[
+  {
+    "title": "Redland City Plan and island overlay maps",
+    "url": "https://www.redland.qld.gov.au/Planning-building-and-development/Redland-City-Plan/Redland-City-Plan-documents",
+    "topic": "land",
+    "check": "Which zones, flood, storm tide and bushfire overlays cover each Mallon yard, shaft and access road?",
+    "kind": "Plan"
+  },
+  {
+    "title": "Redland City Plan • Island coastal protection overlay OM-006",
+    "url": "https://www.redland.qld.gov.au/files/assets/public/v/1/planning-and-development/documents/redland-city-plan-documents/redland-city-plan-version-14/overlay-maps/coastal-protection-isl-v14-om-006.pdf",
+    "topic": "marine",
+    "check": "Which parts of the Amity Point and Dunwich works fall inside mapped erosion areas?",
+    "kind": "Plan"
+  },
+  {
+    "title": "Redland City Plan • Island extractive resources overlay OM-010",
+    "url": "https://www.redland.qld.gov.au/files/assets/public/v/1/planning-and-development/documents/redland-city-plan-documents/redland-city-plan-version-14/overlay-maps/extractive-resources-isl-v14-om-010.pdf",
+    "topic": "industry",
+    "check": "Does the tunnel, sand washing plant or haul route intersect an extractive resources overlay?",
+    "kind": "Plan"
+  },
+  {
+    "title": "Redland City Plan • Island water resource catchments overlay OM-022",
+    "url": "https://www.redland.qld.gov.au/files/assets/public/v/1/planning-and-development/documents/redland-city-plan-documents/redland-city-plan-version-14/overlay-maps/water-resource-catchments-isl-v14-om-022.pdf",
+    "topic": "water",
+    "check": "Would dewatering, stockpiles or wash water storage affect a mapped water catchment?",
+    "kind": "Plan"
+  },
+  {
+    "title": "Redland City Council • Temporary local planning instruments",
+    "url": "https://www.redland.qld.gov.au/Planning-building-and-development/Redland-City-Plan/Temporary-Local-Planning-Instruments",
+    "topic": "rights",
+    "check": "Which current controls apply to Quandamooka Land Aspirations Area lots after the 2023 instrument lapsed?",
+    "kind": "Register"
+  },
+  {
+    "title": "Redland City Council • Local laws and subordinate local laws",
+    "url": "https://www.redland.qld.gov.au/About-Council/Local-Laws",
+    "topic": "access",
+    "check": "Which approvals cover truck crossings, temporary closures and work on council roads under Local Laws 1 and 4?",
+    "kind": "Register"
+  },
+  {
+    "title": "Gumpi Master Plan 2023 • Junner Street ferry terminal",
+    "url": "https://www.planning.qld.gov.au/__data/assets/pdf_file/0019/85501/gumpi-master-plan-2023.pdf#page=36",
+    "topic": "rights",
+    "check": "How would a station protect the Dunwich Convict Causeway and Quandamooka fish trap at Junner Street?",
+    "kind": "Plan"
+  },
+  {
+    "title": "Transport and Main Roads • Dunwich Ferry Terminal Upgrade",
+    "url": "https://www.tmr.qld.gov.au/projects/dunwich-ferry-terminal-upgrade",
+    "topic": "access",
+    "check": "Where would proposed station works overlap the government ferry upgrade or interrupt passenger and barge access?",
+    "kind": "Guide"
+  },
+  {
+    "title": "Amity Point • Northern Reach shoreline erosion guidance",
+    "url": "https://www.redland.qld.gov.au/Roads-and-marine/Marine-facilities-permits-and-licences/Amity-Point-SEMP-Northern-Reach",
+    "topic": "marine",
+    "check": "What coastal studies and approvals would be needed before placing sand on the Northern Reach?",
+    "kind": "Guide"
+  },
+  {
+    "title": "Amity Point • Central Reach preliminary tidal works approval OPW22/0034",
+    "url": "https://www.redland.qld.gov.au/Roads-and-marine/Marine-facilities-permits-and-licences/Amity-Point-SEMP-Central-Reach",
+    "topic": "marine",
+    "check": "Does the preliminary approval cover this flow slide barrier site, and what final permits remain?",
+    "kind": "Guide"
+  },
+  {
+    "title": "Brisbane City Plan 2014 • City Plan online",
+    "url": "https://www.brisbane.qld.gov.au/building-and-planning/supporting-documents-and-online-tools/city-plan-online",
+    "topic": "land",
+    "check": "Which zones, neighbourhood plans and overlays apply to each Mulgumpin (Moreton Island) landing and route?",
+    "kind": "Plan"
+  },
+  {
+    "title": "Brisbane City Council • Public Land and Council Assets Local Law 2014",
+    "url": "https://www.brisbane.qld.gov.au/laws-and-permits/local-laws/public-land-and-council-assets-local-law-2014",
+    "topic": "access",
+    "check": "Which Brisbane council roads, paths or public spaces would need access or closure permits?",
+    "kind": "Guide"
+  },
+  {
+    "title": "Queensland Parks • Mulgumpin (Moreton Island) protected area management",
+    "url": "https://parks.qld.gov.au/parks/gheebulum-kunungai-moreton-island/about/management",
+    "topic": "nature",
+    "check": "Where would access cross jointly managed land, and how will Quandamooka and park managers review it?",
+    "kind": "Guide"
+  },
+  {
+    "title": "ShapingSEQ 2023 • South East Queensland Regional Plan",
+    "url": "https://www.planning.qld.gov.au/__data/assets/pdf_file/0024/86145/shapingseq-2023-Low.pdf",
+    "topic": "land",
+    "check": "Which regional land use category covers each workshop, depot and station under the plan in force?",
+    "kind": "Plan"
+  },
+  {
+    "title": "Economic Development Queensland • Priority development areas",
+    "url": "https://www.edq.qld.gov.au/priority-development-areas-pda/",
+    "topic": "land",
+    "check": "Does any construction footprint fall inside a declared priority development area with its own development scheme?",
+    "kind": "Register"
+  },
+  {
+    "title": "Economic Development Queensland • Toondah Harbour, Cleveland",
+    "url": "https://www.edq.qld.gov.au/projects/toondah-harbour/",
+    "topic": "marine",
+    "check": "Which mainland ferry works fall inside the mapped Toondah Harbour boundary at Cleveland?",
+    "kind": "Plan"
+  }
+]

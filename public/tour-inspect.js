@@ -13,7 +13,7 @@ function canvasMap(T,w,h,draw){
 }
 
 // A continuous horizon doubles as an environment map on the machined parts.
-function horizon(T){
+export function horizon(T){
  const sky=canvasMap(T,2048,1024,(ctx,w,h)=>{
    const wash=ctx.createLinearGradient(0,0,0,h);
    for(const [at,colour] of [[0,'#33649d'],[.32,'#7baad1'],[.463,'#c8deed'],[.5,'#ffedce'],[.51,'#b89068'],[1,'#e5c397']]){
@@ -39,7 +39,7 @@ function horizon(T){
 }
 
 // Tileable aggregate and fine pitting, with independent UV scale on each surface.
-function aggregate(T){
+export function aggregate(T){
  const n=512,pixels=new Uint8Array(n*n*4);
  let seed=62117;
  function noise(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
@@ -101,18 +101,10 @@ export function inspectionMachine(T){
  return stage;
 }
 
-export function display(T,world){
- const stage=inspectionMachine(T),skin=new T.Group();
- const deck=stage.position.y;
- skin.name='Removable shield skin';
- world.add(stage,skin);
- const map=aggregate(T);
+function fittings(T){
  function material(color,metalness,roughness,options){
    return new T.MeshStandardMaterial({color,metalness,roughness,...options});
  }
- const steel=material(0x8996a1,.8,.37),coal=material(0x24313b,.55,.51);
- const rubber=material(0x18191d,.04,.97),yellow=material(0xf9af20,.28,.48);
- const white=material(0xf3f1eb,.28,.56,{map:shieldFinish(T),roughnessMap:map,bumpMap:map,bumpScale:.0012});
  const cube=new T.BoxGeometry();
  function add(parent,geometry,mat,x,y,z){
    const obj=new T.Mesh(geometry,mat);
@@ -123,35 +115,39 @@ export function display(T,world){
    const mesh=add(parent,cube,mat,x,y,z);
    mesh.scale.set(w,h,d);return mesh;
  }
- // The articulated shield runs from station .237 to 2.18. Stop the
- // removable paint panels at its rear, clear of the tandem ram shoes.
- // Leave the underside open where both cradle pads bear on fixed rims.
- const clearance=.56;
+ return {material,box,add}
+}
+
+// The same closed shell appears in the fleet views and over the yard
+// drive. Only the two cutaway cameras hide it to reveal the hydraulics.
+export function shieldSkin(T,map=aggregate(T)){
+ const {material,add}=fittings(T),skin=new T.Group();
+ skin.name='Removable shield skin';
+ const steel=material(0x8996a1,.8,.37),coal=material(0x24313b,.55,.51);
+ const rubber=material(0x18191d,.04,.97),yellow=material(0xf9af20,.28,.48);
+ const white=material(0xf3f1eb,.28,.56,{map:shieldFinish(T),roughnessMap:map,bumpMap:map,bumpScale:.0012});
  for(const [a,b,mat,r] of [
    [4.13,4.176,steel,1],[4.176,4.281,yellow,.999],[4.281,4.317,coal,1],
    [4.317,4.532,white,.998],[4.532,4.546,rubber,.995],[4.546,5.68,white,.998],
    [5.68,5.695,rubber,.995],[5.695,5.944,white,.998],[5.944,5.986,steel,1],
    [5.986,6.051,yellow,.999],[6.051,6.073,coal,.998]
  ]){
-   const shell=new T.CylinderGeometry(r,r,b-a,128,1,true,clearance,2*(PI-clearance));
+   const shell=new T.CylinderGeometry(r,r,b-a,128,1,true);
    shell.rotateX(PI/2);
    add(skin,shell,mat,0,1,(a+b)/2);
  }
  // End faces close the thickness of the skin around the exposed train.
  for(const z of [face-2.18,face-.237]){
-   const rim=new T.RingGeometry(.991,1,128,1,clearance-PI/2,2*(PI-clearance));
+   const rim=new T.RingGeometry(.991,1,128);
    add(skin,rim,steel,0,1,z).rotation.y=z<5?PI:0;
  }
- const boltGeometry=new T.CylinderGeometry(.015,.015,.011,6);
- const fasteners=new T.InstancedMesh(boltGeometry,steel,80);
- const pose=new T.Object3D();
- for(let i=0;i<80;i++){
-   const a=(i%40+.5)*(PI-clearance)/20+clearance-PI/2;
-   pose.position.set(cos(a),1+sin(a),i<40?4.572:5.65);
-   pose.rotation.set(0,0,a-PI/2);pose.updateMatrix();
-   fasteners.setMatrixAt(i,pose.matrix);
- }
- fasteners.castShadow=true;skin.add(fasteners);
+ // Inner face of the chamber, visible through the cutter slots. The
+ // longitudinal cutaway of the shared train omits its near half.
+ const chamber=new T.CylinderGeometry(.957,.957,.152,128,1,true);
+ chamber.rotateX(PI/2);
+ const inside=material(0x37424a,.25,.73,{side:T.BackSide});
+ add(skin,chamber,inside,0,1,face-.313);
+ add(skin,new T.RingGeometry(.33,.957,128),coal,0,1,face-.389);
 
  const artwork=canvasMap(T,1024,256,ctx=>{
    ctx.fillStyle='#132d42';ctx.font='900 152px Arial, sans-serif';
@@ -171,16 +167,14 @@ export function display(T,world){
    label.computeVertexNormals();
    add(skin,label,ink,0,1,5.11).castShadow=false;
  }
- const eye=new T.Shape();
- eye.moveTo(-.098,0);eye.lineTo(-.055,.086);
- eye.absarc(0,.067,.058,PI-.34,.34,true);eye.lineTo(.098,0);eye.closePath();
- const hole=new T.Path();hole.absarc(0,.066,.029,0,PI*2,false);eye.holes.push(hole);
- const lug=new T.ExtrudeGeometry(eye,{depth:.03,bevelSize:.002,bevelThickness:.003,bevelSegments:2});
- for(const z of [4.423,5.802]){
-   box(skin,steel,0,2,z,.146,.018,.218);
-   add(skin,lug,yellow,-.015,2.009,z).rotation.y=PI/2;
- }
+ return skin
+}
 
+export function display(T,world){
+ const stage=inspectionMachine(T),map=aggregate(T),skin=shieldSkin(T,map);
+ const deck=stage.position.y;
+ world.add(stage,skin);
+ const {material,add,box}=fittings(T),coal=material(0x24313b,.55,.51),steel=material(0x8996a1,.8,.37);
  const base=map.clone();base.repeat.set(1.5,5.4);
  const concrete=material(0xbeb5a7,.04,.92,{map:base,bumpMap:base,bumpScale:.004});
  const sand=map.clone();sand.repeat.set(35,35);

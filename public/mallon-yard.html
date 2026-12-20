@@ -2,13 +2,13 @@
 <html lang="en-AU"><head><meta charset="utf-8">
 <script src="model-navigation.js"></script><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mallon Street North · Mobile construction yard</title>
-<link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="apple-touch-icon" href="sandworm-mark-full.png"><link rel="license" href="licence.html"><link rel="stylesheet" href="mallon-yard.css?v=10">
+<link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="apple-touch-icon" href="sandworm-mark-full.png"><link rel="license" href="licence.html"><link rel="stylesheet" href="mallon-yard.css?v=11">
 <link rel="stylesheet" href="mallon-garden.css?v=2">
 <link rel="stylesheet" href="mallon-tour.css?v=lot2">
-<link rel="stylesheet" href="mallon-road.css"><script defer src="site-updates.js"></script><script src="tour-frame.js"></script><script defer src="three.min.js"></script><script type="module" src="mallon-yard.js?v=scope1"></script></head>
+<link rel="stylesheet" href="mallon-road.css"><script defer src="site-updates.js"></script><script src="tour-frame.js"></script><script defer src="three.min.js"></script><script type="module" src="mallon-yard.js?v=checks1"></script></head>
 <body>
 <canvas id="scene" aria-label="Temporary 3D yard. Drag to orbit and scroll or pinch to zoom."></canvas>
-<header><div><a href="index.html" target="_top" aria-label="Sandworm home" title="Sandworm home"><img src="sandworm-mark-full.png" width="24" height="24" style="vertical-align:middle" alt=""></a> <a href="command-centre.html#workshop">Command centre</a> · <a id="studioMap" href="tunnel-studio.html?service=excavate">← Tunnel Studio</a> · <a id="yardMap" href="tunnel-studio.html?service=yards&amp;yard=mallon">Island yards</a> · <a href="licence.html" rel="license" title="Strange But True Public Source Licence">Licence</a>
+<header><div><a href="index.html" target="_top" aria-label="Sandworm home" title="Sandworm home"><img src="sandworm-mark-full.png" width="24" height="24" style="vertical-align:middle" alt=""></a> <a class="mapIndex" href="site-map.html" target="_top">Site map</a> · <a id="studioMap" href="tunnel-studio.html?service=excavate">← Tunnel Studio</a> · <a id="yardMap" href="tunnel-studio.html?service=yards&amp;yard=mallon">Island yards</a> · <a href="licence.html" rel="license" title="Strange But True Public Source Licence">Licence</a>
 <div id="siteTitle"><h1>Mallon Street North</h1><a id="otherSite" href="mallon-yard.html?site=south&amp;view=site">Compare South →</a></div><p id="phase">Dunwich loop · temporary pilot yard</p>
 <p id="replayNote">Six-piece trial · Two stacks of three · Production paused</p></div>
 <nav><a id="feeds" href="tbm-control.html">24 cameras</a><button id="study">Liner trial</button><button id="routes">Route options</button><a id="layoutMode" href="mallon-yard.html?layout=free">Free layout</a><button id="move">Reposition</button><button id="aerial" hidden>Before works</button><button id="after" hidden>After works</button><button id="clear">Pack up</button><a id="nextSite" hidden href="gumpi-stations.html?site=north">Park &amp; ride →</a><button id="expand">Scale up</button><button id="setup">Production</button></nav></header>
@@ -44,7 +44,7 @@
 <label>Loaded trolley (m/s)<input type="number" id="inSpeed" min="0" max="100"></label>
 <label>Min trolley spacing (m)<input type="number" id="spacing" required min="0" max="1000"></label>
 <label>Wet spoil out (m/s)<input type="number" id="outSpeed" min="0" max="100"></label>
-<label>Wet capacity (t/h)<input type="number" id="wetRate" min="0" max="1000000"></label>
+<label>Wet capacity (tonnes per hour)<input type="number" id="wetRate" min="0" max="1000000"></label>
 <button type="button" id="nearest">Calculate from Mallon depth</button><p id="need"></p>
 </fieldset>
 <fieldset><legend>Ring order</legend>
@@ -69,7 +69,7 @@
 <label>Mould area per bank (m²)<input type="number" id="cureArea" required></label>
 <label>Sand in mix (dry t/m³)<input id="sandDose" type="number" min="0" max="10" placeholder="Recipe"></label>
 <label>Loose dry t/m³ for bins<input type="number" id="bulk" min=".01" max="10" placeholder="Measure"></label>
-<label>Recovered dry solids (%)<input id="yield" type="number" min="0" max="100" required></label>
+<label>First pass assumption (% of dry solids)<input id="yield" type="number" min="0" max="100" required></label>
 <p id="routing"></p><label>Hoist min per piece<input type="number" id="pick" min=".01" max="1440" required></label>
 <p>Each bank has three 9.6 m rows of moulds. Each mould takes 2.7 m across and at least 1.2 m along the row, allowing 100 mm beyond the ring width. One ring per batch. Curing continues off shift. A release timer is a scenario assumption, not a strength test.</p>
 </fieldset>
@@ -87,20 +87,32 @@
 <button type="submit" id="apply">Apply</button>
 <p id="feedback"></p>
 </form>
-<details><summary>Scope and assumptions</summary><p>One separator, one mixer and one gantry supply the roller berths. Recovery is an assumed split of dry solids on receipt. A blank sand recipe leaves all recovered feed unassigned. External supply covers startup. Each 67 m³ bunker is a temporary buffer. Excess needs on-site processing or storage. The trial assumes no extra capacity. The model flags it and continues. Trolleys share one inbound lane with one buffered set per drive. Travel grows with the mean installed distance per drive. The spoil belt’s capacity limits cutting. No stockpile at the face. Material is counted continuously during installation. The vertical return cassette uses four moving sheaves with 6 m travel. Its 48 m of belt allow 24 m of advance. The trial assumes immediate replenishment and equal advance across drives. The assembly rig illustrates handling and fastening. Its motions do not validate installation clearances or bolt loads.</p>
+<details><summary>Scope and assumptions</summary><p>One separator, one mixer and one gantry supply the roller berths. Recovery is an assumed split of dry solids on receipt. A blank sand recipe leaves all recovered feed unassigned. External supply covers startup. Each 67 m³ bunker is a temporary buffer. Excess needs on-site processing or storage. The simulation pauses at capacity unless you declare extra storage in the material ledger. Trolleys share one inbound lane with one buffered set per drive. Travel grows with the mean installed distance per drive. The spoil belt’s capacity limits cutting. No stockpile at the face. Material is counted continuously during installation. The vertical return cassette uses four moving sheaves with 6 m travel. Its 48 m of belt allow 24 m of advance. The trial assumes immediate replenishment and equal advance across drives. The assembly rig illustrates handling and fastening. Its motions do not validate installation clearances or bolt loads.</p>
 <p>The pilot uses a study outline. Aprons include circulation. Access, trees, utilities, foundations, power, maintenance, mix supply, testing, plant separation and engineering clearances require separate checks. Regional product displays have no assumed output.</p></details>
 </aside>
 <aside id="records" hidden>
 <button id="dismiss" aria-label="Close inventory">×</button>
 <h2>Material ledger</h2><p id="summary"></p>
+<h3>Production checks</h3>
+ <p id="checkState" role="status"></p>
+ <div id="capacityBars"></div>
+ <button id="inspectBins">Inspect both bunkers in 3D</button>
+ <p id="checkWarnings"></p>
+ <p>One 67 m³ bunker per stream. The truck animation and the reuse plan leave stock in place. Enter extra space only where you can store material. Water treatment, mix strength and lifting still need separate tests.</p>
 <section id="returns">
+ <label>Extra sand space (m³)<input id="sandSpace" type="number" min="0" step="any" value="0"></label>
+ <label>Extra residue space (m³)<input id="residueSpace" type="number" min="0" step="any" value="0"></label>
  <h3>From tunnel sand to new walls</h3>
  <p>Try a geopolymer concrete mix. The first rings need sand on hand. Each later pour can use sand already back at the yard. Change the sand per cubic metre in Production.</p>
  <label>Sand on hand at start (t)<input id="starter" type="number" min="0" step="any" value="0"></label>
+ <p>Enter available deliveries in tonnes. Blank allows unlimited supply for this trial. Enter 0 for none. Each pour reserves its full sand and binder. A machine reserves grout for one ring before installing it.</p>
+ <label>Extra dry sand (t)<input id="externalLimit" type="number" min="0" step="any" placeholder="Open"></label>
  <label>Binder (kg per m³ of mix)<input id="binder" type="number" min="0" step="any" placeholder="Optional"></label>
  <label>Grout (kg per m of tunnel)<input id="grout" type="number" min="0" step="any" placeholder="Optional"></label>
+ <label>Binder available (t)<input id="binderLimit" type="number" min="0" step="any" placeholder="Open"></label>
+ <label>Grout available (t)<input id="groutLimit" type="number" min="0" step="any" placeholder="Open"></label>
  <div id="sandFlow"></div>
- <p>Binder and grout are optional import estimates. A dash means no quantity was entered. The figures count material booked at the start of each pour. The mix and local sand would need testing.</p>
+ <p>Binder and grout are optional import estimates. A dash means no quantity was entered. Grout use follows metres excavated. Sand and binder count full pours as soon as they start. The mix and local sand would need testing.</p>
  <details id="allocation">
   <summary>Plan on-site uses for recovered sand</summary>
   <p><a href="spoil.html#per-metre">What would it take to save A$100 per metre?</a></p>
@@ -192,7 +204,7 @@
   <p>Full cut over the run, before washing<br><span id="haulBasis"></span></p>
   <p>The launch hopper meters a short surge. <span id="haulMinutes"></span> The silos hold screened sand between loads.</p>
   <p>Try different rates at the target set in Production. These examples assume a steady flow and exclude downtime.</p>
-  <label>Wash capacity (wet t/h)<input type="number" name="washRate" min="0" step="any" value="60" required></label>
+  <label>Wash capacity (wet tonnes per hour)<input type="number" name="washRate" min="0" step="any" value="60" required></label>
   <label>Dry sand per load (t)<input type="number" name="payload" min=".1" step="any" value="12" required></label>
   <label>Minutes between trucks<input type="number" name="interval" min=".1" step="any" value="20" required></label>
   <div id="haulRates" aria-live="polite"></div>
@@ -215,7 +227,7 @@
   <button id="toWash" hidden>Follow sand to the wash plant →</button>
  </div>
  <label for="heads">Launch preview</label>
- <select id="heads"><option value="both">Two machines · opposite ways</option><option value="reverse">One · towards Yuli-Moopi</option><option value="forward">One · towards QUAMPI</option></select>
+ <select id="heads"><option value="forward">One · towards QUAMPI</option><option value="reverse">One · towards Yuli-Moopi</option><option value="both">Two · timing test only</option></select>
  <p id="machineNote" role="status"></p>
  <div class="launchRow"><button id="inspectModules">Module bench</button><button id="gardenFromLaunch">Machine Garden</button></div>
  <a href="tbm-section.html?stage=launch">Full replay · lining and return ↗</a>

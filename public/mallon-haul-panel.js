@@ -40,16 +40,16 @@ export function haulPanel(focus,invalidate){
    }
    const a=haulBalance(d,p,inputs);
    const warning=a.washGap==null?'Enter moisture in Production.':a.washGap>0?
-     'Wash shortfall '+fmt(a.washGap)+' wet t/h. Reduce the feed or add plant capacity.':'Wash rate covers this target.';
+     'Wash shortfall '+fmt(a.washGap)+' wet tonnes per hour. Reduce the feed or add plant capacity.':'Wash rate covers this target.';
    const haul=a.hoursToFill==null?'Set a mix and loose density in Production.':a.backlog?
-     'At target, '+fmt(a.backlog)+' t/h accumulates. Empty silos fill in '+fmt(a.hoursToFill)+' working hours.':
+     'At target, '+fmt(a.backlog)+' tonnes per hour accumulates. Empty silos fill in '+fmt(a.hoursToFill)+' working hours.':
      'Average dispatch covers this target. Check the time between loads.';
    $('haulRates').textContent=[
-     fmt(p.bound.target)+' m/day · '+fmt(d.hours)+' h/day · '+fmt(a.wetFeed)+' wet t/h',
+     fmt(p.bound.target)+' m/day · '+fmt(d.hours)+' h/day · '+fmt(a.wetFeed)+' wet tonnes per hour',
      warning,
-     'Dry t/h at target · '+fmt(a.solids)+' in → '+fmt(a.residue)+' residue + '+fmt(a.accepted)+' recovered',
-     'Rings need '+fmt(a.required)+' t/h. Up to '+fmt(a.surplus)+' t/h remains before other local uses.',
-     'Dispatch · '+fmt(a.loadRate)+' dry t/h offered · '+fmt(a.loadsPerDay)+' loads/day needed on average',
+     'Dry tonnes per hour at target · '+fmt(a.solids)+' in → '+fmt(a.residue)+' residue + '+fmt(a.accepted)+' recovered',
+     'Rings need '+fmt(a.required)+' tonnes per hour. Up to '+fmt(a.surplus)+' tonnes per hour remains before other local uses.',
+     'Dispatch · '+fmt(a.loadRate)+' dry tonnes per hour offered · '+fmt(a.loadsPerDay)+' loads/day needed on average',
      haul,
      'Loose density '+fmt(d.bulk)+' t/m³ · silos '+fmt(a.capacity,0)+' dry t. Residue needs its own outlet.'
    ].join('\n');
@@ -81,6 +81,7 @@ export function haulPanel(focus,invalidate){
    $('haulStatus').textContent=state.stage+(state.flow?' · '+Math.floor(state.fill*100)+'%':'')
  }
  function attach(model,run){
+   if(run?.d?.washRate!=null&&run.d.washRate!==sim?.d?.washRate)panel.querySelector('[name=washRate]').value=run.d.washRate;
    yard=model;sim=run;
    if(model&&model.road!==road){
      road=model.road;

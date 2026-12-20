@@ -14,9 +14,11 @@ The SMBI passenger map uses a geographic QSat overview (153.235–153.475° E, 2
 
 Includes material © Planet Labs Netherlands B.V., reproduced under licence from Planet and Geoplex, all rights reserved 2022.
 
-Source imagery: Queensland QSat statewide PlanetScope mosaic, July to September 2017. Tunnel Studio uses a full native-resolution Web Mercator grid covering Minjerribah, with PNG tiles and separate wide-area overviews. The viewer projects tile bounds into local map coordinates. The original Dunwich and island WebP images were cropped, reprojected to geographic coordinates and resampled. The satellite tiles are available under the same Creative Commons Attribution-ShareAlike licence as the source.
+Source imagery: Queensland QSat statewide PlanetScope mosaic, July to September 2017. Tunnel Studio uses a full native-resolution Web Mercator grid covering Minjerribah, with separate wide-area overviews. The maps load WebP copies of the 1,026 × 1,026 pixel tiles and fall back to the source PNG files. The viewer projects tile bounds into local map coordinates. The original Dunwich and island WebP images were cropped, reprojected to geographic coordinates and resampled. The satellite tiles are available under the same Creative Commons Attribution-ShareAlike licence as the source.
 
 Source and licence: https://spatial-img.information.qld.gov.au/arcgis/rest/services/Basemaps/LatestSatelliteWOS_AllUsers/ImageServer/info/iteminfo
 Imagery information: https://www.business.qld.gov.au/running-business/support-services/mapping-data-imagery/imagery/satellite
 
 In consideration of the State of Queensland permitting use of this data you acknowledge and agree that the State gives no warranty in relation to the data (including accuracy, reliability, completeness, currency or suitability) and accepts no liability (including without limitation, liability in negligence) for any loss, damage or costs (including consequential damage) relating to any use of the data.
+
+Mulgumpin (Moreton Island) · The two 1,800 × 1,800 WebP images use the same Queensland QSat mosaic and CC BY-SA terms. They cover 153.30–153.54° E and 26.94–27.42° S in geographic WGS 84. The layers meet at 27.18° S. The shoreline in map mode uses the Queensland coastline, simplified for display.

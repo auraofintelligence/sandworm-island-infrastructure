@@ -1,0 +1,43 @@
+import {cast} from '../public/digger-cast.js'
+import {readFileSync,writeFileSync} from 'node:fs'
+import {routes,journeys} from '../public/reading-routes.js'
+import {pages} from '../public/page-directory.js'
+const labels=new Map(pages.map(p=>[p.href.split('.')[0],p.title]))
+const sprites=['gumpi','smbi','wet-sand','lateral','aquaculture','spoil','solar-paving','resilience','materials','sensorium','mobility','workforce','economics','pathway','ownership','gumpi-terminal']
+const title=id=>labels.get(id).replaceAll('&','&amp;')
+const link=id=>{
+ if(id==='licence')return '<a href="licence.html" rel="license">Licence</a>'
+ const i=sprites.indexOf(id)
+ return '<a href="'+id+'.html">'+(i<0?'':'<span class="isle i'+i+'" aria-hidden="true"></span>')+title(id)+'</a>'
+}
+const alt={ferry:'Proposed ferry hall',build:'Tunnel workshop',bay:'Satellite view of the Bay Islands',sand:'Oyster habitat',energy:'Station energy storage',community:'Community design discussion'}
+const cards=routes.map(({id,image,title,reason})=>'<a href="site-map.html#'+id+'"><img alt="'+alt[id]+'" src="'+image+'" loading="lazy"><span><strong>'+title+'</strong>'+reason+'</span></a>').join('\n')
+const shortcuts=[["ferry","tunnel-studio.html?view=moreton","Build a Mulgumpin network"],["build","sources.html#permits","Check rights and permits"],["ferry","mobility.html#traffic","Stress test pods and charging"],["build","tunnel-studio.html?start=straddie&service=stages","Test the Dunwich build"],["build","materials.html#lab","Test a geopolymer mix"],["sand","spoil.html#amity","Explore Amity Point"],["community","workforce.html#maker-lab","Print a prototype"],["community","business.html#machine-cost","Estimate fabrication costs"]]
+const chapters=routes.map(({id,title,reason,image,story,tools})=>
+ '<section class="mapChapter" id="'+id+'"><div><img src="'+image+'" alt="'+alt[id]+'" loading="lazy"><h2>'+title+'</h2><p>'+reason+'</p><a href="#top">↑ All routes</a></div><div><h3>Read in order</h3><ol>'+
+ story.map(name=>'<li>'+link(name)+'</li>').join('')+'</ol></div><div><h3>Watch the process</h3>'+
+ journeys.filter(j=>j.route===id).map(j=>'<a href="command-centre.html#scene/'+j.ids[0]+'">'+j.title+' · '+j.ids.length+' scenes →</a>').join('')+
+ '<h3>Tools and studies</h3>'+shortcuts.filter(([route])=>route===id).map(([,href,text])=>'<a href="'+href.replaceAll('&','&amp;')+'">'+text+' →</a>').join('')+tools.map(link).join('')+'</div></section>').join('\n')
+const files=new Set(routes.flatMap(r=>[...r.story,...r.tools]))
+const extra=pages.map(p=>p.href.split('.')[0]).filter(id=>!files.has(id)&&id!=='site-map')
+const roster=cast.map(c=>'<button type="button" data-digger="'+c.id+'" aria-pressed="false"><img src="images/diggers/'+c.id+'.webp" aria-hidden="true" alt="'+c.species+'" loading="lazy">'+c.name+'</button>').join('')
+const invite='<a class="crewInvite" href="#diggers"><img src="images/diggers/sandy.webp" alt="Sandy the giant beachworm" aria-hidden="true" width="54" height="54">Meet the six diggers →</a>'
+const guide='<section id="diggers" aria-label="Meet the diggers" hidden><div class="dgBar"><h2>Natural born diggers</h2><a href="#top">All routes ↑</a></div><div class="dgCast" role="group" aria-label="Choose your guide">'+roster+'</div><div class="dgBody"><figure><div role="img" id="diggerStage"><img id="diggerPoster" alt="Island guide" width="320" height="320"><canvas hidden width="320" height="320" id="diggerFrames" aria-hidden="true"></canvas></div><button id="diggerMotion">Pause animation</button></figure><div><div aria-live="polite" aria-atomic="true"><div id="diggerName"></div><h3 id="diggerTitle"></h3><p id="diggerNote"></p></div><a id="diggerLink"></a><div class="dgControls"><button id="diggerBack">← Back</button><span id="diggerCount"></span><button id="diggerNext">Next →</button></div></div></div></section>'
+const map='<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Site map | Sandworm</title><link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="license" href="licence.html"><link rel="stylesheet" href="site.css?v=art2"><link rel="stylesheet" href="navigation.css?v=paths1"><script defer src="site-updates.js"></script><link rel="stylesheet" href="diggers.css"><script type="module" src="diggers.js"></script><noscript><style>.crewInvite{display:none}</style></noscript></head><body id="top"><header class="mast"><div class="wrap"><a class="wordmark" href="index.html" target="_top" aria-label="Sandworm home"><img src="sandworm-mark-full.png" width="48" height="48" alt="">Sandworm</a><a href="island-tour.html">Island journey</a></div></header><main class="wrap readingMap"><h1>Site map</h1><p>Choose a route. Follow its numbered pages or watch the same process in motion. Each path leads back here.</p>'+invite+guide+'<nav class="mapCards" aria-label="Routes">'+cards.replaceAll('site-map.html#','#')+'</nav>'+chapters+'<section><h2>Project information and indexes</h2><nav class="mapExtra">'+extra.map(link).join('')+'<a href="#top">↑ All routes</a></nav></section></main></body></html>\n'
+function update(file,fn){
+ const path='public/'+file+'.html'
+ const before=file==='site-map'&&!process.argv.includes('--check')?'':readFileSync(path,'utf8')
+ const after=fn(before)
+ if(after!==before){
+  if(process.argv.includes('--check'))throw Error('Refresh '+file+' with node scripts/reading-map.mjs')
+  writeFileSync(path,after)
+ }
+}
+update('site-map',()=>map)
+update('index',s=>s.replace(/<nav class="mapCards"[^]*?<\/nav>/,'<nav class="mapCards" aria-label="Routes">'+cards+'</nav>'))
+for(const {story,id,title:heading} of routes)story.forEach((file,i)=>update(file,s=>{
+ const next=story[i+1],end='site-map.html#'+id
+ const nav='<nav class="pager readingPath" aria-label="Reading route">'+(next?'<a href="'+end+'">':'<span>')+heading+' · '+(i+1)+' of '+story.length+(next?'</a>':'</span>')+'<a href="'+(next?next+'.html':end)+'">'+(next?title(next):'Return to the site map')+' →</a></nav>'
+ if(s.includes('<nav class="pager'))return s.replace(/<nav class="pager[^]*?<\/nav>/,nav)
+ return s.replace('</main>',nav+'</main>')
+}))

@@ -275,7 +275,7 @@ export const scenes=[
    ['loop','tracker','business']),
  scene(funding,'business','Build the fleet','Study','business.html',
    'Compare Australian fabrication, island assembly and export costs for the first TBM and repeat builds.',
-   ['forecast','tracker','fleet'],'island-work.webp'),
+   ['forecast','tracker','fleet'],'digital-manufacturing.webp'),
  scene(funding,'forecast','Split the island allocation','Study','business.html#allocation',
    'Test a share for patient capital and see what remains for direct works in the five-year forecast.',
    ['tracker','fund','business']),

@@ -97,15 +97,15 @@ function distanceKm(a,b){
  return 12742.0176*Math.asin(Math.sqrt(d))
 }
 
-test('The offshore editor extends north and east independently of the island imagery limits',()=>{
+test('The offshore editor extends west around Mulgumpin, north and east independently of the island imagery limits',()=>{
  assert.deepEqual(limits,[local([153.364,-27.363]),local([153.583,-27.761])]);
- assert.deepEqual(studyLimits,[local([153.364,-26.85]),local([154.4,-27.761])]);
- for(const lon of [153.364,154.4])for(const lat of [-27.761,-26.85]){
+ assert.deepEqual(studyLimits,[local([153.30,-26.85]),local([154.4,-27.761])]);
+ for(const lon of [153.30,154.4])for(const lat of [-27.761,-26.85]){
    assert.equal(inStudy(lon,lat),true);
    assert.deepEqual(stationPin(lon,lat),local([lon,lat]));
    const [x,y]=lonLat(local([lon,lat]));near(x,lon);near(y,lat)
  }
- for(const [lon,lat] of [[153.36399,-27.4],[154.40001,-27.4],[154,-26.84999],[154,-27.76101],[NaN,-27]]){
+ for(const [lon,lat] of [[153.29999,-27.4],[154.40001,-27.4],[154,-26.84999],[154,-27.76101],[NaN,-27]]){
    assert.equal(inStudy(lon,lat),false);
    const draft=initial();Object.assign(draft.lines[0].points[0],{lon,lat});
    assert.throws(()=>concept(draft))

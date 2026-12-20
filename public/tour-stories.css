@@ -10,24 +10,51 @@
 .load-list b{color:var(--tint);margin-right:4px}.load-list span:before{content:'';display:inline-block;background:var(--tint);width:.76em;height:.76em;margin-right:.5em;border-radius:2px}
 @media(prefers-reduced-motion:no-preference){.loads svg{animation:story-in .5s ease-out both}@keyframes story-in{from{translate:0 12px;opacity:.4}}}
 
-.shaft-story{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto auto auto;text-align:center;background:#0a3239}
-.hill{background:linear-gradient(177deg,#6ec6cf,#ffedbd 90%);padding-top:42px;min-height:0;overflow:hidden;position:relative}
-.hill:after{position:absolute;bottom:0;left:0;right:0;content:'';height:10%;background:#513c31}
-.hill svg{position:relative;width:100%;height:100%;display:block;z-index:1}
-.pick-site{display:flex;gap:5px;justify-content:center;padding:11px 8px 0}
-.pick-site button{min-width:36px;border-radius:8px;padding:9px 1.65cqw;font-weight:700;font-size:clamp(12px,2.6cqw,18px);background:#21454d}
-.pick-site button[aria-pressed=true]{background:var(--sun);color:#092735}
-.hill-readout{font-size:clamp(14px,3cqw,20px);line-height:1.26;padding:10px 4% 5px}
-.hill-readout b{display:block;color:var(--sun);font-size:1.5em}
-.shaft-story small{color:#afcfcd;font-size:clamp(10px,2.18cqw,14px);margin:3px 0 10px}
+#stage:has(.shaft-story){height:auto;min-height:0}
+#stage:has(.shaft-story) #visual,#visual>.tour-story:has(.shaft-story){position:relative;inset:auto;height:auto;container-type:inline-size}
+#stage:has(.shaft-story) #tag{display:none}
+.shaft-story{text-align:center;background:#0a3239;font-size:clamp(14px,2.5cqw,18px);line-height:1.35;font-variant-numeric:tabular-nums}
+.shaft-pair,.shaft-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.shaft-pair>div{display:flex;flex-direction:column;justify-content:space-between}
+.hill{background:linear-gradient(177deg,#72cbd0,#ffedbd 90%);color:#0b3035}
+.weight-detail{background:radial-gradient(ellipse at 48% 58%,#285259,#07262d 80%)}
+.shaft-title{padding:10px 5px 5px;font-weight:600;line-height:1.22;font-size:clamp(13px,2.6cqw,19px)}
+.shaft-title b{display:block;font-size:1.15em;letter-spacing:-.025em}
+.shaft-pair svg{display:block;width:100%;height:auto;font-size:21px;font-weight:700;text-anchor:middle}
+.pick-site,.shaft-hours{display:flex;align-items:center;justify-content:center;gap:clamp(4px,1cqw,8px);padding:10px 2%;font-weight:650;font-size:clamp(12px,2.4cqw,17px)}
+.pick-site button,.shaft-hours button{border-radius:8px;padding:6px 1cqw;min-height:38px;background:#21454d;line-height:1.15}
+.pick-site button{flex:1;align-self:stretch}
+.pick-site button:nth-child(2){flex-grow:1.35}
+.pick-site button:nth-last-child(2):nth-child(2){flex-grow:4}
+.shaft-hours button{padding-inline:2.3cqw}
+.shaft-story button[aria-pressed=true]{background:var(--sun);color:#092735}
+.shaft-hours button[aria-pressed=true],.shaft-story summary:focus-visible{background:var(--mint);color:var(--sea)}
+.shaft-fit{padding:8px 3%;color:#c4e2dd;font-size:clamp(12px,2.15cqw,16px);background:#06282d}
+.hill-readout{padding:0 3% 6px;text-wrap:pretty}
+.shaft-results{grid-template-columns:repeat(3,1fr);font-size:clamp(12px,2.35cqw,17px);margin:0 -2% 8px;gap:3px}
+.shaft-results>div+div{border-left:1px solid var(--edge)}
+.shaft-results b{display:block;font-size:clamp(15px,3.65cqw,27px);letter-spacing:-.035em}
+.shaft-results>div:nth-child(2) b,.shaft-total b{color:var(--sun)}
+.shaft-results>div:last-child b,.hill-readout>b,.shaft-story summary{color:var(--mint)}
+.hill-readout>b{white-space:nowrap}
+.shaft-total{border-top:1px solid var(--edge);margin:4px 3% 0;padding:8px 0 0}
+.shaft-story summary{cursor:pointer;padding:6px 0;font-weight:650}
+.shaft-maths{padding:0 4%;text-align:left}
+.shaft-maths p{max-width:none;font-size:inherit;text-wrap:pretty;margin:0 0 .65em}
+.shaft-story small{display:block;color:#afcfcd;font-size:clamp(10px,2cqw,13px);padding:0 4px 10px}
+@container (width<420px){
+ .pick-site button,.shaft-hours button{padding-inline:3px}
+ .shaft-pair svg{font-size:22px}
+ .shaft-hours button{flex:1}
+ .shaft-results>div{display:flex;flex-direction:column;justify-content:space-between}
+}
 @media(prefers-reduced-motion:no-preference){.shaft-weight{animation:generate 3.8s both ease-in-out}@keyframes generate{to{transform:translateY(var(--drop))}}}
 
 /* Keep the technician and cutter in frame at every width. Let the captions
    set their own height when a question wraps or someone enlarges text. */
 #stage:has(.markets){height:auto;min-height:0}
 #stage:has(.markets) #visual,#visual>.tour-story:has(.markets){position:relative;inset:auto;height:auto;container-type:inline-size}
-#stage:has(.markets) #tag{top:10px;left:10px;font-size:clamp(11px,2.5cqw,13px);padding:5px 9px}
-#stage:has(.market-photo img[src$="egypt-range.webp"]) #tag{left:auto;right:10px}
+#stage:has(.markets) #tag{top:1.5cqw;left:2cqw;font-size:clamp(11px,2.5cqw,13px);padding:4px 9px}
 .markets{background:#092f33;font-variant-numeric:tabular-nums}
 .market-photo{display:block;width:100%;aspect-ratio:3/2;position:relative;cursor:zoom-in}
 #visual .market-photo img{object-fit:contain}
@@ -52,6 +79,7 @@
 .market-full .market-key svg{width:108px}
 .market-full button{font-size:1em;color:var(--mint);padding:7px;white-space:nowrap}
 @container (width<390px){
+ .market-photo span{bottom:4px;right:9px;padding:3px 9px}
  .market-buttons{gap:4px;padding-inline:3%;grid-template-columns:1fr 1fr 1.55fr .92fr}
  .market-case{padding-inline:3%}
  .market-full .market-key svg{width:84px}

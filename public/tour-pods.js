@@ -1,15 +1,86 @@
-// The public ride uses the same measured section and carriages as the
-// Brisbane study. Only the camera and the demonstration clock differ.
+// Each cut is a comparison using the measured two-track section. Seats,
+// mobility aids and baggage stay at their physical size across all trials.
 import {section} from './brisbane-links.js?v=threefleets';
-import {buildPodTunnel,movePod,releasePods} from './brisbane-3d.js?v=ride1';
+import {buildPodTunnel,movePod,releasePods,lookInside,podParts} from './brisbane-3d.js?v=cargo1';
 
-export function ridePods(host,signal){
+const carrier=(id,label,description)=>({id,label,cut:4.5,width:1.45,height:1.9,carrier:true,description});
+export const layouts=[
+ {id:'solo',label:'Solo',cut:3,description:'One seat. A suitcase goes on the bottom shelf and the shopping sits above it.'},
+ {id:'work',label:'Work',cut:3,description:'A toolbox down low, a drill and hard hat in the middle, and a daypack on top.'},
+ {id:'family',label:'Family',cut:4.5,width:1.45,height:1.9,description:'Four seats face each other. Two backpacks fit above the shopping and a case.'},
+ {id:'easy',label:'Easy entry',cut:3.3,width:.9,height:1.5,description:'A higher seat and two handholds help with standing. A folded walker has its own space behind the seat.'},
+ {id:'wheelchair',label:'Wheelchair',cut:4.5,width:1.45,height:1.9,description:'A wheelchair bay with a side rail and four floor straps leaves the rear shelves clear for bags.'},
+ carrier('camp','Camping','Two seats, four packs and space underneath for a rolled tent and sleeping mats. Test loading and escape with the gear secured.'),
+ carrier('goods','Goods','Nine strapped crates on three levels. Check weight, balance and loading time before assigning a delivery slot.'),
+ carrier('chilled','Chilled','A dedicated refrigerated cabinet for chilled deliveries. Record temperature from loading to handover and test power loss.'),
+ carrier('frozen','Frozen','Two insulated freezer compartments. Test the warmest parcel through delays and door openings before carrying food.'),
+ carrier('waste','Waste','A separate vehicle with sealed bins and a spill tray. Plan a dedicated loading bay, cleaning and leak checks. No food or passengers.')
+];
+
+// A separate display of the same parts lets us cut away the near wall and
+// roof without changing the enclosed car, the guides or the animated ride.
+function displayParts(T,car,nose){
+ const cut=car.interior.clone(),rack=cut.getObjectByName('Rear shelves').clone();
+ const lamp=cut.getObjectByName('Ceiling light');
+ if(lamp)cut.remove(lamp.parent);
+ const {box}=podParts(T);
+ const floor=cut.getObjectByName('Cabin floor'),x=car.door-.02;
+ const deck=floor.position.y+.017,H=1.44;
+ const jamb=cut.getObjectByName('Door jamb');
+ jamb.position.y=deck+H/2;jamb.scale.y=H;
+ const trim=new T.MeshStandardMaterial({color:0x518a92});
+ const light=new T.MeshBasicMaterial({color:0xcafff5});
+ const glass=new T.MeshStandardMaterial({color:0x497988,transparent:true,opacity:.36,side:T.DoubleSide});
+ box(cut,glass,x,deck+H/2,0,.014,H,nose*2);
+ for(const z of [nose-.027,-nose+.027])box(cut,trim,x,deck+H/2,z,.05,H,.054);
+ box(cut,trim,x,deck+H,0,.049,.062,nose*2);
+ box(cut,light,x+.026,deck+H-.012,0,.004,.012,nose*1.94);
+ // Show where the shell has been sliced, with two curved end ribs
+ // following the inside radius and a slim illuminated threshold.
+ const gold=new T.MeshStandardMaterial({color:0xffac31,metalness:.24});
+ const {part,band}=podParts(T);
+ const bottom=Math.asin(deck/car.inner),top=Math.asin((deck+H)/car.inner);
+ const reach=Math.sqrt(car.inner**2-(deck+H)**2);
+ for(const z of [-nose,nose-.045]){
+   part(cut,band(car.inner,car.inner+.047,bottom,top,.045),trim,0,0,z);
+   part(cut,band(car.inner+.047,car.inner+.05,bottom,top,.021),gold,0,0,z+.012);
+   box(cut,trim,(x+reach)/2,deck+H,z+.023,reach-x,.043,.045);
+ }
+ const edge=floor.position.x+floor.scale.x/2;
+ box(cut,trim,floor.position.x,deck-.062,0,floor.scale.x,.064,nose*2);
+ box(cut,gold,edge+.003,deck-.037,0,.01,.032,nose*2);
+ return {cut,rack};
+}
+
+// Frame the complete object from its eight bounding corners. Account for
+// the depth of the nearest corner when turning on a narrow phone.
+function frame(T,camera,bounds,yaw,pitch){
+ const centre=bounds.getCenter(new T.Vector3()),half=bounds.getSize(new T.Vector3()).multiplyScalar(.5);
+ const across=new T.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+ const toward=new T.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
+ const up=toward.clone().cross(across);
+ const slope=Math.tan(camera.fov*Math.PI/360)*.966;
+ let distance=0;
+ for(const x of [-half.x,half.x])for(const y of [-half.y,half.y])for(const z of [-half.z,half.z]){
+   const v=new T.Vector3(x,y,z);
+   distance=Math.max(distance,toward.dot(v)+Math.max(Math.abs(across.dot(v))/camera.aspect,Math.abs(up.dot(v)))/slope);
+ }
+ camera.position.copy(centre).addScaledVector(toward,distance);
+ camera.lookAt(centre);
+}
+
+export function ridePods(host,signal,openLayout=false){
  if(signal?.aborted)return;
  const T=window.THREE;
  if(!T)throw Error('3D unavailable');
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.025,65);
  const root=document.createElement('div');
- root.style.cssText='position:relative;width:100%;height:100%;overflow:hidden;background:#092831';
+ root.className='pod-studio';
+ root.innerHTML=`<div class="pod-options" role="group" aria-label="Choose a pod"></div>
+  <div class="pod-window"><div class="pod-playback"></div></div>
+  <div class="pod-caption" aria-live="polite"><strong></strong><p></p></div>
+  <div class="pod-views" role="group" aria-label="Pod views"></div>`;
+ const [options,viewport,caption,bar]=root.children,playback=viewport.firstElementChild;
  let renderer,observer,raf=0,gone=false;
  function dispose(){
    if(gone)return;
@@ -22,74 +93,97 @@ export function ridePods(host,signal){
    renderer.toneMapping=T.ACESFilmicToneMapping;
    renderer.toneMappingExposure=1.03;
    const canvas=renderer.domElement;
-   canvas.style.cssText='display:block;width:100%;height:100%;touch-action:none;cursor:grab';
    canvas.tabIndex=0;canvas.setAttribute('role','img');
-   const bar=document.createElement('div');
-   bar.style.cssText='position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:3px;align-items:center;padding:4px;border:1px solid #c6f1ed52;border-radius:30px;background:#04242bee;box-shadow:0 3px 10px #0003;white-space:nowrap';
-   bar.setAttribute('role','group');bar.setAttribute('aria-label','Personal pod views');
-   root.append(canvas,bar);host.append(root);
+   viewport.prepend(canvas);host.append(root);
    scene.background=new T.Color(0x092831);
    scene.fog=new T.FogExp2(0x092831,.029);
    const daylight=new T.DirectionalLight(0xffedd2,2.25),rim=new T.DirectionalLight(0xb7ddff,1.85);
    daylight.position.set(3,5,4);rim.position.set(-3,3,-4);
    scene.add(daylight,rim,new T.HemisphereLight(0xe7f6ff,0x98b7bb,1.54));
-   const data=section({cut:3,lanes:2}),model=buildPodTunnel(T,scene,data);
+   let data,model,unit,track,cut,rack,bounds,layout;
    let elapsed=0,prev=0,paused=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-   let bag=0,turn=0,tilt=0,drag;
-   function button(){
+   let view=openLayout?'layout':'ride',turn=0,tilt=0,drag;
+   function button(parent,label,action){
      const b=document.createElement('button');
-     b.type='button';
-     b.style.cssText='min-height:36px;padding:6px clamp(10px,2vw,16px);font:650 13px/1.1 system-ui;border-radius:24px;border:0;color:white;background:transparent;cursor:pointer';
-     bar.append(b);return b;
+     b.type='button';b.textContent=label;b.onclick=action;
+     parent.append(b);return b;
    }
-   const controls=[button(),button(),button()];
+   const views={layout:'Layout',cabin:'Cabin',shelves:'Shelves',ride:'Ride'};
+   const variants=layouts.map(spec=>button(options,spec.label,()=>{
+     choose(spec,'layout');
+     // Keep "Copy link" on the chosen load without reloading the 3D view.
+     const url=new URL(location.href);
+     url.searchParams.set('pod',spec.id);
+     history.replaceState(history.state,'',url);
+   }));
+   const controls=Object.entries(views).map(([key,label])=>button(bar,label,()=>select(key)));
+   const pause=button(playback,'Pause',()=>{paused=!paused;refresh()});
+   button(playback,'Replay',()=>{elapsed=0;paused=false;select('ride')});
+   function choose(spec,next){
+     if(spec!==layout){
+       if(unit){scene.remove(unit);releasePods(unit)}
+       layout=spec;
+       unit=new T.Group();track=new T.Group();scene.add(unit);unit.add(track);
+       data=section(spec);model=buildPodTunnel(T,track,data,spec.id);
+       ({cut,rack}=displayParts(T,model.train[1],model.nose));
+       unit.add(cut,rack);
+       bounds={layout:new T.Box3().setFromObject(cut,true),shelves:new T.Box3().setFromObject(rack,true)};
+       variants.forEach((b,i)=>b.setAttribute('aria-pressed',String(layouts[i]===spec)));
+       elapsed=0;
+     }
+     select(next);
+   }
+   function select(next){view=next;turn=tilt=0;refresh()}
    function refresh(){
-     const labels=bag?['Groceries','Suitcase','Back to ride']:[paused?'Play':'Pause','Replay','Bags'];
-     controls.forEach((b,i)=>{
-       const active=bag?i===(bag>0?0:1):i===0;
-       b.textContent=labels[i];b.style.background=active?'#9cf0dc':'transparent';
-       b.style.color=active?'#08282c':'white';
-     });
-     canvas.setAttribute('aria-label',bag?'A '+(bag>0?'grocery bag':'carry-on case')+' secured behind the seat.':
-       'Two personal pods travel in opposite directions on guides along the tunnel walls. Drag to turn.');
+     const riding=view==='ride';
+     scene.background.setHex(view==='layout'||view==='shelves'?0x113940:0x092831);
+     playback.hidden=!riding;pause.textContent=paused?'Play':'Pause';
+     controls.forEach((b,i)=>b.setAttribute('aria-pressed',String(view===Object.keys(views)[i])));
+     cut.visible=view==='layout';rack.visible=view==='shelves';track.visible=riding||view==='cabin';
+     const cargo=layout.carrier&&layout.id!=='camp';
+     views.shelves=layout.carrier?'Load':'Shelves';
+     views.cabin=cargo?'Bay':'Cabin';
+     controls[1].textContent=views.cabin;controls[2].textContent=views.shelves;
+     const label=layout.label+' · '+layout.cut+' m bore'+(layout.carrier?' · 3 m pod':'');
+     caption.firstElementChild.textContent=label+' · '+(view==='layout'?'Cutaway':views[view]);
+     caption.lastElementChild.textContent=layout.description;
+     canvas.setAttribute('aria-label',label+'. '+(riding?'Two enclosed pods pass on separate rails. ':layout.description)+' Drag or use the arrow keys to turn.');
      prev=0;invalidate();
    }
-   function select(i){
-     if(bag){bag=[1,-1,0][i];turn=tilt=0}
-     else if(i===0)paused=!paused;
-     else if(i===1){elapsed=0;turn=tilt=0;paused=false}
-     else{bag=1;turn=tilt=0}
-     refresh();
-   }
-   controls.forEach((b,i)=>b.onclick=()=>select(i));
    function invalidate(){if(!gone&&!raf)raf=requestAnimationFrame(draw)}
    function draw(now){
      raf=0;if(gone)return;
-     if(!paused&&!bag){
+     if(!paused&&view==='ride'){
        if(prev)elapsed+=Math.min(.12,(now-prev)*.001);
        prev=now;invalidate();
      }
      const phase=elapsed*Math.PI/5+.65;
-     for(const {side,wall} of model.halves)wall.visible=side!== (bag||1);
+     if(view==='layout'||view==='shelves'){
+       const shelf=view==='shelves';
+       camera.fov=25;camera.updateProjectionMatrix();
+       frame(T,camera,bounds[view],(shelf?1.26:1.11)+turn,(shelf?.12:.22)+tilt);
+       renderer.render(scene,camera);return;
+     }
+     for(const {side,wall} of model.halves)wall.visible=view==='cabin'||side!==1;
      for(const car of model.train){
        const dir=car.side;
        movePod(car,-dir*2.35*Math.cos(phase));
        for(const {light,sign} of car.lamps)light.color.setHex(sign*dir*Math.sin(phase)>0?0xe2ffff:0xff3822);
      }
-     const side=bag||1,aspect=camera.aspect;
-     const a=side*((bag?1.82:.82)+turn),b=(bag?.21:.23)+tilt;
+     if(view==='cabin'){
+       lookInside(T,camera,model.train[1],camera.aspect,turn,tilt);
+       renderer.render(scene,camera);return;
+     }
+     if(camera.fov!==32){camera.fov=32;camera.updateProjectionMatrix()}
+     const aspect=camera.aspect,a=.82+turn,b=.23+tilt;
      const aim=new T.Vector3(0,-.06,0);
      const slope=Math.tan(camera.fov*Math.PI/360);
      let d;
-     if(bag){
-       const car=model.train.find(c=>c.side===bag);
-       car.load.getWorldPosition(aim);aim.y+=.24;
-       d=Math.max(1.18,1.48/aspect)/(2*slope);
-     }else{
+     {
        // Frame both moving cars in perspective. The nearer end needs
        // more room on screen, especially in a square phone viewport.
        const sx=.91*aspect*slope,top=.94*slope;
-       const base=Math.max(.5,1-124/Math.max(root.clientHeight,1))*slope;
+       const base=Math.max(.5,1-100/Math.max(viewport.clientHeight,1))*slope;
        const half=model.nose+.16*data.p;
        let l=Infinity,r=-Infinity,t=-Infinity,bottom=Infinity;
        for(const car of model.train)for(const w of [data.f,data.r]){
@@ -112,13 +206,13 @@ export function ridePods(host,signal){
      camera.lookAt(aim);renderer.render(scene,camera);
    }
    function resize(){
-     const w=Math.max(root.clientWidth,1),h=Math.max(root.clientHeight,1);
+     const w=Math.max(viewport.clientWidth,1),h=Math.max(viewport.clientHeight,1);
      renderer.setPixelRatio(Math.min(2,devicePixelRatio||1,Math.sqrt(1600000/(w*h))));
      renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();invalidate();
    }
    function orbit(x,y){
-     turn=Math.min(.49,Math.max(-.49,turn+x));
-     tilt=Math.min(.37,Math.max(-.32,tilt+y));invalidate();
+     turn=view==='shelves'||view==='layout'?turn+x:Math.min(.49,Math.max(-.49,turn+x));
+     tilt=Math.min(.72,Math.max(-.32,tilt+y));invalidate();
    }
    canvas.onpointerdown=e=>{if(e.isPrimary&&e.button===0){drag=e;canvas.setPointerCapture(e.pointerId)}};
    canvas.onpointermove=e=>{
@@ -131,12 +225,13 @@ export function ridePods(host,signal){
      else if(e.key==='ArrowRight')orbit(.1,0);
      else if(e.key==='ArrowUp')orbit(0,.1);
      else if(e.key==='ArrowDown')orbit(0,-.1);
-     else if(e.key===' ')select(bag?2:0);
+     else if(e.key===' ')view==='ride'?pause.click():select('ride');
      else return;
      e.preventDefault();e.stopPropagation();
    };
-   refresh();resize();
-   observer=new ResizeObserver(resize);observer.observe(root);
+   const requested=new URLSearchParams(location.search).get('pod');
+   choose(layouts.find(l=>l.id===requested)||layouts[0],view);resize();
+   observer=new ResizeObserver(resize);observer.observe(viewport);
    signal?.addEventListener('abort',dispose,{once:true});
    return dispose;
  }catch(error){dispose();throw error}

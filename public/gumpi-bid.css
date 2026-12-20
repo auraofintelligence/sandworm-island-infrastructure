@@ -141,3 +141,46 @@
 .case .pressbar button{min-height:44px}.case .pressbar button[aria-pressed=true]{box-shadow:inset 0 -4px #247568}
 .case .pressbar button[aria-pressed=true]:hover{color:#062929;background:var(--sea)}
 @media(max-width:420px){.case .time-trial label{display:grid;gap:.35rem}.case .time-trial input{width:100%}}
+
+/* Amity Point working bee */
+.amity-heading,.amity-actions,.amity-control{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.amity-heading{margin-bottom:1rem}
+.amity-heading h2,.amity-actions small{margin:0}
+.amity-heading a{font-weight:600}
+.amity-bee{display:grid;grid-template-columns:1.8fr minmax(21.5rem,1fr);overflow:hidden;border-radius:1rem;background:#14333c;border:1px solid #365862}
+.amity-shore{position:relative;overflow:hidden;margin:0;background:#09232c}
+.amity-shore img{display:block;width:100%;height:100%;object-fit:cover;object-position:55% 53%}
+.amity-shore figcaption{position:absolute;inset:auto 0 0;padding:3.6rem 1.25rem 1rem;font-size:.85rem;line-height:1.5;background:linear-gradient(transparent,#061820eb);color:white}
+.case .amity-shore a{color:inherit;text-underline-offset:3px}
+.amity-example{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;font-weight:650;color:var(--gold)}
+.amity-panel{align-self:center;min-width:0;display:grid;gap:clamp(.6rem,1.35vw,1rem);padding:clamp(1rem,2vw,1.65rem)}
+.amity-panel p{font-size:.96rem;color:#d0e4e4;margin:0;line-height:1.45}
+.amity-result{display:grid;gap:.4rem;padding-bottom:1rem;border-bottom:1px solid #436367}
+.amity-result output{min-width:0;border:0;padding:0;background:none;line-height:1.25;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;color:#c6e0de}
+.amity-result strong{display:block;font-size:clamp(1.85rem,3vw,2.45rem);letter-spacing:-.035em;font-weight:650;color:#92f2d4}
+.amity-control>div{display:grid;grid-template-columns:44px 4rem 44px;align-items:stretch;background:#09232c;border:1px solid #577e84;border-radius:9px}
+.case .amity-control button{font-size:1.35rem;background:transparent;border:none;min-height:44px;padding:0;touch-action:manipulation}
+.case .amity-control button:hover{background:#90efd5;color:#082b32}
+.amity-control input{appearance:textfield;width:100%;padding:0;border:0;border-inline:1px solid #34545e;text-align:center;background:transparent;color:white;font-weight:650}
+.amity-control input::-webkit-inner-spin-button,.amity-control input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.amity-control :focus-visible{position:relative;z-index:1}
+.case .amity-actions button{padding:.5rem .75rem;background:none;min-height:44px}
+.case .amity-actions button:hover{color:var(--gold);border-color:var(--gold)}
+.case .amity-actions small{margin:0}
+.case .amity-story{max-width:100%;color:#cadae0;font-size:.95rem;line-height:1.55;margin:.85rem 0}
+@media(max-width:60em){
+ .amity-bee{grid-template-columns:1fr}
+ .amity-shore img{height:auto}
+ .amity-shore figcaption{padding:2.75rem 1rem .75rem;font-size:.8rem}
+ .amity-panel{padding:1rem 1.25rem}
+}
+@media(min-width:38em) and (max-width:60em){
+ .amity-panel{grid-template-columns:1fr 1fr;gap:.75rem 1.5rem}
+ .amity-result{grid-row:1/3;border:0;padding:0;align-self:center}
+ .amity-control{grid-column:2}
+}
+@media(max-width:25em){
+ .amity-panel{padding:.9rem}
+ .amity-control>div{grid-template-columns:44px 3rem 44px}
+}
+@media(max-width:22em){.amity-control label{font-size:.85rem;max-width:6.3rem;line-height:1.3}}

@@ -168,3 +168,65 @@
  .stLaunch b{font-size:13px}
  #stPlant .stInputs label{font-size:12px}
 }
+
+/* One question at a time. Island-wide simulations retain the full workspace. */
+#stages:not(.pilot) :is(#stEvidence,#stLab,#stEstimate,#stWalk),
+#stages.pilot:not([data-step=route]) :is(#stClock,#stPilotOrder,#stFerries,#stRouteStudy,#stNotes),
+#stages.pilot:not([data-step=pace]) #stPace,
+#stages.pilot:not([data-step=pace],[data-step=route]) #stPlant,
+#stages.pilot:not([data-step=proof]) :is(#stEvidence,#stLab),
+#stages.pilot:not([data-step=price]) :is(#stEstimate,#stShop),
+#stages.pilot:not([data-step=sand]) #stMaterial,
+#stages.pilot.stBlocked #stPace>:not(.stInputs,#stCalculation){display:none}
+#stages.pilot #stClose{margin-left:0}
+#stSteps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#stSteps button{border:0;border-radius:6px;font-weight:700;min-height:42px}
+#stSteps [aria-pressed=true]{background:var(--mint);color:#001f26}
+#stages.pilot #stWalk{display:flex;justify-content:space-between;gap:8px}
+#stages #stContinue{margin-left:auto;flex:1}
+#stages #stWalk button{min-height:45px}
+#stages.pilot .stData{align-content:start}
+#stages.pilot .stData>div{line-height:1.5;font-size:14px}
+#stages #stResult{font-size:17px;font-weight:700;color:var(--mint);margin:12px 0 4px}
+#stages #stRouteStudy>small,#stages #stEvidence>small,#stages #stLab>small,#stages #stEstimate>small{margin-bottom:6px}
+#stages :is(#stEvidence,#stLab,#stPace,#stEstimate) h3{margin:14px 0 7px}
+#stages #stWarning,#stages #stReprice,#stages #stTotal{color:#ffd699}
+#stages #stLimit{color:var(--mint)}
+#stages #stBoreLabel,#stages #stMethod{display:block}
+#stages #stBars{display:grid;gap:10px;margin:1rem 0}
+#stBars b{float:right}
+#stBars i{background:#82d9c7;display:block;height:8px;border-radius:4px;margin-top:4px}
+#stBars div:first-child i{background:#ffc16b}
+#stRace{display:grid;gap:.75rem;margin:1rem 0;font-weight:600}
+#stRace>div{display:grid;grid-template-columns:1fr auto;gap:5px}
+#stRace b{color:var(--mint)}
+#stages #stStorageHold{width:100%;color:#ffd699;text-align:left;line-height:1.4;white-space:normal}
+#stages.stBlocked #stStorageHold{display:none}
+#stRace i{display:block;grid-column:1/-1;background:var(--mint);border-radius:6px;height:12px}
+#stRace div:first-child i{background:#ffc16b}
+#stRace div:last-child:not(:first-child) i{background:repeating-linear-gradient(120deg,#80baff 0 6px,#578ec9 6px 10px)}
+#stages :is(#stCompareTime,#stCureTest,#stProof,#stCoverage){background:#082129;border-left:3px solid #ffc16b;padding:10px 12px;margin:12px 0}
+#stPrices>div{display:grid;grid-template-columns:2fr 3fr;gap:6px;padding:10px 0;border-top:1px solid var(--border)}
+#stPrices input{font:inherit;color:inherit;padding:8px;min-width:0;width:100%;background:#071d26;border:1px solid #497483;border-radius:6px}
+#stPrices strong,#stPrices output{grid-column:1/-1}
+#stPrices output{color:var(--mint)}
+@media(max-width:720px){
+ #stSteps{gap:3px}#stSteps button{font-size:12px;padding:4px 2px}
+ #stages.pilot .stMap{min-height:225px;height:245px}
+ #stages.pilot:not([data-step=route]) .stMap{display:none}
+ #stages.pilot .stLaunch b{font-size:12px}
+ #stPrices>div{grid-template-columns:1fr}
+}
+
+#stages:not(.pilot) #stSandTime{display:none}
+#stSort label{align-content:end}
+#stSort input{min-width:0;width:100%;font:inherit;padding:8px;color:white;background:#081a24;border:1px solid #497483;border-radius:7px}
+#stSort input:invalid{border-color:#ffad8b}
+#stSandClock{width:100%;margin:8px 0 16px}
+#stSolidsBar{display:flex;background:#061820;height:15px;margin:12px 0;border-radius:4px;overflow:hidden}
+#stSolidsRows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:10px}
+#stSolidsRows div{border-left:3px solid;background:#081b25;font-size:13px;padding:6px 8px}
+#stStorage{padding:10px 12px;margin:12px 0;background:#081b25;border-left:3px solid #ffc16b}
+#stSpaceGap{color:#ffd699}
+#stages #stBalance{border-top:1px solid var(--border);padding-top:12px;margin-top:14px}
+@media(max-width:520px){#stSolidsRows{grid-template-columns:1fr}}

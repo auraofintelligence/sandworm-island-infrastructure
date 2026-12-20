@@ -1,7 +1,7 @@
 import {straddieStart} from './straddie-start.js?v=13';
 
 import {trace,local,projection} from './tunnel-plan.js';
-import {basemap} from './tunnel-ground.js';
+import {basemap} from './tunnel-ground.js?v=map2';
 
 const descriptions=[
  'The town loop joins the two ferry landings at Junner Street and One Mile with Mallon Street parking.',
@@ -144,8 +144,11 @@ function overlay(ctx,frame,w,h,routes,selection,places,landmarks){
  return tracks+active+dots+ends+rider+mapLabels(ctx,screen,w,h,labels,overview)
 }
 
+// Both menus draw the same read-only Studio alignment.
+let network;
 export function straddie(host,mode,signal){
- const {routes,trips}=tourNetwork(window.THREE),places=mode==='places';
+ network??=tourNetwork(window.THREE);
+ const {routes,trips}=network,places=mode==='places';
  const geo=window.GumpiGeography;
  const coast=geo.island.land[0].map(pt=>{const [x,z]=local(pt);return {x,z}});
  const landmarks=geo.island.places.map(([label,pt])=>{const [x,z]=local(pt);return {x,z,label}});
@@ -245,7 +248,9 @@ export function straddie(host,mode,signal){
  },{signal});
  const line=location.hash.match(/^#straddie\/line-([1-8])$/);
  select(places?4:line?Number(line[1])-1:location.hash==='#straddie/adder-link'?8:null);
- const observer=new ResizeObserver(render);
+ const observer=new ResizeObserver(()=>{
+   if(w!==drawing.clientWidth||h!==drawing.clientHeight)render()
+ });
  observer.observe(drawing);
  signal.addEventListener('abort',()=>observer.disconnect(),{once:true})
 }

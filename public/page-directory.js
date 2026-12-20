@@ -34,7 +34,7 @@ export const pageGroups=[
   ['pathway','Development pathway']
  ]],
  ['About Sandworm',[
-  ['index','Project overview'],['island-tour','Island journey · Maps, machines and community'],
+  ['index','Project overview'],['site-map','Site map'],['island-tour','Island journey · Maps, machines and community'],
   ['command-centre','Command centre'],['updates','Update log'],['page-register','Page register'],
   ['sources','Sources and maps'],['licence','Strange But True Public Source Licence']
  ]]
@@ -44,6 +44,16 @@ export const pages=pageGroups.flatMap(([group,rows])=>rows.map(([file,title])=>(
 // These open a particular view. Keep them out of the page count and the
 // unfiltered article menu. The route order is the one used by the tour map.
 export const searchLinks=[
+ ["tunnel-studio.html?view=moreton","Build on Mulgumpin (Moreton Island)","Tunnel Studio","Bulwer Cowan Kooringal Tangalooma fishing camping Moreton"],
+ ["sources.html#permits","Rights, planning and permits","Legal sources","QYAC native title ILUA development law legal RAG permits zone approval ethics heritage environment Moreton Amity"],
+ ["mobility.html#traffic","Stress test pods and charging","Site map","high season 30000 peak ferry queues two terminals carriages buses cars depot power traffic camp camping freight goods waste frozen chilled food parking"],
+ ["tunnel-studio.html?start=straddie&service=stages","Test the Dunwich build","Site map","Mallon bottleneck schedule ring cost lining"],
+ ["materials.html#lab","Test a geopolymer mix","Site map","chemistry lab strength test cure"],
+ ["spoil.html#amity","Explore Amity Point","Site map","Amity erosion Claytons reserve shore reef South Passage bank Moreton aquaculture transport cost allocation"],
+ ["workforce.html#maker-lab","Print a prototype","Site map","maker space 3D printer right to repair workshop STL"],
+ ["business.html#machine-cost","Estimate fabrication costs","Site map","machine price business make buy quote supplier budget TBM"],
+
+ ['workforce.html#ideas','From an idea to an engineering specification','Skills and training','creative arts artist design model game 3D simulation community workshop'],
  ['workforce.html#get-involved','Get involved · Ready SET Co-op training','Skills and training','join readysetcoop readysetco employment work jobs paid training apprenticeship mentor volunteering compliance'],
  ['tunnel-studio.html?start=straddie&service=yards','Flinders HQ · Island yards','Launch sites','land sites launch headquarters'],
  ['tunnel-studio.html?start=straddie&service=yards&yard=depot','Industry Court · Launch and depot','North link','Stradcrete concrete plant'],
