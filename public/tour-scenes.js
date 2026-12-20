@@ -124,7 +124,7 @@ export const stops=[
   {...live('Watch pods pass','pods','Each enclosed pod rides on three rails along its side of the tunnel. Choose a layout to see inside, then select Ride to watch the pair pass.'),
    key:'pair',link:['Inspect the pods in 3D','brisbane-2032.html#pods']},
   {...live('Choose a pod','layouts','Compare family seats, wheelchair access and camping storage. Try dedicated pods for goods, chilled food, frozen food and waste. Drag to look around. Boarding, turning space and restraints still need testing with passengers.'),
-   key:'bags',link:['Test traffic and charging','mobility.html#traffic']},
+   key:'bags',link:['Test traffic and charging','mobility.html#mixed-trial']},
   {...photo('At the station','brisbane-plaza','How would a full busload change the next few departures? Test the frequency and number of seats a busy transfer needs.'),
    key:'walk',link:['Compare local demand','brisbane-2032.html#service']},
   {...photo('Highway target','autonomous-mobility','The goal is to build a mile of transport for less than adding a highway lane over the same distance. Count stations, vehicles and equipment, then compare how many people each carries.'),

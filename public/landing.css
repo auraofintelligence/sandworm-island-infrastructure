@@ -1,0 +1,62 @@
+#crowd{margin-bottom:2.5rem;font-variant-numeric:tabular-nums}
+#crowd h2,#crowd h3,#crowd p{margin:0 0 .6rem}
+#landing-pick{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.45rem;margin:1rem 0}
+#landing-pick button{padding:.42rem .25rem .7rem;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:end;line-height:1.3}
+#landing-pick button[aria-pressed=true]{background:#21423f;color:var(--ink);border-color:var(--aqua);box-shadow:inset 0 -3px var(--aqua)}
+#landing-pick small{display:block;color:var(--aqua);font-size:.8rem}
+.landing-tile{display:block;aspect-ratio:2/1;width:100%;background:url('images/landing-fleet.webp') no-repeat;background-size:200% 400%;background-position:calc(100% * var(--col)) calc(100% * var(--row) / 3)}
+.landing-pair{display:flex;align-items:end;justify-content:center;width:100%;max-width:150px;aspect-ratio:2/1;margin-bottom:.35rem}
+.landing-pair{position:relative}
+.landing-pair:has(i+i) i{width:75%;position:absolute;right:0;bottom:0}
+.landing-pair i+i{left:0;top:0}
+.landing-pair i:first-child{z-index:1}
+#landing-lab{display:grid;grid-template-columns:1.85fr 1fr;gap:1rem;align-items:start}
+.landing-view,#landing-controls{border:1px solid #36545b;border-radius:1rem;overflow:hidden;background:#162a30;min-width:0}
+#landing-controls{padding:1rem}
+.landing-cap,.landing-play{display:flex;padding:.8rem 1rem;gap:.7rem;align-items:center;justify-content:space-between}
+.landing-cap{background:#19383b}
+.landing-cap strong{font-size:clamp(1rem,1.5vw,1.3rem)}
+.landing-cap span{color:var(--aqua);text-align:right}
+#landing-crowd{display:block;width:100%;aspect-ratio:2.05;background:linear-gradient(175deg,#d7c19b88,#a9896044),repeating-linear-gradient(0deg,#baa27e 0 2px,#d3bb95 2px 14px,#ddc6a2 14px 16px)}
+#landing-cars{display:flex;align-items:center;gap:1rem;border-bottom:1px solid #496269;font-size:.88rem;padding:.5rem .85rem}
+#landing-cars div{display:grid;grid-template-columns:repeat(15,1fr);flex:1}
+#landing-cars i{max-width:36px}
+#landing-fleet{display:flex;gap:.3rem;flex-wrap:wrap;justify-content:center;padding:.6rem .5rem;background:#213238;border-bottom:2px dashed #789296}
+#landing-fleet>div{flex:1 0 13%;max-width:116px;text-align:center;font-size:.84rem;min-width:56px;padding-bottom:.25rem;border-image:linear-gradient(90deg,var(--aqua) var(--filled),#49646a var(--filled)) 1;border-bottom:4px solid}
+#landing-fleet i{margin:auto;max-width:99px}
+#traffic #landing-play,#traffic #landing-fit{background:var(--aqua);color:#102028}
+#landing-fit,#landing-one{margin-top:.7rem}
+#traffic #landing-sliders input[type=range]{height:36px;min-height:36px}
+#landing-play:focus-visible{outline-offset:2px}
+#landing-rewind:disabled,#landing-play:disabled{opacity:.55;cursor:default}
+#traffic #landing-sliders label{display:grid;align-items:center;grid-template-columns:1fr auto;gap:0 .6rem;font-size:.92rem}
+#landing-sliders output{grid-column:2;padding:0;border:0;background:transparent;color:var(--aqua);font-weight:700;text-align:right}
+#landing-sliders input[type=range]{grid-column:1/-1;background:transparent;cursor:pointer;border:0;min-height:34px;margin:0 0 .4rem}
+#landing-note,#landing-explain,#landing-result{font-size:.91rem;color:var(--muted)}
+#landing-result{border-top:1px solid #47616a;padding-top:.65rem;line-height:1.5}
+#landing-result strong{display:block;color:var(--gold);font-size:1.08rem}
+#crowd #landing-explain{margin-top:1rem}
+.landing-next{display:inline-block;padding:.65rem 0;font-weight:650}
+@media(max-width:960px){
+ #landing-pick{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #landing-pick .landing-pair{max-width:94px}
+ #landing-lab{grid-template-columns:1.42fr 1fr;gap:.75rem}
+ #landing-crowd{aspect-ratio:1.4}
+}
+@media(max-width:740px){
+ #landing-lab{grid-template-columns:1fr}
+ #landing-pick{grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem}
+ #landing-pick button:first-child{grid-column:1/-1;display:flex;flex-direction:row;justify-content:center;gap:.5rem;align-items:center;padding:.2rem}
+ #landing-pick button:first-child .landing-pair{max-width:74px}
+ #landing-pick button{font-size:.78rem;padding:.3rem .1rem}
+ #landing-pick .landing-pair{max-width:78px;margin:0}
+ #landing-pick small{font-size:.76rem}
+ #landing-crowd{aspect-ratio:1.43}
+ .landing-cap,.landing-play{font-size:.82rem;padding:.6rem}
+ #landing-controls{padding:.8rem}
+ #traffic #landing-sliders{display:grid;grid-template-columns:1fr 1fr;gap:.4rem .7rem}
+ #traffic #landing-sliders label{display:flex;flex-wrap:wrap;justify-content:space-between;align-content:end;gap:0;font-size:.85rem}
+ #traffic #landing-sliders input[type=range]{min-height:38px;margin:0}
+ #landing-cars{display:block}
+ #landing-fleet>div{font-size:.74rem;min-width:42px}
+}

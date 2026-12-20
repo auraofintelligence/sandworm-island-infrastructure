@@ -13,7 +13,7 @@ export const cast=[
  {id:'blue',name:'Blue',species:'Soldier crab',route:'ferry',poster:0,action:'crouches and grins under a teal cap',steps:[
   ['The ferry just got in.', 'A whole boatload of us arrives at once. Follow the path from the ramp to the bus stop and look for the first place people have to queue.', 'Walk through Gumpi','gumpi-access.html'],
   ['Where would you wait?', 'Find a seat in the proposed hall. Can you see the departure screen and reach the boat with a pram?', 'Look around the hall','gumpi-terminal.html#quiet-seat'],
-  ['Can everyone get home?', 'Add passengers and camping gear to the pod trial. Watch who has to wait and how many empty pods have to come back.', 'Try a busy hour','mobility.html#traffic']
+  ['Can everyone get home?', 'Add passengers and camping gear to the pod trial. Watch who has to wait and how many empty pods have to come back.', 'Try a busy hour','mobility.html#mixed-trial']
  ]},
  {id:'muddy',name:'Muddy',species:'Mud crab',route:'sand',poster:5,action:'lifts a block between two claws',steps:[
   ['Could tunnel sand become this block?', 'First, follow a batch through the wash plant. The water, fine particles and usable grains all need somewhere to go.', 'Follow the sand','command-centre.html#scene/wash'],

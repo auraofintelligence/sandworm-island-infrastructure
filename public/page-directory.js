@@ -46,7 +46,7 @@ export const pages=pageGroups.flatMap(([group,rows])=>rows.map(([file,title])=>(
 export const searchLinks=[
  ["tunnel-studio.html?view=moreton","Build on Mulgumpin (Moreton Island)","Tunnel Studio","Bulwer Cowan Kooringal Tangalooma fishing camping Moreton"],
  ["sources.html#permits","Rights, planning and permits","Legal sources","QYAC native title ILUA development law legal RAG permits zone approval ethics heritage environment Moreton Amity"],
- ["mobility.html#traffic","Stress test pods and charging","Site map","high season 30000 peak ferry queues two terminals carriages buses cars depot power traffic camp camping freight goods waste frozen chilled food parking"],
+ ["mobility.html#traffic","Test ferries, buses and pods","Site map","timetables travel 880 881 events breakdowns overnight holidays high season 30000 peak ferry queues two terminals carriages buses cars depot power traffic camp camping freight goods waste frozen chilled food parking"],
  ["tunnel-studio.html?start=straddie&service=stages","Test the Dunwich build","Site map","Mallon bottleneck schedule ring cost lining"],
  ["materials.html#lab","Test a geopolymer mix","Site map","chemistry lab strength test cure"],
  ["spoil.html#amity","Explore Amity Point","Site map","Amity erosion Claytons reserve shore reef South Passage bank Moreton aquaculture transport cost allocation"],

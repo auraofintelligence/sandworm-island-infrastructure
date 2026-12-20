@@ -1,0 +1,76 @@
+#traffic{scroll-margin-top:0}
+#study-tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin:0 0 1.5rem;padding-bottom:.8rem;border-bottom:1px solid var(--line)}
+#study-tabs a{display:grid;place-items:center;min-height:44px;padding:.4rem .8rem;text-decoration:none;border:1px solid var(--line);border-radius:2rem;font-size:.9rem;font-weight:650}
+#study-tabs a[aria-current]{color:var(--bg);background:var(--aqua)}
+#season{font-variant-numeric:tabular-nums}
+#season h2,#season h3,#season p{margin:0 0 .8rem}
+#season h3{font-size:1.15rem}
+#season-case,#season-high,#season-tip,#season-queue,#season-note,#season-records{font-size:.92rem;color:var(--muted)}
+#season-case{min-height:1.5em}
+#season-error{color:salmon}
+#season-error:not(:empty){padding:.8rem;border:1px solid;margin-bottom:1rem}
+#season .season-chart,.season-cards>div{border:1px solid #385459;border-radius:1rem;padding:clamp(.8rem,2vw,1.3rem);background:#13282e}
+#season .season-chart{background:linear-gradient(140deg,#183738,#142329 75%)}
+#season .season-title{display:flex;align-items:center;justify-content:space-between;gap:.4rem}
+#season .season-title h3{margin:0}
+#season .season-title button{width:auto;min-width:44px}
+#season .season-title button:disabled{opacity:.5;cursor:default}
+#season .season-title button[id=season-max]{background:transparent;border:0;text-decoration:underline;color:var(--aqua)}
+#season-bars{position:relative;height:clamp(110px,15vw,170px);display:grid;grid-template-columns:repeat(28,1fr);border-bottom:1px solid #7da6a1}
+#season-bars:after{content:'';position:absolute;bottom:var(--guide);width:100%;border-top:1px dashed #fff9;pointer-events:none}
+#season-bars button{display:flex;align-items:end;width:100%;height:100%;padding:0 clamp(1px,.23vw,4px);border:0;border-radius:3px;background:transparent;transition:background .12s}
+#season-bars button:nth-child(7n+1){border-left:1px solid #ffffff26}
+#season-bars button i{display:block;width:100%;min-height:2px;background:linear-gradient(#7ee0ce,#359d97);border-radius:4px 4px 0 0}
+#season-bars button:hover,#season-bars button[aria-pressed=true]{background:#ffffff13}
+#season-bars button[aria-pressed=true] i{background:var(--gold)}
+#season .season-weeks,#season-balance{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;gap:.3rem;color:var(--muted);font-size:.88rem;padding:.45rem 0}
+#season-balance{margin-top:.6rem;border-top:1px solid #ffffff30}
+#season-balance strong{display:block;color:var(--ink);font-size:clamp(1.2rem,2.4vw,1.85rem);line-height:1.4}
+#season-balance div:last-child strong{color:var(--gold)}
+.season-cards,#season-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1rem 0}
+#season .season-cards p{font-size:.9rem;color:var(--muted);margin:.6rem 0 0}
+.season-cards strong{display:block;color:var(--gold);font-size:1.35rem}
+#season #season-form{margin-bottom:1.4rem}
+#season #season-fields{grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr))}
+#season #season-fields label{font-size:.92rem}
+#season-ports,#season-list{font-size:.94rem;margin:.8rem 0 1.1rem}
+#season-ports>div,#season-list>div{display:grid;align-items:center;gap:.5rem;grid-template-columns:1.5fr 1fr 1fr 1fr;text-align:right;padding:.6rem 0;border-bottom:1px solid var(--line)}
+#season-ports>div>:first-child,#season-list>div>:nth-child(-n+2){text-align:left}
+#season-ports strong{color:var(--aqua)}
+#season-ports small,#season-list small{color:var(--muted);display:block}
+#season-list{max-height:24rem;overflow:auto}
+#season-list>div{grid-template-columns:3.8rem 2fr 1fr .6fr;padding-right:.5rem}
+#season-list>div:first-child{position:sticky;top:0;background:var(--bg)}
+#season-list strong{color:var(--gold)}
+#season #season-pods{padding:1rem;border-left:3px solid var(--aqua);background:var(--panel);margin:1.2rem 0}
+@media(max-width:620px){
+ #study-tabs a{font-size:.8rem;padding:.3rem .5rem}
+ #season .season-cards{grid-template-columns:1fr;gap:.6rem}
+ #season #season-balance{grid-template-columns:1fr 1fr}
+ #season-ports,#season-list{font-size:.82rem;line-height:1.35}
+ #season-list>div{grid-template-columns:2.6rem 1.65fr 1fr .6fr;padding-right:0}
+ #season .season-title{font-size:.9rem}
+ #season .season-title h3{font-size:1rem}
+ #season .season-weeks{font-size:.8rem}
+}
+
+#season-chart{display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem;margin:.5rem 0 .8rem}
+#season-high b{color:var(--aqua)}
+#season-high strong{color:#afbeff}
+#season-bars.paired:after{display:none}
+#season-bars.paired i{background:var(--aqua)}
+#season-bars.paired i+i{background:#afbeff}
+#season-bars.paired button[aria-pressed=true]{outline:2px solid var(--gold)}
+#season-bars.paired button:focus-visible{outline:3px solid white}
+#season #season-today{margin:.6rem 0;color:var(--aqua);text-align:center;font-size:.92rem}
+#season-add-rail{margin-top:.6rem}
+@media(max-width:480px){#season-chart button{font-size:.79rem;padding:.2rem}#season-bars.paired button{padding:0 1px}}
+
+#season-compare{padding:1rem;border:1px solid var(--line);border-radius:.9rem;margin:1rem 0 1.5rem}
+#season-compare p{max-width:75ch}
+#season-strategies>div{display:grid;grid-template-columns:1.65fr 1fr 1fr;gap:.4rem;padding:.4rem 0;border-bottom:1px solid var(--line);text-align:right;font-size:clamp(.8rem,2.6vw,1rem)}
+#season-strategies>div span:first-child{text-align:left}
+#season-strategies .chosen{color:var(--aqua)}
+#season-swap{margin:.8rem 0 0;width:auto;padding:.5rem .8rem}
+
+.season-people{display:block;width:100%;aspect-ratio:2.8;background:linear-gradient(160deg,#e1c89f,#c1a680);border-radius:.5rem;margin-bottom:.7rem}

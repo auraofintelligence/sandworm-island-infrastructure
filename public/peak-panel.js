@@ -45,6 +45,7 @@ function render(){
  }
  const c=Object.fromEntries([...inputs].map(([k,x])=>[k,x.valueAsNumber]))
  const {service:s,scenario:r,pilot,minimum}=peakStudy(c)
+ el('form').dispatchEvent(new CustomEvent('fleet-change',{detail:Object.fromEntries(fleetFields.map(([k])=>[k,c[k]]))}))
  put('maths',fmt(r.people)+' people × '+c.rides+' trips = '+fmt(r.trips)+' journeys a day. '+fmt(c.share)+'% use the loop. If '+fmt(c.peak)+'% of those trips fall in '+fmt(r.minutes)+' minutes, the target is '+fmt(r.needed)+' boardings an hour.')
  el('summary').replaceChildren(...[
    ['Trips requested',r.peak],['Boarded',r.served],['Waiting at stops',r.waiting],['Short of ferry seats',r.unlanded]
