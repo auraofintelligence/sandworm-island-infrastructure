@@ -69,3 +69,21 @@ test('The depot can cap throughput and a dedicated waste period cannot carry pas
   assert.ok(r.plan.every(t=>t.loading>=2700))
   assert.equal(sensitivity(defaults)[0].extra,0)
 })
+test('mixed pods accelerate from rest at both ends and reserve slots using the selected speed',()=>{
+ const base=runTraffic()
+ assert.deepEqual([base.speed,base.out,base.back],[36,89,270])
+ assert.equal(runTraffic({speed:1}).plan.length,0)
+ const quick=runTraffic({speed:100}),top=runTraffic({speed:120})
+ assert.ok(quick.out<base.out&&quick.back<base.back)
+ assert.equal(top.legs[0].peakKmh,100.8)
+ assert.equal(top.out,56)
+ assert.equal(top.legs[1].peakKmh,120)
+ for(const run of [base,quick,top,runTraffic({speed:120,stop:'one'})]){
+   assert.ok(run.plan.length)
+   for(const t of run.plan){
+     assert.equal(t.arrival-t.launch,run.out)
+     assert.equal(t.home-t.release,run.back)
+   }
+ }
+ for(const speed of [0,121,NaN])assert.throws(()=>runTraffic({speed}),RangeError)
+})

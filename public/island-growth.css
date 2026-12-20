@@ -1,4 +1,4 @@
-#peak,#year{scroll-margin-top:6rem;font-variant-numeric:tabular-nums}
+#peak,#year,#g-network{scroll-margin-top:6rem;font-variant-numeric:tabular-nums}
 #peak section{margin:0;padding:0;border:0}
 #peak h2,#peak h3,#peak p{margin:0 0 .75rem}
 #peak h3{font-size:1.2rem}
@@ -71,3 +71,98 @@
 #peak #g-steps i{width:80%;border-radius:4px 4px 0 0;min-height:1px}
 #peak #g-steps button[aria-pressed=true]{color:var(--gold);border-color:currentColor}
 @media(max-width:600px){#peak #g-steps{gap:2px}#peak #g-steps button{font-size:.63rem}}
+
+#peak .g-switch{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem;margin:.6rem 0}
+#peak .g-switch span,#peak #g-towns p{font-size:.87rem;color:#c7dcdc}
+#peak .g-switch button,#peak #g-swap,#peak #g-log button{width:auto;padding:.5rem .85rem}
+#peak .g-switch button[aria-pressed=true],#peak #g-call{background:var(--aqua);color:#052128}
+#peak #g-track{width:auto;margin-left:.6rem}
+#peak #g-towns{margin-bottom:1rem}
+#peak #g-towns button{display:grid;gap:.45rem;text-align:left;font-size:.91rem;font-weight:500;padding:.85rem 1rem;white-space:normal;border-radius:15px}
+#peak #g-towns button:hover{background:#22434a;color:white}
+#g-towns button strong{color:var(--aqua);font-size:1rem}
+#g-towns button span{display:flex;justify-content:space-between}
+#g-towns button small{font-size:.83rem}
+#g-towns button i{position:relative;background:linear-gradient(to right,var(--colour) var(--pace),#385261 var(--pace));height:7px;border-radius:.7rem;margin:.15rem 0}
+#g-towns button i:after{content:'';position:absolute;left:50%;top:-4px;height:15px;border-left:2px solid white}
+#peak #g-at,#peak #g-people{color-scheme:dark;font-size:1rem;min-width:0;width:100%;background:#081e24;color:#fff;border:1px solid #416567;border-radius:.55rem;padding:.55rem}
+#peak #g-log{margin-bottom:1.25rem}
+#peak #g-log ol{max-height:14rem;overflow-y:auto;font-size:.93rem}
+#peak #g-log button{font-size:.85rem;margin:.2rem}
+#peak #g-compare,#peak #g-preview{color:var(--aqua)}
+#peak #g-map{max-height:500px}
+#peak #g-custom[hidden],#peak #g-shares[hidden],#peak [hidden]{display:none!important}
+#peak #g-fleet{align-items:start}
+#peak #g-fleet b{font-size:clamp(1.1rem,1.85vw,1.42rem)}
+@media(max-width:760px){#peak #g-towns .g-three{grid-template-columns:1fr}#peak #g-towns button{grid-template-columns:1fr 1fr;gap:.3rem .7rem}#g-towns button strong,#g-towns button i{grid-column:1/-1}#g-towns button small:last-child{grid-column:1/-1}#peak #g-towns button span{display:grid;gap:.3rem}#peak #g-track{display:block;margin-left:0;max-width:100%}}
+
+#peak #g-extra{display:block;max-width:34rem;margin-bottom:1.25rem}
+#peak #g-bay-view{border-top:1px solid #36555b;padding-top:1rem;margin-top:1rem}
+#peak #g-bay-view h3{font-size:1.05rem;color:var(--gold)}
+#peak #g-meet{padding:.6rem;font-size:.9rem}
+#peak #g-towns button span b{white-space:nowrap}
+#peak .g-map{align-self:start}
+
+#borers{scroll-margin:6rem}
+#peak #borers:not([hidden]){margin-bottom:2rem}
+#peak #borers #bf-match{background:var(--aqua);color:#102530}
+#peak #borers #bf-match:disabled{opacity:.45}
+#bf-result h3,#bf-goal{color:var(--gold)}
+#peak #borers :is(#bf-chart,#bf-limits){margin:1.25rem 0}
+#borers :is(#bf-chart,#bf-limits)>div{display:grid;grid-template-columns:minmax(11rem,1fr) 2fr 6rem;align-items:center;gap:1rem;font-size:.93rem;padding:.38rem 0}
+#borers :is(#bf-chart,#bf-limits) strong{text-align:right}
+#borers i{border-radius:.5rem;background:#0a2028}
+#borers i b{display:block;min-width:2px;height:.85rem;background:var(--aqua);border-radius:inherit}
+#bf-chart>div:nth-of-type(3) i b,#bf-limits>div:first-of-type i b{background:var(--gold)}
+#bf-chart>div:last-child i b{background:#a2b9fb}
+@media(max-width:650px){
+ #borers :is(#bf-chart,#bf-limits)>div{grid-template-columns:1fr auto;gap:.4rem;font-size:.85rem}
+ #borers i{grid-column:1/-1;grid-row:2}
+}
+
+#peak .g-intro{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.4rem;margin-bottom:1rem}
+#peak .g-intro h2{margin:0;font-size:clamp(1.55rem,3.3vw,2.4rem);line-height:1.07}
+#peak .g-intro .eyebrow{margin-bottom:.4rem}
+#peak .g-pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:.5rem;align-items:end}
+#peak .g-pair #g-swap{font-size:1.25rem;width:44px;padding:0}
+#peak .g-ticket-result{display:flex;align-items:center;flex-wrap:wrap;gap:.45rem 1rem;margin:.7rem 0 .5rem}
+#peak #g-trip{min-height:0;color:var(--muted);font-size:.89rem}
+#peak #g-duration{font-size:clamp(1.6rem,2.1vw,2rem);color:var(--gold);line-height:1}
+#peak #g-train{height:clamp(125px,12vw,166px)}
+#peak #g-call{background:var(--gold);font-size:1.03rem;font-weight:750;color:#062634;margin:.2rem 0 .6rem}
+#peak #g-call:disabled{opacity:.6}
+#peak #g-preview{font-size:.88rem;margin:.5rem 0}
+#peak #g-feedback:empty{display:none}
+#peak #g-history{margin:1rem 0}
+#peak #g-steps{margin-top:1.4rem}
+#peak #g-steps-note{font-size:.86rem}
+#peak #g-speed .rc-line{min-height:0}
+#peak #rc-speed{min-height:36px}
+#peak #g-versus>div{padding:.8rem;background:#0b202a;border-radius:12px;font-size:.9rem}
+#peak #g-versus b{color:var(--aqua)}
+#peak .vehicle-quote-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-bottom:1rem}
+#peak .vehicle-quote-result,#peak .vehicle-quote-warning{color:var(--gold)}
+#peak .reading-detail summary{font-size:1rem;min-height:44px}
+#peak .g-map{align-self:stretch}
+#peak #g-map{max-height:490px}
+@media(max-width:650px){
+ #peak .vehicle-quote-fields{grid-template-columns:1fr}
+ #peak #g-train{height:112px}
+ #peak .g-intro{margin:0 0 .4rem}
+ #peak #g-map{max-height:330px}
+ #peak .g-pair select{padding:.25rem;font-size:.82rem}
+ #peak .g-pair{gap:.25rem}
+}
+
+#peak :is(#g-plan,#g-counts,#g-ticket){scroll-margin-top:5rem}
+#peak #g-simulation.grow-grid{margin:1rem 0}
+#peak #g-main #g-controls,#peak #g-main #g-lines{grid-template-columns:repeat(2,minmax(0,1fr))}
+#peak #g-main #g-lines button{font-size:.84rem;padding:.3rem .6rem}
+#peak #g-main #g-crowds canvas{height:104px}
+#peak #g-main #g-fleet{font-size:.8rem}
+#peak #g-main #g-fleet b{font-size:1.19rem}
+#peak #g-main #g-legend{margin-bottom:0}
+#peak #g-main #g-delta{font-size:.87rem}
+@media(max-width:400px){
+ #peak #g-main #g-lines button{font-size:.75rem;padding:.25rem}
+}

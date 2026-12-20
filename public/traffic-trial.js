@@ -1,12 +1,13 @@
 import {podBend,sizes} from './pod-service.js?v=3'
 import {profile} from './station-profile.js'
+import {defaultCruise,podRun} from './pod-speed.js'
 
 // Rounded station chainages on the original Dunwich alignment, one-way via Junner.
 // One departure point and one delivery stop per run, not the whole island network.
 export const loopMetres = 3379
 export const landing = {junner:784,one:1972}
 export const defaults = {
-  bore:4.5,clear:3.6576,bend:50,length:6,stop:'junner',fleet:24,parking:24,
+  bore:4.5,clear:3.6576,bend:50,length:6,stop:'junner',speed:defaultCruise,fleet:24,parking:24,
   interval:15,merge:12,berths:2,turn:3,chargers:6,people:360,camp:24,goods:450,chilled:220,frozen:80,waste:300
 }
 export const loads = [
@@ -32,10 +33,11 @@ export function runTraffic(options={}) {
     ![c.bore,c.bend,c.fleet,c.parking,c.interval,c.merge,c.chargers,c.berths,c.turn].every(Number.isFinite)||
     c.bore<1||c.bore>4.5||c.bend<10||c.bend>500||c.turn<0||c.turn>60||
     ![c.fleet,c.parking,c.interval,c.merge,c.chargers,c.berths].every(n=>Number.isInteger(n)&&n>0&&n<=120)||
-    c.chargers<2||c.berths>8||loads.some(([id])=>!Number.isInteger(c[id])||c[id]<0||c[id]>100000))
+    !Number.isInteger(c.speed)||c.chargers<2||c.berths>8||loads.some(([id])=>!Number.isInteger(c[id])||c[id]<0||c[id]>100000))
     throw RangeError('Check the route, times and whole loads.')
   const fit=podFit(c),gap=Math.max(c.interval,c.merge)
-  const out=Math.ceil(landing[c.stop]/10),back=Math.ceil((loopMetres-landing[c.stop])/10)
+  const legs=[landing[c.stop],loopMetres-landing[c.stop]].map(m=>podRun(m,c.speed))
+  const [out,back]=legs.map(leg=>Math.ceil(leg.seconds))
   const services=loads.map(([id,name,unit,dwell])=>{
     const capacity=id==='people'?sizes[c.length].seats:id==='camp'?2:100
     const jobs=Math.ceil(c[id]/capacity)
@@ -110,7 +112,7 @@ export function runTraffic(options={}) {
   const peakCharging=Math.max(0,...charging.map(({plug:t})=>charging.filter(c=>c.plug<=t&&t<c.ready).length))
   const queueSeconds=charging.reduce((n,c)=>n+c.plug-c.home,0)
   return {fit,services,plan,gap,charging,queueSeconds,peakCharging,pending,parkingLength,passengers,cargo,emptyKm,
-    slots:reserved.size,cutoff,obstacles}
+    speed:c.speed,legs,out,back,slots:reserved.size,cutoff,obstacles}
 }
 
 export function sensitivity(c){

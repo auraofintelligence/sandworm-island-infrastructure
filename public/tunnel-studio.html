@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="station-export.css"><link rel="stylesheet" href="station-3d.css?v=gallery">
 <link rel="stylesheet" href="junctions.css?v=3"><link rel="stylesheet" href="island-yards.css?v=parcels">
 <link rel="stylesheet" href="island-stages.css?v=peak3">
-<script defer src="three.min.js"></script><script defer src="gumpi-geography.js"></script><script type="module" src="tunnel-studio.js?v=peak3"></script>
+<script defer src="three.min.js"></script><script defer src="gumpi-geography.js"></script><script type="module" src="tunnel-studio.js?v=motion1"></script>
 <script defer src="site-updates.js"></script></head><body>
 <aside id="panel">
 <header><a href="index.html" target="_top" aria-label="Sandworm home" title="Sandworm home"><img src="sandworm-mark-full.png" width="24" height="24" style="vertical-align:middle" alt=""></a> <a class="mapIndex" href="site-map.html" target="_top">Site map</a> · <a href="gumpi-access.html#loop-map">Ferry map</a> &nbsp; <a href="gumpi-access.html#stations">3D stations</a> · <a id="yardHeader" href="mallon-yard.html">3D yard</a> · <a href="smbi-builder.html">SMBI utilities</a> · <a href="smbi-subway.html">SMBI subway</a><h1>Tunnel studio</h1><p id="title">Dunwich · Minjerribah</p><button id="hide" aria-label="Close controls">×</button></header>
@@ -62,7 +62,8 @@
 <section>
  <div class="between"><h2>Level profile</h2><span id="depthRange"></span></div>
  <canvas id="profile" width="540" height="142" title="Drag a point up or down to change level" aria-label="Drag a point up or down to change level. Select a point to locate it on the map."></canvas>
- <div class="row"><button id="play" class="go">Ⅱ Pause</button><button id="speed">1×</button><button id="fit">Fit route</button></div>
+ <div class="row"><button id="play" class="go">Ⅱ Pause</button><button id="speed" title="Change playback time only">Time 1×</button><button id="fit">Fit route</button></div>
+ <button class="text" type="button" id="editCruise">Pod cruise · 36 km/h</button>
 </section>
 <section>
  <div class="between" id="depthLegend" hidden><label class="ck"><input type="checkbox" id="surface" checked> <i class="surfaceLine"></i> Sea level</label><span class="legend"><i></i> Tunnel</span></div>
@@ -111,7 +112,7 @@
  <div class="studio-subgroup"><h3>How it works</h3>
  <p>Each hour, 10% of the selected population requests a trip. The return share rises from 10% to 50% to 90%. Groups of up to eight use the shortest connected path. Where available, 35% of trips serve beach stops. These are teaching scenarios.</p>
  <p>160 passenger pods and six 100 kg automated waste pods share the tunnels. At the middle peak, beach bins request 20 kg per 1,000 people on the island. Collection pods go out empty and bring rubbish back to the hub. This assumes beach access without private 4WDs. It does not predict avoided driving.</p>
- <p>Stations on different lines within 25 m are treated as one interchange. Vehicles can wait and pass at every station. Sections carry one direction at a time, with 15 s entry spacing, 60 km/h travel and 15 s per section. A pod turns around in 60 s.</p>
+ <p>This all-stops model uses its own 60 km/h travel speed, 15 s per section and a 60 s turnaround. Stations on different lines within 25 m count as one interchange. Vehicles can wait and pass at every station. Sections carry one direction at a time, with 15 s entry spacing.</p>
  <p>In light traffic the older request gets priority. When four pods queue or two share a section, same-way trips run together. With opposing demand, the group ends after up to two minutes of entries. The last vehicle clears before reversal. No signalling, platform limits or safety validation are modelled.</p>
  <p>One simulated minute per second. The map shows moving passenger pods in white and collection pods in gold. Station or route changes restart the lesson. The separate pod calculator uses its own inputs.</p></div>
  <div class="studio-subgroup"><h3>Where the stops came from</h3>
@@ -121,9 +122,13 @@
 <details id="service">
  <summary>Pods &amp; electricity</summary>
  <div class="takeoff">
+  <label>Express cruise (km/h) <input type="number" id="cruise" min="1" max="120" required value="36" list="cruiseOptions"></label>
+  <datalist id="cruiseOptions"><option value="20"></option><option value="36"></option><option value="60"></option><option value="80"></option><option value="100"></option><option value="120"></option></datalist>
+  <b id="podNow"></b>
+  <p>Try 1–120 km/h. An express pod goes straight to your drop-off. On a short trip it may need to brake before reaching cruise speed. The time button only changes playback.</p>
   <p>How many people are waiting at the pickup station? Compare sending enough pods for everyone with sending four at each departure.</p>
-  <label>Pods on screen <select id="visualPods"><option selected value="4">4 pods</option><option value="3">3 pods</option><option value="2">2 pods</option><option value="1">1 pod</option><option value="auto">By demand</option></select></label>
-  <p>Playback only. The electricity comparison uses the number of people waiting.</p>
+  <label>Pods on screen <select id="visualPods"><option value="4">4 pods</option><option value="3">3 pods</option><option value="2">2 pods</option><option value="1">1 pod</option><option selected value="auto">By demand</option></select></label>
+  <p>Playback only. The electricity comparison uses the number of people waiting. <a href="mobility.html#peak" target="_top">Call pods on all eight lines →</a></p>
   <label>People waiting <input type="number" id="people" required min="0" max="5000" value="10"></label>
   <label>Length <select id="podLength"><option value="3">3 m</option><option value="4.5">4.5 m</option><option value="6" selected>6 m</option></select></label>
   <label>Pickup <select id="pickup"></select></label>
@@ -144,11 +149,10 @@
   <label>People per pod <input type="number" id="seats" min="1" max="24" required value="8"></label>
   <label>Empty pod (kg) <input type="number" id="empty" min="100" max="25000" required value="2500"></label>
   <label>Person + bags (kg) <input type="number" id="rider" min="1" max="300" required value="85"></label>
-  <label>Top speed (km/h) <input type="number" id="cruise" min="1" max="120" required value="36"></label>
   <label>Brake recovery (%) <input type="number" id="regen" min="0" max="85" required value="50"></label>
   <label>Rolling resistance <input type="number" id="rolling" min="0" max=".1" step=".001" required value=".005"></label>
   <label>Cabin power (kW) <input type="number" id="aux" min="0" max="30" step=".1" required value="2"></label>
-  <p>Each pod stops twice for 15 seconds. On a loop, pods take the shorter route. This estimate includes an empty return over the same track. Energy uses the edited level profile, 1 m/s² acceleration and braking, 85% drive efficiency and 1.4 m² drag area. Tunnel airflow, charging, waiting between trips and station loads are excluded. Map playback illustrates movement only.</p>
+  <p>Allow 15 seconds at each end and an empty return on the same track. The trip and energy estimates assume acceleration and braking at 1 m/s². Energy uses the edited level profile, 85% drive efficiency and 1.4 m² drag area. Tunnel airflow, charging, waiting between trips and station loads are excluded. The map illustrates pod spacing. Speed limits on bends still need testing.</p>
  </div>
 </details>
 <details id="materials">

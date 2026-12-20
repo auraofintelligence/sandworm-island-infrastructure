@@ -34,6 +34,24 @@ export function shuttlePosition(trip,length,phase,loop=true){
   return {at,dir:outbound?trip.dir:-trip.dir,offset}
 }
 
+// Distance in metres, cruise in km/h, times in seconds. Each leg starts
+// and ends at rest. Short trips reach the braking point before cruising.
+function expressTiming(distance,cruise){
+  const acceleration=1,dwell=15;
+  const peak=Math.min(cruise/3.6,Math.sqrt(distance*acceleration));
+  const ramp=peak/acceleration,ride=distance/peak+ramp;
+  return {acceleration,peak,ramp,ride,dwell,cycle:2*(ride+dwell)}
+}
+
+export function shuttleMotion(trip,length,elapsed,loop=true){
+  const {acceleration:a,peak,ramp,ride,cycle}=trip.timing;
+  const t=elapsed%cycle,back=t>=cycle/2,step=back?t-cycle/2:t;
+  const speed=Math.max(0,Math.min(peak,a*step,a*(ride-step)));
+  const offset=step>=ride?trip.loaded:step<ramp?a*step**2/2:
+    step<=ride-ramp?peak*(step-ramp/2):trip.loaded-a*(ride-step)**2/2;
+  return {...shuttlePosition(trip,length,(back?trip.loaded:0)+offset,loop),speed}
+}
+
 // The electricity estimate assumes an empty return on the same path.
 export function service(route,from,to,settings){
   const {people,seats,empty,rider,speed,regen,rolling,aux}=settings;
@@ -46,12 +64,13 @@ export function service(route,from,to,settings){
   const back=loaded;
   if(loaded<=0||back<=0)return null;
   const runs=Math.ceil(people/seats),waves=Math.ceil(runs/4);
-  const v=speed/3.6,a=1,eff=.85;
+  const timing=expressTiming(loaded,speed);
+  const {peak,acceleration:a}=timing,eff=.85;
   // Symmetric acceleration/coast/brake. Integrate each sampled slope
   // separately so a lower destination does not cancel an uphill return.
   function travel(start,distance,direction,mass){
-    const peak=Math.min(v,Math.sqrt(distance*a)),ramp=peak**2/(2*a);
-    const seconds=distance/peak+peak/a+15;
+    const ramp=peak**2/(2*a);
+    const seconds=timing.ride+timing.dwell;
     const cuts=[0,ramp,distance-ramp,distance];
     for(const p of route.path){
       let d=(p.at-start)*direction;
@@ -80,7 +99,7 @@ export function service(route,from,to,settings){
   const full=Math.floor(people/seats),rest=people%seats;
   const kWh=full*cycle(seats)+(rest?cycle(rest):0);
   const extra=waves*4-runs;
-  return {start:from.at,dir,runs,waves,loaded,back,kWh,fixed:kWh+extra*cycle(0),
+  return {start:from.at,dir,runs,waves,loaded,back,timing,kWh,fixed:kWh+extra*cycle(0),
     emptyKm:runs*back/1000,vehicleKm:runs*(loaded+back)/1000,
     tonneKm:(runs*empty*(loaded+back)+people*rider*loaded)/1e6}
 }

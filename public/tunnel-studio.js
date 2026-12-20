@@ -16,11 +16,11 @@ import {trialHref} from './mallon-links.js';
 import {islandKey,islandDraft,initialLine,moretonOptions,onMoretonMap} from './island-draft.js?v=4';
 import {straddieStart,gumpiLoop,islandLabels} from './straddie-start.js?v=13';
 import {attachJunctions} from './junctions.js?v=5';
-import {attachStages} from './island-stages.js?v=peak3';
+import {attachStages} from './island-stages.js?v=oncall1';
 import {attachWater} from './island-water.js';
 import {attachLesson} from './beach-lesson.js?v=2';
 import {shareHash,readHash} from './tunnel-links.js?v=offshore';
-import {sizes,service,podBend,shuttlePosition} from './pod-service.js?v=3';
+import {sizes,service,podBend,shuttlePosition,shuttleMotion} from './pod-service.js?v=motion1';
 import {local,lonLat,studyLimits,projection,trace,nearest,tightestBend} from './tunnel-plan.js?v=offshore';
 import {basemap} from './tunnel-ground.js?v=regional1';
 import {trackView} from './tunnel-track.js?v=11';
@@ -328,7 +328,7 @@ function controls(){
 }
 // The service comparison reads the same centreline as the depth profile.
 // Scenario controls are local to this session and never rewrite a shared line.
-let podCount=4,stationKey='';
+let podCount=0,stationKey='',cruise=$('cruise').valueAsNumber;
 const serviceFields=['people','seats','empty','rider','cruise','regen','rolling','aux'];
 let podJourney;
 function podResults(){
@@ -349,13 +349,15 @@ function podResults(){
  $('podCurve').textContent=fit?'At '+bend.toFixed(1)+' m radius, the body swings '+Math.round(1000*Math.max(fit.inner,fit.outer))+' mm beyond its straight path. '+(fit.gap>=0?'Radial gap ':'Overlap ')+Math.round(1000*Math.abs(fit.gap))+' mm.':Number.isFinite(bend)?'Bend too tight for this comparison.':'Add a bend to compare lengths.';
  const valid=serviceFields.every(id=>$(id).validity.valid);
  const settings=Object.fromEntries(serviceFields.map(id=>[id,$(id).valueAsNumber]));
+ if($('cruise').validity.valid)cruise=settings.cruise;
+ $('editCruise').textContent='Pod cruise · '+cruise+' km/h';
  const estimate=preset=>service(route,stops[$('pickup').value],stops[$('dropoff').value],{...settings,...preset,speed:settings.cruise});
  const result=valid&&estimate();
  const previous=podJourney;
  podJourney=result||null;
  if(podJourney){
    const same=previous&&['start','dir','loaded'].every(k=>previous[k]===result[k]);
-   result.phase=same?previous.phase:0;
+   result.elapsed=same?previous.elapsed*result.timing.cycle/previous.timing.cycle:0;
  }
  $('swapPods').disabled=stops.length<2;
  $('podPath').textContent=!podJourney?'':route.loop?'Pods take the shorter way around the loop and turn back at the drop-off.':'Pods run between the two selected stations and return to the pickup.';
@@ -370,15 +372,23 @@ function podResults(){
  }
  const out=$('podOutput');
  out.replaceChildren();
- podCount=$('visualPods').value==='auto'?(result?Math.min(4,result.runs):0):+$('visualPods').value;
+ podCount=result?.runs?Math.min(result.runs,$('visualPods').value==='auto'?4:+$('visualPods').value):0;
  $('podPreview').hidden=!podCount;
  $('podPreview').href='gumpi-stations.html?site=junner&view=train&length='+size+'&pods='+podCount;
- if(!result){out.textContent=valid?'Choose two different stations on this line.':'Check the highlighted inputs.';return}
+ if(!result){$('podNow').textContent='';out.textContent=valid?'Choose two different stations on this line.':'Check the highlighted inputs.';return}
+ if(!podCount)$('podNow').textContent='No request · 0 km/h';
  const row=(label,value)=>{
    const el=document.createElement('div'),b=document.createElement('b');
    el.className='between';b.textContent=value;el.append(label,b);out.append(el)
  };
  const energy=x=>x.toFixed(2)+' kWh';
+ const duration=seconds=>{
+   const s=Math.round(seconds);
+   return (s>=60?Math.floor(s/60)+' min ':'')+s%60+' s'
+ };
+ row('Express ride',duration(result.timing.ride));
+ row('Peak speed',Math.round(result.timing.peak*36)/10+' km/h');
+ row('Round trip with stops',duration(result.timing.cycle));
  row('Pod trips',String(result.runs));
  row('Departures · up to 4',String(result.waves));
  row('Distance per rider',distance(result.loaded));
@@ -406,6 +416,7 @@ $('swapPods').onclick=()=>{
 function syncPlayback(){
  const flowing=$('flowLesson').open,pods=$('service').open;
  $('play').hidden=$('speed').hidden=flowing;
+ $('editCruise').hidden=flowing||digging;
  $('showPods').setAttribute('aria-pressed',pods);
  $('showFlow').setAttribute('aria-pressed',flowing);
  const url=new URL(location.href),prior=url.searchParams.get('service');
@@ -431,6 +442,7 @@ function openService(){
  activatePods();panel(true);$('service').scrollIntoView({block:'start'})
 }
 $('showPods').onclick=openService;
+$('editCruise').onclick=()=>{openService();$('cruise').focus()};
 const water=attachWater({
  routes:()=>traces,show:()=>panel(true),refresh:()=>refresh(),
  focus:(...bounds)=>{angle(0,0);frameArea(...bounds);panel(false)},
@@ -687,7 +699,7 @@ $('demo').onclick=()=>{
 };
 $('loop').onchange=()=>{edit(()=>plan.loop=$('loop').checked);setTool('move')};
 $('play').onclick=()=>{if(digging)return toggleCut();run=!run;old=0;controls();start();panel(false)};
-$('speed').onclick=()=>{speed=speed===1?3:speed===3?10:1;$('speed').textContent=speed+'×'};
+$('speed').onclick=()=>{speed=speed===1?3:speed===3?10:1;$('speed').textContent='Time '+speed+'×';refresh()};
 $('convert').onclick=()=>edit(()=>{const p=plan.points[selected];p.name=p.name?'':'Station '+(selected+1)});
 $('name').onchange=()=>edit(()=>{plan.points[selected].name=$('name').value.trim()||'Station '+(selected+1)});
 let depthStart;
@@ -1016,7 +1028,7 @@ function markers(p,faces){
 function draw(time){
  frame=0;if(document.hidden)return;
  const flowing=$('flowLesson').open;
- const trip=!digging&&!flowing&&$('service').open&&podJourney;
+ const trip=!digging&&!flowing&&$('service').open&&podCount>0&&podJourney;
  const hasJourney=!$('service').open||!!trip;
  if(hasJourney&&!flowing&&run&&route.length&&old&&!drag&&!pinch&&!profileDrag){
    const dt=Math.min(.15,(time-old)/1000);
@@ -1028,15 +1040,19 @@ function draw(time){
      if(dug>=route.length){run=false;controls()}
      updateProgress()
    }else if(trip){
-     trip.phase=(trip.phase+speed*14*dt)%(2*trip.loaded)
+     trip.elapsed=(trip.elapsed+speed*dt)%trip.timing.cycle
    }else{
-     at+=dir*speed*14*dt;
+     at+=dir*speed*(cruise/3.6)*dt;
      if(route.loop)at=(route.length+at%route.length)%route.length;
      else if(at>=route.length||at<=0){dir*=-1;at=clamp(at,0,route.length)}
    }
  }
- const position=trip&&shuttlePosition(trip,route.length,trip.phase,route.loop);
- if(position){at=position.at;dir=position.dir}
+ const position=trip&&shuttleMotion(trip,route.length,trip.elapsed,route.loop);
+ if(position){
+   at=position.at;dir=position.dir;
+   const text=Math.round(position.speed*3.6)+' km/h now · '+(run?speed+'× playback':'paused');
+   if($('podNow').textContent!==text)$('podNow').textContent=text
+ }
  old=time;
  if(dirty){backdrop();dirty=false}
  const faces=digging?cut.faces(dug,$('launchMode').value,clock?.firstAt(dug)):[];
@@ -1409,7 +1425,7 @@ function startConcept(data,asCopy){
  for(const key of Object.keys(ranges))$(key).value=dig[key]??(fillDefaults[key]??'');
  undo.length=redo.length=0;
  const v=data.view;exag=v.exag;sat=v.sat;speed=v.speed;
- $('speed').textContent=speed+'×';
+ $('speed').textContent='Time '+speed+'×';
  $('cut').value=dig.diameter??'';$('scope').value=dig.all?'all':'one';$('yield').value=dig.yield;
  $('saved').textContent=temporary?'Separate copy':stored?'Saved locally':'Starting map';
  retrace();if(digging&&cut.hub)selected=cut.index;angle(v.turn,v.pitch);

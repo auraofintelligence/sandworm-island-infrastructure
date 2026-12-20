@@ -12,25 +12,27 @@ const weekdays=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','S
 const labels={base:'Holiday example',relief:'Two extra round trips per ferry service in week 3. Up to three extra buses per busy 880',event:'Day 20 · 700 visitors and 350 local riders leave Point Lookout at 16:00. Two spare buses are unavailable',fault:'Day 20 · Sea Breeze and two buses unavailable from 13:00 to 18:00'}
 const cases={base:{},relief:{extraJunner:2,extraOne:2,extraCar:2,extras:3},
  event:{here:350,newCrowd:700,reserved:2},fault:{loss:'breeze',broken:2}}
-let result,other,current,chosen=20,filter='toward',preset='base'
+let seasonPending=true,result,other,current,chosen=20,filter='toward',preset='base'
 const fleet=Object.fromEntries(fleetFields.map(([k])=>[k,id('peak-form').elements.namedItem(k).valueAsNumber]))
 const controls=new Map()
 function pressed(parent,value){
  for(const b of el(parent).children)b.setAttribute('aria-pressed',b.value===value)
 }
 function model(scroll){
- const key=location.hash==='#mixed-trial'?'mixed-study':['#peak','#year'].includes(location.hash)?'peak':location.hash==='#mallon'?'mallon':'season'
+ const key=location.hash==='#mixed-trial'?'mixed-study':['#peak','#year','#borers'].includes(location.hash)?'peak':location.hash==='#mallon'?'mallon':'season'
  for(const tab of ['season','peak','mallon','mixed-study'])id(tab).hidden=key!==tab
  id('crowd').hidden=key!=='season'
  for(const link of id('study-tabs').children){
   if(link.hash===(key==='season'&&location.hash!=='#season'?'#traffic':location.hash))link.setAttribute('aria-current','page')
   else link.removeAttribute('aria-current')
  }
- if(key==='peak')import('./growth-panel.js').then(m=>m.openStudy(location.hash))
- if((scroll||key==='peak')&&['#mixed-trial','#peak','#traffic','#mallon'].includes(location.hash))requestAnimationFrame(()=>id('traffic').scrollIntoView({behavior:'instant'}))
+ if(scroll&&key==='season'&&seasonPending)calculate()
+ if(key==='peak')import('./growth-panel.js').then(m=>{
+  if(!id('peak').hidden)m.openStudy(location.hash)
+ }).catch(()=>{id('g-network').textContent='The travel simulation could not load. Refresh the page to try again.'})
+ if((scroll||key==='peak')&&['#mixed-trial','#peak','#traffic','#mallon','#borers'].includes(location.hash))requestAnimationFrame(()=>id('traffic').scrollIntoView({behavior:'instant'}))
 }
 window.addEventListener('hashchange',()=>model(true))
-model(false)
 function showGroup(name){
  pressed('edit',name)
  for(const {group,input} of controls.values())input.parentElement.hidden=group!==name
@@ -63,6 +65,8 @@ function setup(name){
  calculate()
 }
 function calculate(){
+ seasonPending=id('season').hidden
+ if(seasonPending)return
  pressed('cases',preset)
  current={}
  el('error').textContent=''
@@ -159,8 +163,8 @@ function select(day){
  }).join('')
  el('queue').textContent='At close, '+fmt(d.mainland.people)+' people were waiting in Cleveland and '+fmt(d.island.people)+' at the island landings. Their queues included '+fmt(d.mainland.cars)+' cars in Cleveland and '+fmt(d.island.cars)+' on Straddie. '+fmt(d.closeCars)+' visiting cars stayed on the island.'
  const s=result.service
- el('pods').innerHTML='<b>Where could people go from here?</b> Take these ferry loads and local trips into the eight-line study. Compare the routes to Amity, Point Lookout and Main Beach. <button id="season-add-rail">Try day '+d.day+' on the island network →</button>'+
-  (c.rail?'<p>Separate Dunwich transfer test · '+fmt(d.pod.boarded)+' rides between Mallon and the landings. '+fmt(d.pod.waiting)+' still waiting. '+(s.holds.length?s.holds.join('. ')+'.':'Capacity up to '+fmt(s.rate)+' per hour.')+' <a href="#mallon">Test these trains →</a></p>':'')
+ el('pods').innerHTML='<b>Where could people go from here?</b> Use today’s ferry loads and local trips to try self-driving cars or rail pods on all eight lines, including trips to Amity, Point Lookout and Main Beach. <button id="season-add-rail">Try day '+d.day+' on the island network →</button>'+
+  (c.rail?'<p>Separate Mallon test with evenly spaced trains · '+fmt(d.pod.boarded)+' rides between Mallon and the landings. '+fmt(d.pod.waiting)+' still waiting. '+(s.holds.length?s.holds.join('. ')+'.':'Capacity up to '+fmt(s.rate)+' per hour.')+' <a href="#mallon">Test these trains →</a></p>':'')
  el('add-rail').onclick=async()=>{
   const panel=await import('./growth-panel.js')
   panel.useHoliday({...d,occupants:c.occupants})
@@ -218,4 +222,5 @@ el('history').onclick=()=>{
 el('reset').onclick=()=>setup('base')
 for(const button of el('cases').children)button.onclick=()=>setup(button.value)
 id('peak-form').addEventListener('fleet-change',e=>{Object.assign(fleet,e.detail);calculate()})
+model(false)
 setup('base')

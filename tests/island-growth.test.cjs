@@ -1,6 +1,7 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
-const {phases, journeyRequests, replay} = require('../public/island-growth.js')
+const {phases, journeyRequests, replay, sampleJourney} = require('../public/island-growth.js')
+const {rideProfiles} = require('../public/ride-motion.js')
 const {runSeason} = require('../public/season-study.js')
 
 const sum = numbers => numbers.reduce((a,b)=>a+b,0)
@@ -136,7 +137,7 @@ test('Timetabled departures in both directions fit the charging supply of each l
 })
 
 test('Seats can be reused downstream and on the opposite track but never twice on a shared section', () => {
-  // One Mile at 04:30. The first train reaches Yuli-Moopi 103 seconds later.
+  // Depart One Mile at 04:30. Reach Yuli-Moopi after 63 s, then dwell for 40 s.
   const report=replay([0],[
     trip(0,1,16,270,272),trip(0,2,14,270,275),trip(0,5,16,270,273),
     trip(1,2,16,271,275)
@@ -151,28 +152,67 @@ test('Seats can be reused downstream and on the opposite track but never twice o
 })
 
 test('A transfer needs three minutes, and missing the deadline releases the entire booking', () => {
-  // One Mile to Mallon takes 252 s, then 180 s to change. The next Airport
-  // service leaves 495 s after opening and takes 413 s. Arrival is 04:45:08.
-  const early=replay([0,3],[trip(0,21,16,270,285),trip(0,1,16,270,272)])
+  // One Mile to Mallon takes 63+40+109 s, then 180 s to change. The next
+  // Airport service leaves 400 s after opening and takes 96+40+239 s.
+  const at=270,arrival=at*60+775
+  const early=replay([0,3],[trip(0,21,16,at,(arrival-1)/60),trip(0,1,16,at,272)])
   balanced(early)
   assert.equal(early.late,16)
   assert.equal(early.off[1],16)
   assert.equal(early.changes,0)
-  const onTime=replay([0,3],[trip(0,21,16,270,286)])
+  const onTime=replay([0,3],[trip(0,21,16,at,arrival/60)])
   balanced(onTime)
   assert.deepEqual([onTime.served,onTime.changes,onTime.on[2],onTime.off[2]],[16,16,16,16])
-  assert.equal(onTime.wait,63/60)
-  assert.equal(onTime.lines[1].peak.at,270*60+495)
-  assert.equal(replay([0,3],[trip(0,21,16,270,286)],{wait:1}).served,0)
+  assert.equal(onTime.wait,8/60)
+  assert.equal(onTime.lines[1].peak.at,at*60+400)
+  assert.deepEqual(onTime.queue,{id:2,n:16,at:at*60+392})
+  assert.equal(replay([0,3],[trip(0,21,16,at,arrival/60)],{wait:0}).served,0)
+  const sample=sampleJourney([0,3],0,21,{},at)
+  assert.equal(sample.arrival,arrival)
+  assert.equal(sample.departure,at*60)
+  assert.equal(sample.seconds,775)
+  assert.equal(sample.waiting,8)
+  assert.equal(sample.changes,1)
+  assert.equal(sample.stops,2)
+  assert.ok(Math.abs(sample.metres-4425.11)<.01)
+  assert.equal(sample.average,sample.metres*3.6/775)
 })
 
-test('A through rider crossing the loop depot reserves the next cycle after charging', () => {
-  // Sandy Screen 04:39:04, depot turn, One Mile 04:44:12, Yuli-Moopi 04:45:55.
+test('A through rider changes trains at the loop depot and occupies a seat on the onward service', () => {
+  // Sandy Screen 04:39:04, One Mile 04:40:30, three minutes to change,
+  // next train 04:44:12 and arrival at Yuli-Moopi 04:45:15.
   assert.equal(replay([0],[trip(5,1,16,279,285)]).served,0)
   const report=replay([0],[trip(5,1,16,279,286),trip(0,1,16,284,286)])
   balanced(report)
-  assert.deepEqual([report.served,report.late,report.on[5],report.on[0]],[16,16,16,0])
+  assert.deepEqual([report.served,report.late,report.changes],[16,16,16])
+  assert.deepEqual([report.on[5],report.off[0],report.on[0],report.off[1]],[16,16,16,16])
   assert.equal(report.lines[0].peak.at,279*60+4)
+  const sample=sampleJourney([0],5,1,{},279)
+  assert.equal(sample.changes,1)
+  assert.equal(sample.stops,0)
+  assert.equal(sample.waiting,4+42)
+  assert.equal(sample.seconds,4+86+180+42+63)
+  assert.equal(sample.arrival,285*60+15)
+  assert.equal(report.wait,sample.waiting/60)
+})
+
+test('Sample journeys and loaded replays respect ride profiles, range, active lines and closing time', () => {
+  const hop=profile=>sampleJourney([0],0,1,profile,270)
+  const gentle=hop(rideProfiles.gentle), normal=hop({}), brisk=hop(rideProfiles.brisk)
+  assert.deepEqual([gentle.seconds,normal.seconds,brisk.seconds],[71,63,61])
+  assert.equal(gentle.metres,brisk.metres)
+  assert.equal(gentle.peak,36)
+  const slow=hop({speed:18})
+  assert.equal(slow.peak,18)
+  assert.ok(slow.seconds>gentle.seconds)
+  const demand=[trip(0,1,3,270,271.1)]
+  assert.equal(replay([0],demand,rideProfiles.gentle).served,0)
+  assert.equal(replay([0],demand,rideProfiles.brisk).served,3)
+  assert.deepEqual(hop({}),normal)
+  assert.equal(sampleJourney([0],0,21),null)
+  assert.equal(hop({battery:0}).unavailable,'Battery range')
+  assert.equal(hop({power:0}).unavailable,'No charging power')
+  assert.equal(sampleJourney([0],0,1,{},1289).unavailable,'No connection before close')
 })
 
 test('Intermediate stops have no train until the first departure reaches them', () => {

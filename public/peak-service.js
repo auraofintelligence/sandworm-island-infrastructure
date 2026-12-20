@@ -1,5 +1,6 @@
 import {runPeak} from './peak-demand.js'
-import {defaults,loopMetres,podFit} from './traffic-trial.js'
+import {defaults,loopMetres,landing,podFit} from './traffic-trial.js'
+import {defaultCruise,maxCruise,podRun} from './pod-speed.js'
 import {sizes} from './pod-service.js?v=3'
 import {powerFields} from './pod-power.js'
 
@@ -14,7 +15,10 @@ export const fleetFields=[
  ['bays','Platforms per stop per loop',defaults.berths,1,8,1],
  ['dwell','Seconds at each of three stops',40,10,300,1],
  ['slot','Seconds per junction movement',defaults.interval,5,180,1],
- ['runExtra','Extra seconds per lap for slowing and starting',45,0,1800,1],
+ ['speed','Top speed (km/h)',defaultCruise,1,maxCruise,1],
+ // The former 45 seconds included starts and stops. Three runs at 36 km/h
+ // now account for 30 seconds of that time directly.
+ ['runExtra','Other delays per lap (seconds)',15,0,1800,1],
  ['plugs','Charging points per loop',24,0,2000,1],
  ['grid','Available charging power per loop (kW)',720,0,100000,1],
  ['service','Minimum depot visit (minutes)',defaults.turn,0,60,.5],
@@ -42,7 +46,11 @@ export function serviceCapacity(options={}){
  const pack=c.travel*c.metres/1000,gridEnergy=pack/(c.eff/100)*c.carriages
  const charging=perPoint?Math.ceil(3600*gridEnergy/(c.carriages*perPoint)):Infinity
  const service=Math.max(c.service*60,charging)
- const circuit=Math.ceil(c.metres/10)+c.runExtra+3*c.dwell+service
+ // Preserve the relative stop spacing if the user changes the loop length.
+ const legs=[landing.junner,landing.one-landing.junner,loopMetres-landing.one]
+   .map(m=>podRun(m*c.metres/loopMetres,c.speed))
+ const running=Math.ceil(legs.reduce((sum,leg)=>sum+leg.seconds,0))
+ const circuit=running+c.runExtra+3*c.dwell+service
  const holds=[]
  if(!fit.ok)holds.push('Cabin fails the bend clearance check')
  if(span>c.platform)holds.push('Train exceeds the platform length')
@@ -58,6 +66,7 @@ export function serviceCapacity(options={}){
  const power=rate/seats*gridEnergy
  if(power>c.grid*c.tracks+1e-6)throw Error('Average charging demand exceeds the available power.')
  return {span,seats,trains,docks,circuit,charging,service,fit,holds,perLoop,gap,rate,power,pack,
+   speed:c.speed,legs,running,
    parkingMetres:trains*(span+1)*c.tracks,
    limits:limits.filter(([,sec])=>Math.ceil(sec)===gap).map(([key])=>key)}
 }

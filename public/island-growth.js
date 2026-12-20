@@ -1,3 +1,4 @@
+import {defaultRide,rideKey,dwellSeconds,changeSeconds} from './ride-motion.js'
 import {travelRoutes} from './travel-routes.js'
 import {sizes} from './pod-service.js?v=3'
 import {fleetDefaults} from './peak-service.js'
@@ -7,13 +8,14 @@ export const phases={
  airport:[0,3,1,5,2,4,6,7],
  lake:[0,2,1,4,7,6,3,5]
 }
-export const trial={share:60,local:18,sets:6,carriages:2,battery:24,wait:15,power:720,boost:0,target:1}
+export const trial={...defaultRide,share:60,local:18,sets:6,carriages:2,battery:24,wait:15,power:720,boost:0,target:1}
 const start=270*60,end=1290*60
 const cache=new Map()
-export function layout(active){
- const key=active.join(',')
+export function layout(active,settings={}){
+ const key=rideKey({...defaultRide,...settings})+':'+active.slice().sort().join(',')
  if(!cache.has(key)){
-  const graph=travelRoutes(active),paths=new Map()
+  if(cache.size>=32)cache.delete(cache.keys().next().value)
+  const graph=travelRoutes(active,settings),paths=new Map()
   cache.set(key,{...graph,route(a,b){
    const k=a*100+b
    if(!paths.has(k))paths.set(k,graph.route(a,b))
@@ -67,25 +69,25 @@ export function journeyRequests(day,{share=trial.share,local=trial.local}={}){
 // per direction and independent running paths. Each train recharges after
 // a loop or one end-to-end journey. No train starts a leg it cannot finish.
 function dispatch(line,c){
- const {travel,eff,point,dwell,slot,service}=fleetDefaults
+ const {travel,eff,point,slot,service}=fleetDefaults
  const seats=c.carriages*sizes[6].seats
  const need=line.length/1000*travel
  const energy=need*c.carriages*100/eff
  const docks=Math.min(c.sets,Math.max(1,Math.floor(c.power/(2*point*c.carriages))))
  const perDock=Math.min(point*c.carriages,c.power/(2*docks))
  const charge=Math.max(service*60,Math.ceil(energy*3600/perDock))
- const sections=line.distances.map(d=>Math.ceil(d/10)+dwell+15)
- const running=sections.reduce((a,b)=>a+b,0)
- const gap=Math.ceil(Math.max(slot*2,dwell,(running+charge)/c.sets,charge/docks))
+ const sections=line.timing.map(way=>way.map(hop=>hop.run+dwellSeconds))
+ const running=Math.max(...sections.map(way=>way.reduce((a,b)=>a+b,0)))
+ const gap=Math.ceil(Math.max(slot*2,dwellSeconds,(running+charge)/c.sets,charge/docks))
  const hold=need>c.battery?'Battery range':!c.sets?'No trains':!c.power?'No charging power':''
  const rate=hold?0:Math.floor(seats*3600/gap)
  const stats={id:line.id,name:line.name,rate,gap,seats,need,hold,energy,boarded:0,denied:0,max:0,peak:null}
  const slots=new Map()
- // One cycle always occupies a whole number of slots. For a loop passing
- // the depot, advance the slot number before reserving the next segment.
+ // The depot is the end of a run. Riders continuing past it reserve a
+ // seat on the next available train while this set charges off the line.
  function direction(dir){
   const order=line.stops.slice()
-  const times=sections.slice()
+  const times=sections[dir===1?0:1].slice()
   if(dir<0){
    order.reverse()
    if(line.loop)order.unshift(order.pop())
@@ -96,21 +98,20 @@ function dispatch(line,c){
   return {order,offset}
  }
  const ways={1:direction(1),'-1':direction(-1)}
- function find(leg,ready,by){
+ function find(leg,ready,by,wait=c.wait*60){
   if(hold)return null
   const {order,offset}=ways[leg.dir]
   const i=order.indexOf(leg.from),last=i+leg.stops.length-1
-  const max=offset.length-1
-  const advance=last>max?c.sets:0
-  const delay=offset[advance?last-max:last]
+  if(last>=offset.length)throw Error('Through journey needs a fresh train at the depot')
+  const delay=offset[last]-dwellSeconds
   const first=Math.max(0,Math.ceil((ready-start-offset[i])/gap))
   for(let k=first;;k++){
-   const leave=start+k*gap+offset[i],arrival=start+(k+advance)*gap+delay
-   if(leave-ready>c.wait*60||arrival>by)return null
+   const leave=start+k*gap+offset[i],arrival=start+k*gap+delay
+   if(leave-ready>wait||arrival>by)return null
    let free=seats
    const edges=[]
    for(let j=i;j<last;j++){
-    const run=k+(j>=max?c.sets:0),edge=j%max
+    const run=k,edge=j
     const key=(run*100+edge)*2+(leg.dir===1?1:0)
     free=Math.min(free,seats-(slots.get(key)||0))
     if(!free)break
@@ -123,13 +124,43 @@ function dispatch(line,c){
 }
 
 
+function trainFor(line,c){
+ return dispatch(line,line.id===c.target?{...c,sets:c.sets+c.boost}:c)
+}
+
+// An unloaded timetable example for the selected pair. It does not book
+// seats or compete with the day's riders. Report a schedule gap separately.
+export function sampleJourney(active,from,to,options={},at=9*60){
+ const c={...trial,...options}
+ const graph=layout(active,c)
+ const path=graph.route(from,to)
+ if(!path?.length)return null
+ let ready=at*60,waiting=0,metres=0,peak=0,stops=0,departure
+ for(const leg of path){
+  const line=graph.lines[leg.line],train=trainFor(line,c)
+  const run=train.find(leg,ready,end,Infinity)
+  if(!run)return {unavailable:train.stats.hold||'No connection before close'}
+  departure??=run.leave
+  waiting+=run.leave-ready
+  ready=run.arrival+changeSeconds
+  metres+=leg.metres
+  stops+=leg.stops.length-2
+  for(let i=1;i<leg.stops.length;i++){
+   const j=line.stops.indexOf(leg.stops[leg.dir>0?i-1:i])
+   peak=Math.max(peak,line.timing[leg.dir>0?0:1][j].peakKmh)
+  }
+ }
+ const arrival=ready-changeSeconds,seconds=arrival-at*60
+ return {metres,seconds,peak,average:metres*3.6/seconds,departure,arrival,waiting,stops,changes:path.length-1}
+}
+
 export function replay(active,requests,options={}){
  const c={...trial,...options}
  for(const [k,max] of [['target',7],['boost',18],['sets',50],['carriages',4],['battery',100],['wait',120],['power',5000]]){
   if(!Number.isSafeInteger(c[k])||c[k]<(k==='carriages'?1:0)||c[k]>max)throw RangeError(k)
  }
- const graph=layout(active)
- const trains=new Map(active.map(id=>[id,dispatch(graph.lines[id],id===c.target?{...c,sets:c.sets+c.boost}:c)]))
+ const graph=layout(active,c)
+ const trains=new Map(active.map(id=>[id,trainFor(graph.lines[id],c)]))
  const lines=[...trains.values()].map(s=>s.stats)
  let asked=0,served=0,missing=0,late=0,changes=0,delay=0
  const servedBy={local:0,visitor:0,commuter:0}
@@ -158,7 +189,7 @@ export function replay(active,requests,options={}){
      break
     }
     booking.push(run)
-    ready=run.arrival+180
+    ready=run.arrival+changeSeconds
     room=Math.min(room,run.free)
    }
    if(!room){late+=left;break}

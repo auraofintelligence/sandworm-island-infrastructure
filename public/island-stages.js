@@ -61,6 +61,8 @@ export function attachStages(routes,current,junctions,southYard=false,alignment=
  <label>When to fit a ring<select id="stOverlap"><option value="during">During cutting</option><option value="after">Pause cutting to fit</option></select></label>
  </div>
  <div class="stInputs"><button id="stSupplyOnly">Clear cutting limit</button><button id="stCutTrial">Test 1 m per hour</button></div>
+ <div class="stInputs"><button id="stRockRate">Try 80.47 m per day</button><a href="mobility.html#borers" target="_top">Compare larger fleets →</a></div>
+ <p>The Nashville hard-rock scenario averages 3 miles in 30 days across two machines. This sets each cutter to 3.3528 metres per working hour. It assumes 24-hour operation. Island sand needs its own trial.</p>
  <p id="stCutNote"></p><p id="stFlow"></p>
  <div class="stInputs">
  <label>Wash plant (wet tonnes per hour)<input type="number" id="stWash" step="any" value="120" min="0.001" max="1000000" required></label>
@@ -143,6 +145,7 @@ export function attachStages(routes,current,junctions,southYard=false,alignment=
  <label>SMBI drive limit<input type="number" id="stMainsLimit" value="4" min="1" max="32" required></label>
  </div>
  <p id="stDrives"></p>
+ <p><a href="mobility.html#borers" target="_top">Plan independent work fronts and compare up to 32 machines →</a></p>
  <div id="stProjects" aria-live="polite"></div>
  <div id="stYearsTable"></div>
  <p>Each project starts with one TBM in hand. New machines arrive evenly through each year. Each extra drive starts as soon as a machine arrives, up to the limit. The annual comparison uses average output per shift. SMBI assumes independent supply. Setup, moves and station works take extra time.</p>
@@ -282,7 +285,7 @@ export function attachStages(routes,current,junctions,southYard=false,alignment=
    $('stBore').options[1].textContent=mapDiameter+' m · original map, outside fleet';
  }
  $('stReload').onclick=()=>{loadYard();rebuild(true)};
- for(const [id,value] of [['stSupplyOnly',''],['stCutTrial',1]])$(id).onclick=()=>{
+ for(const [id,value] of [['stSupplyOnly',''],['stCutTrial',1],['stRockRate',3.3528]])$(id).onclick=()=>{
    $('stCutRate').value=value;modified=true;rebuild(true)
  };
  $('stPlant').onchange=e=>{

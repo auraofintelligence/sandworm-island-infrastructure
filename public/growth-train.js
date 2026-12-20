@@ -1,19 +1,18 @@
 import {railway} from './station-rail.js?v=axis'
 import {profile} from './station-profile.js'
 import {sizes} from './pod-service.js?v=pods'
+import {roadCar} from './road-car.js'
 
 const views = new WeakMap()
 const length = 6, pitch = length + 1 // One metre between bodies, as in peak-service.js.
 
-function build(T, canvas) {
+function railPods(T) {
   // Keep the actual station vehicles and guideway. Only these meshes go to the GPU.
   const station = new T.Group()
   railway(T, station, 'junner', () => {}, station, length)
-  const scene = new T.Scene(), camera = new T.OrthographicCamera()
   const cars = Array.from({length:4}, (_, i) => {
     const car = station.getObjectByName('Autonomous pod ' + (i + 1))
     for (const part of car.children) part.position.x = 0 // Close the sliding doors.
-    scene.add(car)
     return car
   })
   const {deck, trackZ, carrier} = profile
@@ -23,24 +22,39 @@ function build(T, canvas) {
     const {y,z} = part.position
     if (part.isMesh && Math.abs(z-trackZ)<1 && y<=deck-carrier && y>deck-1) track.add(part)
   }
+  const group = new T.Group()
+  group.add(track, ...cars)
+  return {group, cars}
+}
+
+function build(T, canvas) {
+  const scene = new T.Scene(), camera = new T.OrthographicCamera()
   const key = new T.DirectionalLight(0xfff4d6, 2.1)
   key.position.set(-4, 7, -6)
   const rim = new T.DirectionalLight(0x8de9ff, 2.7)
   rim.position.set(4, 3, 5)
-  scene.add(track, key, rim, new T.HemisphereLight(0xe9ffff, 0x557d84, 1.45))
+  scene.add(key, rim, new T.HemisphereLight(0xe9ffff, 0x557d84, 1.45))
   const renderer = new T.WebGLRenderer({canvas, alpha:true, antialias:true})
-  let width, height
+  let width, height, rail, road
   return {
-    draw(n, w, h) {
-      cars.forEach((car, i) => {
+    draw(n, w, h, vehicle) {
+      const driving = vehicle === 'road'
+      if (driving && !road) scene.add(road = roadCar(T))
+      if (!driving && !rail) {
+        rail = railPods(T)
+        scene.add(rail.group)
+      }
+      if (road) road.visible = driving
+      if (rail) rail.group.visible = !driving
+      if (!driving) rail.cars.forEach((car, i) => {
         car.visible = i < n
         car.position.set((i-(n-1)/2)*pitch, 0, 0)
       })
       const span = n*pitch-1
-      const halfHeight = Math.max(2.18, (span + 2.2)*h/(2*w))
+      const halfHeight = driving ? Math.max(1.16, 2.72*h/w) : Math.max(2.18, (span + 2.2)*h/(2*w))
       const halfWidth = halfHeight*w/h
-      camera.position.set(7, 5.2, -26)
-      camera.lookAt(0, .82, 0)
+      camera.position.set(driving?10:7, driving?4.6:5.2, -26)
+      camera.lookAt(0, driving ? .77 : .82, 0)
       Object.assign(camera, {left:-halfWidth, right:halfWidth, top:halfHeight, bottom:-halfHeight})
       camera.updateProjectionMatrix()
       if (w !== width || h !== height) {
@@ -67,12 +81,12 @@ function build(T, canvas) {
 }
 
 // One renderer per visible host, redrawn only on an actual change.
-export function showTrain(host, n) {
-  const count = Math.min(4, Math.max(1, Math.round(n) || 1))
+export function showTrain(host, n, vehicle='rail') {
+  const count = vehicle==='road' ? 1 : Math.min(4, Math.max(1, Math.round(n) || 1))
   const previous = views.get(host)
   if (previous) {
     if (previous.canvas.parentNode === host) {
-      previous.update(count)
+      previous.update(count, vehicle)
       return previous.dispose
     }
     previous.dispose()
@@ -80,7 +94,7 @@ export function showTrain(host, n) {
   const canvas = document.createElement('canvas')
   canvas.setAttribute('role', 'img')
   canvas.style.cssText = 'display:block;width:100%;height:100%;background:radial-gradient(ellipse at 50% 55%,#204954,#071921 80%)'
-  let view, loading, current, last
+  let view, loading, current, last, mode
   const resize = new ResizeObserver(draw)
   function dispose() {
     if (views.get(host)?.canvas !== canvas) return
@@ -100,7 +114,7 @@ export function showTrain(host, n) {
     if (!host.isConnected) return
     const w = canvas.clientWidth, h = canvas.clientHeight
     if (!w || !h) return
-    const key = [current, w, h].join('/')
+    const key = [mode, current, w, h].join('/')
     if (last === key) return
     if (!window.THREE) {
       loading ??= import('./three.min.js').then(draw).catch(fallback)
@@ -108,7 +122,7 @@ export function showTrain(host, n) {
     }
     try {
       view ??= build(window.THREE, canvas)
-      view.draw(current, w, h)
+      view.draw(current, w, h, mode)
       last = key
     } catch { fallback() }
   }
@@ -117,15 +131,18 @@ export function showTrain(host, n) {
     host.textContent = canvas.getAttribute('aria-label')
     dispose()
   }
-  function update(value) {
+  function update(value, type) {
     current = value
-    canvas.setAttribute('aria-label', value+' × 6 m rail pods, '+(value*sizes[length].seats)+' seats, '+(value*pitch-1)+' m overall')
+    mode = type
+    canvas.setAttribute('aria-label', type==='road'
+      ? 'Four-seat autonomous electric car concept with rubber tyres on a sealed road'
+      : value+' × 6 m rail pods, '+(value*sizes[length].seats)+' seats, '+(value*pitch-1)+' m overall')
     draw()
   }
   views.set(host, {canvas, update, dispose})
   host.replaceChildren(canvas)
   canvas.addEventListener('webglcontextrestored', restore)
   resize.observe(canvas)
-  update(count)
+  update(count, vehicle)
   return dispose
 }

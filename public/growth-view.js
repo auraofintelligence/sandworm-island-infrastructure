@@ -2,71 +2,109 @@ const slider=(id,label,min,max,step,value)=>`<label>${label} <output for="g-${id
  <input type="range" id="g-${id}" min="${min}" max="${max}" step="${step}" value="${value}"></label>`
 const link=(href,text)=>'<a href="'+href+'" target="_blank" rel="noopener noreferrer">'+text+' ↗</a>'
 export const networkView=`
- <p class="eyebrow">Minjerribah · Eight proposed lines</p>
- <h2>Which line would you open next?</h2>
- <p>Open the North link and Flinders loop to reach Amity, or try the airport first. Each stage tests the same day of travel.</p>
- <div id="g-controls">
-  <label>Build order <select id="g-order"><option value="north">North link first</option><option value="airport">Airport first</option><option value="lake">Bummiera first</option></select></label>
-  ${slider('stage','Lines open',0,8,1,1)}
-  <button id="g-play">Play stages</button>
-  <button id="g-next">Open next line →</button>
+ <div class="g-intro">
+  <div><p class="eyebrow">Minjerribah · On-demand travel simulation</p><h2 id="g-title">Where would you like to go?</h2></div>
+  <div class="g-switch" role="group" aria-label="Choose trip requests">
+   <button id="g-ownmode" aria-pressed="true">My trip</button><button id="g-daymode" aria-pressed="false">Simulate a day</button>
+  </div>
  </div>
- <div id="g-lines" role="group" aria-label="Toggle individual lines"></div>
- <div class="grow-grid">
+ <div class="grow-grid" id="g-main">
+  <div class="grow-box g-ticket" id="g-ticket">
+   <div class="g-pair"><label>From<select id="g-from"></select></label><button id="g-swap" aria-label="Swap stops">⇄</button><label>To<select id="g-to"></select></label></div>
+   <div class="g-ticket-result" aria-live="polite"><strong id="g-duration"></strong><span id="g-trip"></span></div>
+   <div id="g-train"></div>
+   <div id="g-speed"></div>
+   <div id="g-custom"><button id="g-call">Call a car</button><p role="status" id="g-feedback"></p></div>
+   <p id="g-preview"></p>
+   <p id="g-size"></p>
+  </div>
   <div class="grow-box g-map">
    <canvas id="g-map" role="img" aria-label="Proposed island lines and stops"></canvas>
-   <p>Solid lines are open. Dashes show future lines. Tap near a stop to change your destination.</p>
-   <div class="g-two"><label>From<select id="g-from"></select></label><label>To<select id="g-to"></select></label></div>
-   <p id="g-trip"></p><p id="g-calls"></p>
+   <div id="g-playback"></div>
   </div>
-  <div class="grow-box">
-   <div class="g-date"><strong id="g-date"></strong><a href="#year">Change day ↓</a></div>
-   <h3 id="g-summary"></h3>
+ </div>
+ <details class="reading-detail" id="g-options"><summary>Ride style, pickup time and group size</summary>
+  <div class="g-two"><label>Call at<input type="time" id="g-at" min="00:00" max="23:59" required value="09:00"></label><label>People in your group<input type="number" id="g-people" min="1" max="1000" required value="1"></label></div>
+  <div id="g-ride"></div>
+ </details>
+ <div id="g-history" hidden><div id="g-log"></div><button id="g-clear">Clear my calls</button></div>
+ <section class="grow-box" id="g-race">
+  <div id="g-towns"></div>
+  <label id="g-extra">Extra time for pickup and walking (min) <output for="g-walk"></output><input type="range" id="g-walk" min="0" max="10" value="0" step="0.5"></label>
+ </section>
+ <div id="g-simulation">
+ <div class="grow-box" id="g-plan">
+  <div class="g-date"><strong id="g-date"></strong><a id="g-calendar" href="#year">Change day →</a></div>
+  <h3 id="g-summary"></h3>
+  <p id="g-scenario"></p>
+  <div id="g-controls">
+   <label>Build order <select id="g-order"><option value="north">North link first</option><option value="airport">Airport first</option><option value="lake">Bummiera first</option></select></label>
+   ${slider('stage','Lines open',0,8,1,1)}
+   <button id="g-play">Play stages</button>
+   <button id="g-next">Open next line →</button>
+  </div>
+  <div id="g-lines" role="group" aria-label="Toggle individual lines"></div>
+  <div id="g-counts">
+   <div id="g-fleet" class="g-four"></div>
    <div class="g-bar" id="g-bar"></div>
    <p id="g-delta" role="status"></p>
    <div class="g-two" id="g-crowds">
-    <div><b id="g-ridden"></b><canvas aria-hidden="true"></canvas>By pod</div>
-    <div><b id="g-other"></b><canvas aria-hidden="true"></canvas>Need another way</div>
+    <div><b id="g-ridden"></b><canvas aria-hidden="true"></canvas>Trips served</div>
+    <div><b id="g-other"></b><canvas aria-hidden="true"></canvas>Trips needing another way</div>
    </div>
    <p id="g-legend"></p>
-   <div id="g-train"></div>
-   <p id="g-size"></p>
-   <div class="g-two">
-    ${slider('sets','Trains each way per line',0,24,1,6)}
-    ${slider('carriages','Pods per train',1,4,1,2)}
-   </div>
   </div>
  </div>
  <div class="grow-box">
-  <h3>How many trips does each new line make possible?</h3>
-  <div id="g-steps"></div>
-  <p id="g-steps-note"></p>
-  <p id="g-pool"></p>
-  <div class="g-two">
-   ${slider('share','Foot passengers choosing pods (%)',0,100,5,60)}
-   ${slider('local','Local outings by pod (%)',0,100,1,18)}
+  <div id="g-passengers">
+   <p id="g-calls"></p>
+   <div id="g-steps"></div>
+   <p id="g-steps-note"></p>
+   <p id="g-pool"></p>
   </div>
-  <h3>Where does the service fill up?</h3>
-  <p id="g-pressure"></p>
-  <div id="g-table"></div>
-  <p id="g-tight"></p>
-  <div class="g-two"><label>Give one line extra trains<select id="g-target"></select></label>
-   ${slider('boost','Extra trains each way',0,18,1,0)}</div>
-  <p id="g-impact" role="status"></p>
-  <div class="g-three">
-   ${slider('wait','Max wait per train (min)',0,60,1,15)}
-   ${slider('battery','Usable battery per pod (kWh)',5,40,1,24)}
-   ${slider('power','Charging per line (kW)',0,2400,60,720)}
+  <div id="g-shares" class="g-two">
+   ${slider('share','Foot passengers choosing a ride (%)',0,100,5,60)}
+   ${slider('local','Local outings using tunnels (%)',0,100,1,18)}
   </div>
   <p id="g-annual" role="status"></p>
-  <button id="g-reset">Reset network</button>
+  <div class="g-switch"><button id="g-reset">Reset trial</button><a href="#borers">Size the boring fleet →</a></div>
  </div>
+ </div>
+ <div class="grow-box">
+  <h3>What happens when two vehicles meet?</h3>
+  <label>Layout<select id="g-track"><option value="twin">One lane each way</option><option value="bays">One shared lane with passing bays</option></select></label>
+  <p id="g-tracktip"></p><p id="g-compare"></p>
+  <p id="g-holds"></p><button id="g-meet">Watch two vehicles pass near the airport</button>
+ </div>
+ <div class="grow-box">
+  <h3>Self-driving cars or rail pods?</h3>
+  <div class="g-switch"><button id="g-road" aria-pressed="true">Self-driving car</button><button id="g-rail" aria-pressed="false">Rail pod</button></div>
+  <p>Level 5 is a long-term goal for driving anywhere a person can. Automated travel confined to these tunnels could use Level 4. <a href="https://www.nhtsa.gov/technology-innovation/automated-vehicles-safety" target="_blank" rel="noopener">Automation levels ↗</a></p>
+  <div id="g-versus" class="g-two"></div>
+  <p>Both options use the same requests and speed settings. Change the selected vehicle’s assumptions to compare passenger time, fleet size and electricity.</p>
+  <div class="g-two">
+   ${slider('seats','Riders per vehicle at most',1,4,1,4)}
+   ${slider('interval','Seconds between vehicles per lane',5,120,1,30)}
+   ${slider('consumption','Energy use (kWh per km)',0.1,1,0.05,0.35)}
+   ${slider('battery','Usable battery (kWh)',5,100,1,24)}
+   ${slider('wait','Pickup wait limit (min)',0,60,1,15)}
+   ${slider('power','Charging per line (kW)',0,2400,60,720)}
+  </div>
+  <p id="g-pressure"></p>
+ </div>
+ <details class="reading-detail" id="g-costs"><summary>Compare car and rail quotes</summary><div id="g-quotes"></div></details>
+ <details class="reading-detail"><summary>Parking, pickups and energy by line</summary>
+  <p id="g-staging"></p><div id="g-table"></div><p id="g-tight"></p>
+ </details>
+ <details class="reading-detail" id="g-measure"><summary>Station distances, travel times and braking</summary><div id="g-distances"></div></details>
  <details class="reading-detail"><summary>How routes, seats and time limits work</summary>
   <p>These are build choices for the first eight lines in <a href="tunnel-studio.html?start=original">Tunnel Studio</a>. The optional Adder Rock link is outside this comparison. Stops on different lines within 25 metres are treated as one interchange. The map traces the design. The order is a suggestion.</p>
-  <p>Every stage replays the same day's ferry loads and local outings. People travelling with cars stay with their cars. Each foot passenger leg can request a pod. Local outings use people who have a free day here, after allowing for bus outings and events. Each adds two independent requests. Destinations, work trips and travel preferences are assumptions. The study keeps bus and ferry loads fixed. It does not put unsuccessful requests onto another service or count pod trips as extra visitors.</p>
-  <p>Passengers can leave a landing after five minutes. For the trip back they set off 90 minutes before the boat and must arrive five minutes early. Local trips have a noon or 9.30 pm deadline. The shortest route includes a three-minute penalty per change. Bookings reserve seats on every section in request order. A trip only counts if every connection fits. A different route might work.</p>
-  <p>Each line gets an independent track in each direction. Trains leave their starting station from 4.30 am. Trips must finish by 9.30 pm. Allow 36 km/h between stops, 15 seconds for speed changes and 40 seconds at each stop. Each six-metre pod seats eight. Stations need room for the entire train.</p>
-  <p>Allow 0.35 kWh per pod per kilometre, 90% charging efficiency and up to 30 kW per plug. The supply splits evenly between directions. Trains recharge for at least three minutes after a lap or at the end of a line. The longest lines need larger batteries. Station power, gradients, engineering clearances, real loads and safe separation still need testing. <a href="#mallon">Try the separate Dunwich engineering test →</a></p>
+  <p>Every stage replays the same day's ferry loads and local outings. Visitors bringing cars on the ferry keep them. Each foot passenger leg can request a vehicle. Local outings use people who have a free day here, after allowing for bus outings and events. Each adds two independent requests. Destinations, work trips and travel preferences are assumptions. The study keeps bus and ferry loads fixed. It does not put unsuccessful requests onto another service or count vehicle trips as extra visitors.</p>
+  <p>In the calendar trial, calls start five minutes after landing or 90 minutes before a return ferry. Riders must reach the landing five minutes before the boat. Local outings have noon and 9.30 pm deadlines. Your own calls start with an empty day and have until midnight. Only callers with the same time, route, deadline and trip type can share. No vehicle waits for more riders.</p>
+  <p>The model looks for the first reusable vehicle that can reach you within the wait limit and still get you there on time. Otherwise it counts another charged vehicle parked at your stop before the day began. The count estimates a fleet for these requests. Other choices might use fewer vehicles. Each simulated day starts afresh. Overnight moves and parking space still need a separate study.</p>
+  <p>The same vehicle can switch lines at shared stations. The model tries both directions, checking for the earliest arrival around other bookings. Separate lanes use the chosen time gap. A shared lane takes one vehicle at a time between stations, with 10 seconds to clear each section. At every station a vehicle can pull aside to let another pass. Both layouts assume enough waiting bays and clear junctions. Allow 40 seconds to board and 40 to unload. The vehicle slows to a stop at each station marker with a five-second margin per section. It only opens its doors at the ends of your trip.</p>
+  <p>Every vehicle in this trial uses your chosen ride settings. The speed limit is a ceiling. Short runs and tight bends can keep a vehicle below it. The design measurements follow the drawn curves and depth changes. Surveys, slopes, passenger comfort, switching and safe spacing still need testing.</p>
+  <p>The car seats four, the six-metre rail pod eight. Reduce the rider limit to leave room for gear. Both vehicle trials start at 0.35 kWh per kilometre including empty pickups, independent of speed. Replace this comparison value with measured consumption when available. Each destination can draw from a shared charging supply, with up to 30 kW per plug and 90% efficiency. A vehicle tops up before reuse. Zero supply closes the service. Charging losses are included. Station lighting and standby loads are separate.</p>
  </details>
 `
 export const yearView=`

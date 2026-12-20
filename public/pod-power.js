@@ -23,7 +23,7 @@ if(typeof document!=='undefined'){
  const root=document.getElementById('podPower')
  const fmt=n=>n.toLocaleString('en-AU',{maximumFractionDigits:2})
  let demand
- root.innerHTML='<h3>Recharge at Mallon</h3><p>Pods pull into charging bays off the running line. Keep the waste bay separate when waste runs. Try different power limits for the same timetable.</p><div class="traffic-inputs"></div><div role="status"></div><p>Trial inputs only. Measure loaded and empty journeys, cooling through delays and battery acceptance. Each visit assumes full charging time with equal power sharing. Include plug time, cleaning and any taper in a physical trial. Building loads and future generation are excluded.</p>'
+ root.innerHTML='<h3>Recharge at Mallon</h3><p>Pods pull into charging bays off the running line. Keep the waste bay separate when waste runs. Try different power limits for the same set of trips.</p><div class="traffic-inputs"></div><div role="status"></div><p>Trial inputs only. Measure loaded and empty journeys, cooling through delays and battery acceptance. Each visit assumes full charging time with equal power sharing. Include plug time, cleaning and any taper in a physical trial. Building loads and future generation are excluded.</p>'
  const inputs=powerFields.map(([key,label,value,min,max])=>{
    const el=document.createElement('input'),box=document.createElement('label')
    Object.assign(el,{type:'number',min,max,value,step:'any',required:true})

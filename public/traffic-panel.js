@@ -1,4 +1,5 @@
 import {defaults,loads,loopMetres,runTraffic,podFit,sensitivity} from './traffic-trial.js'
+import {maxCruise} from './pod-speed.js'
 
 const $=name=>document.getElementById('traffic-'+name)
 const form=$('controls'),field=name=>form.elements.namedItem(name)
@@ -22,6 +23,7 @@ controls('parking',[
 const presets={mixed:{},rush:{people:720,camp:0,goods:0,chilled:0,frozen:0,waste:0},
   camp:{people:120,camp:120,goods:500,chilled:200,frozen:100,waste:200},
   cold:{people:0,camp:0,goods:500,chilled:1500,frozen:1200,waste:800}}
+field('speed').max=maxCruise
 for(const [key,n] of Object.entries(defaults))field(key).value=n
 for(const b of document.querySelectorAll('#traffic [data-case]')){
   b.onclick=()=>{
@@ -48,13 +50,16 @@ function update(){
   $('summary').hidden=!!bad
   $('error').textContent=bad?'Check '+bad.parentElement.firstChild.textContent+' and enter a value from '+bad.min+' to '+bad.max+'.':''
   if(bad){
-    for(const key of ['fit','space','camp','yard','meter','slots'])$(key).replaceChildren()
+    for(const key of ['motion','fit','space','camp','yard','meter','slots'])$(key).replaceChildren()
     document.querySelector('#traffic [data-view="power"]').disabled=true
     return
   }
   document.querySelector('#traffic [data-view="power"]').disabled=false
   const c=Object.fromEntries(Object.keys(defaults).map(k=>[k,k==='stop'?field(k).value:Number(field(k).value)]))
   const r=runTraffic(c),f=r.fit
+  const short=Math.min(...r.legs.map(leg=>leg.peakKmh))
+  $('motion').textContent=fmt(r.speed)+' km/h limit · '+fmt(r.out/60)+' min to '+(c.stop==='one'?'One Mile':'Junner Street')+
+    ' · '+fmt(r.back/60)+' min back.'+(short<r.speed?' The shorter leg reaches '+fmt(short)+' km/h before braking.':'')
   field('fleetSize').textContent=c.fleet+' pods'
   $('summary').replaceChildren()
   for(const [name,stat] of [['People moved',r.passengers+' / '+fmt(c.people+c.camp)],
@@ -116,14 +121,14 @@ function update(){
     bar.append(fill,document.createTextNode(String(n)))
     return bar
   }))
-  $('meter').textContent='Each column shows reserved movements in five minutes. One circuit uses two slots.'+(c.waste?' Gold marks the separate waste window.':'')
+  $('meter').textContent='Each column covers five minutes. A pod reserves one slot to leave and one to return.'+(c.waste?' Gold marks the separate waste window.':'')
   const trials=sensitivity(c)
   const best=trials.slice().sort((a,b)=>b.extra-a.extra)[0]
   const text=!f.ok?'On hold. The fleet does not fit this bore. Check Track.':!r.pending?'All requested loads clear this hour. Increase demand to find the limit.':
      best?.extra>0?'Try '+best.name+'. The model clears '+best.extra+' extra loads.':'None of the small depot changes cleared more loads. Check the gap, bay times and waste window.'
   $('limit').textContent=text+' '+(c.fleet>c.parking?'Parking limits this fleet to '+c.parking+' pods. ':'')+
     (r.pending&&f.ok&&c.fleet<=116?'Adding four pods alone changes completed trips by '+trials[0].extra+'.':'')
-  $('return').textContent='One movement slot every '+r.gap+' seconds. '+r.slots+' slots used, including returns. '+fmt(r.emptyKm)+' km empty. '+(c.waste?'Final 15 minutes reserved for waste.':'All 60 minutes available.')
+  $('return').textContent='Movements must be at least '+r.gap+' seconds apart in this test. '+r.slots+' slots used, including returns. '+fmt(r.emptyKm)+' km empty. '+(c.waste?'Final 15 minutes reserved for waste.':'All 60 minutes available.')
   document.dispatchEvent(new CustomEvent('pod-demand',{detail:{
     vehicleKm:r.plan.length*loopMetres/1000,trips:r.plan.length,chargers:c.chargers,
     coldTrips:r.plan.filter(t=>['chilled','frozen'].includes(t.id)).length,
@@ -133,4 +138,10 @@ function update(){
 form.addEventListener('submit',e=>e.preventDefault())
 form.addEventListener('input',update)
 view('loads')
-update()
+function startFreight(){
+  if(location.hash!=='#mixed-trial')return
+  window.removeEventListener('hashchange',startFreight)
+  update()
+}
+window.addEventListener('hashchange',startFreight)
+startFreight()

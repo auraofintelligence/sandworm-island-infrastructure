@@ -1,8 +1,10 @@
 import {travelYear} from './travel-year.js'
-import {journeyRequests,replay} from './island-growth.js'
+import {dispatchPods} from './pod-dispatch.js'
+import {journeyRequests} from './island-growth.js'
 
-let baseline
-self.onmessage=({data:{options,active,model,seq}})=>{
+let baseline,task=0
+self.onmessage=async({data:{options,active,model,seq}})=>{
+ const id=++task
  try{
   if(options){
    baseline=travelYear(options)
@@ -12,10 +14,15 @@ self.onmessage=({data:{options,active,model,seq}})=>{
      bus:toward.boarded+back.boarded,mainland,island,ferries:ferries.map(({arrive,depart,port,cancelled,in:load,out})=>({arrive,depart,port,cancelled,in:load,out}))}))
    self.postMessage({days,totals:baseline.totals,seq})
   }else{
-   const results=baseline.days.map(day=>{
-    const {asked,served,missing,late,changes}=replay(active,journeyRequests(day,model),model)
-    return {asked,served,missing,late,changes}
-   })
+   const results=[]
+   for(const day of baseline.days){
+    const {asked,served,missing,late,limited,pods}=dispatchPods(active,journeyRequests(day,model),model)
+    results.push({asked,served,missing,late,limited,pods})
+    if(results.length%16===0){
+     await new Promise(resolve=>setTimeout(resolve,0))
+     if(id!==task)return
+    }
+   }
    self.postMessage({seq,results})
   }
  }catch(err){ self.postMessage({seq,error:err.message}) }

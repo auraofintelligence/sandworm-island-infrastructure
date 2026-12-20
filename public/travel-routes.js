@@ -1,5 +1,6 @@
 import {straddieStart} from './straddie-start.js'
 import {trace} from './tunnel-plan.js'
+import {defaultRide,rideKey,sectionShape,sectionMotion,dwellSeconds,changeSeconds} from './ride-motion.js'
 import {network} from './island-dispatch.js'
 
 // Use Studio's trace for the projection, sampling and vertical profile. These
@@ -38,8 +39,7 @@ const geometry = {
 
 // Arrival on one line can beat arrival on another even when it involves
 // travelling farther. Keep a best cost per station AND arriving line.
-const transferMetres = 3 * 60 * 10
-function shortestPaths(origin, active) {
+function shortestPaths(origin, active, lines) {
   const best = [], costs = new Map()
   const pending = new Map([[null,{stop:origin, cost:0}]])
   while (pending.size) {
@@ -53,8 +53,10 @@ function shortestPaths(origin, active) {
       const line=edge.block.line.id
       if (!active.has(line)) continue
       const port=edge.to.ports.get(line)
-      const transfer=current.port && current.port.line !== line
-      const cost=current.cost + edge.block.length + (transfer ? transferMetres : 0)
+      const l=lines[line]
+      const transfer=current.port&&(current.port.line!==line||(l.loop&&current.stop.id===l.stops[0]))
+      const run=l.timing[edge.dir][edge.block.index]
+      const cost=current.cost+run.run+(!current.port?0:transfer?changeSeconds:dwellSeconds)
       if (cost >= (costs.get(port) ?? Infinity)) continue
       costs.set(port,cost)
       pending.set(port,{stop:edge.to, port, cost, edge, previous:current})
@@ -63,7 +65,7 @@ function shortestPaths(origin, active) {
   return best
 }
 
-function legs(end) {
+function legs(end,lines) {
   const path=[]
   for (let node=end; node.previous; node=node.previous) path.push(node)
   const result=[]
@@ -71,7 +73,7 @@ function legs(end) {
     const line=node.port.line, dir=node.edge.dir ? -1 : 1
     const from=node.previous.stop.id, to=node.stop.id
     let leg=result.at(-1)
-    if (!leg || leg.line !== line || leg.dir !== dir) {
+    if (!leg || leg.line !== line || leg.dir !== dir || (lines[line].loop&&from===lines[line].stops[0])) {
       leg={line,dir,from,to,metres:0,stops:[from]}
       result.push(leg)
     }
@@ -84,8 +86,9 @@ function legs(end) {
 
 // Exclude the optional ninth Adder Rock link. Always form the full graph first
 // so trial interchanges (within 25 m) and station IDs stay fixed across stages.
-export function travelRoutes(active=[0,1,2,3,4,5,6,7]) {
-  const selected = new Set(active)
+let geometryCache
+const timetables=new Map()
+function buildGraph(){
   const base = straddieStart().lines.slice(0,8)
   const traces = base.map((line,id) => {
     const {length,loop,anchors,path}=trace(geometry,line)
@@ -100,18 +103,32 @@ export function travelRoutes(active=[0,1,2,3,4,5,6,7]) {
   const lines=traces.map(({id,length,loop,path}) => {
     const {name,colour,points}=base[id]
     const blocks=graph.blocks.filter(block => block.line.id === id)
+    blocks.forEach((b,i)=>{b.index=i})
     const stops=blocks.map(block => block.a.id)
     if (!loop) stops.push(blocks.at(-1).b.id)
-    return {id,name,colour,loop,stops,length,path:path.filter((p,i)=>i%5===0||i===path.length-1),distances:blocks.map(block => block.length),
+    return {id,name,colour,loop,stops,length,shapes:blocks.map(b=>sectionShape(path,b.at,b.length)),fullPath:path,path:path.filter((p,i)=>i%5===0||i===path.length-1),distances:blocks.map(block => block.length),
       points:points.map(({lon,lat}) => ({lon,lat}))}
   })
+  return {graph,stops,lines}
+}
+export function travelRoutes(active=[0,1,2,3,4,5,6,7],settings={}){
+  const selected=new Set(active)
+  const ride={...defaultRide,...settings},key=rideKey(ride)
+  const {graph,stops,lines:base}=geometryCache??=buildGraph()
+  if(!timetables.has(key)){
+    if(timetables.size>=8)timetables.delete(timetables.keys().next().value)
+    timetables.set(key,base.map(({shapes,...line})=>({
+      ...line,timing:[false,true].map(reverse=>shapes.map(nodes=>sectionMotion(nodes,ride,reverse)))
+    })))
+  }
+  const lines=timetables.get(key)
   const paths=[]
   function route(from,to) {
     if (!Number.isInteger(from) || !Number.isInteger(to) || !stops[from] || !stops[to]) return null
     if (from === to) return []
-    paths[from] ??= shortestPaths(graph.stops[from], selected)
+    paths[from] ??= shortestPaths(graph.stops[from],selected,lines)
     const end=paths[from][to]
-    return end ? legs(end) : null
+    return end ? legs(end,lines) : null
   }
   return {stops,lines,route}
 }
