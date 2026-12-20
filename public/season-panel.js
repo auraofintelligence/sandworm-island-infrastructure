@@ -19,14 +19,15 @@ function pressed(parent,value){
  for(const b of el(parent).children)b.setAttribute('aria-pressed',b.value===value)
 }
 function model(scroll){
- const key=location.hash==='#mixed-trial'?'mixed-study':location.hash==='#peak'?'peak':'season'
- for(const tab of ['season','peak','mixed-study'])id(tab).hidden=key!==tab
+ const key=location.hash==='#mixed-trial'?'mixed-study':['#peak','#year'].includes(location.hash)?'peak':location.hash==='#mallon'?'mallon':'season'
+ for(const tab of ['season','peak','mallon','mixed-study'])id(tab).hidden=key!==tab
  id('crowd').hidden=key!=='season'
  for(const link of id('study-tabs').children){
   if(link.hash===(key==='season'&&location.hash!=='#season'?'#traffic':location.hash))link.setAttribute('aria-current','page')
   else link.removeAttribute('aria-current')
  }
- if(scroll&&['#mixed-trial','#peak','#traffic'].includes(location.hash))requestAnimationFrame(()=>id('traffic').scrollIntoView({behavior:'instant'}))
+ if(key==='peak')import('./growth-panel.js').then(m=>m.openStudy(location.hash))
+ if((scroll||key==='peak')&&['#mixed-trial','#peak','#traffic','#mallon'].includes(location.hash))requestAnimationFrame(()=>id('traffic').scrollIntoView({behavior:'instant'}))
 }
 window.addEventListener('hashchange',()=>model(true))
 model(false)
@@ -158,12 +159,12 @@ function select(day){
  }).join('')
  el('queue').textContent='At close, '+fmt(d.mainland.people)+' people were waiting in Cleveland and '+fmt(d.island.people)+' at the island landings. Their queues included '+fmt(d.mainland.cars)+' cars in Cleveland and '+fmt(d.island.cars)+' on Straddie. '+fmt(d.closeCars)+' visiting cars stayed on the island.'
  const s=result.service
- el('pods').innerHTML=!c.rail?'<b>What if there were pods at Mallon?</b> Try sending some foot passengers to the car park. The 880 and 881 still serve the beaches. <button id="season-add-rail">Test the loop with 30% of other foot passengers</button>':'<b>Proposed Mallon loop</b> · '+c.rail+'% of foot passengers who skip the bus. '+fmt(d.pod.boarded)+' rides between the landings and Mallon. '+fmt(d.pod.waiting)+' still waiting. '+(s.holds.length?s.holds.join('. ')+'.':'Longest wait among those who boarded was '+fmt(d.pod.longest)+' minutes. Capacity up to '+fmt(s.rate)+' per hour.')+' <a href="#peak">Test the trains →</a>'
- if(!c.rail)el('add-rail').onclick=()=>{
-  controls.get('rail').input.value=30
-  preset=''
-  showGroup('Connections')
-  calculate()
+ el('pods').innerHTML='<b>Where could people go from here?</b> Take these ferry loads and local trips into the eight-line study. Compare the routes to Amity, Point Lookout and Main Beach. <button id="season-add-rail">Try day '+d.day+' on the island network →</button>'+
+  (c.rail?'<p>Separate Dunwich transfer test · '+fmt(d.pod.boarded)+' rides between Mallon and the landings. '+fmt(d.pod.waiting)+' still waiting. '+(s.holds.length?s.holds.join('. ')+'.':'Capacity up to '+fmt(s.rate)+' per hour.')+' <a href="#mallon">Test these trains →</a></p>':'')
+ el('add-rail').onclick=async()=>{
+  const panel=await import('./growth-panel.js')
+  panel.useHoliday({...d,occupants:c.occupants})
+  location.hash='#peak'
  }
  showLog()
 }

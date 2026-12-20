@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-20T16:19:34.628Z",
+  "generatedAt": "2026-12-20T16:48:59.305Z",
   "pages": {
     "gumpi": {
       "updated": "2026-12-20T14:29:45.335Z",
@@ -1214,15 +1214,25 @@
       ]
     },
     "mobility": {
-      "updated": "2026-12-20T16:19:34.628Z",
-      "digest": "40a62c01dc1da4c96e7bc0f49eb174094a7a7af24a55b3dd88f8b451ba28b0b6",
+      "updated": "2026-12-20T16:48:59.305Z",
+      "digest": "1b324895c5c35efe64d19fb0972f3d24c069c113d414854775b4dff24923edff",
       "files": [
         "mobility.html",
+        "beach-access.js",
+        "growth-map.js",
+        "growth-panel.js",
+        "growth-train.js",
+        "growth-view.js",
         "images/autonomous-mobility.webp",
         "images/landing-fleet.webp",
         "images/landing-people.webp",
+        "images/straddie-qsat.webp",
         "island-buses.js",
+        "island-dispatch.js",
         "island-ferries.js",
+        "island-growth.css",
+        "island-growth.js",
+        "junner-path.js",
         "landing-load.js",
         "landing-panel.js",
         "landing.css",
@@ -1231,15 +1241,26 @@
         "peak-service.js",
         "pod-power.js",
         "pod-service.js",
+        "qsat-credits.txt",
         "season-panel.js",
         "season-study.js",
         "season.css",
+        "station-axis.js",
+        "station-north.js",
         "station-profile.js",
+        "station-rail.js",
         "station-sweep.js",
+        "straddie-start.js",
+        "three.min.js",
         "traffic-panel.js",
         "traffic-trial.css",
         "traffic-trial.js",
-        "traveller-sprites.js"
+        "travel-calendar.js",
+        "travel-routes.js",
+        "travel-year-worker.js",
+        "travel-year.js",
+        "traveller-sprites.js",
+        "tunnel-plan.js"
       ]
     },
     "smbi": {
@@ -3689,8 +3710,8 @@
       ]
     },
     "site-map": {
-      "updated": "2026-12-20T16:19:34.628Z",
-      "digest": "de0e02686557d04bcea3816d3ebf9e0b2aeddc5954f4d6d2fcb6b5738f7f341c",
+      "updated": "2026-12-20T16:48:59.305Z",
+      "digest": "648ab1585f4b44f7144d29b81b0b9e47d802d0d8ce5d49954e5b0dc1cbee0916",
       "files": [
         "site-map.html",
         "digger-cast.js",
@@ -4299,8 +4320,8 @@
       ]
     },
     "command-centre": {
-      "updated": "2026-12-20T16:19:34.628Z",
-      "digest": "1b80fdd842c6dcc9714d0fafbe200bdba37ec739934a2f3350cf75f6700da7ca",
+      "updated": "2026-12-20T16:48:59.305Z",
+      "digest": "5dc8682ca8314b1174b7e324782eca1fe5d408df60b987f80a7c01274466e6d9",
       "files": [
         "command-centre.html",
         "command-centre.css",
@@ -4810,8 +4831,8 @@
       ]
     },
     "updates": {
-      "updated": "2026-12-20T16:19:34.628Z",
-      "digest": "d32f5dc04b09bcdf7a381cb12e073b7e82eeb67a1f0c00168413b5d887dbef52",
+      "updated": "2026-12-20T16:48:59.305Z",
+      "digest": "4383be276de6cd4450beed4be03d3c9784819a3e88ff88f41a7a20e08ded90f0",
       "files": [
         "updates.html",
         "images/amity-erosion-1986.jpg",
@@ -4856,8 +4877,8 @@
       ]
     },
     "page-register": {
-      "updated": "2026-12-20T16:19:34.628Z",
-      "digest": "c0f17a5fc6914fb56e853dda8feef867fcece165e224c2485d7ed2b2f41bd37c",
+      "updated": "2026-12-20T16:48:59.305Z",
+      "digest": "66dc108a61fc2f84f157390d4f605e69152e6d9748b6ae736871d7d12c53fa92",
       "files": [
         "page-register.html",
         "images/amity-erosion-1986.jpg",
@@ -5556,12 +5577,18 @@
     "yard-drawing.js": "25097aed71e1b696eb40a515b83bec4855d5c977a52d70093ddf45f7b0d96581",
     "yard-plans.js": "d9a6f5eb3fde0901ae672bd1e1e0ddf48cb9caf263f164e64b24dfd37697a716",
     "yard-terrain.json": "9e8ee0358f9fc4bcf9523b8d82fdcddd5fd29576d2b6e98b70427822dc047ce2",
-    "mobility.html": "d8dbae5f1cc326ed36d45763486169e5b64bc8ac26b74f9a7a1aeb13451753de",
+    "mobility.html": "7b97d6f5a397b175cd49c88a65fa1974009164444f55fd3593254da294f54f53",
+    "growth-map.js": "ff8d6296ebc94acd7882a5387847dfb90403872f927144a1271132d5c0336583",
+    "growth-panel.js": "02244902262c41e616990787b30fbf92b45009e150c3e1e17b6b4e76a5867dd8",
+    "growth-train.js": "20f8b03e0534b7670c7b2423682193f826980c07b68402c659301c7f3e70d889",
+    "growth-view.js": "56b8eb7520978c5b9d807e0874b8f2b0cdb297a6ac244a065614129010f66635",
     "images/autonomous-mobility.webp": "6e34b575011d73fffaefb2d11adf6ae2d52c69b017f5c39392a3d012d4019813",
     "images/landing-fleet.webp": "5ba9fb47c24d0863e039efa12b010b7e0ccdd6beb684a076487f347b5bf3f97a",
     "images/landing-people.webp": "2334435f592da4bed8cd02445f29cc5886b3636504dee02155fe8bb09784ea6e",
     "island-buses.js": "d100dd9224ef3f602841eae75d50c92ee71d124b24b49cca61f6ef7ea269e9fc",
     "island-ferries.js": "d05692997614623a51ff7dab096f50d1c3acc7b2a699c6d819d545c4fb059178",
+    "island-growth.css": "4cee77d15d4089be5974550b49aea0b6d8c8ddfdfac76f07fbb00af1a52562dc",
+    "island-growth.js": "9c0d66ab83a5450cf9045350ebef8a890363682b1233c2deb2753aee4d4c51e5",
     "landing-load.js": "d003f1ea59507b050063718141289e44204bfbfda4047ad7e06fe7c85c15d6b5",
     "landing-panel.js": "44236e793bf19f7599c40c95496c64af2a725cba436c53cb9c90bb042376cba5",
     "landing.css": "0efb9fe9a3d1c7b7426113737cf53d1c0ad16839e4a103cec768087f785b1d80",
@@ -5569,12 +5596,16 @@
     "peak-panel.js": "c0f3265b9a6f9fa21c976256c0718b67bbc61e3164b548b3cfbe9f4cf038f608",
     "peak-service.js": "4ecb85016e8a67bce6d302dffe3fc61c636d3fdd4befd80d9d2e40000540ed4c",
     "pod-power.js": "eaf32e3a0dbdb95b483a2da69572ccf0bcaa6c982d5b281b535416e585306a30",
-    "season-panel.js": "4c717992ec39564611355110e0bb919d346666d90124f24c41b790a42d0815a2",
-    "season-study.js": "99e84939d11d452c6be5f6950b09d139e7925e41c715d927033509d779e4d4be",
+    "season-panel.js": "d106db42ddb60794aa80c09ffa2e7cb5638952654a56933367e0838e8c7fb367",
+    "season-study.js": "8bf0ff024b648dce21ef922b4e97f87350082e1ac6f44e981d03ca7f09b730ca",
     "season.css": "c7174e315f09a633fd8347bf01e9bcf7d3c2519610f4a25427aafc9a1b034dbf",
     "traffic-panel.js": "caa920beebf8d3ea5e665daa16c90ee5cc5fe630a9ff446ddef9219b3e3e6852",
-    "traffic-trial.css": "0c9cc549e83816fefce7eaf1d95b25eddc6cddd21c26d89225375701913db827",
+    "traffic-trial.css": "121cfd97feacce7205ecf3bc61437aca3ecad6ec3198342c4d99d9a4229fc4bb",
     "traffic-trial.js": "4ec7005397705265a3e9762e1eb2a2be90c98eb45d9c1f2efca90312d9bd9fac",
+    "travel-calendar.js": "a6a2042e69376f8b3629109657d60ca3f9e2c599f7f3c64928576a51f15e27c5",
+    "travel-routes.js": "ce929a6db5df92a1bb3347e9a3eef0ff5bc529cbdcd11536d5f00bca4a444b1f",
+    "travel-year-worker.js": "5c9a719e25a80650c56ad56507b4163edb534c85dc34d95936bb6673b04ab540",
+    "travel-year.js": "87f9799a643a53229b5b2be4084015877e03b229fc1aef6af86516b94118330a",
     "traveller-sprites.js": "24124ada7a5ed1a7c5a4c3e8c5624b8dd8187d190d6013696c01355cdd80262c",
     "smbi.html": "5557e099b8ddb48c2365737a5c2c8ff5f537f157a09a5e874064fcb6de7ee799",
     "images/street-services.svg": "229f10d21773dee3de7319f08d4432436b755f4ef711216a3af08bc89d325d76",
@@ -5774,7 +5805,7 @@
     "maker-lab.js": "a753492342c0d8fc7c4ed1739d135054b39a47b820882ca2540d254cb1476e66",
     "pathway.html": "c1dc531381ef29a21ebc17646b36849cf9ac7161d51e6c9a8660887437899c98",
     "index.html": "75fa65fa0800a4ed1401c8870cfd8c21d862909868e6411e0bfd4b78031e18b9",
-    "site-map.html": "e760080c432eee85b05f1d22ca546f62777b6ae19f38352454ea804ca8d6e602",
+    "site-map.html": "ff03ec1edbc7674eebd9e5a11bc919aad1dc556988b802349321340025b0f160",
     "digger-cast.js": "a612e8008ccd42261b4a687fd39fb7848e19f26d4d6857e7605210173b1eada4",
     "diggers.css": "b6e3ab2697d5c6df2538bde17d8d44784c0525536d895d7297730ae5198fb12b",
     "diggers.js": "3ca513bdc0a79a651198551f92fd32dea2d24718287e44cfda69953507f8172f",
@@ -5823,7 +5854,7 @@
     "journey-catalogue.js": "30ac0d553c9d713a2cfc8710cdb8b398ecf8345d9290486a47bee89b15f9a231",
     "journey.css": "7b01ca2a658842d2d1d078b6c85e1413280fc9148d2f2d18ac073ad7c72985e0",
     "journey.js": "b6b973411d9c9cb3a30bc48eca74d19dcbd5a6a5a9032730073d448b4cc72e9b",
-    "page-directory.js": "de28ad890700c54b3b43877f2d950762c6e7a348ac06cfe3839ff27bf39abcf1",
+    "page-directory.js": "c8224274d778c43a1552f85641ee706dd19b3402179df0afa0ee6b80bebf9406",
     "reading-routes.js": "c675de8bae98d4c2c8a02680a557193ee9d0a4a3f2e9c6b8bc806ba443088a64",
     "updates.html": "2b341ee1223416b1ab144fe088723bd1f694a4d9b29e7082ebe70d7b882cd5e9",
     "register-alerts.js": "0bdfded07e023ddc1e78146d4c88fb71ffdebc5b54771de3b576a65cb37ffdda",
@@ -5844,6 +5875,35 @@
     "three-LICENSE.txt": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d"
   },
   "history": [
+    {
+      "at": "2026-12-20T16:48:59.305Z",
+      "pages": [
+        "command-centre",
+        "mobility",
+        "page-register",
+        "site-map",
+        "updates"
+      ],
+      "files": [
+        "growth-map.js",
+        "growth-panel.js",
+        "growth-train.js",
+        "growth-view.js",
+        "island-growth.css",
+        "island-growth.js",
+        "mobility.html",
+        "page-directory.js",
+        "season-panel.js",
+        "season-study.js",
+        "site-map.html",
+        "traffic-trial.css",
+        "travel-calendar.js",
+        "travel-routes.js",
+        "travel-year-worker.js",
+        "travel-year.js"
+      ],
+      "message": "Open the island lines in stages. Compare trains and connections through a year of ferry and bus demand."
+    },
     {
       "at": "2026-12-20T16:19:34.628Z",
       "pages": [

@@ -46,6 +46,8 @@ export const pages=pageGroups.flatMap(([group,rows])=>rows.map(([file,title])=>(
 export const searchLinks=[
  ["tunnel-studio.html?view=moreton","Build on Mulgumpin (Moreton Island)","Tunnel Studio","Bulwer Cowan Kooringal Tangalooma fishing camping Moreton"],
  ["sources.html#permits","Rights, planning and permits","Legal sources","QYAC native title ILUA development law legal RAG permits zone approval ethics heritage environment Moreton Amity"],
+ ["mobility.html#year","A year of travel on Straddie","Island travel","Minjerribah economic transition strategy UQ visitors spending nights commuters seasons tourism annual"],
+ ["mobility.html#peak","Grow the eight island lines","Island travel","Straddie network simulator rail stages pod transfers peak Amity airport capacity lines"],
  ["mobility.html#traffic","Test ferries, buses and pods","Site map","timetables travel 880 881 events breakdowns overnight holidays high season 30000 peak ferry queues two terminals carriages buses cars depot power traffic camp camping freight goods waste frozen chilled food parking"],
  ["tunnel-studio.html?start=straddie&service=stages","Test the Dunwich build","Site map","Mallon bottleneck schedule ring cost lining"],
  ["materials.html#lab","Test a geopolymer mix","Site map","chemistry lab strength test cure"],

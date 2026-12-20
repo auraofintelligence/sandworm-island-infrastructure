@@ -102,29 +102,38 @@ const counts=()=>({people:0,cars:0})
 function tally(lines,occupants){
  return {people:lines.one.size+lines.junner.size+lines.walk.size+lines.car.size*occupants,cars:lines.car.size}
 }
-export function runSeason(options={},fleet={}){
+export function runSeason(options={},fleet={},dates=null){
  const c={...seasonDefaults,...options}
  validate(c)
  const service=serviceCapacity(fleet)
- const days=[], guests=Array(28).fill(0)
+ const count=dates?.length??28,days=[], guests=Array(count).fill(0)
  const fromMain=lines(),toMain=lines(),pods=queue()
  const buses=Object.fromEntries(['880','881'].flatMap(route=>['junner','one','back'].map(end=>[route+end,queue()])))
  // Delayed transfers and returns survive midnight. A visit can only be booked
  // after its actual arrival, so a full ferry cannot create a phantom return.
  const calendar=new Map()
  let people=c.residents,cars=0
- for(let index=0;index<28;index++){
-  const start=index*DAY,weekday=index%7,special=index+1===c.day
+ let away=0,workers=0
+ for(let index=0;index<count;index++){
+  const date=dates?.[index]
+  const start=index*DAY,weekday=date?.weekday??index%7,special=date?date.event:index+1===c.day
   const lossStart=c.hour*60,lossEnd=lossStart+c.duration*60
   const level=c.start+(100-c.start)*Math.min(1,index/c.build,(27-index)/(21-c.build))
-  const foot=part(c.foot,level),vehicles=part(c.cars,level),event=special?c.newCrowd:0
-  const available=c.residents+guests[index],here=special?Math.min(available,c.here):0
+  const foot=date?date.footDay+date.footStay:part(c.foot,level),vehicles=date?date.carDay+date.carStay:part(c.cars,level),event=special?c.newCrowd:0
+  // A resident can commute only once and must have made it home first.
+  const commutes=date?.commutes??0
+  const outward=Math.min(c.residents-away,part(commutes,c.residentShare??50))
+  const inward=commutes-part(commutes,c.residentShare??50)
+  const available=c.residents-away-outward+guests[index],here=special?Math.min(available,c.here):0
   const local=part(available-here,c.local)
   const d={day:index+1,weekday,open:people,openCars:cars,peak:people,peakAt:0,
     demand:{people:foot+vehicles*c.occupants+event,cars:vehicles},event,here,local,
     in:counts(),out:counts(),toward:pressure(),back:pressure(),pod:pressure(),
     localUnserved:0,localStranded:0,eventMissed:0,eventLate:0,ferries:[],runs:[],incoming:tally(fromMain,c.occupants),
     outgoing:tally(toMain,c.occupants),busDemand:0,podDemand:0,localRides:0}
+  d.occupants=c.occupants
+  d.localPool=available-here
+  d.commute={outward,inward,missed:commutes-outward-inward,legs:0}
   days.push(d)
   function ready(at,q,g){
    if(!g.n)return
@@ -132,14 +141,26 @@ export function runSeason(options={},fleet={}){
    if(!calendar.has(stamp))calendar.set(stamp,[])
    calendar.get(stamp).push({q,g:{...g,stamp,missed:false}})
   }
-  function request(n,channel,isEvent=false){
-   spread(n,isEvent?[[335,20],[390,40],[450,40]]:arrivals,(at,n)=>ready(at,fromMain[channel],{n,channel,event:isEvent}))
+  function request(n,channel,isEvent=false,dayTrip){
+   spread(n,isEvent?[[335,20],[390,40],[450,40]]:arrivals,(at,n)=>ready(at,fromMain[channel],{n,channel,event:isEvent,dayTrip}))
   }
-  const j=part(foot,c.junner),walk=part(j,c.walk)
-  request(j-walk,'junner')
-  request(foot-j,'one')
-  request(walk,'walk')
-  request(vehicles,'car')
+  function book(walking,driving,dayTrip){
+   const j=part(walking,c.junner),walk=part(j,c.walk)
+   request(j-walk,'junner',false,dayTrip)
+   request(walking-j,'one',false,dayTrip)
+   request(walk,'walk',false,dayTrip)
+   request(driving,'car',false,dayTrip)
+  }
+  if(date){
+   book(date.footDay,date.carDay,true)
+   book(date.footStay,date.carStay,false)
+   for(const [q,total,commute] of [[fromMain,inward,'work'],[toMain,outward,'home']]){
+    const first=part(total,c.junner)
+    for(const [channel,num] of [['junner',first],['one',total-first]]){
+     spread(num,[[275,20],[335,35],[395,30],[455,15]],(at,n)=>ready(at,q[channel],{channel,n,commute}))
+    }
+   }
+  }else book(foot,vehicles)
   request(part(event,c.junner),'junner',true)
   request(event-part(event,c.junner),'one',true)
   const allocated=new Map()
@@ -172,7 +193,7 @@ export function runSeason(options={},fleet={}){
     if(!n)return
     // Only whole free days count towards local outings. No double counting
     // check-in, check-out, event guests or people stuck in transfer queues.
-    if(!g.local)for(let i=index+1;i<Math.min(28,index+nights);i++)guests[i]+=n*(g.channel==='car'?c.occupants:1)
+    if(!g.local)for(let i=index+1;i<Math.min(count,index+nights);i++)guests[i]+=n*(g.channel==='car'?c.occupants:1)
     const key=mode+'-'+nights
     let rest=n,remaining=100
     for(const [time,share] of g.event?[[c.finish*60,100]]:returns){
@@ -184,7 +205,7 @@ export function runSeason(options={},fleet={}){
      ready(when,q,{...g,n:size,returning:true})
     }
    }
-   const today=g.local||g.event?g.n:rounded(mode+'-day',g.n,c.dayShare/100)
+   const today=g.local||g.event||g.dayTrip?g.n:g.dayTrip===false?0:rounded(mode+'-day',g.n,c.dayShare/100)
    const over=g.n-today,base=Math.floor(c.nights),long=rounded(mode+'-long',over,c.nights-base)
    schedule(today,0)
    schedule(over-long,base)
@@ -204,9 +225,9 @@ export function runSeason(options={},fleet={}){
    timetable.get(at).push(fn)
   }
   const outage=special?{lossStart,lossEnd}:{}
-  const peakWeek=index>=c.build&&index<c.build+7
+  const peakWeek=date?.peakWeek??(index>=c.build&&index<c.build+7)
   const extras=c.reliefWindow==='all'||(c.reliefWindow==='day'?special:peakWeek)
-  const ferries=ferryRuns({...c,weekday,summer:c.calendar==='summer',...outage,
+  const ferries=ferryRuns({...c,weekday,holiday:date?.holiday,christmas:date?.date==='2025-12-25',summer:(date?.calendar??c.calendar)==='summer',...outage,
    ...(!extras?{extraCar:0,extraJunner:0,extraOne:0}:{})})
   for(const run of ferries){
    const slots=run.cancelled?0:Math.floor(run.slots*c.deck/100)
@@ -220,14 +241,32 @@ export function runSeason(options={},fleet={}){
     const occupied=cars*c.occupants
     const q=lines[run.vehicle?'walk':run.port]
     const foot=board(q,capacity-occupied,g=>groups.push(g))
-    if(inbound)for(const g of groups)land(g,run.arrive)
-    return {people:occupied+foot,cars,waiting:q.size+(run.vehicle?lines.car.size*c.occupants:0),
+    let commuting=0
+    for(const g of groups){
+     if(!g.commute){
+      if(inbound)land(g,run.arrive)
+      continue
+     }
+     commuting+=g.n
+     d.commute.legs+=g.n
+     if(!inbound){
+      if(g.commute==='home')away+=g.n
+      else workers-=g.n
+     }
+     if(!g.returning){
+      const q=(inbound?toMain:fromMain)[g.channel]
+      spread(g.n,[[880,20],[955,35],[1015,30],[1075,15]],(at,n)=>ready(at,q,{...g,n,returning:true}))
+     }
+    }
+    return {people:occupied+foot,cars,commuting,returnHome:groups.reduce((t,g)=>t+(g.commute==='home'?g.n:0),0),waiting:q.size+(run.vehicle?lines.car.size*c.occupants:0),
       waitingCars:run.vehicle?lines.car.size:0}
    }
    on(row.leave,()=>{row.in=load(fromMain,true)})
    on(run.arrive,()=>{
     d.in.people+=row.in.people
     d.in.cars+=row.in.cars
+    away-=row.in.returnHome
+    workers+=row.in.commuting-row.in.returnHome
     people+=row.in.people
     cars+=row.in.cars
     if(people>d.peak){d.peak=people;d.peakAt=run.arrive}
@@ -238,12 +277,12 @@ export function runSeason(options={},fleet={}){
     d.out.cars+=row.out.cars
     people-=row.out.people
     cars-=row.out.cars
-    if(cars<0||people<c.residents+cars*c.occupants)throw Error('Departure exceeds island stock')
+    if(cars<0||workers<0||away<0||people<c.residents-away+workers+cars*c.occupants)throw Error('Departure exceeds island stock')
    })
   }
   const roster={limit:Math.max(0,c.limit-(special?c.reserved:0)),loss:c.broken,...outage}
   const dispatch=busDispatcher(roster)
-  const road=busRuns({holiday:weekday>=5||c.calendar!=='ordinary',extras:c.extras,...roster})
+  const road=busRuns({holiday:weekday>=5||date?.holiday||(date?.calendar??c.calendar)!=='ordinary',christmas:date?.date==='2025-12-25',extras:c.extras,...roster})
   // A spectator can only use a bus which reaches the venue before it closes.
   // After the last feasible connection, a stranded visitor heads home from
   // that landing. A local who never boarded can cancel the outing.
@@ -309,6 +348,7 @@ export function runSeason(options={},fleet={}){
   for(let minute=0;minute<DAY;minute++){
    const stamp=start+minute
    for(const {q,g} of calendar.get(stamp)||[]){
+    if(g.commute&&q===fromMain[g.channel])d.demand.people+=g.n
     if(q===pods)d.podDemand+=g.n
     else if(g.route&&q!==toMain[g.channel])d.busDemand+=g.n
     if(g.event&&!g.returning&&q===fromMain[g.channel]&&minute>cutoffs[g.channel]-crossingMinutes({port:g.channel})-c.change){
@@ -319,6 +359,18 @@ export function runSeason(options={},fleet={}){
    }
    calendar.delete(stamp)
    for(const fn of timetable.get(minute)||[])fn()
+   if(date&&minute===720){
+    for(const group of [fromMain,toMain])for(const key of ['one','junner']){
+     const q=group[key]
+     q.groups=q.groups.filter(g=>{
+      if(!g.commute||g.returning)return true
+      q.size-=g.n
+      if(group===fromMain)d.demand.people-=g.n
+      d.commute.missed+=g.n
+      return false
+     })
+    }
+   }
    if(special&&(event||here))for(const port of ['junner','one']){
     if(minute===cutoffs[port]-crossingMinutes({port})-c.change)expireEvent(fromMain[port],minute,true)
     if(minute===cutoffs[port])expireEvent(buses[c.venue+port],minute,false)
@@ -370,6 +422,9 @@ export function runSeason(options={},fleet={}){
   d.island=tally(toMain,c.occupants)
   d.close=people
   d.closeCars=cars
+  d.visitorNights=people-c.residents+away-workers
+  d.commute.away=away
+  d.commute.workers=workers
   if(d.open+d.in.people-d.out.people!==people||d.openCars+d.in.cars-d.out.cars!==cars||
      d.incoming.people+d.demand.people!==d.in.people+d.mainland.people+d.eventMissed)
    throw Error('Passenger or vehicle balance failed')
