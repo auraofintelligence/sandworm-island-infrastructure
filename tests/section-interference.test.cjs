@@ -2,6 +2,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const T=require('../public/three.min.js');
 const {sectionLining}=require('../public/section-lining.js');
+const {bridgeExtra}=require('../public/cutterhead-train.js');
 const {pieces,start,trip,step,operation,inner,ringWidth,ringOffset}=require('../public/section-cycle.js');
 
 const half=ringWidth/2,tol=.0002,probe=new T.Vector3();
@@ -14,9 +15,9 @@ function inWall({x,y,z},count){
  return pieces.slice(0,count).some(p=>Math.cos(p.angle-Math.atan2(z,-y))>Math.cos(p.half-.003))
 }
 function screwGap({x,y,z}){
- const offset=ringOffset-x,slope=(.674+.386)/(4.519-.97);
+ const offset=ringOffset-x,run=4.519+bridgeExtra-.97,slope=(.674+.386)/run;
  const h=y+.386-(offset-.97)*slope;
- const t=(offset-.97+slope*(y+.386))/((4.519-.97)*(1+slope*slope));
+ const t=(offset-.97+slope*(y+.386))/(run*(1+slope*slope));
  const band=[0,.18,.38,.6,.8,.95].some(a=>t>=a&&t<=a+.019);
  return Math.sqrt(h*h/(1+slope*slope)+z*z)-(band?.138:.123)
 }

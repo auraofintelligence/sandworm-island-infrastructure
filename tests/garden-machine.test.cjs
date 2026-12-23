@@ -17,7 +17,7 @@ for(const mode of ['tandem','nested']){
    const model=parkedTBM(T,mode),b=bounds(model);
    const axis=track(0).y*R;
    near(b.min.y,0);
-   assert.ok(b.min.x>-.75&&b.max.x<=26&&b.min.z>=-2.6&&b.max.z<=2.6);
+   assert.ok(b.min.x>-.75&&b.max.x<=27&&b.min.z>=-2.6&&b.max.z<=2.6);
    const head=model.getObjectByName('Cutterhead · rollerCross');
    const p=head.getWorldPosition(new T.Vector3());
    near(p.x,0);near(p.y,axis);near(p.z,0);

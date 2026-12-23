@@ -1,4 +1,5 @@
 import {track} from './section-path.js';
+import {stackCentre} from './section-cycle.js';
 
 export const roadTop=-.784;
 // Uncrewed battery shuttle. Origin at the bore axis, nose along +X.
@@ -50,7 +51,7 @@ export function createEV(T,id){
  const pad=new T.ExtrudeGeometry(new T.Shape(profile.map(p=>new T.Vector2(...p))),
    {depth:.369,bevelEnabled:false}).translate(0,0,-.1845).rotateY(-pi/2);
  const farPad=pad.clone().rotateY(pi);
- for(const x of [-.34,.34])for(const s of [-1,1]){
+ for(const x of [-stackCentre,stackCentre])for(const s of [-1,1]){
    put(s===1?pad:farPad,dull,black,x,-.555,0);
    box(black,x,-.558,.308*s,.363,.005,.079,dull);
  }

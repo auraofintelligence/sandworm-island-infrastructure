@@ -2,8 +2,9 @@ import {areas,createInspector} from './section-inspect.js';
 import {createSection} from './section-scene.js';
 import {duration,stages} from './section-path.js';
 import {patterns} from './cutterhead-library.js';
-import {operation,pieces,start,trip,step,cycle,ringOffset,radiusMetres} from './section-cycle.js';
+import {operation,pieces,start,trip,step,cycle,ringOffset,radiusMetres,stackCentre} from './section-cycle.js';
 import {createJoint} from './section-joint.js';
+import {bridgeExtra} from './cutterhead-train.js';
 import {connectTrialLinks,yardContext} from './mallon-links.js';
 
 const $=id=>document.getElementById(id);
@@ -113,14 +114,14 @@ function annotate({s,op,tool,project},focus){
  const off=op?s-op.u:0;
  const id=op?'EV 0'+op.id:'';
  const list=inspector.view?.tags??(focus==='ev'&&!op?[]:ev?
-  [[id,off,-.66,.33,1],...(op.onboard?[['Stack A',off-.34,-.13,.2],['Stack B',off+.34,-.13,.2]].slice(op.onboard<=3?1:0):[])]:
+  [[id,off,-.66,.33,1],...(op.onboard?[['Stack A',off-stackCentre,-.13,.2],['Stack B',off+stackCentre,-.13,.2]].slice(op.onboard<=3?1:0):[])]:
   lining?[['Slew bearing',2.14,.52,.42],['Thrust legs',1.73,-.64,.54,1],
     op?.working&&op.phase<.435?['Hoist',ringOffset-tool.hoist.x,.25,.32]:
       ['Pickup shoe',ringOffset-tool.x,(-tool.r+.15)*Math.cos(tool.angle),tool.r*Math.sin(tool.angle),1],
-    op&&[op.onboard?'Precast segments':'Carrier',off+.34,op?.onboard?-.21:-.64,.32,1]]:
+    op&&[op.onboard?'Precast segments':'Carrier',off+stackCentre,op?.onboard?-.21:-.64,.32,1]]:
   detail?[['Cutterhead',.04,.41,.48],state.open?['Drive motors',.78,-.26,.55,1]:['Shield',1.35,-.08,.98,1],['Transfer screw',3.64,.38,.05],['Ring erector',2.05,-.57,.32,1]]:
-  belt?[['Machine belt',9.48,.56,.25],['Power',10.73,.19,.5,1],['Discharge',12.37,.52,.13],...(s>14.6?[['Tunnel belt',13.7,.55,.15,1]]:[])]:
-  [['Cutterhead',.08,.51,.4],['Shield',1.24,-.72,.55,1],['Transfer screw',3.67,.42,.07],op?[id,off,-.65,.39,1]:['Hydraulics',6.61,.08,.45,1],['Machine belt',8.6,.56,.25],['Power',10.89,.14,.52,1]]);
+  belt?[['Machine belt',9.48+bridgeExtra,.56,.25],['Power',10.73+bridgeExtra,.19,.5,1],['Discharge',12.37+bridgeExtra,.52,.13],...(s>14.6?[['Tunnel belt',13.7+bridgeExtra,.55,.15,1]]:[])]:
+  [['Cutterhead',.08,.51,.4],['Shield',1.24,-.72,.55,1],['Transfer screw',3.67,.42,.07],op?[id,off,-.65,.39,1]:['Hydraulics',6.61+bridgeExtra,.08,.45,1],['Machine belt',8.6+bridgeExtra,.56,.25],['Power',10.89+bridgeExtra,.14,.52,1]]);
  const crowded=small||Math.abs(inspector.view?.yaw??state.yaw)>32;
  const boxes=[],hidden=inspector.view?.hidden;
  const excluded=label=>{
@@ -205,7 +206,7 @@ function showStrokes({tool,op},focus){
    const m=$('travel'+i);m.value=stroke/limit;m.setAttribute('aria-label',label+' extension')
  }
  if(focus==='thrust')change('systemCopy',tandem?
-   'The front rams move the split gold rings. The blue cylinders between them drive the shoes. Two 1.10 m strokes give 2.20 m of travel. The machine advances 0.914 m per ring.':
+   'The front rams move the split gold rings. The blue cylinders between them drive the shoes. Two 1.70 m strokes give 3.40 m of travel. The machine advances 1.524 m per ring.':
    areas.thrust[5]);
  $('strokes').title=(op?.working?pieces[op.i].name:'Reference pair')+' · simulated travel / limit';
 }

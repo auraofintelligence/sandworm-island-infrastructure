@@ -1,4 +1,4 @@
-import {breaks} from './cutterhead-train.js';
+import {breaks,bridgeExtra as X} from './cutterhead-train.js';
 
 // Side-cutaway conveyor replay, in cutterhead radii. The upper run carries
 // spoil towards decreasing u. This is visual motion, independent of yard stock.
@@ -103,7 +103,7 @@ export function sectionBelts(T,track){
    }
  }
  function update(s,seconds,{rate=1.65,empty=0,filled=Infinity}={}){
-   const source=s-4.52,outlet=s-4.88,start=s-4.925,tail=s-12.4,end=Math.min(77,s-12.25);
+   const source=s-4.52-X,outlet=s-4.88-X,start=s-4.925-X,tail=s-12.4-X,end=Math.min(77,s-12.25-X);
    const long=u=>{
      const t=Math.max(0,Math.min(1,tail-u));
      return .36+.2*t*t*(3-2*t)
@@ -147,7 +147,7 @@ export function sectionBelts(T,track){
      // Start each fall at the lower lip of its tilted discharge cap.
      const a=track(s-breaks[1]),b=track(s-breaks[2]);
      const angle=Math.atan2(a.y-b.y,a.x-b.x),c=Math.cos(angle),sn=Math.sin(angle);
-     const lipX=(a.x+b.x)/2-1.19*c-.714*sn,lipY=(a.y+b.y)/2-1.19*sn+.714*c;
+     const lip=1.19+X/2,lipX=(a.x+b.x)/2-lip*c-.714*sn,lipY=(a.y+b.y)/2-lip*sn+.714*c;
      for(let i=Math.ceil((first+travel)/stride);i*stride-travel<outlet;i++){
        const u=i*stride-travel,gap=tail-u,phase=i*4.237;
        if(source-u<empty||source-u>filled)continue;

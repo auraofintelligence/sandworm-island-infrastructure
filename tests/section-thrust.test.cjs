@@ -44,7 +44,7 @@ test('Nested rams use the sleeve for transfer and the piston for one ring of adv
 
 test('The two tandem strokes share the same travel and stop independently',()=>{
  const {closed,total}=thrustLimits,limit=total/2;
- close(limit*require('../public/section-cycle.js').radiusMetres,1.1,'Tandem stop in metres');
+ close(limit*require('../public/section-cycle.js').radiusMetres,1.7,'Tandem stop in metres');
  for(let j=-5;j<=205;j++){
    const travel=limit*j/100,s=thrustStroke(closed+travel,'tandem');
    close(s.outer,Math.max(0,Math.min(limit,travel)),'First bank');

@@ -1,19 +1,20 @@
-import {comparison,earlierRing,pattern} from './mallon-production.js';
+import {comparison,pattern} from './mallon-production.js';
 
 // One complete liner order per carrier. Use the same six arcs and nominal
 // section as the yard trial. All 3D positions are in outer lining radii.
-// Still the 3 ft ring. The shield, rams and carrier are sized around it.
-const trial={...comparison(),width:earlierRing};
+const trial=comparison();
 export const radiusMetres=trial.outer/2;
 export const ringWidth=2*trial.width/trial.outer,inner=trial.inner/trial.outer;
-export const portal=8.15,tail=2.84,ringOffset=tail+ringWidth/2,dock=4.865;
+// Two stacks sit end to end on the carrier with a hand's width between them.
+export const stackCentre=ringWidth/2+.014;
+export const portal=8.15,tail=3.18,ringOffset=tail+ringWidth/2,dock=5.385;
 const arcs=pattern({...trial,linerTrial:true});
 export const pieces=[0,5,1,4,2,3].map((n,i)=>({
  ...arcs[n],angle:arcs[n].angle-(n>3?2*Math.PI:0),
  name:['Invert','Far lower wall','Near lower wall','Far upper wall','Near upper wall','Crown'][i],
- x:i<3?.34:-.34,r:.555-(2-i%3)*.14
+ x:i<3?stackCentre:-stackCentre,r:.555-(2-i%3)*.14
 }));
-export const firstRing=80,start=60,trip=27,step=28,build=step*pieces.length;
+export const firstRing=48,start=60,trip=27,step=28,build=step*pieces.length;
 export const cycle=trip*2+build,finish=start+2*cycle;
 export const firstStop=portal+firstRing*ringWidth+tail;
 const ease=u=>u<=0?0:u>=1?1:u*u*(3-2*u);
@@ -47,6 +48,8 @@ export function operation(time){
 // Retract the two active thrust stations. The thrust model also clears
 // any neighbouring shoulder that overhangs the placement path.
 // Swing entirely ahead of the installed sectors before moving back onto the pins.
+// The straight-sided closing piece can only slide in from there. The rams reach
+// two ring lengths, which also leaves travel for digging while a ring is built.
 export const axialGap=ringWidth+.028,shoeClearance=.048;
 export function jointState(phase){
  const move=(a,b)=>ease((phase-a)/(b-a));
@@ -58,7 +61,7 @@ export function jointState(phase){
 }
 // A short saddle separates EV unloading from the rotating erector. The
 // overhead hoist must withdraw before the threaded pickup can enter.
-export const saddle={x:-.595,r:.525,angle:0};
+export const saddle={x:-.66,r:.525,angle:0};
 export function pickup(i,phase){
  const part=pieces[i],joint=jointState(phase);
  const move=(a,b)=>ease((phase-a)/(b-a));

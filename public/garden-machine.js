@@ -1,5 +1,5 @@
 import {buildHead} from './cutterhead-model.js';
-import {train} from './cutterhead-train.js';
+import {train,bridgeExtra} from './cutterhead-train.js';
 import {sectionLining} from './section-lining.js';
 import {sectionBelts} from './section-belts.js';
 import {track} from './section-path.js';
@@ -53,12 +53,13 @@ function stand(T,axis){
  }
  const pin=(x,y,z)=>box(silver,x,y,z,.017,.013,.017,0,peg);
  // Dark recessed joints between the concrete panels.
- box(dark,6.15,.015,0,12.94,.03,2.46);
+ const long=12.94+bridgeExtra,middle=6.15+bridgeExtra/2;
+ box(dark,middle,.015,0,long,.03,2.46);
  for(let j=0;j<8;j++){
-   const x=6.15+12.94*((j+.5)/8-.5);
-   box(concrete,x,.055,0,12.94/8-.006,.05,2.46);
+   const x=middle+long*((j+.5)/8-.5);
+   box(concrete,x,.055,0,long/8-.006,.05,2.46);
    for(const k of [-1,1]){
-     box(ochre,x,.081,1.158*k,12.94/8-.006,.002,.028);
+     box(ochre,x,.081,1.158*k,long/8-.006,.002,.028);
      for(const f of [-1,1])box(silver,x+f*.71,.081,1.09*k,.11,.002,.021)
    }
  }
@@ -85,7 +86,7 @@ function stand(T,axis){
  }
  // Full-length rail heads land exactly at the bottom of the gantry wheels
  // and the hoist feet. Shorter lower tracks pick up the receiving saddle.
- for(const [from,to,z,top,pairs] of [[3.94,12.52,.60,axis-.57,12],[3.385,3.93,.32,axis-.784,2]]){
+ for(const [from,to,z,top,pairs] of [[3.945+bridgeExtra,12.52+bridgeExtra,.60,axis-.57,12],[3.45+bridgeExtra,3.935+bridgeExtra,.32,axis-.784,2]]){
    const mid=(from+to)/2,len=to-from;
    for(const side of [-1,1]){
      box(silver,mid,top-.009,side*z,len,.018,.083);

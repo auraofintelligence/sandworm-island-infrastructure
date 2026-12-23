@@ -1,16 +1,21 @@
 // Illustrative longitudinal section. One unit is the radius of the supplied
 // face. Stations along the train increase towards -Z. The +X side is open.
-export const breaks=[0,2.35,4.95,7.46,9.97,12.48];
+const fitted=[0,2.35,4.95,7.46,9.97,12.48];
+// The replay builds 1.5 m rings. Its transfer bridge is longer by this much, so
+// the rams, erector and hoist have room. The gantries keep their own size.
+export const bridgeExtra=.49;
+export const breaks=fitted.map((v,i)=>i>1?v+bridgeExtra:v);
 export function train(T,head,{articulated=false}={}){
  const frame=new T.Group();frame.name='Shield and back-up train';
  const pi=Math.PI,tau=2*pi,V=T.Vector3,face=6.31;
  const p=(x,y,s)=>new V(x,1+y,face-s);
  // The section replay places each rigid module independently. The library
  // keeps its fixed side cutaway, including stationary tunnel lining and rails.
+ const longer=articulated?bridgeExtra:0;
  const modules=articulated?breaks.slice(1).map((end,i)=>{
    const pivot=new T.Group(),body=new T.Group(),mid=(end+breaks[i])/2;
    pivot.name=['Shield','Bridge','Hydraulic gantry','Pumps','Power gantry'][i];
-   pivot.position.copy(p(0,0,mid));body.position.copy(pivot.position).negate();
+   pivot.position.copy(p(0,0,mid));body.position.copy(p(0,0,i>1?(fitted[i]+fitted[i+1])/2:mid)).negate();
    pivot.add(body);frame.add(pivot);return body
  }):[];
  let owner=modules[0]||frame;
@@ -173,16 +178,16 @@ export function train(T,head,{articulated=false}={}){
    box(orange,.235,-.674,2.02,.41,.063,.389,paint,.344)
  }
  // Sloping transfer tube leading up to the crown belt.
- const inlet=p(0,articulated?-.386:-.482,.97),outlet=p(0,.674,4.519);
+ const inlet=p(0,articulated?-.386:-.482,.97),outlet=p(0,.674,4.519+longer);
  const at=t=>inlet.clone().lerp(outlet,t);
- const split=(breaks[1]-.97)/(4.519-.97);
+ const split=(breaks[1]-.97)/(4.519+longer-.97);
  beam(grey,inlet,at(split),.123,paint,cylinder);
  for(const t of [0,.18,.38])beam(nickel,at(t),at(t+.019),.138,metal,cylinder);
  owner=modules[1]||frame;
  beam(grey,at(split),outlet,.123,paint,cylinder);
  for(const t of [.6,.8,.95])beam(nickel,at(t),at(t+.019),.138,metal,cylinder);
- beam(blue,at(.98),at(1.075),.104,paint,cylinder);
- box(iron,0,.58,4.527,.305,.146,.332);
+ beam(blue,at(.98),at(1+.266/(3.549+longer)),.104,paint,cylinder);
+ box(iron,0,.58,4.527+longer,.305,.146,.332);
  // Back lining and exposed invert. The visible seams are individual rings.
  if(!articulated)for(let i=0;i<33;i++){
    const z=2.356+i*.31;
@@ -261,9 +266,9 @@ export function train(T,head,{articulated=false}={}){
    if(trim){
      // Carry the supply pack, side runs and their mounts on the shorter
      // deck. Only the equipment bay contracts, never the wheels or coupler.
-     const bay=new T.Group(),rear=breaks[3];
+     const bay=new T.Group(),rear=fitted[3];
      bay.name='Hydraulic equipment bay';
-     bay.scale.z=1-trim/(rear-breaks[2]);
+     bay.scale.z=1-trim/(rear-fitted[2]);
      bay.position.z=(face-rear)*(1-bay.scale.z);
      owner.add(bay);
      owner=modules[2]=bay;
@@ -378,9 +383,9 @@ export function train(T,head,{articulated=false}={}){
    spool(grey,sign*.442,-.064,11.827,.081,.075);
    cabinet(iron,sign*.461,-.238,11.827,.044,.336,.076)
  }
- for(let i=articulated?2:1;i<breaks.length-1;i++){
+ for(let i=articulated?2:1;i<fitted.length-1;i++){
    owner=modules[i]||frame;
-   for(let k=0;k<3;k++)vessel(k===1?blue:iron,-.624,-.22+.146*k,Math.max(3.197,breaks[i]),Math.min(12.41,breaks[i+1]),.045)
+   for(let k=0;k<3;k++)vessel(k===1?blue:iron,-.624,-.22+.146*k,Math.max(3.197,fitted[i]),Math.min(12.41,fitted[i+1]),.045)
  }
  for(const {g,m,parts,owner} of batches.values()){
    const batch=new T.InstancedMesh(g,m,parts.length);

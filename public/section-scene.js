@@ -1,6 +1,6 @@
 import {areas,inspectionView} from './section-inspect.js';
 import {buildHead} from './cutterhead-model.js';
-import {train,breaks} from './cutterhead-train.js';
+import {train,breaks,bridgeExtra} from './cutterhead-train.js';
 import {track,joint,landing,returnAt,atTime,faceDepth,firstContact,spoilMotion} from './section-path.js';
 import {sandTexture} from './section-sand.js';
 import {skyline} from './section-skyline.js';
@@ -171,6 +171,13 @@ export function createSection(T,renderer){
    road=placeSlab(i,x,y,0,roadPitch+.004,1,1,angle)
  }
  road.name='Segment EV road';
+ // Lay slab i to a given fraction of its length, measured from the portal end.
+ let shortSlab=-1;
+ function laySlab(i,part){
+   const {x,y,angle}=track(first+(i+part/2)*roadPitch);
+   placeSlab(i,x,y,0,roadPitch*part+(part===1?.004:0),1,1,angle);
+   road.instanceMatrix.needsUpdate=true
+ }
  const supports=instances(box,iron,Math.ceil(-first/(pitch*6)));
  let feet;
  for(let i=0;first+i*pitch<0;i+=6){
@@ -262,9 +269,13 @@ export function createSection(T,renderer){
      part.count=built;part.visible=!(view.clip?.joint&&z>0)
    });
    // Continue the road under the full saddle foot, stopping short of
-   // the ring being built. Quantise independently of the gantry tracks.
+   // the ring being built. The last slab is cast to length.
    const roadEnd=s-ringOffset-ringWidth/2-.04;
-   road.count=Math.max(0,Math.min(roadCount,Math.floor((roadEnd-first)/roadPitch)));
+   const slabs=Math.max(0,Math.min(roadCount,(roadEnd-first)/roadPitch)),whole=Math.floor(slabs);
+   if(shortSlab>=0&&shortSlab!==whole)laySlab(shortSlab,1);
+   shortSlab=slabs-whole>.01?whole:-1;
+   if(shortSlab>=0)laySlab(whole,slabs-whole);
+   road.count=whole+Number(shortSlab>=0);
    feet.count=Math.min(feet.instanceMatrix.count,Math.ceil(road.count/12));
    const belt=spoilMotion(t,s);
    belts.update(s,belt.seconds,belt);
@@ -288,12 +299,12 @@ export function createSection(T,renderer){
    // Orthographic framing keeps each module the same apparent size on a slope.
    const detail=view.focus==='shield',rear=view.focus==='belt';
    const approaching=Math.exp(-(((s-72.4)/4.35)**2));
-   const centre=location(s-(detail?1.88:rear?11.63:6.14));
+   const centre=location(s-(detail?2.05:rear?11.63+bridgeExtra:6.14+bridgeExtra/2));
    const tail=track(s-breaks.at(-1)),slope=Math.abs(face.y-tail.y);
-   let width=Math.max(15.3,aspect*(4.32+.81*slope));
+   let width=Math.max(15.8,aspect*(4.32+.81*slope));
    if(detail||rear){
-     const gradient=Math.abs(Math.sin(track(s-(detail?1.88:11.63)).angle));
-     width=Math.max(detail?6.82:8.25,(3.97+2.3*gradient)*aspect);
+     const gradient=Math.abs(Math.sin(track(s-(detail?2.05:11.63+bridgeExtra)).angle));
+     width=Math.max(detail?7.4:8.25,(3.97+2.3*gradient)*aspect);
      centre.y+=.07
    }else{
      // Allow for both the curve of the train and the receiving bed ahead.

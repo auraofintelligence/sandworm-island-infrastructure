@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const T=require('../public/three.min.js');
 const {track,joint}=require('../public/section-path.js');
 const {sectionBelts}=require('../public/section-belts.js');
-const {train,breaks}=require('../public/cutterhead-train.js');
+const {train,breaks,bridgeExtra}=require('../public/cutterhead-train.js');
 const {createHoist}=require('../public/section-hoist.js');
 const {ringOffset,pickup}=require('../public/section-cycle.js');
 
@@ -60,7 +60,7 @@ test('The spoil leaves the moving screw lip and lands on the machine belt',()=>{
  const {group,update}=sectionBelts(T,track),spoil=group.getObjectByName('Wet spoil');
  const matrix=new T.Matrix4(),point=new T.Vector3();
  for(const s of [8,20,35,59,72]){
-   const outlet=s-4.88;
+   const outlet=s-4.88-bridgeExtra;
    const t=(Math.ceil(outlet/.185)*.185-outlet+1e-6)/1.65;
    update(s,t);
    assert.ok(spoil.count>=6);
@@ -70,7 +70,7 @@ test('The spoil leaves the moving screw lip and lands on the machine belt',()=>{
    const a=joint(s,breaks[1],breaks[2]);
    point.setFromMatrixPosition(matrix).sub(new T.Vector3(a.x,a.y,0))
      .applyAxisAngle(new T.Vector3(0,0,1),-a.angle);
-   assert.ok(Math.abs(point.x+1.19)<1e-5&&Math.abs(point.y-.714)<1e-5);
+   assert.ok(Math.abs(point.x+1.19+bridgeExtra/2)<1e-5&&Math.abs(point.y-.714)<1e-5);
    spoil.getMatrixAt(spoil.count-6,matrix);
    const p=track(outlet-.37-1e-6),e=matrix.elements;
    const h=(e[13]-p.y)*Math.cos(p.angle)-(e[12]-p.x)*Math.sin(p.angle);

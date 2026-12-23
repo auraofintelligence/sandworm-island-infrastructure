@@ -3,7 +3,8 @@ import {launchSpoil} from './mallon-spoil.js';
 import {parkedTBM} from './garden-machine.js';
 import {sectionBelts} from './section-belts.js';
 import {radiusMetres} from './section-cycle.js';
-import {breaks} from './cutterhead-train.js';
+import {breaks,bridgeExtra} from './cutterhead-train.js';
+import {tail as shieldTail} from './section-cycle.js';
 import {linerKit} from './mallon-liners.js';
 import {loadOrder} from './mallon-loading.js';
 import {stackPitch} from './mallon-stacks.js';
@@ -66,7 +67,7 @@ export function createLaunch(T,options={}){
  }
  // A circular transition into a straight decline. Measure along
  // the centreline so the shield, drive and trailing gantry can articulate.
- const lip=-launchCut.maxX,stand=lip-1.76,finish=54,radius=36,arc=12,angle=arc/radius;
+ const lip=-launchCut.maxX,stand=lip-1.76,finish=54+bridgeExtra*Math.min(radiusMetres,R),radius=36,arc=12,angle=arc/radius;
  function track(s){
    const a=clamp((s-lip)/arc)*angle,run=Math.max(0,s-lip-arc);
    return {x:-Math.min(s,lip)-radius*Math.sin(a)-run*Math.cos(angle),
@@ -328,7 +329,7 @@ export function createLaunch(T,options={}){
  // straight display belt through the deck as the gantries articulate.
  // Lift the last belt section on the power gantry as the transfer
  // extends. Keep the machine and its running gear at the track level.
- const hinge=breaks.at(-2),discharge=12.4;
+ const hinge=breaks.at(-2),discharge=12.4+bridgeExtra;
  const riser=part(group,'Discharge lift');
  const braces=[-1,1].map(side=>{
    const z=side*.207*rearRadius;
@@ -424,7 +425,7 @@ export function createLaunch(T,options={}){
  const segments=new Map(),pitch=width;
  // Start the lining on the straight grade. Every full ring remains at
  // its actual width and must be completely behind the rearmost ram shoes.
- const liningStart=lip+arc,clearance=3.32*A;
+ const liningStart=lip+arc,clearance=(shieldTail+.036)*A+width;
  const total=Math.floor((finish-clearance-liningStart)/pitch+1e-8);
  const pose=new T.Object3D(),orient=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),pi/2);
  for(let i=0;i<total;i++){

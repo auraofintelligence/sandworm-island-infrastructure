@@ -1,7 +1,7 @@
 // Side elevation in head radii. The straight middle represents the intervening
 // loop. Distances, slopes, articulation and replay time are visual assumptions.
 import {start,trip,cycle,finish,firstStop,ringWidth,beltMotion} from './section-cycle.js';
-import {breaks} from './cutterhead-train.js';
+import {breaks,bridgeExtra} from './cutterhead-train.js';
 const axis=1.24,arc=7,grade=.32,r=arc/grade,ramp=11;
 const sin=Math.sin(grade),cos=Math.cos(grade);
 const run=2*r*sin+ramp*cos,drop=2*r*(1-cos)+ramp*sin;
@@ -77,10 +77,10 @@ export const firstContact=(()=>{
  return hi
 })();
 
-// The screw in cutterhead-train rises from (0.97, -0.386) to (4.519, 0.674).
+// The screw in cutterhead-train rises from (0.97, -0.386) to (4.519, 0.674) plus the bridge extension.
 // Assume the same compressed transport speed through the chamber and screw
 // as on the belt. sectionBelts measures fill from the top of that screw.
-const feedLength=Math.hypot(.97,.386)+Math.hypot(4.519-.97,.674+.386);
+const feedLength=Math.hypot(.97,.386)+Math.hypot(4.519+bridgeExtra-.97,.674+.386);
 const firstDischarge=firstContact+feedLength/beltMotion(firstContact).rate;
 const dischargeAt=atTime(firstDischarge).s;
 export function spoilMotion(time,s=atTime(time).s){

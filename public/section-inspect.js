@@ -1,4 +1,5 @@
 import {ringOffset} from './section-cycle.js';
+import {bridgeExtra} from './cutterhead-train.js';
 
 // Station, elevation, minimum frame width and default yaw in degrees.
 // Each view follows its assembly as the replay advances.
@@ -11,16 +12,16 @@ export const areas={
  joint:['Ring joint',ringOffset-.17,-.73,1.98,5,'Inspect the lower joint as the shoes press the segment back onto the pins. The joint diagram shows the recessed bolt.'],
  hoist:['Transfer hoist',ringOffset+1.25,-.05,3.35,12,'The overhead trolley lowers a panel onto the saddle, then clears the pickup path.'],
  ev:['Segment EV',null,-.23,3.94,21,'The carrier runs on rubber tyres on the concrete deck. The model tilts the tops of the tyres 4° inwards. The outer rails carry the gantries.'],
- hydraulics:['Hydraulics',7.65,.16,4.76,16,'The first gantry carries accumulators. The next holds the pumps and reservoir. Supply routes to the rams are still conceptual.'],
- power:['Power supply',11.23,.21,3.18,-18,'The rear gantry carries the electrical cabinets and service reel. Cable runs and loads have yet to be specified.'],
- belt:['Belt transfer',11.63,.11,6.75,17,'The short belt discharges to the suspended tunnel belt. Turn the view below the rollers to inspect the return run.'],
+ hydraulics:['Hydraulics',7.65+bridgeExtra,.16,4.76,16,'The first gantry carries accumulators. The next holds the pumps and reservoir. Supply routes to the rams are still conceptual.'],
+ power:['Power supply',11.23+bridgeExtra,.21,3.18,-18,'The rear gantry carries the electrical cabinets and service reel. Cable runs and loads have yet to be specified.'],
+ belt:['Belt transfer',11.63+bridgeExtra,.11,6.75,17,'The short belt discharges to the suspended tunnel belt. Turn the view below the rollers to inspect the return run.'],
  freeze:['Ground freezing',-.16,0,4.96,23,'Study only. The cyan outline marks wet ground to investigate ahead of the cutter. A separate refrigeration plant and freeze pipes would need a site study of groundwater flow, salinity and freeze time.']
 };
 const tags={
  shield:[['Cutterhead',.04,.45,.87],['Drive',.78,-.26,.55,1]],
  sensors:[['Pressure pickup',.318,.46,.797],['Fixed bulkhead',.39,-.46,.797,1]],
- hydraulics:[['Accumulators',6.888,.17,.421],['Pump',8.09,.144,.292,1],['Reservoir',9.11,.30,.17]],
- power:[['Switchgear',10.803,.23,.494],['Service reel',11.827,.21,.40,1]],
+ hydraulics:[['Accumulators',6.888+bridgeExtra,.17,.421],['Pump',8.09+bridgeExtra,.144,.292,1],['Reservoir',9.11+bridgeExtra,.30,.17]],
+ power:[['Switchgear',10.803+bridgeExtra,.23,.494],['Service reel',11.827+bridgeExtra,.21,.40,1]],
  thrust:[['Cylinder barrel',1.66,.60,.61],['Thrust sleeve',2.18,.23,.84,1],['Thrust shoes',ringOffset-.25,-.88,.23,1]],
  hoist:[['Trolley rail',ringOffset+1.62,.42,.31],['Saddle',ringOffset+.59,-.56,.29,1]],
  joint:[['Last ring',ringOffset+.44,-.94,.25,1],['Thrust leg',ringOffset-.86,-.83,.22]],

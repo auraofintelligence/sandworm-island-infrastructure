@@ -74,7 +74,7 @@ export function sectionLining(T,mode='nested'){
  }
  // The sliding shoe runs on the exposed rear face of the rail, clear
  // of its bolts. Keep the drive link underneath the nested sleeves.
- const slides=[],railX=bearing-.057,rootX=railX-.101,span=.372,standoff=.297;
+ const slides=[],railX=bearing-.057,rootX=railX-.101,span=.47,standoff=.297;
  for(const side of [-1,1]){
    const z=side*.226;
    add(rotor,box,steel,railX,-.386,z,.085,.715,.079);

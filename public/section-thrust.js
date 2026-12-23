@@ -5,12 +5,12 @@ import {pieces,ringOffset,ringWidth,inner,portal,axialGap,shoeClearance,radiusMe
 // width inboard it meets the new face. Retract the remaining clearance
 // only while swinging a segment through that bay.
 const pivot=1.32,foot=.102,half=ringWidth/2;
-// Two nominal 1.10 m travel limits in series. The flat assembly cycle
+// Two nominal 1.70 m travel limits in series. The flat assembly cycle
 // needs less than their sum. Keep the balance for differential travel on
 // the outside of the launch and return bends. No force rating is inferred.
 export const thrustLimits=Object.freeze({
- total:2.20/radiusMetres,
- barrel:.76,transfer:axialGap+shoeClearance,advance:ringWidth,
+ total:3.40/radiusMetres,
+ barrel:.90,transfer:axialGap+shoeClearance,advance:ringWidth,
  closed:ringOffset-pivot-foot-half-axialGap-shoeClearance
 });
 export function thrustStroke(run,mode='nested'){

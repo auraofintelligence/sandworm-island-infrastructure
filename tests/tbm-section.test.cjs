@@ -2,7 +2,7 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const T=require('../public/three.min.js');
 const {track,atTime,duration,landing,returnAt,joint,stages,spoilMotion}=require('../public/section-path.js');
-const {train,breaks}=require('../public/cutterhead-train.js');
+const {train,breaks,bridgeExtra}=require('../public/cutterhead-train.js');
 const {buildHead}=require('../public/cutterhead-model.js');
 const {sectionBelts}=require('../public/section-belts.js');
 const {cradle}=require('../public/section-cradle.js');
@@ -47,8 +47,10 @@ test('Five rigid modules stay coupled without kinks or reversing on either trans
    assert.ok(s>=previous);previous=s;
    for(let j=1;j<breaks.length;j++){
      const a=breaks[j-1],b=breaks[j],q=joint(s,a,b),half=(b-a)/2;
-     close(q.x+half*Math.cos(q.angle),track(s-a).x,.001);
-     close(q.y-half*Math.sin(q.angle),track(s-b).y,.001)
+     // A rigid module spans the chord. On the 6.4 m bridge that is up to
+     // 2.7 mm shorter than the curve, taken up in the couplings.
+     close(q.x+half*Math.cos(q.angle),track(s-a).x,.0014);
+     close(q.y-half*Math.sin(q.angle),track(s-b).y,.0014)
    }
  }
 });
@@ -59,10 +61,10 @@ test('The machine belt is always present and spoil clears both conveyors by reco
    const {s,time}=atTime(i/2),belt=spoilMotion(time);update(s,belt.seconds,belt);
    assert.ok(group.getObjectByName('Short machine belt').visible);
    assert.ok(group.getObjectByName('Short return').visible);
-   assert.equal(long.visible,s>12.25);
+   assert.equal(long.visible,s>12.25+bridgeExtra);
    // Until the portal is reached the short belt alone carries the spoil.
    // A final fraction of one clod spacing may contain no visible material.
-   const fed=Math.min(belt.filled,Math.max(12.4,s)-4.52)-Math.max(.36,belt.empty);
+   const fed=Math.min(belt.filled,Math.max(12.4+bridgeExtra,s)-4.52-bridgeExtra)-Math.max(.36,belt.empty);
    const spoil=group.getObjectByName('Wet spoil').count;
    if(s<4||s>74||fed<=0)assert.equal(spoil,0);
    else if(fed>.185)assert.ok(spoil>0);
