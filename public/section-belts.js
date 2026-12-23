@@ -2,7 +2,9 @@ import {breaks,bridgeExtra as X} from './cutterhead-train.js';
 
 // Side-cutaway conveyor replay, in cutterhead radii. The upper run carries
 // spoil towards decreasing u. This is visual motion, independent of yard stock.
-export function sectionBelts(T,track){
+// `portals` stands the first hangers on the rails, where the replay is above
+// ground. Leave it off where the tunnel starts inside a shaft.
+export function sectionBelts(T,track,{portals=true}={}){
  const group=new T.Group();group.name='Machine and tunnel conveyors';
  const rubber=new T.MeshStandardMaterial({color:0x222b32,roughness:.82,side:T.DoubleSide});
  const paint=new T.MeshStandardMaterial({roughness:.48,metalness:.22});
@@ -85,7 +87,7 @@ export function sectionBelts(T,track){
    for(const s of [-1,1]){
      if(suspended){
        // A short row of uprights replaces the crown anchors outside the portal.
-       const outside=u<8.15||u>68.85;
+       const outside=portals&&(u<8.15||u>68.85);
        const y=h-.044-(both?returnDepth:0),top=outside?.73:.846;
        if(outside){
          // Seat each foot on the rail after the last bogie passes. Keep

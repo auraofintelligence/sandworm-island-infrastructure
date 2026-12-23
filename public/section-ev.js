@@ -2,6 +2,13 @@ import {track} from './section-path.js';
 import {stackCentre} from './section-cycle.js';
 
 export const roadTop=-.784;
+// The cast slab the carriers drive on, one unit long.
+export function roadSection(T){
+ const profile=[[-.394,roadTop],[.394,roadTop],[.394,-.791],[.19,-.863],[-.19,-.863],[-.394,-.791]];
+ const shape=new T.Shape(profile.map(p=>new T.Vector2(...p)));
+ return new T.ExtrudeGeometry(shape,{depth:1,bevelEnabled:false})
+   .translate(0,0,-.5).rotateY(Math.PI/2)
+}
 // Uncrewed battery shuttle. Origin at the bore axis, nose along +X.
 // The load belongs to the replay so it can be lifted off independently.
 export function createEV(T,id){

@@ -6,20 +6,14 @@ import {sandTexture} from './section-sand.js';
 import {skyline} from './section-skyline.js';
 import {cradle} from './section-cradle.js';
 import {sectionBelts} from './section-belts.js';
-
 import {sectionLining} from './section-lining.js';
-import {roadTop} from './section-ev.js';
+import {roadSection} from './section-ev.js';
 import {operation,portal,tail as shieldLength,ringWidth,ringOffset,inner,dock,pieces} from './section-cycle.js';
 
 const pi=Math.PI;
 // Full-width EV surface with tapered edges inside the circular lining.
 // The launch apron supports the flat underside between the chamfers.
-export function roadSection(T){
- const profile=[[-.394,roadTop],[.394,roadTop],[.394,-.791],[.19,-.863],[-.19,-.863],[-.394,-.791]];
- const shape=new T.Shape(profile.map(p=>new T.Vector2(...p)));
- return new T.ExtrudeGeometry(shape,{depth:1,bevelEnabled:false})
-   .translate(0,0,-.5).rotateY(pi/2)
-}
+export {roadSection};
 export function createSection(T,renderer){
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-8,8,4,-4,.1,150);
  const vec=(...a)=>new T.Vector3(...a);

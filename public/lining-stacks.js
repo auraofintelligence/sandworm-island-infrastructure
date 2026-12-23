@@ -11,7 +11,7 @@ import {tail,dock} from './section-cycle.js'
 import {linerKit} from './mallon-liners.js'
 import {createEV,roadTop} from './section-ev.js'
 
-const {PI,sin,cos,floor,max,min}=Math
+const {PI,sin,cos,floor,ceil,max,min}=Math
 export {roadTop,dock}
 const full=comparison(),ringWidth=2*full.width/full.outer,inner=full.inner/full.outer
 const arcs=pattern({...full,linerTrial:true}),apart=ringWidth/2+.014
@@ -19,8 +19,14 @@ const arcs=pattern({...full,linerTrial:true}),apart=ringWidth/2+.014
 const pieces=unloadOrder({pieces:6}).map((n,i)=>({...arcs[n],name:'Segment '+(i+1),x:i<3?apart:-apart,r:.555-(2-i%3)*.14}))
 export const perRing=pieces.length,perStack=3
 export const ringMetres=r=>ringWidth*r
-// The wall ends where the machine is building the next ring.
-export const ringsBuilt=(nose,from,r)=>max(0,floor((nose-tail*r-from)/ringMetres(r)+1e-6))
+// Finished rings behind a cutter face at `nose`, in a tunnel that starts at
+// `from`. The machine pushes one ring length, then stops with that bay open
+// and builds the next ring in it. ringStroke is how far the push has got, 0 to 1.
+const pushes=(nose,from,r)=>(nose-tail*r-from)/ringMetres(r)
+export const ringsBuilt=(nose,from,r)=>max(0,ceil(pushes(nose,from,r)-1e-6)-1)
+export const ringStroke=(nose,from,r)=>min(1,max(0,pushes(nose,from,r)-ringsBuilt(nose,from,r)))
+// The last face position, no further than `limit`, with a bay open and ready.
+export const buildFace=(limit,from,r)=>from+(tail+max(1,floor(pushes(limit,from,r)+1e-6))*ringWidth)*r
 
 function shapes(T){
  const kit=linerKit(T,{inner:2*inner,outer:2},{width:ringWidth,thickness:1-inner}),made=new Map()

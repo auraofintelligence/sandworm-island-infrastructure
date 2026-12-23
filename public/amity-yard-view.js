@@ -1,12 +1,12 @@
 // Viewer for the Amity yards. Mount it in any box and pass a plan. Pictures
 // are drawn only when something moves, so an idle phone stays cool.
 import {createYard} from './amity-yard-3d.js'
-import {steps,liftPose} from './launch-lift.js'
+import {steps,liftPose,buildStep} from './launch-lift.js'
 import {direction,turn} from './yard-launcher.js'
 
 const views={yard:'Whole yard',cast:'Segments',lift:'The lift',cut:'Cutaway',tunnel:'In the tunnel',top:'From above'}
 const opened=['cut','tunnel']
-export const seconds=34
+export const seconds=72
 export function yardViewer(T,host,{names={},onPick=()=>{},online=true}={}){
  host.classList.add('yard3d')
  host.innerHTML='<canvas tabindex="0" role="img" aria-label="3D model of the possible yard. Drag to turn, scroll or pinch to zoom, arrow keys to orbit."></canvas><div class="y3Pins"></div>'+
@@ -41,7 +41,7 @@ export function yardViewer(T,host,{names={},onPick=()=>{},online=true}={}){
   const [wx,wz]=yard.works.wash
   if(view==='yard'){const [cx,cz]=yard.works.cast;centre.set(x+(wx-x)*.3+(cx-x)*.36,-4,z+(wz-z)*.3+(cz-z)*.36);yaw=angle+side*1.9;pitch=.78;range=150*tall}
   else if(view==='cut'){centre.set(x+Math.cos(d.angle)*11,-7,z+Math.sin(d.angle)*11);yaw=d.angle+Math.PI/2;pitch=.15;range=80*tall}
-  else if(view==='tunnel'){yaw=d.angle+Math.PI/2+.12;pitch=.1;range=17*tall;follow()}
+  else if(view==='tunnel'){const wide=aspect>1?12.5:7.8;yaw=d.angle+Math.PI/2-.3;pitch=.13;range=Math.max(wide/aspect,4.2/room)*yard.r/.573;follow()}
   else if(view==='cast'){const [cx,cz]=yard.works.cast,[lx,lz]=yard.works.lane;centre.set((cx*.55+lx*.45),1,(cz*.55+lz*.45));yaw=angle+(yard.plan.flip>0?Math.PI+side*.5:-side*.5);pitch=.62;range=66*tall}
   else if(view==='lift'){centre.set(x,-1.5,z);yaw=angle+side*.95;pitch=.72;range=46*tall}
   else{centre.set(x+(wx-x)*.4,0,z+(wz-z)*.4);yaw=Math.PI/2;pitch=1.53;range=165*tall}
@@ -49,20 +49,22 @@ export function yardViewer(T,host,{names={},onPick=()=>{},online=true}={}){
  }
  // Stay with the back of the machine, where the wall is built.
  function follow(){
-  const d=drive(),at=yard.face-6.5;centre.set(yard.origin[0]+Math.cos(d.angle)*at,-yard.depth+.3,yard.origin[2]+Math.sin(d.angle)*at)
+  const d=drive(),at=yard.face-(canvas.clientWidth>canvas.clientHeight?4.6:3.5)*yard.r;centre.set(yard.origin[0]+Math.cos(d.angle)*at,-yard.depth+.3,yard.origin[2]+Math.sin(d.angle)*at)
  }
  function choose(next){
   view=next
+  // There is no tunnel to look into until the machine has built some.
+  if(view==='tunnel'&&yard&&!playing&&t<steps[buildStep][2]){t=steps[buildStep][2]+.1;clock=t*seconds;label()}
   for(const b of host.querySelectorAll('[data-y3]'))b.setAttribute('aria-pressed',b.dataset.y3===view)
   preset();pose();kick()
  }
  function pose(){
   if(!yard)return
-  const {down,aim:part,out,step}=liftPose(t),d=drive()
+  const {down,aim:part,out,build,step}=liftPose(t),d=drive()
   // The deck parks towards the plant and turns to its station at the bottom.
   const start=direction(from),delta=turn(from,d.bearing)*Math.PI/180
   aim=part>=1?d.angle:start+delta*part
-  yard.set({key:d.key,down,out,angle:aim,time:clock,cut:opened.includes(view)})
+  yard.set({key:d.key,down,out,build,angle:aim,time:clock,cut:opened.includes(view)})
   if(view==='tunnel')follow()
   const [name,text]=steps[step],future=yard.lift.sinking&&step===1
   const line=(step+1)+' · '+name+'. '+(future?'The deck cuts its own shaft and builds the wall as it sinks.':text.replace('the chosen station',names[d.key]||'the chosen station'))
@@ -77,7 +79,7 @@ export function yardViewer(T,host,{names={},onPick=()=>{},online=true}={}){
   for(const p of pins){
    v.set(...(typeof p.at==='function'?p.at(drive()):p.at)).project(camera)
    if(p.label){const text=p.label(drive());if(p.b.textContent!==text)p.b.textContent=text}
-   const hide=v.z>1||p.views&&!p.views.includes(view)||Math.abs(v.x)>1.02||Math.abs(v.y)>.98
+   const hide=v.z>1||p.views&&!p.views.includes(view)||p.when&&!p.when()||Math.abs(v.x)>1.02||Math.abs(v.y)>.98
    if(hide){p.b.hidden=true;continue}
    p.b.hidden=false
    const bw=p.b.offsetWidth,bh=p.b.offsetHeight
@@ -183,6 +185,15 @@ export function yardViewer(T,host,{names={},onPick=()=>{},online=true}={}){
   pin('',d=>along(d,Math.min(34,d.length*.4),-yard.depth+2.2),{views:['cut'],label:d=>'To '+(names[d.key]||d.key)+' →'})
   pin(Math.round(yard.depth)+' m down',d=>along(d,13,-yard.depth/2),{views:['cut']})
   pin('Ground level',d=>along(d,22,.2),{views:['cut']})
+  // The working parts, named where they are at that moment.
+  const near=(back,up,over=.5)=>d=>{const s=yard.face-back*yard.r,q=over*yard.r;return [x+Math.cos(d.angle)*s-Math.sin(d.angle)*q,-yard.depth+up*yard.r,z+Math.sin(d.angle)*s+Math.cos(d.angle)*q]}
+  const job=()=>{const a=yard.action;return a?'Segment '+(a.i+1)+' of 6 · '+a.action:'Next ring goes here'}
+  pin('',near(3.55,1.12,0),{views:['tunnel'],label:job})
+  pin('Cutter',near(.1,1.12,0),{views:['tunnel']})
+  pin('Rams',near(2.35,-1.45,0),{views:['tunnel']})
+  pin('',near(5.385,-1.45,0),{views:['tunnel'],when:()=>yard.action,label:()=>yard.action?'Carrier · '+yard.action.onboard+' segments to go':''})
+  pin('Sand screw',near(4.6,1.12,0),{views:['tunnel']})
+  pin('Sand belt',near(7.4,1.12,0),{views:['tunnel']})
   pin('Bucket elevator',yard.elevator,{views:['cut','lift']})
   pin('Turning lift',[x,11.5,z],{views:['yard']})
   pin('Wash plant',[yard.works.wash[0],9,yard.works.wash[1]],{views:['yard','top']})
@@ -197,7 +208,7 @@ export function yardViewer(T,host,{names={},onPick=()=>{},online=true}={}){
   })
   wait.hidden=true;label();choose(view)
  }
- return {show,pick,choose,stop(){playing=false;label()},get ready(){return !!yard},get drawn(){const {triangles,calls}=renderer.info.render;return {triangles,calls}},
+ return {show,pick,choose,orbit,stop(){playing=false;label()},get ready(){return !!yard},get drawn(){const {triangles,calls}=renderer.info.render;return {triangles,calls}},
   // Checks and picture sheets can jump to an exact moment.
   seek(value,name){if(name)choose(name);playing=false;t=value;clock=t*seconds;label();pose();draw()},
   dispose(){watch.disconnect();clear();renderer.dispose();host.replaceChildren()}}

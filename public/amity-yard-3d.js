@@ -15,7 +15,9 @@ import {canopy} from './amity-trees.js'
 import {indexes} from './yard-launcher.js'
 import {createLift,liftSize,kit,ease,clamp} from './launch-lift.js'
 import {castingPlant,laneEnd} from './segment-plant.js'
-import {segmentRacks,segmentCarrier,ringWall,ringsBuilt,ringMetres,roadTop,dock} from './lining-stacks.js'
+import {segmentRacks,segmentCarrier,ringWall,dock} from './lining-stacks.js'
+import {trackWay,machineRadii} from './live-tbm.js'
+import {sandTexture} from './section-sand.js'
 
 const {PI,cos,sin,min,max,abs,hypot,ceil}=Math
 // Diorama edges and the matching aerial photo, west, south, east, north.
@@ -24,6 +26,8 @@ export const blocks={
  reserve:{edge:[-104,-116,172,96],photo:['images/amity-reserve-site.jpg',153.436,-27.4075,153.443,-27.4]}
 }
 export const bore=2
+// The hole is a little wider than the wall. Grout fills the gap.
+const rimRadii=machineRadii.wide+.012
 const base=-27,far=1e6
 const colours={steel:0x36505d,dark:0x182a34,yellow:0xffb122,teal:0x12858a,silver:0xb9c9cb,concrete:0xb4b8ae,sand:0xe6c88f,raw:0xbd8a55,rubber:0x18252d,road:0x7d7667,water:0x2c8fa3,white:0xf4f5ea}
 
@@ -154,11 +158,11 @@ export function createYard(T,plan,routes,{detail=1,trees=typeof document!=='unde
  }
  // One wall and one carrier serve whichever tunnel is cut open.
  const bored=new T.Group();bored.name='Open tunnel';bored.position.set(ox,-depth,oz);bored.visible=false;scene.add(bored)
- const furthest=min(38,Math.max(...drives.map(d=>d.length))-20)
- const wall3d=ringWall(T,furthest+size.length/2-size.shaft,{r,clip}),carrier=segmentCarrier(T,{r})
- // Carriers roll on a slab laid behind the machine.
- const slabway=new T.Mesh(new T.BoxGeometry(1,.07*r,.92*r),mat(0x9b9a92));slabway.name='Carrier road';slabway.receiveShadow=true
- wall3d.group.position.x=size.shaft;bored.add(wall3d.group,carrier.group,slabway)
+ const travelOf=d=>min(38,d.length-20),furthest=Math.max(...drives.map(travelOf))+size.face
+ const wall3d=ringWall(T,furthest-size.shaft,{r,clip}),carrier=segmentCarrier(T,{r})
+ // Gantry rails and the carriers' slab, laid behind the machine.
+ const way=trackWay(T,{r,from:size.shaft,to:furthest})
+ wall3d.group.position.x=size.shaft;bored.add(wall3d.group,carrier.group,way.group)
  // --- Surface plant -----------------------------------------------------------
  const metal=mat(0xffffff,{roughness:.55,metalness:.2})
  const adopt=(group,shadow=true)=>{
@@ -242,7 +246,9 @@ export function createYard(T,plan,routes,{detail=1,trees=typeof document!=='unde
  // The crane's legs stand behind its hook, so it can reach the middle of the
  // lift without touching the bucket elevator.
  const span=parts.table.radius+1.6,gantry=new T.Group(),reach3=across(side);gantry.name='Gantry crane'
- const crane=kit(T,gantry,metal),legs=[2,7.4].map(v=>v*reach3)
+ // The crane stays whole in the cutaway, so its load never hangs in mid air.
+ const solidMetal=new T.MeshStandardMaterial({color:0xffffff,roughness:.55,metalness:.2})
+ const crane=kit(T,gantry,solidMetal),legs=[2.5,7.6].map(v=>v*reach3)
  for(const s of [-1,1]){
   for(const z of legs){crane.rod(yellow,[s*span,.5,z],[s*(span-.4),9.4,z],.24);crane.tube(silver,s*span,.3,z,.3,.36,[0,0,PI/2])}
   crane.box(dark,s*span,.4,(legs[0]+legs[1])/2,.5,.6,6.2);crane.box(yellow,s*span,4.8,(legs[0]+legs[1])/2,.24,.24,5.2)
@@ -256,11 +262,11 @@ export function createYard(T,plan,routes,{detail=1,trees=typeof document!=='unde
  // Hook, ropes and the pair of stacks they carry.
  const hook=new T.Group(),cargo=segmentCarrier(T,{r,clip:[]}),ropes=new T.Group();hook.name='Crane hook'
  cargo.group.remove(cargo.group.children[0]);cargo.group.name='Stacks on the crane';hook.add(cargo.group)
- const beam=kit(T,hook,metal),apex=.62*r
+ const beam=kit(T,hook,solidMetal),apex=.62*r
  beam.box(yellow,0,apex+.2,0,1.7*r,.16,.3);beam.box(dark,0,apex+.42,0,.5,.3,.36)
  for(const u of [-1,1])for(const w of [-1,1])beam.rod(silver,[u*.75*r,apex+.2,0],[u*.6*r,-.52*r,w*.42*r],.025)
  beam.finish()
- for(const u of [-.3,.3]){const m=new T.Mesh(new T.CylinderGeometry(.035,.035,1,6),metal);m.position.set(u,0,0);ropes.add(m)}
+ for(const u of [-.3,.3]){const m=new T.Mesh(new T.CylinderGeometry(.035,.035,1,6),solidMetal);m.position.set(u,0,0);ropes.add(m)}
  ropes.name='Crane ropes';gantry.add(hook,ropes)
  const pickAt=across(side*(laneStart-laneEnd+factory.pickup[0])),pickY=floorY+factory.pickup[1]+.555*r,yaw0=side*PI/2
  // Reef blocks cast on site, staged for collection.
@@ -338,10 +344,22 @@ export function createYard(T,plan,routes,{detail=1,trees=typeof document!=='unde
  // --- Cutaway -------------------------------------------------------------------
  // A soil face on the drive line, notched for the shaft, slot and tunnel.
  const section=new T.Group();section.name='Cutaway';section.visible=false;section.position.set(ox,0,oz);scene.add(section)
- const soil=new T.MeshStandardMaterial({vertexColors:true,roughness:1,side:T.DoubleSide,emissive:0x2c2013,emissiveIntensity:.5})
- const plug=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshStandardMaterial({color:0x8a7049,roughness:1,side:T.DoubleSide,emissive:0x2c2013,emissiveIntensity:.5}))
- const uncut=new T.Mesh(new T.PlaneGeometry(1,1),plug.material)
+ // The same sand as the machine cutaway, stretched over the full depth.
+ const sand=trees?sandTexture(T):null,soil=new T.MeshBasicMaterial({map:sand,color:sand?0xf3ede9:0xc9a878,vertexColors:true,side:T.DoubleSide})
+ const shadeAt=y=>.66+.34*clamp((y-base)/-base),deepness=-base
+ const plug=new T.Mesh(new T.PlaneGeometry(1,1),soil)
+ // Keep the sand in line when a block of ground is resized.
+ const fillGround=(m,x,y,w,h,z)=>{
+  m.scale.set(max(.01,w),max(.01,h),1);m.position.set(x,y,z)
+  const uv=m.geometry.attributes.uv,tone=m.geometry.attributes.color||new T.BufferAttribute(new Float32Array(12),3)
+  ;[[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([a,b],i)=>{const u=x+a*w/2,v=y+b*h/2;uv.setXY(i,u/deepness,(v-base)/deepness);tone.setXYZ(i,shadeAt(v),shadeAt(v),shadeAt(v))})
+  m.geometry.setAttribute('color',tone);uv.needsUpdate=tone.needsUpdate=true
+ }
+ const uncut=new T.Mesh(new T.PlaneGeometry(1,1),soil)
  uncut.name='Ground below the sinking deck'
+ // Sand seen through the thin gap around the machine and wall.
+ const hole=new T.Mesh(new T.CylinderGeometry(rimRadii*r,rimRadii*r,1,48,1,true).rotateZ(PI/2),new T.MeshBasicMaterial({color:0x6b4e2d,side:T.DoubleSide,clippingPlanes:clip}))
+ hole.name='Bored hole';section.add(hole)
  const guide=new T.Mesh(new T.PlaneGeometry(1,.34),new T.MeshBasicMaterial({side:T.DoubleSide}))
  let face,cutDrive=null,facing=1
  function openCut(d){
@@ -349,7 +367,7 @@ export function createYard(T,plan,routes,{detail=1,trees=typeof document!=='unde
   if(face){section.remove(face);face.geometry.dispose()}
   const c=cos(d.angle),s=sin(d.angle),a=size.shaft
   let back=-20;while(back>-150){const x=ox+c*(back-2),z=oz+s*(back-2);if(x<x0||x>x1||z<z0||z>z1)break;back-=2}
-  const slotHere=abs(d.angle-angle)<.02,notch=slotHere?-slot.to:-a,rim=r*1.16
+  const slotHere=abs(d.angle-angle)<.02,notch=slotHere?-slot.to:-a,rim=r*rimRadii
   const line=[];for(let u=back;u<=d.length;u+=2)if(u<notch-.2||u>a+.2)line.push([u,height(ox+c*u,oz+s*u)])
   const left=line.filter(q=>q[0]<0),right=line.filter(q=>q[0]>0)
   const shape=new T.Shape(),low=lift.floor
@@ -357,41 +375,52 @@ export function createYard(T,plan,routes,{detail=1,trees=typeof document!=='unde
   points.forEach(([u,y],i)=>i?shape.lineTo(u,y):shape.moveTo(u,y))
   const upper=new T.Shape(),over=[[a,-depth+rim],[a,0],...right,[d.length,right.at(-1)[1]],[d.length,-depth+rim]]
   over.forEach(([u,y],i)=>i?upper.lineTo(u,y):upper.moveTo(u,y))
-  const g=new T.ShapeGeometry([shape,upper]),q=g.attributes.position,tone=[],k=new T.Color()
-  for(let i=0;i<q.count;i++){k.copy(deep).lerp(top,clamp((q.getY(i)-base)/-base));tone.push(k.r,k.g,k.b)}
+  const g=new T.ShapeGeometry([shape,upper]),q=g.attributes.position,uv=g.attributes.uv,tone=[]
+  for(let i=0;i<q.count;i++){const k=shadeAt(q.getY(i));tone.push(k,k,k);uv.setXY(i,q.getX(i)/deepness,(q.getY(i)-base)/deepness)}
   g.setAttribute('color',new T.Float32BufferAttribute(tone,3))
-  face=new T.Mesh(g,soil);face.receiveShadow=true;section.add(face,plug,guide,uncut)
-  plug.material.color.set(0x8d744d);guide.material.color.set(d.colour)
+  face=new T.Mesh(g,soil);section.add(face,plug,guide,uncut)
+  guide.material.color.set(d.colour)
   const n=new T.Vector3(sin(d.angle)*facing,0,-cos(d.angle)*facing)
   clip[0].setFromNormalAndCoplanarPoint(n,new T.Vector3(ox,0,oz))
  }
  function closeCut(){section.visible=false;cutDrive=null;clip[0].constant=far}
- function set({key=plan.arm,down=0,out=0,angle:aim,time=0,cut=false,towards=1}={}){
-  const d=drives.find(q=>q.key===key)||drives[0],travel=min(38,d.length-20)
+ function set({key=plan.arm,down=0,out=0,build=null,angle:aim,time=0,cut=false,towards=1}={}){
+  const d=drives.find(q=>q.key===key)||drives[0],travel=travelOf(d)
   if(cut&&(cutDrive!==d||facing!==towards)){facing=towards;openCut(d)}
   if(!cut&&cutDrive)closeCut()
-  lift.set({down,angle:aim??d.angle,out,reach:travel,time,active:out>0||cut?d.key:null})
+  lift.set({down,angle:aim??d.angle,out,reach:travel,build:null,time,active:out>0||cut?d.key:null,open:cut})
+  const {face,reach:gone}=lift.at
   // Ground ahead of the cutter stays solid.
-  const nose=max(size.shaft,out*travel+size.length/2+.1),left=d.length-nose
+  const nose=max(size.shaft,face+machineRadii.nose*r+.01),left=d.length-nose
   plug.visible=guide.visible=section.visible&&left>.2
-  plug.scale.set(left,2.32*r,1);plug.position.set(nose+left/2,-depth,.03*facing)
+  fillGround(plug,nose+left/2,-depth,left,2*rimRadii*r,.03*facing)
+  hole.scale.x=nose-size.shaft+.01;hole.position.set((nose+size.shaft)/2,-depth,0)
   guide.scale.x=left;guide.position.set(nose+left/2,-depth,.08*facing)
   // A self-sinking deck digs as it goes, so the ground beneath it is whole.
   const under=down*lift.bottom-2.5,solid=under-lift.floor
   uncut.visible=section.visible&&lift.sinking&&solid>.1
-  uncut.scale.set(2*size.shaft,max(.1,solid),1);uncut.position.set(0,lift.floor+solid/2,.03*facing)
+  fillGround(uncut,0,lift.floor+solid/2,2*size.shaft,solid,.03*facing)
   bored.visible=section.visible;bored.rotation.y=-d.angle
-  const face=out*travel+size.length/2,rear=face-size.length
-  api.face=face
-  const lined=wall3d.show(ringsBuilt(face,size.shaft,r))*ringMetres(r)
-  slabway.visible=lined>0;slabway.scale.x=max(.01,lined);slabway.position.set(size.shaft+lined/2,(roadTop-.035)*r,0)
+  wall3d.show(lift.at.rings);way.lay(face-machineRadii.bay*r-.02)
   // One round trip. Stacks go trolley, crane, carrier, machine. Everything is
-  // read from how far the machine has driven, so scrubbing back replays it.
-  const first=(size.length+.6)/travel,active=down===1&&out>first,beat=active?((out-first)*3.05)%1:0
+  // read from the machine, so scrubbing back replays it. While it drives, two
+  // trips go by at speed. Then one carrier waits as its six segments go in.
+  const first=(size.length+.6)/max(1,gone/max(out,.001)),active=down===1&&out>first
+  const during=build===null?0:clamp((build-.24)/.69)
+  let beat=active?((out-first)/(1-first)*2)%1:0,sent=beat
+  if(build!==null){
+   sent=build<.24?build/.24*.78:build>.93?.8+(build-.93)/.07*.2:.78
+   beat=build<.24?sent:min(1,.78+during*2)
+  }
+  // Swap the parked carrier for the machine's own while it unloads.
+  const working=build!==null&&build>=.24&&build<=.93
+  if(working||build>.93)lift.set({down,angle:aim??d.angle,out,reach:travel,build:during,time,active:d.key,open:cut})
+  api.face=face;api.action=lift.at.op?.working?lift.at.op:null
   const part=(p,q)=>ease(clamp((beat-p)/(q-p))),held=active&&beat>=.12&&beat<.56
+  const move=(p,q)=>ease(clamp((sent-p)/(q-p)))
   const dig=part(0,.1)*(1-part(.12,.22)),low=part(.36,.54)*(1-part(.58,.72)),away=part(.22,.36)*(1-part(.72,.92))
-  carrier.group.visible=active;carrier.load.visible=active&&beat>=.56&&beat<.8
-  carrier.group.position.x=(face-dock*r)*part(.58,.78)*(1-part(.82,1))
+  carrier.group.visible=active&&!working;carrier.load.visible=active&&sent>=.56&&sent<.8
+  carrier.group.position.x=(face-dock*r)*move(.58,.78)*(1-move(.82,1))
   const parked=ease(clamp(down*6)),z=active?pickAt*(1-away):pickAt*parked
   gantry.position.z=z
   const rest=6.4,deckY=-depth,y=active?rest+(pickY-rest)*dig+(deckY-rest)*low:rest
@@ -406,7 +435,7 @@ export function createYard(T,plan,routes,{detail=1,trees=typeof document!=='unde
   for(const f of updates)f(time)
   carry(time)
  }
- const api={face:size.length/2}
+ const api={face:size.face,action:null,r}
  set()
  const [ex,ez]=at(-(size.shaft+2),0)
  return Object.assign(api,{scene,elevator:[ex,7.5,ez],at,height,ground:skin,photo:photo[0],set,lift,drives,depth,origin:[ox,0,oz],angle,side,

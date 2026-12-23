@@ -2,28 +2,31 @@
 // tunnel. All lengths in metres, Y up, tunnel headings in plan radians.
 // The deck lowers the assembled machine, turns to a station and locks. The
 // machine drives straight into the wall, so no curved dive is needed.
-import {parkedTBM} from './garden-machine.js'
-import {roadTop} from './lining-stacks.js'
+import {liveTBM,trackWay,machineRadii as body} from './live-tbm.js'
+import {ringsBuilt,ringStroke,buildFace} from './lining-stacks.js'
 
-const {PI,cos,sin,max,min}=Math
-// Model lengths of the tandem machine, in cutter radii.
-export const machineRadii={length:12.6,middle:6.15,axis:1.24}
+const {PI,cos,sin,max,min,sqrt}=Math
+// Model lengths of the working machine, in wall radii. The deck is balanced
+// around the middle, so the cutter face sits `face` ahead of the pivot.
+export const machineRadii={length:body.nose+body.length,face:(body.length-body.nose)/2,axis:1.24}
 export const clamp=(x,a=0,b=1)=>max(a,min(b,x))
 export const ease=x=>{const t=clamp(x);return t*t*(3-2*t)}
 export function liftSize(bore=2){
  const r=bore/2,length=machineRadii.length*r
- return {bore,r,length,deck:length/2+1.3,shaft:length/2+1.7,collar:length/2+2.7}
+ return {bore,r,length,deck:length/2+1.3,shaft:length/2+1.7,collar:length/2+2.4,face:machineRadii.face*r}
 }
 // One replay, 0 to 1. The deck never turns or lowers while the machine moves.
 export const steps=[
- ['Assemble','The crew assembles the machine on the deck at ground level.',0,.06],
- ['Lower','The whole deck goes down inside the lined shaft.',.06,.26],
- ['Aim','The deck turns to the chosen station and locks.',.26,.36],
- ['Launch','The machine builds the wall behind it, six segments to a ring. The crane lowers two stacks of three to each carrier.',.36,1]
+ ['Assemble','The crew assembles the machine on the deck at ground level.',0,.05],
+ ['Lower','The whole deck goes down inside the lined shaft.',.05,.2],
+ ['Aim','The deck turns to the chosen station and locks.',.2,.28],
+ ['Launch','The machine drives off the deck. This part is sped up. The crane lowers two stacks of three wall segments to each carrier.',.28,.62],
+ ['Build a ring','The machine has pushed forward one ring and stopped. Its arm lifts six segments off the carrier, one at a time, and bolts them into the next ring.',.62,1]
 ]
+export const buildStep=4
 export function liftPose(t){
  const part=i=>clamp((t-steps[i][2])/(steps[i][3]-steps[i][2]))
- return {down:ease(part(1)),aim:ease(part(2)),out:part(3),step:steps.findIndex(s=>t<s[3]||s[3]===1)}
+ return {down:ease(part(1)),aim:ease(part(2)),out:part(3),build:t>steps[buildStep][2]?part(buildStep):null,step:steps.findIndex(s=>t<s[3]||s[3]===1)}
 }
 
 // Repeated boxes and cylinders share two instanced meshes per group.
@@ -102,9 +105,9 @@ export function createLift(T,{bore=2,depth=17,drives=[],feed=0,clip=[]}={}){
  }
  // Tunnel mouths, coloured by station.
  for(const d of drives){
-  const mouth=new T.Mesh(new T.TorusGeometry(r*1.12,.17,10,36),new T.MeshStandardMaterial({color:d.colour,emissive:d.colour,emissiveIntensity:.35,clippingPlanes:clip}))
+  const mouth=new T.Mesh(new T.TorusGeometry(r*1.06+.19,.17,10,40),new T.MeshStandardMaterial({color:d.colour,emissive:d.colour,emissiveIntensity:.35,clippingPlanes:clip}))
   mouth.position.set(cos(d.angle)*(shaft-.06),-depth,sin(d.angle)*(shaft-.06));mouth.rotation.y=PI/2-d.angle;fixed.add(mouth)
-  const hole=new T.Mesh(new T.CircleGeometry(r*1.05,32),new T.MeshBasicMaterial({color:0x07141a,side:T.DoubleSide,clippingPlanes:clip}))
+  const hole=new T.Mesh(new T.CircleGeometry(r*1.08,36),new T.MeshBasicMaterial({color:0x07141a,side:T.DoubleSide,clippingPlanes:clip}))
   hole.position.set(cos(d.angle)*(shaft-.08),-depth,sin(d.angle)*(shaft-.08));hole.rotation.y=PI/2-d.angle;hole.name='mouth';d.hole=hole;fixed.add(hole)
  }
  top.finish()
@@ -135,27 +138,19 @@ export function createLift(T,{bore=2,depth=17,drives=[],feed=0,clip=[]}={}){
   const a=i*2*PI/72,major=i%6===0,l=major?.75:.38
   table.box(major?0xffffff:0x9fb8bd,cos(a)*(deck-.75-l/2),.045,sin(a)*(deck-.75-l/2),l,.02,major?.13:.07,[0,-a,0])
  }
- const half=size.length/2
+ // Two skids carry the shield. It slides along them into the tunnel, and the
+ // gantry rails and carrier slab go down behind it.
+ const half=size.length/2,lean=.415,skid=(machineRadii.axis-sqrt(body.wide**2-lean**2))*r
  for(const s of [-1,1]){
-  table.box(silver,0,.12,s*.6*r,2*half,.16,.12);table.box(yellow,0,.06,s*1.45*r,2*half,.05,.1)
-  for(let i=-5;i<=5;i++)table.box(orange,i*half/6,.16*r+.1,s*.52*r,.3,.32*r,.24)
+  table.box(yellow,0,.06,s*1.45*r,2*half,.05,.1)
+  table.box(silver,0,skid-.03*r,s*lean*r,2*(deck-.75),.06*r,.11*r,[s*.41,0,0]);table.box(steel,0,skid*.5-.02*r,s*(lean+.03)*r,2*(deck-.75),skid-.06*r,.09*r)
+  for(let i=-5;i<=5;i++)table.box(orange,i*half/6,skid*.4,s*(lean+.03)*r,.2*r,skid*.8,.2*r)
  }
  table.box(yellow,half+.35,.06,0,.5,.05,1.4)
  table.finish()
- // The real machine from the garden, scaled to this bore. Local -X is the face.
- const tbm=parkedTBM(T,'tandem')
- tbm.remove(tbm.getObjectByName('Display bed'))
- tbm.scale.setScalar(r);tbm.position.set(-machineRadii.middle*r,0,0)
- const holder=new T.Group();holder.rotation.y=PI;holder.add(tbm);machine.add(holder)
- machine.traverse(o=>{if(o.isMesh)o.castShadow=true})
- const head=tbm.getObjectByName('Cutterhead · rollerCross')
- // Track panels go down once the machine has left, so carriers can roll from
- // the deck straight into the tunnel.
- const bed=new T.Group();bed.name='Carrier track';turning.add(bed)
- const panels=kit(T,bed,metal),lane=(machineRadii.axis+roadTop)*r
- panels.box(steel,.4,lane/2,0,2*deck-1.6,lane,.95*r)
- for(const s of [-1,1])panels.box(yellow,.4,lane+.012,s*.44*r,2*deck-1.6,.024,.05*r)
- panels.finish();bed.visible=false
+ // The working machine from the cutaway, scaled to this wall. +X is ahead.
+ const tbm=liveTBM(T,{r});tbm.group.position.y=axisUp;machine.add(tbm.group)
+ const way=trackWay(T,{r,feet:machineRadii.axis-.57,from:.6-sqrt(deck*deck-.5*r*r),to:shaft});turning.add(way.group);way.group.position.y=axisUp
  // Later idea: the deck carries its own cutter and builds the shaft on the way.
  const sink=kit(T,cutter,metal)
  sink.tube(steel,0,-1.5,0,shaft-.12,.9);sink.tube(orange,0,-1.02,0,shaft-.1,.12);sink.tube(dark,0,-2.1,0,shaft-.3,.4)
@@ -166,17 +161,22 @@ export function createLift(T,{bore=2,depth=17,drives=[],feed=0,clip=[]}={}){
  }
  sink.finish();cutter.visible=false
  let sinking=false
- function set({down=0,angle=0,out=0,reach=38,time=0,active=null}={}){
+ const at={}
+ function set({down=0,angle=0,out=0,reach=38,build=null,time=0,active=null,open=false}={}){
   platform.position.y=down*bottom
   turning.rotation.y=-angle
-  machine.position.x=out*reach
-  bed.visible=out*reach>size.length
-  if(head)head.rotation.z=out>0&&out<1?out*reach*1.6:0
+  // Stop with a bay open, so the last thing the machine does is build a ring.
+  const face=size.face+out*(buildFace(size.face+reach,shaft,r)-size.face)
+  machine.position.x=face
+  Object.assign(at,{face,rings:ringsBuilt(face,shaft,r),reach:face-size.face,build})
+  const {op,tool}=tbm.update({rings:at.rings,stroke:ringStroke(face,shaft,r),build,tunnel:face-shaft,seconds:build===null?time:0,spin:(face-size.face)*1.6/r,open})
+  at.op=op;at.tool=tool
+  way.lay(face-body.bay*r-.02)
   cutter.rotation.y=sinking&&down>0&&down<1?down*18:0
   for(const d of drives)d.hole.visible=d.key!==active
   // The short way round to the elevator, which sits opposite the first drive.
   const turn=((feed+PI-angle)%(2*PI)+3*PI)%(2*PI)-PI
-  grains.count=out>0?90:0
+  grains.count=out>0&&build===null?90:0
   for(let i=0;i<grains.count;i++){
    const a=angle+turn*((i/90+time*.09)%1),q=beltRadius+.26*sin(i*7.1)
    pose.position.set(cos(a)*q,floor+.95+.06*sin(i*3.7),sin(a)*q);pose.rotation.set(i,i*2,0);pose.updateMatrix()
@@ -189,5 +189,5 @@ export function createLift(T,{bore=2,depth=17,drives=[],feed=0,clip=[]}={}){
  }
  function setSinking(on){sinking=on;cutter.visible=on}
  set()
- return {group,set,setSinking,size,bottom,floor,depth,racks,machine,platform,turning,get sinking(){return sinking},wall:segments}
+ return {group,set,setSinking,size,at,bottom,floor,depth,racks,machine,platform,turning,get sinking(){return sinking},wall:segments}
 }

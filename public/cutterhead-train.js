@@ -5,7 +5,13 @@ const fitted=[0,2.35,4.95,7.46,9.97,12.48];
 // the rams, erector and hoist have room. The gantries keep their own size.
 export const bridgeExtra=.49;
 export const breaks=fitted.map((v,i)=>i>1?v+bridgeExtra:v);
-export function train(T,head,{articulated=false}={}){
+// The cutter has to cut a slightly wider hole than the wall it leaves behind:
+// 14 ft against 13.5 ft on the published machine. `overcut` widens the cutter
+// and shield by that much. `skirt` adds the tail skin, which reaches back over
+// the newest ring so no sand is ever open while the next ring goes in. Only a
+// straight drive can use the skirt. It is too stiff for the cutaway's dive.
+export const overcut=14/13.5;
+export function train(T,head,{articulated=false,wide=1,skirt=0}={}){
  const frame=new T.Group();frame.name='Shield and back-up train';
  const pi=Math.PI,tau=2*pi,V=T.Vector3,face=6.31;
  const p=(x,y,s)=>new V(x,1+y,face-s);
@@ -19,7 +25,7 @@ export function train(T,head,{articulated=false}={}){
    pivot.add(body);frame.add(pivot);return body
  }):[];
  let owner=modules[0]||frame;
- head.position.copy(p(0,0,0));owner.add(head);
+ head.position.copy(p(0,0,0));head.scale.set(wide,wide,1);owner.add(head);
  const enamel=0xe7e7df,grey=0x8b959e,iron=0x505c65,nickel=0xd4d8d8,
    navy=0x213779,blue=0x315d99,coal=0x181d25,orange=0xea882d,
    oil=0xffbe2f,moss=0x267768,black=0x10171d;
@@ -67,13 +73,19 @@ export function train(T,head,{articulated=false}={}){
 
  // Cut-open shield. The transverse drive plate, bearing, drive motors
  // and paired thrust cylinders remain exposed on the viewing side.
- arc(0x9c926e,.932,.989,.129,.108);
+ arc(0x9c926e,.932,.989*wide,.129,.108);
  // The replay supplies the moving tail hardware and needs the outer annulus
  // clear for segment placement behind the shortened shield.
- arc(grey,.957,.991,.237,articulated?2.18-.237:2.104,1.51,4.85);
+ arc(grey,.957*wide,.991*wide,.237,articulated?2.18-.237:2.104,1.51,4.85);
  for(const s of articulated?[.389,1.19]:[.389,1.19,2.23]){
-   arc(enamel,s===.389?.33:.759,.982,s,.094);
-   arc(iron,.95,.982,s+.094,.013)
+   arc(enamel,s===.389?.33:.759,.982*wide,s,.094);
+   arc(iron,.95*wide,.982*wide,s+.094,.013)
+ }
+ if(skirt){
+   // Tail skin, with three rows of wire brushes against the finished ring.
+   arc(0xdfe4e1,1.0075,.991*wide,2.18,skirt-2.18,1.51,4.85);
+   arc(iron,1.0075,.991*wide+.0015,2.17,.02,1.51,4.85);
+   for(const s of [.12,.075,.03])arc(coal,1.0005,1.0075,skirt-s,.022,1.51,4.85)
  }
  drum(iron,0,0,.146,1.063,.198);
  drum(nickel,0,0,.185,.388,.293);
