@@ -3,6 +3,7 @@ import {pavilion} from './station-pavilion.js';
 import {grounds} from './station-garden.js';
 import {below} from './station-below.js';
 import {life} from './station-life.js';
+import {sceneControls} from './scene-controls.js';
 
 // Each assembly owns its meshes and textures. A plot edit leaves the pod fleet
 // alone, and a change to the platform length does not regrow the trees.
@@ -62,7 +63,7 @@ export function studioScene(canvas){
  scene.environment=environment.texture;pm.dispose();release(sky);
 
  let l,train,shell,garden,crowd,view='surface',marks=false,name,active=true,paused=false;
- let yaw,pitch,scale,panX,panY,distance,dirty=true,time=2,last=0,frame;
+ let yaw,pitch,scale,distance,dirty=true,time=2,last=0,frame;
  const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
  function frameView(){
    if(!l)return;
@@ -113,7 +114,7 @@ export function studioScene(canvas){
    sun.shadow.camera.updateProjectionMatrix();renderer.shadowMap.needsUpdate=true;dirty=true
  }
  function reset(key=view){
-   view=key;scale=1;panX=panY=0;
+   view=key;scale=1;controls.reset();
    [yaw,pitch]=({surface:[.39,.37],plan:[.09,1.13],cut:[.29,.15],platform:[.22,.72],bay:[.17,.62]})[key];
    if(l)layers();frameView()
  }
@@ -156,44 +157,20 @@ export function studioScene(canvas){
    if(!paused)time+=Math.min(.1,(now-last)/1000);
    last=now;dirty=false;
    const d=distance/scale;
-   const target=focus.clone().add(new T.Vector3(Math.cos(yaw)*panX,panY,-Math.sin(yaw)*panX));
+   const target=focus.clone().add(controls.offset);
    camera.position.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(d).add(target);
-   camera.lookAt(target);train.tick(time);crowd.update(time);renderer.render(scene,camera)
+   camera.near=Math.max(.03,Math.min(.14,d*.01));camera.updateProjectionMatrix();camera.lookAt(target);train.tick(time);crowd.update(time);renderer.render(scene,camera)
  }
- function zoom(n){scale=clamp(scale*n,.55,5);dirty=true}
- function move(dx,dy,pan){
-   if(pan){
-     const r=distance/scale*.52/Math.max(canvas.clientHeight,1);
-     panX-=dx*r;panY+=dy*r
-   }else{
-     yaw-=dx*.009;pitch=clamp(pitch+dy*.007,.03,1.55)
-   }
-   dirty=true
- }
- const points=new Map();
- canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);points.set(e.pointerId,e)};
- const pinch=()=>{const [a,b]=points.values();return Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY)};
- canvas.onpointermove=e=>{
-   const prior=points.get(e.pointerId);if(!prior)return;
-   const span=points.size===2?pinch():0;points.set(e.pointerId,e);
-   if(span)zoom(pinch()/span);
-   move(e.clientX-prior.clientX,e.clientY-prior.clientY,span||e.shiftKey||e.buttons===2)
- };
- canvas.oncontextmenu=e=>e.preventDefault();
- canvas.onlostpointercapture=canvas.onpointercancel=canvas.onpointerup=e=>points.delete(e.pointerId);
- canvas.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0012))};
- canvas.onkeydown=e=>{
-   const delta={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,10],ArrowDown:[0,-10]}[e.key];
-   if(delta)move(...delta,e.shiftKey);
-   else if(e.key==='Home')reset();
-   else if(['+','=','-'].includes(e.key))zoom(e.key==='-'?.8:1.25);
-   else return;
-   e.preventDefault()
- };
+ const controls=sceneControls(T,canvas,{camera,base:focus,root:()=>scene,active:()=>active&&!!l,
+   scale:k=>{const next=clamp(scale/k,.55,16),done=scale/next;scale=next;return done},
+   turn:(dx,dy)=>{yaw-=dx*.009;pitch=clamp(pitch+dy*.007,.03,1.55);dirty=true},
+   unit:()=>2*distance/scale*Math.tan(camera.fov*Math.PI/360)/Math.max(canvas.clientHeight,1),
+   changed:()=>{dirty=true},home:()=>reset()});
+ const zoom=n=>controls.zoom(1/n);
  const observer=new ResizeObserver(resize);observer.observe(canvas);
  resize();reset();frame=requestAnimationFrame(draw);
  return {build,reset,zoom,mark(v){marks=v;layers()},pause(v){paused=v;dirty=true},
    active(v){active=v;if(v)resize()},
-   dispose(){cancelAnimationFrame(frame);observer.disconnect();release(scene);sun.shadow.dispose();environment.dispose();renderer.dispose()}
+   dispose(){cancelAnimationFrame(frame);observer.disconnect();controls.dispose();release(scene);sun.shadow.dispose();environment.dispose();renderer.dispose()}
  }
 }

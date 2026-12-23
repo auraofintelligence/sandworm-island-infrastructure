@@ -26,5 +26,7 @@ For every AI that works here, big or small. Luke decides. Read this page, then o
 
 - Mallon is centred on the main map.
 - Any yard with two or more tunnels launches from a turning deck on a lift. Later, the whole deck could be a machine that cuts straight down.
+- Tunnel walls are rings of six segments, 1.5 m long in the main tunnel. Yards cast them, keep them in stacks of three and never stand a whole ring up.
+- Every yard uses the working tunnel machine. Every 3D scene uses the shared controls.
 - Wall pods are for small bores. 4.5 m tunnels carry containers and large passenger pods.
 - At Amity, 82 Claytons Road (Anglican Diocese) and Reserve South (public land) are both options. Neither is the base. Reserve South stays inside the area Luke marked, well away from the creek.

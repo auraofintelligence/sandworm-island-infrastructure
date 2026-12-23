@@ -4,6 +4,7 @@ import {train} from './cutterhead-train.js';
 import {retrieval} from './cutterhead-retrieval.js';
 import {transport} from './cutterhead-transport.js';
 import {buildHead} from './cutterhead-model.js';
+import {sceneControls} from './scene-controls.js';
 import {connectTrialLinks,yardContext} from './mallon-links.js';
 
 const $=id=>document.getElementById(id),canvas=$('heads');
@@ -211,7 +212,9 @@ function viewer(T){
  const light=(c,v,x,y,z)=>{const l=new T.DirectionalLight(c,v);l.position.set(x,y,z);scene.add(l)};
  scene.add(new T.HemisphereLight(0xe5f3ff,0x616b7b,1.12));
  light(0xffedce,2.35,-4,5,5);light(0xaecaff,1.8,4,1,2);light(0xffcf92,3,1,-3,-5);light(0xc4eeff,3.3,-3,4,-3);
- let tilt=-.13,yaw=.28,spin=0,pointer=null,heads=[],pixels=1,rotating=false,prev=0,animation;
+ const base=new T.Vector3();let closer=1;
+ const fitAgain=()=>{closer=1;controls.reset()},frameUp=()=>{if(inScene()&&heads[0])render();else size()};
+ let tilt=-.13,yaw=.28,spin=0,heads=[],pixels=1,rotating=false,prev=0,animation;
  let lastMode=mode;
  render=()=>{
    if(inScene()&&heads[0]){
@@ -221,7 +224,8 @@ function viewer(T){
      if(!w||!h)return;
      const s=Math.min((w-24)/(box.max.x-box.min.x),(h-100)/(box.max.y-box.min.y));
      const cx=(box.min.x+box.max.x)/2,cy=(box.min.y+box.max.y)/2;
-     Object.assign(camera,{left:cx-w/2/s,right:cx+w/2/s,top:cy+(h/2-10)/s,bottom:cy-(h/2+10)/s});
+     base.set(cx,cy-10/s,0);const {x,y}=controls.offset,z=closer/2/s;
+     Object.assign(camera,{left:cx+x-w*z,right:cx+x+w*z,top:base.y+y+h*z,bottom:base.y+y-h*z});
      camera.updateProjectionMatrix()
    }else heads.forEach((head,i)=>{
      head.rotation.set(tilt,yaw,spin,'YXZ');head.position.set((i-(heads.length-1)/2)*pixels,0,0)
@@ -235,7 +239,8 @@ function viewer(T){
    const slots=heads.length||1,s=mode==='detail'?Math.max(w,h)*.57:Math.min((w/slots-14)/2.12,(h-89)/2.10);
    if(s<=0)return;
    pixels=w/slots/s;
-   Object.assign(camera,{left:-w/2/s,right:w/2/s,top:(h/2-11)/s,bottom:-(h/2+11)/s});
+   base.set(0,-11/s,0);const {x,y}=controls.offset,z=closer/2/s;
+   Object.assign(camera,{left:x-w*z,right:x+w*z,top:base.y+y+h*z,bottom:base.y+y-h*z});
    camera.updateProjectionMatrix();render()
  }
  rebuild=items=>{
@@ -257,7 +262,7 @@ function viewer(T){
      if(rotating)toggle();
      spin=0;
      [yaw,tilt]=sceneAngles[mode]||[.28,-.13];
-     lastMode=mode
+     lastMode=mode;fitAgain()
    }
    heads=items.map(r=>buildHead(T,r.pattern));
    if(mode==='transport')heads=[transport(T,heads[0])];
@@ -276,19 +281,17 @@ function viewer(T){
    $('spin').textContent=rotating?'Pause':'Rotate';
    if(rotating)animation=requestAnimationFrame(frame);else cancelAnimationFrame(animation)
  }
- function setAngle(x,y){if(rotating)toggle();tilt=y;yaw=x;spin=0;render()}
+ function setAngle(x,y){if(rotating)toggle();tilt=y;yaw=x;spin=0;fitAgain();frameUp()}
  $('spin').onclick=toggle;$('front').onclick=()=>setAngle(0,0);
  $('side').onclick=()=>setAngle(...(sceneAngles[mode]||[.85,-.26]));
  stages.forEach((s,i)=>$(s).onclick=()=>{stage=i;choose()});
  for(const id of ['transport','recovery','train','detail'])$(id).onclick=()=>switchView(mode===id?'compare':id);
- canvas.onpointerdown=e=>{pointer=[e.clientX,e.clientY,yaw,tilt];canvas.setPointerCapture(e.pointerId)};
- canvas.onpointermove=e=>{
-   if(pointer&&canvas.hasPointerCapture(e.pointerId)){
-     yaw=pointer[2]+(e.clientX-pointer[0])*.011;tilt=pointer[3]+(e.clientY-pointer[1])*.011;render()
-   }
- };
- canvas.onlostpointercapture=()=>{pointer=null};
+ const controls=sceneControls(T,canvas,{camera,base,root:()=>scene,keys:false,
+   scale:k=>{const next=Math.max(.05,Math.min(1.6,closer*k)),done=next/closer;closer=next;return done},
+   turn:(dx,dy)=>{yaw+=dx*.011;tilt+=dy*.011;render()},
+   unit:()=>(camera.right-camera.left)/canvas.clientWidth,changed:frameUp,home:()=>{fitAgain();frameUp()},buttons:canvas.parentElement});
  canvas.onkeydown=e=>{
+   if('+=-'.includes(e.key)||e.key==='Home'){e.preventDefault();if(e.key==='Home'){fitAgain();frameUp()}else controls.zoom(e.key==='-'?1.25:.8);return}
    if(!e.key.startsWith('Arrow'))return;e.preventDefault();
    yaw+=(e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0)*.15;
    tilt+=(e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0)*.15;render()

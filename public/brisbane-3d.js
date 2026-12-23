@@ -5,6 +5,7 @@ const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
 import {seatMockup} from './brisbane-links.js'
 import {toolbox,workGear,daypack,cargoModule,carriers} from './pod-kits.js';
 import {wheelchair,walker} from './pod-mobility.js';
+import {sceneControls} from './scene-controls.js';
 const {width:seatWidth,bottom:seatBottom,top:seatTop}=seatMockup;
 
 // The requested clear rectangle can fit even when the actual seat cannot.
@@ -663,7 +664,7 @@ export function mountPods(host){
  frame.style.cssText='position:relative;width:100%;height:100%;overflow:hidden;background:#061e25;border-radius:inherit';
  canvas.style.cssText='display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-4px';
  canvas.tabIndex=0;canvas.setAttribute('role','img');
- canvas.setAttribute('aria-label','Wall-guided pods. Drag to turn the cutaway, or use the arrow keys. Home restores the front view.');
+ canvas.setAttribute('aria-label','Wall-guided pods. Drag to turn the cutaway, scroll or pinch to zoom, or use the arrow keys. Home restores the front view.');
  scene.background=new T.Color(0x08232b);
  scene.fog=new T.FogExp2(0x08232b,.028);
  renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.03;
@@ -674,7 +675,8 @@ export function mountPods(host){
  const controls=document.createElement('div');
  controls.style.cssText='position:absolute;bottom:9px;left:50%;transform:translateX(-50%);display:flex;align-items:stretch;gap:3px;width:max-content;max-width:97%;background:#031d26ed;border:1px solid #c0e9ea66;border-radius:25px;padding:3px;box-shadow:0 1px 8px #0118';
  frame.append(canvas,controls);host.append(frame);
- let root,model,data,w,h,yaw=0,tilt=0,seconds=0,playing=false,mode='front',drag,last=0,raf=0,gone=false;
+ let root,model,data,w,h,yaw=0,tilt=0,seconds=0,playing=false,mode='front',drag,last=0,raf=0,gone=false,closer=1,reach=5,mover;
+ const base=new T.Vector3();
  function control(title,click){
    const button=document.createElement('button');button.type='button';button.textContent=title;
    button.style.cssText='font:600 clamp(11px,3.5vw,13px)/1.15 system-ui;min-height:39px;padding:5px clamp(4px,1.4vw,12px);color:white;border:0;border-radius:22px;cursor:pointer;background:transparent;touch-action:manipulation';
@@ -701,7 +703,7 @@ export function mountPods(host){
    playing=!playing;last=0;refresh();
  });
  function select(value){
-   mode=value;playing=false;seconds=0;
+   closer=1;mover?.reset();mode=value;playing=false;seconds=0;
    const single=data?.lanes===1;
    if(mode==='front'||mode==='cabin'){yaw=0;tilt=0}
    else if(mode==='roller'){yaw=.74;tilt=1.03}
@@ -784,8 +786,9 @@ export function mountPods(host){
    // positive local Y there would place the camera behind the other wall.
    const dx=sign*distance*sin(yaw)*cos(tilt),dy=(close&&focus===1?-1:1)*distance*sin(tilt);
    camera.up.set(-sin(angle),cos(angle),0);
-   camera.position.set(x+dx*cos(angle)-dy*sin(angle),y+dx*sin(angle)+dy*cos(angle),z+distance*cos(yaw)*cos(tilt));
-   camera.lookAt(x,y,z);
+   base.set(x,y,z);const aim=base.clone();if(mover)aim.add(mover.offset);reach=distance*closer;
+   camera.position.set(dx*cos(angle)-dy*sin(angle),dx*sin(angle)+dy*cos(angle),distance*cos(yaw)*cos(tilt)).multiplyScalar(closer).add(aim);
+   camera.lookAt(aim);
    fill.position.copy(camera.position);fill.intensity=distance**1.5*.56;
    renderer.render(scene,camera);
  }
@@ -804,8 +807,13 @@ export function mountPods(host){
    }
    yaw+=dx;tilt=clamp(tilt+dy,-.88,.88);request();
  }
+ mover=sceneControls(T,canvas,{camera,base,root:()=>scene,active:()=>mode!=='cabin',keys:false,
+   scale:k=>{const next=clamp(closer*k,.08,1.6),done=next/closer;closer=next;return done},
+   turn:(dx,dy)=>orbit(-dx*4/w,dy*2/h),unit:()=>2*reach*Math.tan(camera.fov*PI/360)/h,
+   changed:()=>{if(mode==='front'){mode='cut';refresh()}request()},home:()=>select('front')});
+ // Inside the cabin a drag looks around instead.
  canvas.addEventListener('pointerdown',e=>{
-   if(e.button!==0||!e.isPrimary)return;
+   if(mode!=='cabin'||e.button!==0||!e.isPrimary)return;
    canvas.setPointerCapture(e.pointerId);drag=e;canvas.style.cursor='grabbing';
  });
  canvas.addEventListener('pointermove',e=>{
@@ -820,6 +828,8 @@ export function mountPods(host){
      case 'ArrowRight':orbit(.15,0);break;
      case 'ArrowUp':orbit(0,.12);break;
      case 'ArrowDown':orbit(0,-.12);break;
+     case '+':case '=':mover.zoom(.8);break;
+     case '-':mover.zoom(1.25);break;
      case ' ':play.click();break;
      default:return;
    }

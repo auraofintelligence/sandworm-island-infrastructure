@@ -1,4 +1,5 @@
 import {createPlant} from './flinders-plant-model.js';
+import {sceneControls} from './scene-controls.js';
 
 const $=id=>document.getElementById(id);
 const views={
@@ -14,12 +15,12 @@ const views={
 const keys=Object.keys(views);
 const framing=()=>release?[77,3.2,39,.18,.45,32,16]:views[selected][3];
 let selected,release=false,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
-let yaw,tilt,zoom,target,redraw=true,plant,canvas=$('model'),renderer,camera;
-const T=window.THREE;
+let yaw,tilt,zoom,redraw=true,plant,canvas=$('model'),renderer,camera;
+const T=window.THREE,target=T&&new T.Vector3();
 const pins=[];
 function reset(){
  const [x,y,z,a,h]=framing();
- yaw=a;tilt=h;zoom=1;target=[x,y,z];redraw=true
+ controls?.stop();yaw=a;tilt=h;zoom=1;target?.set(x,y,z);redraw=true
 }
 function show(key){
  if(!Object.hasOwn(views,key))key='plant';
@@ -61,18 +62,15 @@ $('hold').onclick=()=>{
 };
 function play(){ $('play').textContent=playing?'Pause':'Play' }
 $('play').onclick=()=>{playing=!playing;play();redraw=true};
-function magnify(scale){zoom=Math.max(.65,Math.min(zoom*scale,5));redraw=true}
-$('plus').onclick=()=>magnify(1.24);$('minus').onclick=()=>magnify(1/1.24);$('reset').onclick=reset;
-canvas.addEventListener('wheel',e=>{e.preventDefault();magnify(Math.exp(-.001*e.deltaY))},{passive:false});
-let drag;
-canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=e};
-canvas.onpointermove=e=>{
- if(drag?.pointerId!==e.pointerId)return;
- yaw-=(e.clientX-drag.clientX)*.009;
- tilt=Math.min(1.56,Math.max(.085,tilt+(e.clientY-drag.clientY)*.008));
- drag=e;redraw=true
-};
-canvas.onlostpointercapture=()=>{drag=null};
+let controls;
+const magnify=scale=>controls?.zoom(1/scale);
+$('plus').onclick=()=>magnify(1.3);$('minus').onclick=()=>magnify(1/1.3);$('reset').onclick=reset;
+function steer(){
+ controls=sceneControls(T,canvas,{camera,centre:target,root:()=>plant.scene,
+  scale:k=>{const next=Math.max(.65,Math.min(zoom/k,26)),done=zoom/next;zoom=next;return done},
+  turn:(dx,dy)=>{yaw-=dx*.009;tilt=Math.min(1.56,Math.max(.03,tilt+dy*.008));redraw=true},
+  unit:()=>(camera.top-camera.bottom)/canvas.clientHeight,changed:()=>{redraw=true},home:reset})
+}
 window.onhashchange=()=>show(location.hash.slice(1));
 show(location.hash.slice(1));play();
 
@@ -84,8 +82,8 @@ function frame(){
  camera.updateProjectionMatrix();
  const dist=selected==='plant'?360:Math.max(35,Math.max(w,h)*1.6);
  camera.position.set(Math.sin(yaw)*Math.cos(tilt),Math.sin(tilt),Math.cos(yaw)*Math.cos(tilt))
-   .multiplyScalar(dist).add(new T.Vector3(...target));
- camera.lookAt(...target);camera.updateMatrixWorld();
+   .multiplyScalar(dist).add(target);
+ camera.lookAt(target);camera.updateMatrixWorld();
  if(selected==='plant')for(const {b,x,y,z} of pins){
    const v=new T.Vector3(x,y,z).project(camera);
    b.hidden=Math.abs(v.x)>.9||Math.abs(v.y)>.82||zoom<.9;
@@ -101,7 +99,7 @@ function boot(){
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
  renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
  camera=new T.OrthographicCamera(-1,1,1,-1,.1,900);
- plant=createPlant(T);
+ plant=createPlant(T);steer();
  new ResizeObserver(resize).observe(canvas);resize();
  $('notice').hidden=true;
  let previous=0,t=0;

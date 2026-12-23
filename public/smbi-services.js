@@ -1,4 +1,5 @@
 import {validate,key,measure} from './smbi-network.js';
+import {sceneControls} from './scene-controls.js';
 import {options,pack} from './smbi-corridor.js';
 import {crewPod} from './smbi-crew.js';
 import {maintenance} from './smbi-rail.js';
@@ -11,6 +12,7 @@ const sun=new T.DirectionalLight(0xffefd7,2.25),fill=new T.DirectionalLight(0xb4
 sun.position.set(4,6,4);fill.position.set(-4,1,-1);
 const root=new T.Group();scene.add(root,new T.HemisphereLight(0xf2fcff,0x839399,1.75),sun,fill);
 const fmt=v=>v.toLocaleString('en-AU',{maximumFractionDigits:3});
+const middle=new T.Vector3();let far=1;
 let yaw=1.02,tilt=.28,zoom=1,mode='cut',services,selection,layout,shell,cart,L,pipes,playing=false,sign=1,frame;
 const inputs=[...document.querySelectorAll('#sizes input[type=number]')];
 for(const el of inputs)el.step='any';
@@ -225,6 +227,7 @@ function draw(){
    camera.position.copy(eye);
    camera.lookAt(eye.clone().add(new T.Vector3(Math.sin(heading)*Math.cos(pitch),Math.sin(pitch),Math.cos(heading)*Math.cos(pitch))))
  }else{
+   middle.copy(target);target.add(controls.offset);far=dist;
    camera.position.copy(direction).multiplyScalar(dist).add(target);
    camera.lookAt(target)
  }
@@ -239,7 +242,7 @@ function draw(){
  }
  $('selection').textContent=chosen?chosen.name+' · '+chosen.count+' × '+fmt(chosen.od)+' mm OD':
    !layout.fits?'Orange ring · requested bore too small':mode==='ride'?'Enclosed crew pod · tools inside':layout.list.length+' pipes & ducts · '+fmt(2*R/1000)+' m clear Ø';
- $('guide').textContent=mode==='end'?'Select a service to trace it · Scroll to zoom':'Near side cut away · Drag to orbit · Scroll to zoom';
+ $('guide').textContent=mode==='end'?'Select a service to trace it · Scroll to zoom':'Near side cut away · Drag to turn · Scroll or pinch to zoom · Double-click to go closer';
  if(quick){
    $('legend').style.setProperty('display',chosen?'block':'none','important');
    $('selection').textContent=chosen?.name||''
@@ -299,7 +302,7 @@ function rebuild(){
 }
 function view(next){
  const previous=mode;
- mode=next;zoom=1;yaw=next==='end'?0:next==='ride'?.76:1.02;tilt=next==='end'?0:next==='ride'?.13:.24;
+ mode=next;zoom=1;controls.reset();yaw=next==='end'?0:next==='ride'?.76:1.02;tilt=next==='end'?0:next==='ride'?.13:.24;
  outside=false;
  if(next==='scan'){
    yaw=tilt=0;$('position').value=reduced.matches?1000:0
@@ -356,7 +359,7 @@ switchView.onclick=()=>{
 canvas.onkeydown=e=>{
  if(!inspector||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Home'].includes(e.key))return;
  e.preventDefault();
- if(e.key==='Home'){yaw=outside?1.08:0;tilt=outside ? .13 : 0;zoom=1}
+ if(e.key==='Home'){yaw=outside?1.08:0;tilt=outside ? .13 : 0;zoom=1;controls.reset()}
  else{
    yaw+=(e.key==='ArrowLeft'?1:e.key==='ArrowRight'?-1:0)*.14;
    tilt+=(e.key==='ArrowUp'?1:e.key==='ArrowDown'?-1:0)*.14
@@ -385,8 +388,8 @@ canvas.onpointerdown=e=>{
  canvas.setPointerCapture(e.pointerId);start=previous=[e.clientX,e.clientY]
 };
 canvas.onpointermove=e=>{
- if(!previous||!canvas.hasPointerCapture(e.pointerId)||mode==='end')return;
- yaw+=(e.clientX-previous[0])*(scanInside() ? .009 : -.009);tilt=Math.max(-1.5,Math.min(scanInside()?2.4:1.5,tilt+(e.clientY-previous[1])*.009));
+ if(!previous||!canvas.hasPointerCapture(e.pointerId)||!scanInside())return;
+ yaw+=(e.clientX-previous[0])*.009;tilt=Math.max(-1.5,Math.min(2.4,tilt+(e.clientY-previous[1])*.009));
  previous=[e.clientX,e.clientY];draw()
 };
 canvas.onpointercancel=()=>{start=previous=null};
@@ -399,7 +402,12 @@ canvas.onpointerup=e=>{
  const hit=ray.intersectObjects(pipes.filter(p=>p.g.visible).map(p=>p.g))[0];
  highlight(pipes.find(p=>p.g===hit?.object.parent)?.o.id)
 };
-canvas.onwheel=e=>{zoom=Math.max(.26,Math.min(3,zoom*Math.exp(e.deltaY*.001)));draw()};
+const controls=sceneControls(T,canvas,{camera,base:middle,root:()=>scene,active:()=>!scanInside(),keys:false,
+ scale:k=>{const next=Math.max(.02,Math.min(3,zoom*k)),done=next/zoom;zoom=next;return done},
+ turn:(dx,dy)=>{if(mode==='end')return;yaw-=dx*.009;tilt=Math.max(-1.5,Math.min(1.5,tilt+dy*.009));draw()},
+ unit:()=>2*far*Math.tan(camera.fov*Math.PI/360)/Math.max(1,canvas.clientHeight),changed:()=>draw(),home:()=>{zoom=1;controls.reset();draw()}});
+// Inside the panorama the wheel changes the lens instead.
+canvas.addEventListener('wheel',e=>{if(!scanInside())return;zoom=Math.max(.26,Math.min(3,zoom*Math.exp(e.deltaY*.001)));draw()},{passive:true});
 const edgeId=new URLSearchParams(location.hash.slice(1)).get('edge');
 function span(){
  const net=validate(JSON.parse(localStorage.getItem(key))),e=net.edges.find(e=>e.id===edgeId);

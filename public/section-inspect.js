@@ -190,8 +190,8 @@ export function createInspector(T,canvas,scene,{pause,invalidate,current,save}){
    pointers.set(e.pointerId,point(e));
    const now=gesture(),dx=now.x-previous.x,dy=now.y-previous.y;
    if(now.span){
-     zoom(now.span/previous.span);
-     pan(dx,dy)
+     const box=canvas.getBoundingClientRect();
+     pan(dx,dy);zoom(now.span/previous.span,now.x-box.left-box.width/2,now.y-box.top-box.height/2)
    }else if(panning||e.shiftKey||e.buttons===2)pan(dx,dy);
    else{
      view.yaw=(view.yaw-dx*.35)%360;
@@ -200,14 +200,20 @@ export function createInspector(T,canvas,scene,{pause,invalidate,current,save}){
    previous=now
  });
  for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,e=>{
-   pointers.delete(e.pointerId);previous=gesture()
+   const was=pointers.delete(e.pointerId);previous=gesture();
+   // Double-tap flies in, the same as a double-click.
+   if(!was||event!=='pointerup'||e.pointerType==='mouse'||pointers.size)return;
+   const now=performance.now(),box=canvas.getBoundingClientRect();
+   if(tapped&&now-tapped[2]<330&&Math.hypot(e.clientX-tapped[0],e.clientY-tapped[1])<28){tapped=null;closer(e.clientX-box.left,e.clientY-box.top)}
+   else tapped=[e.clientX,e.clientY,now]
  });
  canvas.oncontextmenu=e=>{if(active)e.preventDefault()};
- canvas.ondblclick=e=>{
-   if(!active)return;
-   const {target}=scene.frame(),hit=scene.pick(2*e.offsetX/canvas.clientWidth-1,1-2*e.offsetY/canvas.clientHeight);
-   if(hit){view.pan.add(hit.sub(target));zoom(1.45)}
- };
+ let tapped=null;
+ function closer(x,y){
+   const {target}=scene.frame(),hit=scene.pick(2*x/canvas.clientWidth-1,1-2*y/canvas.clientHeight);
+   if(hit){view.pan.add(hit.sub(target));zoom(2)}
+ }
+ canvas.ondblclick=e=>{if(active&&e.pointerType!=='touch')closer(e.offsetX,e.offsetY)};
  canvas.addEventListener('keydown',e=>{
    if(!active)return;
    if(['+','='].includes(e.key))zoom(1.3);
@@ -221,6 +227,6 @@ export function createInspector(T,canvas,scene,{pause,invalidate,current,save}){
    }else return;
    e.preventDefault();e.stopImmediatePropagation()
  },true);
- if(matchMedia('(pointer: coarse)').matches)$('inspectHint').textContent='Drag to orbit · Pinch to zoom · Two fingers to pan';
+ if(matchMedia('(pointer: coarse)').matches)$('inspectHint').textContent='Drag to turn · Pinch to zoom · Two fingers to slide · Double-tap to go closer';
  return {get active(){return active},get view(){return active?view:null},toggle,focus}
 }

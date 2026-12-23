@@ -1,8 +1,8 @@
 ---
 name: yards-3d
-version: 1
+version: 2
 applies: yard
-proof: tunnel-machine
+proof: tunnel-machine, segment-plant, wall-stacks
 description: Build or change a construction yard. Use for any yard, plant layout or yard animation. Every yard is a real 3D scene, never only a drawing.
 ---
 
@@ -17,10 +17,13 @@ A flat plan is a reference. The yard itself is a 3D scene a visitor can turn, cu
 5. Give it four views: whole yard, cutaway, the lift and from above. Label the parts and each station with its full name.
 6. Each yard gets its own layout. A copied turntable or heading must fail a test.
 7. More than one tunnel? Read `launch-lift` too.
+8. The machine is the working one, `liveTBM`. Never shrink or simplify it for a yard. Underground, it builds real rings.
+9. The yard casts its own wall segments with `castingPlant`, keeps them in stacks of three and moves them by trolley, crane and carrier. A whole ring never stands in a yard.
 
 **Copy from:** `public/amity-yard-3d.js` (scene), `public/amity-yard-view.js` (viewer), `tests/amity-yard-3d.test.cjs` (checks).
 
 **Look before you finish.** Take pictures of every view at phone and desktop size and look at them.
 
 ## Changes
+- 2: Working machine, segments cast and moved on site, never whole rings.
 - 1: 3D first, on surveyed ground with the aerial photo, trees, real machines and a cutaway.

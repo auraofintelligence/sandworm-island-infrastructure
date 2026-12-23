@@ -168,3 +168,31 @@ test('3D is the first view of a yard in the study and the journey',()=>{
  assert.match(panel,/\?inspect:'3d'/);assert.ok(html.indexOf('data-yard-view="3d"')<html.indexOf('data-yard-view="ground"'))
  assert.match(fs.readFileSync('public/tour-scenes.js','utf8'),/live\('3D yard','amity-yard'/)
 })
+test('The bucket elevator never stands in front of a tunnel, whichever drive goes first',()=>{
+ for(const yard of ['claytons','reserve'])for(const option of [undefined,'bend'])for(const arm of firstDrives){
+  const study=amityStudy(T,yard,option),plan=planYard(study,arm)
+  assert.deepEqual(plan.issues,[],[yard,option,arm].join(' '))
+  const {indexes}=require('../public/yard-launcher.js'),elevator=plan.axis.bearing+180
+  for(const d of indexes(plan,study.routes)){
+   const apart=Math.abs(((d.bearing-elevator)%360+540)%360-180)
+   assert.ok(apart>25,[yard,option,arm,d.key,apart.toFixed(0)].join(' '))
+  }
+ }
+})
+test('The machine in the yard is the working one, with a true cutter size and a tail skin',()=>{
+ const {liveTBM,machineRadii:live}=require('../public/live-tbm.js'),{ringWidth,tail}=require('../public/section-cycle.js')
+ const tbm=liveTBM(T,{r:1}),face=tbm.group.getObjectByName('Cutterhead · rollerCross')
+ // 14 ft cutter against a 13.5 ft wall. The skin covers the open bay and laps the last ring.
+ assert.ok(Math.abs(shown(face).max.y-14/13.5)<.01)
+ assert.ok(live.skin>tail+ringWidth+.1)
+ for(const {yard3d} of Object.values(made)){
+  assert.ok(yard3d.scene.getObjectByName('Shield cover').visible,'closed on the deck')
+  const seen=[]
+  for(let i=0;i<=400;i++){
+   yard3d.set({key:'point',down:1,out:1,build:i/400,cut:true,time:i})
+   const a=yard3d.action;if(a&&seen.at(-1)!==a.placed)seen.push(a.placed)
+  }
+  assert.deepEqual(seen,[0,1,2,3,4,5,6],'six segments, one at a time')
+  yard3d.set()
+ }
+})

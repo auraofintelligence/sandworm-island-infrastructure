@@ -74,5 +74,5 @@ test('The module bench replaces stock only during inspection and clears the hois
  lab.pose('yard',1,true,'empty',1,0);
  assert.ok(!tent.visible&&!machine.visible&&stock.visible);
  assert.ok(machine.children.every(m=>m.position.x===0));
- assert.match(lab.machineLabel,/Tandem rings.*25\.9 m/)
+ assert.match(lab.machineLabel,/Tandem rings.*26\.9 m/)
 });

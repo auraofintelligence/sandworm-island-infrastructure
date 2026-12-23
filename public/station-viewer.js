@@ -7,6 +7,7 @@ import {centralStation,centralSurface} from './station-central.js';
 import {mallonRoute} from './mallon-route.js';
 import {platformSite,toRailCamera,junnerLink} from './junner-rail.js';
 import {life} from './station-life.js';
+import {sceneControls,hint} from './scene-controls.js';
 const T=window.THREE, $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
 const canvas=$('canvas'), stage=$('main'), status=$('#info'), params=new URLSearchParams(location.search);
 let podLength=Object.hasOwn(sizes,params.get('length'))?Number(params.get('length')):6;
@@ -267,7 +268,7 @@ function init(){
  fragmentShader:'varying vec3 v;void main(){vec3 n=normalize(v);float l=max(dot(n,normalize(vec3(-.6,.68,.42))),0.);vec3 sky=mix(vec3(1.,1.18,1.49),vec3(.075,.24,.45),pow(max(n.y,0.),.55));vec3 col=mix(vec3(.17,.13,.09),sky,smoothstep(-.23,0.,n.y));gl_FragColor=vec4((col+4.*pow(l,32.)+8.*pow(l,550.))*.38,1.);}'
  })));
  const pm=new T.PMREMGenerator(renderer);scene.environment=pm.fromScene(env,.02,.1,100).texture;pm.dispose();
- resize();build();ready=true;toggleTime(freeze);start()
+ resize();steer();build();ready=true;toggleTime(freeze);start()
 }
 function resize(){
  if(!renderer)return;
@@ -296,7 +297,7 @@ function pose(){
    else if(!nearOne)viewH=h*Math.max(1.29/camera.aspect,(mode==='block'? .747 : .793)*H/usable);
    camera.setViewOffset(W,H,0,nearOne&&camera.aspect>1?0:(H-upper-lower)/2,W,H)
  }else if(camera.view?.enabled)camera.clearViewOffset();
- const dist=viewH/(2*Math.tan(camera.fov*Math.PI/360));
+ const dist=viewH/(2*Math.tan(camera.fov*Math.PI/360));frameH=viewH;
  camera.near=mode==='lift'?Math.max(.1,dist-4.67):Math.max(.065,dist*.012);camera.far=dist+520;camera.updateProjectionMatrix();
  camera.position.set(x+Math.sin(a)*Math.cos(b)*dist,y+Math.sin(b)*dist,z+Math.cos(a)*Math.cos(b)*dist);
  camera.lookAt(x,y,z);return moving
@@ -315,14 +316,18 @@ function draw(now){
 function toggleTime(v){
  freeze=v;old=0;$('#pause').textContent=v?'▶ Play':'Ⅱ Pause';$('#pause').setAttribute('aria-pressed',v);dirty=true;start()
 }
-function zoom(k){goal.h=clip(goal.h*k,4.1,660);dirty=true;start()}
-function orbit(dx,dy){goal.a-=dx*.008;goal.b=clip(goal.b+dy*.006,-.12,1.55);dirty=true;start()}
-function pan(dx,dy){
- const m=goal.h/Math.min(innerHeight,innerWidth/1.3),c=Math.cos(goal.a),s=Math.sin(goal.a);
- goal.x=clip(goal.x-m*(dx*c+dy*s*Math.sin(goal.b)),-124,210);
- goal.z=clip(goal.z+m*(dx*s-dy*c*Math.sin(goal.b)),-215,75);
- goal.y=clip(goal.y+m*dy*Math.cos(goal.b),-14,12);dirty=true;start()
+// The shared controls work on a point and a height. Copy the goal in and out.
+const settle=()=>{goal.x=clip(middle.x,-124,210);goal.y=clip(middle.y,-32,26);goal.z=clip(middle.z,-215,75);dirty=true;start()};
+let controls,middle,frameH=1;
+function steer(){
+ middle=new T.Vector3();$('#hint').textContent=hint();
+ controls=sceneControls(T,canvas,{camera,centre:middle,root:()=>world,active:()=>ready&&!showArt,keys:false,
+  read:()=>middle.set(goal.x,goal.y,goal.z),
+  scale:k=>{const next=clip(goal.h*k,1.3,660),done=next/goal.h;goal.h=next;return done},
+  turn:orbit,unit:()=>frameH*goal.h/state.h/(stage.clientHeight||1),changed:settle,home:()=>choose('block')})
 }
+function zoom(k){controls?.stop();controls?.zoom(k)}
+function orbit(dx,dy){goal.a-=dx*.008;goal.b=clip(goal.b+dy*.006,-.12,1.55);dirty=true;start()}
 function fail(e){
  console.warn(e);ready=false;setArt(true);$('#render').hidden=true;status.hidden=false;status.textContent='The interactive model needs WebGL. You can still explore the architectural views.';stage.classList.add('ready')
 }
@@ -341,17 +346,8 @@ $('#reset').onclick=()=>{choose('block');writeLink()};$('#render').onclick=()=>{
 $('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await stage.requestFullscreen()}catch{status.textContent='Use the fullscreen option in your browser.';status.hidden=false}};
 if(!stage.requestFullscreen)$('#full').hidden=true;
 document.addEventListener('fullscreenchange',()=>{$('#full').textContent=document.fullscreenElement?'Exit full screen':'Full screen';resize()});
-const fingers=new Map();let d0=null;
-canvas.addEventListener('pointerdown',e=>{canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);fingers.set(e.pointerId,[e.clientX,e.clientY]);active=fingers.size;d0=null});
-for(const k of ['lostpointercapture','pointercancel','pointerup'])canvas.addEventListener(k,e=>{fingers.delete(e.pointerId);active=fingers.size;d0=null});
-canvas.addEventListener('pointermove',e=>{
- const p=fingers.get(e.pointerId);if(!p)return;
- const dx=e.clientX-p[0],dy=e.clientY-p[1];fingers.set(e.pointerId,[e.clientX,e.clientY]);
- if(fingers.size===2){const [a,b]=[...fingers.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d0&&d>5)zoom(d0/d);d0=d;pan(dx*.5,dy*.5)}
- else if(e.shiftKey||e.buttons===2)pan(dx,dy);else orbit(dx,dy)
-});
-canvas.oncontextmenu=e=>e.preventDefault();
-canvas.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(clip(e.deltaY*(e.deltaMode===1?.033:.0012),-.45,.45)))},{passive:false});
+canvas.addEventListener('pointerdown',()=>{canvas.focus({preventScroll:true});active=1});
+for(const k of ['lostpointercapture','pointercancel','pointerup'])canvas.addEventListener(k,()=>{active=0});
 window.addEventListener('keydown',e=>{
  if(e.target.closest('button,a,summary,dialog')||showArt||!ready)return;
  const keys={' ':()=>toggleTime(!freeze),'+':()=>zoom(.82),'=':()=>zoom(.82),'-':()=>zoom(1.22),'ArrowLeft':()=>orbit(-14,0),'ArrowRight':()=>orbit(14,0),'ArrowUp':()=>orbit(0,14),'ArrowDown':()=>orbit(0,-14),'Home':()=>choose('block')};

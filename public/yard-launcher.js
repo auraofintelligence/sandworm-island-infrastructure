@@ -1,5 +1,8 @@
 import {heading,offset,relative,distance} from './yard-geometry.js'
 
+// The working machine is 13.12 wall radii long. At Amity a wall radius is 1 m.
+const machine=13.12
+
 export const wrap=a=>(a%360+360)%360
 export const turn=(a,b)=>wrap(b-a+180)-180
 export const direction=bearing=>(bearing-90)*Math.PI/180
@@ -30,8 +33,8 @@ export function launchFrame(plan,rotation,progress=0,target=null){
   return offset(axis.origin,angle,metres)
  }
  // The machine starts centred on the deck, so it can turn on its own length.
- const front=site.spec.pit/2-.7
- const tail=path(front+advance-12.6),nose=path(front+advance)
+ const front=machine/2
+ const tail=path(front+advance-machine),nose=path(front+advance)
  const rear=offset(axis.origin,angle,-site.spec.pit/2)
  const lift=offset(axis.origin,angle,-parts.table.radius)
  const arc=turn(rotation,axis.bearing)

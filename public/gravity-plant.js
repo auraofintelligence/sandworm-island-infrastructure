@@ -40,7 +40,7 @@ const fallback=()=>{
 function view(){
  const info=modes[layout],shaft=layout==='shaft'
  const hint=document.querySelector('.hint')
- hint.textContent=(shaft?'Select a shaft to track its weight':'Select a crane to follow its load')+' · Drag to orbit · Scroll to zoom'
+ hint.textContent=(shaft?'Select a shaft to track its weight':'Select a crane to follow its load')+' · Drag to turn · Scroll or pinch to zoom · Double-click to go closer'
  $('garden').href='mallon-yard.html?view=garden&asset='+layout
  cameras[2].textContent=info.head
  cameras[3].textContent=info.detail

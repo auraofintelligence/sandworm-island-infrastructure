@@ -1,4 +1,5 @@
 import {gravityRig} from './gravity-rig.js'
+import {sceneControls} from './scene-controls.js'
 
 export function mountRig(T,canvas,controls,bank=null){
  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true})
@@ -54,10 +55,13 @@ export function mountRig(T,canvas,controls,bank=null){
  }
  let layout=bank?'bank':'hoist',views=framing[layout]
  let lane=0,view='stand',yaw,pitch,zoom=1,drag,dirty=true,last=null
+ const base=new T.Vector3()
+ let controls3d
  function choose(name){
    view=name
    ;[yaw,pitch]=views[name].slice(4,6)
    zoom=1
+   controls3d?.reset()
    dirty=true
    for(const b of controls)b.setAttribute('aria-pressed',b.dataset.camera===name)
  }
@@ -81,28 +85,10 @@ export function mountRig(T,canvas,controls,bank=null){
    zoom=clamp(zoom*scale,.52,5)
    dirty=true
  }
- canvas.onpointerdown=e=>{
-   if(!e.isPrimary)return
-   drag=[e.clientX,e.clientY]
-   canvas.setPointerCapture(e.pointerId)
- }
- canvas.onpointermove=e=>{
-   if(!e.isPrimary||!drag)return
-   move((e.clientX-drag[0])*.009,(e.clientY-drag[1])*.009)
-   drag=[e.clientX,e.clientY]
- }
- canvas.onlostpointercapture=()=>{drag=null}
- canvas.addEventListener('wheel',e=>{
-   e.preventDefault()
-   move(0,0,Math.exp(clamp(-e.deltaY*.001,-.3,.3)))
- },{passive:false})
- canvas.onkeydown=e=>{
-   const keys={ArrowLeft:[-.1,0],ArrowRight:[.1,0],ArrowUp:[0,.075],ArrowDown:[0,-.075],'+':[0,0,1.15],'-':[0,0,1/1.15]}
-   if(e.key==='Home')choose('stand')
-   else if(Object.hasOwn(keys,e.key))move(...keys[e.key])
-   else return
-   e.preventDefault()
- }
+ controls3d=sceneControls(T,canvas,{camera,base,root:()=>scene,
+   scale:k=>{const next=clamp(zoom/k,.52,20),done=zoom/next;zoom=next;return done},
+   turn:(dx,dy)=>move(dx*.009,dy*.009),unit:()=>(camera.top-camera.bottom)/Math.max(1,canvas.clientHeight),
+   changed:()=>{dirty=true},home:()=>choose(view)})
  function render(state){
    if(!dirty&&last===state)return
    last=state
@@ -123,6 +109,7 @@ export function mountRig(T,canvas,controls,bank=null){
      }else centre.y+=20*state.fraction
    }
    if(bank)for(const b of document.getElementById('lanes').children)b.setAttribute('aria-pressed',view==='cage'&&Number(b.dataset.lane)===lane)
+   base.copy(centre);if(controls3d)centre.add(controls3d.offset)
    const aspect=canvas.clientWidth/Math.max(1,canvas.clientHeight)
    const h=Math.max(span,width/aspect)/zoom
    Object.assign(camera,{top:h/2,bottom:-h/2,left:-h*aspect/2,right:h*aspect/2})

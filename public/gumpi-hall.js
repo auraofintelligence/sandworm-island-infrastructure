@@ -1,4 +1,5 @@
 import {life} from './station-life.js';
+import {sceneControls} from './scene-controls.js';
 
 // A small slice through the proposed terminal. The roof and near wall are
 // omitted so a visitor can follow the changes down to the service passage.
@@ -258,20 +259,22 @@ function mount(figure){
  const toggle=document.createElement('button');
  toggle.type='button';toggle.className='hall-blocks';
  figure.prepend(toolbar,canvas,toggle);
- let yaw,pitch,view,drag,open;
+ const base=new T.Vector3();
+ let yaw,pitch,view,open,controls;
  function draw(){
    const w=canvas.clientWidth,h=canvas.clientHeight;
    if(!w||!h)return;
    const wall=view==='wall',below=view==='services',aspect=w/h;
    const size=wall?Math.max(6.1/aspect,4.15):Math.max((model.width+3.42)/aspect,below?9.2:6.52);
    const focus=new T.Vector3(0,wall?1.24:below?.026:1.57,wall?0:.36);
+   base.copy(focus);if(controls)focus.add(controls.offset);
    Object.assign(camera,{top:size/2,bottom:-size/2,right:size*aspect/2,left:-size*aspect/2});
    camera.position.setFromSphericalCoords(20,Math.PI/2-pitch,yaw).add(focus);
    camera.lookAt(focus);camera.updateProjectionMatrix();
    renderer.render(scene,camera)
  }
  function select(id){
-   view=id;camera.zoom=1;
+   view=id;camera.zoom=1;controls?.reset();
    const below=id==='services',wall=id==='wall';
    yaw=wall?.46:below?-.17:.22;
    pitch=wall?.31:below?.105:.21;
@@ -300,24 +303,10 @@ function mount(figure){
  function orbit(x,y){
    yaw=clamp(yaw+x,-1.28,1.28);pitch=clamp(pitch+y,-.08,1.1);draw()
  }
- canvas.onpointerdown=e=>{
-   if(e.button!==0||!e.isPrimary)return;
-   canvas.setPointerCapture(e.pointerId);drag=e
- };
- canvas.onpointermove=e=>{
-   if(drag?.pointerId!==e.pointerId)return;
-   orbit((drag.clientX-e.clientX)*.008,(e.clientY-drag.clientY)*.006);drag=e
- };
- canvas.onlostpointercapture=()=>{drag=null};
- canvas.onkeydown=e=>{
-   const delta={ArrowRight:[.12,0],ArrowLeft:[-.12,0],ArrowUp:[0,.1],ArrowDown:[0,-.1]}[e.key];
-   if(delta)orbit(...delta);
-   else if(e.key==='Home')select(view);
-   else if(['+','=','-'].includes(e.key)){
-     camera.zoom=clamp(camera.zoom*(e.key==='-'?1/1.2:1.2),.64,2.4);draw()
-   }else return;
-   e.preventDefault()
- };
+ controls=sceneControls(T,canvas,{camera,base,root:()=>scene,page:true,
+   scale:k=>{const next=clamp(camera.zoom/k,.64,12),done=camera.zoom/next;camera.zoom=next;return done},
+   turn:(dx,dy)=>orbit(-dx*.008,dy*.006),unit:()=>(camera.top-camera.bottom)/camera.zoom/canvas.clientHeight,
+   changed:draw,home:()=>select(view)});
  function resize(){
    if(!canvas.clientWidth||!canvas.clientHeight)return;
    renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);draw()

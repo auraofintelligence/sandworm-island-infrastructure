@@ -145,7 +145,7 @@ export function attachAmity(T,online,yard,tie){
     set('acLimit','The dashed outlines show what would come out. Check for contamination, restore drainage and replant with local guidance.')
    }else{
     set('acYardNote',hubNotes[yard]+' '+caution)
-    story('Where would the first dig start?',(live?'Your Studio route. ':'Original sketch. ')+(axis?'The '+armLabels[arm]+' drive starts at '+degrees(axis.bearing)+' clockwise from north.':'Check the origin and direction.'))
+    story('Where would the first dig start?',(live?'Your Studio route. ':'Original sketch. ')+(axis?'The '+armLabels[arm]+' drive starts at '+degrees(layout.drive.bearing)+' clockwise from north.'+(layout.feed===arm?'':' The plant stays lined up with '+armLabels[layout.feed]+', where it fits this site, and the deck turns the rest of the way.'):'Check the origin and direction.'))
     set('acCheck',issues.length?'Launch on hold · '+issues.join(', '):'Model fit only · '+layout.options+' of '+layout.tested+' layouts clear the mapped constraints.')
     $('acCheck').toggleAttribute('data-blocked',!!issues.length)
     set('acFitNote','Changing the first dig redesigns the plant. Turning the launcher above only changes its aim.')

@@ -33,6 +33,7 @@ import {clear,advance,design,createRun,ledger,streams,binVolume} from './mallon-
 import {projection,local,trace,example} from './tunnel-plan.js';
 import {satelliteLayer} from './tunnel-ground.js';
 import {defaultDig,ranges,trialLining} from './tunnel-concept.js';
+import {sceneControls} from './scene-controls.js';
 
 const $=id=>document.getElementById(id);
 const canvas=$('scene'),T=window.THREE;
@@ -239,6 +240,7 @@ let bare=studyUrl.searchParams.get('aerial')==='1',after=!bare&&studyUrl.searchP
 let parkStudy,approaches;
 let expanded=false,moving=false,cleared=book.cleared,run=!book.pilot[book.chosen[0]].t&&!book.cleared,speed=1;
 let replay=null,chapterLift=null;
+const nudge=new T.Vector3(),launchAim=new T.Vector3();let closer=1,shownHeight=1;
 let linerType='B',guides,yaw,pitch,size,view='yard',notice='',selected=0,sim,cfg,positions,assembly,drawFace,detail,sheds=[],centre,wide;
 const target=new T.Vector3(),caster=new T.Raycaster(),floor=new T.Plane(new T.Vector3(0,1,0),0);
 const buttons=[...document.querySelectorAll('[data-view]')];
@@ -449,6 +451,7 @@ function layout(){
 const sand=sandView({launch,focus,embedded:touringFrame});
 $('toWash').onclick=()=>focus('wash');
 function focus(key){
+ closer=1;nudge.set(0,0,0);
  if(key==='wash'&&!recovery)key='site';
  if(key!=='launch'&&(sand.active||launch.section))sand.leave();
  roads.hide();
@@ -713,7 +716,7 @@ function frame(){
  if(launch.active){
    $('credit').hidden=!!launch.section;
    sand.update();
-   const [x,y,z,angle,tilt]=sand.camera();target.set(x,y,z);
+   const [x,y,z,angle,tilt]=sand.camera();launchAim.set(x,y,z);target.copy(launchAim).add(nudge);
    if(launch.section){
      yaw=angle+T.MathUtils.clamp(yaw-angle,-.43,.43);
      pitch=T.MathUtils.clamp(pitch,.015,.31)
@@ -722,11 +725,12 @@ function frame(){
  }
  camera.clearViewOffset();
  const ratio=view==='site'?1.01:1.5;
- const extent=garden.active||launch.active?apronSize():replay?size*Math.max(1.15/camera.aspect,innerHeight/Math.max(innerHeight*.4,innerHeight-topInset-bottomInset)):
+ const extent=fitted()?apronSize()*closer:replay?size*Math.max(1.15/camera.aspect,innerHeight/Math.max(innerHeight*.4,innerHeight-topInset-bottomInset)):
    composition?fitComposition():campus&&(view==='site'||view==='products')?overviewSize():size*Math.max(1,ratio/camera.aspect);
  if(replay)camera.setViewOffset(innerWidth,innerHeight,0,(bottomInset-topInset)/2,innerWidth,innerHeight);
  // Keep the trolley camera below the overhead belts on the approach.
  // Fit narrow screens with the lens rather than backing through the plant.
+ shownHeight=extent;
  const dist=replay?replay.distance:extent/(2*Math.tan(32*Math.PI/360));
  camera.fov=replay?T.MathUtils.clamp(360/Math.PI*Math.atan(extent*replay.fit/(2*dist)),6,120):32;
  const turn=yaw+(replay?.turn??0),tilt=T.MathUtils.clamp(pitch+(replay?.tilt??0),0,1.5707);
@@ -1165,28 +1169,23 @@ loadingTime.oninput=()=>{
 };
 window.addEventListener('pagehide',save);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
-function zoom(f){flight=null;size=T.MathUtils.clamp(size*f,.55,expanded?180:370);dirty=true}
+// The launch and garden fit themselves to the screen, so they keep their own zoom.
+const fitted=()=>garden.active||launch.active;
+const controls=sceneControls(T,canvas,{camera,centre:target,root:()=>scene,active:()=>!moving,start:()=>{flight=null},
+ scale:k=>{
+  if(fitted()){const next=T.MathUtils.clamp(closer*k,.03,1.5),done=next/closer;closer=next;return done}
+  const next=T.MathUtils.clamp(size*k,.55,expanded?180:370),done=next/size;size=next;return done
+ },
+ turn:(dx,dy)=>{yaw-=dx*.007;pitch=T.MathUtils.clamp(pitch+dy*.007,view==='section'||launch.section?0:.16,1.5707);dirty=true},
+ unit:()=>shownHeight/innerHeight,changed:()=>{if(launch.active)nudge.copy(target).sub(launchAim);dirty=true},home:()=>focus(view)});
+function zoom(f){controls.stop();flight=null;controls.zoom(f)}
 $('out').onclick=()=>zoom(1.2);$('in').onclick=()=>zoom(1/1.2);
-canvas.onwheel=e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.001))};
-const pointers=new Map();
-function distance(){const [a,b]=[...pointers.values()];return Math.hypot(a.x-b.x,a.y-b.y)}
-canvas.onpointerdown=e=>{
- flight=null;canvas.setPointerCapture(e.pointerId);
- pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+canvas.addEventListener('pointerdown',e=>{
  if(!moving)return;
  frame();caster.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera);
  const p=caster.ray.intersectPlane(floor,new T.Vector3());
- if(!p)return;
- pointers.clear();moveEquipment(Math.round(p.x*10)/10,Math.round(p.z*10)/10)
-};
-canvas.onpointermove=e=>{
- const old=pointers.get(e.pointerId);if(!old||moving)return;
- const before=pointers.size===2?distance():0;
- pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
- if(before)zoom(before/Math.max(1,distance()));
- else{yaw-=(e.clientX-old.x)*.007;pitch=T.MathUtils.clamp(pitch+(e.clientY-old.y)*.007,view==='section'||launch.section?0:.16,1.5707);dirty=true}
-};
-canvas.onpointercancel=canvas.onpointerup=e=>pointers.delete(e.pointerId);
+ if(p)moveEquipment(Math.round(p.x*10)/10,Math.round(p.z*10)/10)
+});
 const names={mix:'Pour',cure:'Curing',ready:'Released',load:'Hoist',waiting:'Awaiting finish',seal:'Seal and check',stock:'In stock',feed:'Transfer',staged:'At merge',out:'Inbound',queue:'At face',install:'Installing'};
 function rows(id,items){
  $(id).replaceChildren(...items.map(([name,value])=>{
@@ -1308,7 +1307,7 @@ function display(){
  view==='dispatch'?'Return belt · '+nfmt(reel.left)+' m of advance left in cassette · '+reel.changes+' refills per drive':
  view==='face'&&j?'Assembly rig · R'+j.id+' · '+action+' · piece '+(Math.floor(unit)+1)+' of '+p.pieces:
  feeding&&(view==='stock'||view==='cure')?'Ring '+feeding.id+' · '+loadingPose(p,progress(feeding,sim.t,cfg),stockPoint(selected,feeding.slot??1)[0]).label:
- view==='liner'||view==='ring'?'Design detail · drag to orbit · scroll to zoom':view==='stock'?'Gaskets and checks · '+a.finishing+' pieces · '+a.stock/p.pieces+' sets ready across '+p.slots+' berths':cleared?'Pilot packed up · inventory retained':moving?notice||(sim.shipped&&cfg.paths?'Move the transfer point to start a new run. This run stays saved.':'Choose the new transfer point inside the study outline'):view==='products'?(expanded?'Reef and building prototypes · separate from ring production':'Reuse options · water recovery, reef modules, sandbags, building parts and gravity storage'):view==='site'?(expanded?'Regional plan · location open':label+(entry?' · First drive · '+entry.length.toFixed(1)+' m gate to bay':' · No EV route in this layout')+' · Teal follows the loop. Use Route options to compare stops. '+(south?'Compact layout · No dedicated reuse pads.':'Tree retention needs a site survey.')):
+ view==='liner'||view==='ring'?'Design detail · drag to turn · scroll to zoom · double-click to go closer':view==='stock'?'Gaskets and checks · '+a.finishing+' pieces · '+a.stock/p.pieces+' sets ready across '+p.slots+' berths':cleared?'Pilot packed up · inventory retained':moving?notice||(sim.shipped&&cfg.paths?'Move the transfer point to start a new run. This run stays saved.':'Choose the new transfer point inside the study outline'):view==='products'?(expanded?'Reef and building prototypes · separate from ring production':'Reuse options · water recovery, reef modules, sandbags, building parts and gravity storage'):view==='site'?(expanded?'Regional plan · location open':label+(entry?' · First drive · '+entry.length.toFixed(1)+' m gate to bay':' · No EV route in this layout')+' · Teal follows the loop. Use Route options to compare stops. '+(south?'Compact layout · No dedicated reuse pads.':'Tree retention needs a site survey.')):
  stopped?(blocked||p.stop||p.hold||'All rings installed · last spoil received'):
  j?'Ring '+j.id+' · '+names[j.stage]+(Number.isFinite(j.end)?' until '+stamp(j.end):' · waiting'):'Waiting for the next set';
  if($('caption').textContent!==cap)$('caption').textContent=cap;

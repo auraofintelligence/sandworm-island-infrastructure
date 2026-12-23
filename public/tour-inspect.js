@@ -1,4 +1,5 @@
 import {parkedTBM} from './garden-machine.js';
+import {sceneControls} from './scene-controls.js';
 
 const {sin,cos,PI}=Math;
 const clamp=(n,min,max)=>Math.min(max,Math.max(min,n));
@@ -226,8 +227,8 @@ export function display(T,world){
 export const views=[
  {name:'Cutterhead',yaw:.79,pitch:.155,front:face+.18,back:face-2.15},
  {name:'Open shield',yaw:1.48,pitch:.16,open:true,front:face+.16,back:face-2.18},
- {name:'Thrust',yaw:1.77,pitch:.20,open:true,front:face-1.16,back:face-3.46},
- {name:'Full machine',yaw:1.08,pitch:.24,full:true,front:face+.32,back:face-12.62}
+ {name:'Thrust',yaw:1.77,pitch:.20,open:true,front:face-1.4,back:face-4.5},
+ {name:'Full machine',yaw:1.08,pitch:.24,full:true,front:face+.32,back:face-13.12}
 ];
 
 // Fit a cylinder to the clear area above the controls. The near end of the
@@ -256,7 +257,7 @@ export function composition(T,view,yaw,pitch,zoom,w,h){
  aim.addScaledVector(right,(maxX+minX)/2);
  aim.addScaledVector(up,(maxY+minY)/2);
  const distance=Math.max((maxX-minX)/(2*tx),(maxY-minY)/(2*ty));
- return {aim,yaw,pitch,distance:Math.max(2.7,distance/zoom)};
+ return {aim,yaw,pitch,distance:Math.max(2.7,distance)/zoom};
 }
 
 function lighting(T,scene){
@@ -320,7 +321,8 @@ export async function inspectBorer(host,signal){
    bar.className='borer-views';zoomBar.className='borer-zoom';
    bar.setAttribute('role','group');bar.setAttribute('aria-label','Inspection angle');
    root.append(canvas,bar,zoomBar);host.append(root);
-   let view=0,yaw,pitch,zoom,w=1,h=1,pose,transition,drag;
+   const base=new T.Vector3();
+   let view=0,yaw,pitch,zoom,w=1,h=1,pose,transition=null;
    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
    function draw(now){
      frame=0;if(closed)return;
@@ -332,6 +334,7 @@ export async function inspectBorer(host,signal){
        for(const key of ['yaw','pitch','distance'])next[key]=from[key]*(1-s)+next[key]*s;
        if(t<1)invalidate();else transition=null;
      }
+     base.copy(next.aim);if(transition===null&&controls)next.aim.add(controls.offset);
      pose=next;
      const {aim,yaw:a,pitch:p,distance:d}=pose;
      camera.position.set(sin(a)*cos(p)*d,sin(p)*d,cos(a)*cos(p)*d).add(aim);
@@ -340,12 +343,11 @@ export async function inspectBorer(host,signal){
    }
    function invalidate(){if(!closed&&!frame)frame=requestAnimationFrame(draw)}
    function setZoom(n){
-     const limit=views[view].full?1.45:1.8;
-     zoom=clamp(n,.7,limit);
-     minus.disabled=zoom<=.7;plus.disabled=zoom>=limit;invalidate();
+     zoom=clamp(n,.7,12);
+     minus.disabled=zoom<=.7;plus.disabled=zoom>=12;invalidate();
    }
    function select(i,animate=true){
-     view=i;
+     controls?.reset();view=i;
      buttons.forEach((button,j)=>button.setAttribute('aria-pressed',i===j?'true':'false'));
      if(skin.visible!==!views[i].open){
        skin.visible=!views[i].open;renderer.shadowMap.needsUpdate=true;
@@ -362,8 +364,8 @@ export async function inspectBorer(host,signal){
      b.addEventListener('click',action);parent.append(b);return b;
    }
    const buttons=views.map(({name},i)=>button(bar,name,name,()=>select(i)));
-   const minus=button(zoomBar,'−','Zoom out',()=>setZoom(zoom-.15));
-   const plus=button(zoomBar,'+','Zoom in',()=>setZoom(zoom+.15));
+   const minus=button(zoomBar,'−','Zoom out',()=>controls.zoom(1.25));
+   const plus=button(zoomBar,'+','Zoom in',()=>controls.zoom(.8));
    function orbit(dx,dy){
      transition=null;
      yaw+=dx;
@@ -371,30 +373,10 @@ export async function inspectBorer(host,signal){
      pitch=clamp(pitch+dy,.04,1.34);
      invalidate();
    }
-   canvas.addEventListener('pointerdown',e=>{
-     if(!e.isPrimary||e.button!==0)return;
-     canvas.setPointerCapture(e.pointerId);
-     drag=e;
-   });
-   canvas.addEventListener('pointermove',e=>{
-     if(drag?.pointerId!==e.pointerId)return;
-     orbit((drag.clientX-e.clientX)*4/w,(e.clientY-drag.clientY)*2.1/h);
-     drag=e;
-   });
-   canvas.addEventListener('lostpointercapture',()=>{drag=null});
-   canvas.addEventListener('keydown',e=>{
-     switch(e.key){
-       case 'ArrowLeft':orbit(-.12,0);break;
-       case 'ArrowRight':orbit(.12,0);break;
-       case 'ArrowUp':orbit(0,.09);break;
-       case 'ArrowDown':orbit(0,-.09);break;
-       case '+':case '=':setZoom(zoom+.15);break;
-       case '-':setZoom(zoom-.15);break;
-       case 'Home':select(view);break;
-       default:return;
-     }
-     e.stopPropagation();e.preventDefault();
-   });
+   const controls=sceneControls(T,canvas,{camera,base,root:()=>scene,start:()=>{transition=null},
+     scale:k=>{const next=clamp(zoom/k,.7,12),done=zoom/next;setZoom(next);return done},
+     turn:(dx,dy)=>orbit(-dx*4/w,dy*2.1/h),
+     unit:()=>2*pose.distance*Math.tan(16*PI/180)/h,changed:invalidate,home:()=>select(view)});
    function resize(){
      w=Math.max(1,root.clientWidth);h=Math.max(120,root.clientHeight);
      renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1,Math.sqrt(2100000/(w*h))));

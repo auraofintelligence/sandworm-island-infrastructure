@@ -1,5 +1,6 @@
 // One shape for the Mallon casting racks, Amity plans and inspection view.
 // Metres in the original rack frame. Ring radii run to the tube centrelines.
+import {sceneControls} from './scene-controls.js'
 const rings=[[.55,1.64],[2.78,.91]],tube=.135
 const ribs=Array.from({length:6},(_,n)=>{
  const a=n*Math.PI/3
@@ -45,7 +46,8 @@ export function makeCast(T){
 
 // A small, on-demand viewer. Defer GPU allocation until the yard is visible.
 export function attachCast(canvas,T){
- let visible=false,frame=0,drag,angle=.24,tilt=.42,renderer,scene,camera,block
+ let visible=false,frame=0,angle=.24,tilt=.42,renderer,scene,block,closer=1
+ const camera=T&&new T.OrthographicCamera(),base=T&&new T.Vector3(0,1.5,0)
  const flat=canvas.getContext('2d')
  canvas.tabIndex=0
  canvas.style.touchAction='pan-y'
@@ -63,7 +65,7 @@ export function attachCast(canvas,T){
    if(!context)return
    renderer=new T.WebGLRenderer({canvas:surface,context,alpha:true,antialias:true})
   }catch{return}
-  scene=new T.Scene();camera=new T.OrthographicCamera()
+  scene=new T.Scene()
   block=makeCast(T)
   const sun=new T.DirectionalLight(0xffdfa9,2.5),rim=new T.DirectionalLight(0x8beee7,1.6)
   sun.position.set(-4,6,3);rim.position.set(3,2,-4)
@@ -109,11 +111,11 @@ export function attachCast(canvas,T){
   }else flat.clearRect(0,0,w,h)
   if(!renderer||renderer.getContext().isContextLost())return diagram(w,h)
   if(renderer.domElement.width!==w||renderer.domElement.height!==h)renderer.setSize(w,h,false)
-  const half=2.25*Math.max(1,h/w)
+  const half=2.25*Math.max(1,h/w)*closer
   camera.left=-half*w/h;camera.right=-camera.left;camera.top=half;camera.bottom=-half
-  const mid=1.5
-  camera.position.set(0,mid+8*Math.sin(tilt),8*Math.cos(tilt))
-  camera.lookAt(0,mid,0);camera.updateProjectionMatrix()
+  const aim=base.clone().add(controls.offset)
+  camera.position.set(0,8*Math.sin(tilt),8*Math.cos(tilt)).add(aim)
+  camera.lookAt(aim);camera.updateProjectionMatrix()
   block.rotation.y=angle
   renderer.render(scene,camera)
   flat.drawImage(renderer.domElement,0,0)
@@ -124,23 +126,14 @@ export function attachCast(canvas,T){
  const resize=new ResizeObserver(queue)
  watch.observe(canvas);resize.observe(canvas)
  document.addEventListener('visibilitychange',queue)
- canvas.onpointerdown=e=>{
-  if(e.button!==0||drag)return
-  canvas.setPointerCapture(e.pointerId);drag=e;canvas.style.cursor='grabbing'
- }
- canvas.onpointermove=e=>{
-  if(drag?.pointerId!==e.pointerId)return
-  turn((e.clientX-drag.clientX)*.015,(e.clientY-drag.clientY)*.012);drag=e
- }
- canvas.onlostpointercapture=()=>{drag=null;canvas.style.cursor='grab'}
- canvas.onkeydown=e=>{
-  const delta={ArrowLeft:[-.2,0],ArrowRight:[.2,0],ArrowDown:[0,-.14],ArrowUp:[0,.14]}[e.key]
-  if(delta){e.preventDefault();turn(...delta)}
- }
+ const controls=T&&sceneControls(T,canvas,{camera,base,root:()=>scene,page:true,
+  scale:k=>{const next=Math.max(.12,Math.min(1.4,closer*k)),done=next/closer;closer=next;return done},
+  turn:(dx,dy)=>turn(dx*.015,dy*.012),unit:()=>(camera.top-camera.bottom)/canvas.clientHeight,
+  changed:queue,home:()=>{closer=1;controls.reset();queue()}})
  return ()=>{
   watch.disconnect();resize.disconnect();cancelAnimationFrame(frame)
   document.removeEventListener('visibilitychange',queue)
-  canvas.onkeydown=canvas.onpointerdown=canvas.onpointermove=canvas.onlostpointercapture=null
+  controls?.dispose()
   scene?.traverse(o=>{o.geometry?.dispose();o.material?.dispose()})
   renderer?.dispose()
  }

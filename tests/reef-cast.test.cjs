@@ -56,7 +56,7 @@ test('Cast viewer draws only on demand and supports rotation when WebGL is unava
  const points=[]
  const ctx={clearRect(){points.length=0},save(){},restore(){},setTransform(){},beginPath(){},
   stroke(){},moveTo(){},lineTo(x,y){points.push([x,y])}}
- const canvas={style:{},hasAttribute(){return true},getContext(){return ctx},clientWidth:320,clientHeight:210}
+ const events={},canvas={style:{},setAttribute(){},focus(){},addEventListener(t,f){(events[t]??=[]).push(f)},hasAttribute(){return true},getContext(){return ctx},clientWidth:320,clientHeight:210}
  const detach=attachCast(canvas,T)
  const draw=()=>{const render=frame;frame=null;render();assert.equal(frame,null);return points.slice()}
  assert.equal(allocations,0)
@@ -64,10 +64,11 @@ test('Cast viewer draws only on demand and supports rotation when WebGL is unava
  const before=draw()
  assert.equal(allocations,1)
  assert.ok(before.length>0)
- canvas.onkeydown({key:'ArrowRight',preventDefault(){}})
+ const press=key=>events.keydown.forEach(f=>f({key,preventDefault(){}}))
+ press('ArrowRight')
  assert.notDeepEqual(draw(),before)
  show([{isIntersecting:false}])
- canvas.onkeydown({key:'ArrowUp',preventDefault(){}})
+ press('ArrowUp')
  assert.equal(frame,null)
  detach()
 })

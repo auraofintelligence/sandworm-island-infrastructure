@@ -80,7 +80,7 @@ test('The open camera angles reveal the actual drive, rollers and ram stages',()
       .multiplyScalar(distance).add(aim)
     camera.lookAt(aim);camera.updateMatrixWorld()
     const visible=new Set()
-    for(let x=-.7;x<.7;x+=.15)for(let y=-.7;y<.7;y+=.15){
+    for(let x=-.7;x<.7;x+=.07)for(let y=-.7;y<.7;y+=.07){
       ray.setFromCamera(new T.Vector2(x,y),camera)
       let part=ray.intersectObject(stage,true)[0]?.object
       while(part&&!part.name)part=part.parent

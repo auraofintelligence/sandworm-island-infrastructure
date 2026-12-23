@@ -10,8 +10,8 @@ export const firstDrives=['point','toompany','reef']
 // Trial dimensions, metres. A turning envelope reserves space for testing a
 // vehicle. Its radius does not certify that any particular truck can turn.
 // The launch deck turns on a lift. Size it from the machine it carries: the
-// tandem TBM from the machine garden is 12.6 radii long, so a 2 m bore needs a
-// 14 m bed centred on the lift. Wash plants keep the Mallon footprint, 22 x 14 m.
+// working TBM is 13.12 radii long, so a 2 m tunnel needs a 14 m bed centred on
+// the lift. Wash plants keep the Mallon footprint, 22 x 14 m.
 const sites={
  claytons:{lot:'23SL3665',pit:14,width:4,wash:[22,14],creek:75,belt:6,turn:[58,-18],radius:10,gate:[14.2,-46.5],via:[],
   rack:[58,2],rackSize:[12,10],bays:2,lines:1,banks:1},
@@ -165,10 +165,32 @@ export function auditLayout(site,route,plan){
 export function planYard(study,arm,site=assessSite(study.yard)){
  if(!site?.origin||!site?.access?.point||!site?.water?.length||!site?.roads?.length||!site?.sensitive?.length)
   return {site,arm,issues:['context'],options:0}
- const route=study.routes.find(t=>t.amity===arm)
- const axis=heading(route,site.origin)
- if(!firstDrives.includes(arm)||!axis||!site.lot)return {site,arm,issues:['first-drive'],options:0}
- const alternatives=[]
+ const route=study.routes.find(t=>t.amity===arm),first=heading(route,site.origin)
+ if(!firstDrives.includes(arm)||!first||!site.lot)return {site,arm,issues:['first-drive'],options:0}
+ // Line the plant up with the first drive. The deck can turn to any tunnel, so
+ // if that does not fit, keep the plant where another drive already fits it.
+ let plan
+ for(const feed of [arm,...firstDrives.filter(k=>k!==arm)]){
+  const lined=study.routes.find(t=>t.amity===feed)
+  if(!heading(lined,site.origin))continue
+  const next=layPlant(study,arm,feed,site,lined)
+  next.drive=first
+  if(!plan||!next.issues.length)plan=next
+  if(!plan.issues.length)break
+ }
+ return plan
+}
+// The bucket elevator stands opposite the drive the plant is lined up with. It
+// goes down to tunnel level, so no other tunnel may start behind it.
+export const elevatorGap=25
+export function elevatorClear(routes,axis,origin){
+ return routes.every(r=>{
+  const a=['point','toompany','reef','sports'].includes(r.amity)&&heading(r,origin)
+  return !a||distance(a.origin,axis.origin)>.01||Math.abs(((a.bearing-axis.bearing-180)%360+540)%360-180)>elevatorGap
+ })
+}
+function layPlant(study,arm,feed,site,route){
+ const axis=heading(route,site.origin),alternatives=[],clear=elevatorClear(study.routes,axis,site.origin)
  // Compare both hands of the plant at two surface transfer lengths. Prefer
  // valid plans, then shortest transfer, then less variation in ground height.
  for(const reach of [site.spec.belt,site.spec.belt+4])for(const side of [1,-1])for(const flip of site.spec.banks===2?[1]:[1,-1]){
@@ -179,6 +201,7 @@ export function planYard(study,arm,site=assessSite(study.yard)){
   const plantCreek=Math.min(...site.water.filter(o=>o.name==='Wallum Creek').flatMap(o=>Object.values(plan.parts).map(p=>gap(p.ring,o.path,true,false))))
   const ground=groundStats(site.yard,footprint.map(p=>p.ring))
   if(!completeGround(ground))issues.push('terrain')
+  if(!clear)issues.push('elevator')
   alternatives.push({...plan,footprint,issues,creek,plantCreek,reach,ground})
  }
  alternatives.sort((a,b)=>a.issues.length-b.issues.length||a.reach-b.reach||a.ground.range-b.ground.range||b.creek-a.creek)
@@ -186,8 +209,8 @@ export function planYard(study,arm,site=assessSite(study.yard)){
  const stats=groundStats(site.yard,best.parts.table.ring)
  const elevation=groundAt(site.yard,...axis.origin)
  if(!completeGround(stats)||!Number.isFinite(elevation))best.issues.push('terrain')
- return {...best,site,arm,stats,elevation,options:alternatives.filter(p=>!p.issues.length).length,
-  route,roadMetres:pathLength(best.lane),tested:alternatives.length}
+ return {...best,site,arm,feed,stats,elevation,options:alternatives.filter(p=>!p.issues.length).length,
+  route:study.routes.find(t=>t.amity===arm),roadMetres:pathLength(best.lane),tested:alternatives.length}
 }
 
 export function completeGround(stats){

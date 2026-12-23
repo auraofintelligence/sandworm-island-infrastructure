@@ -1,6 +1,7 @@
 // Each cut is a comparison using the measured two-track section. Seats,
 // mobility aids and baggage stay at their physical size across all trials.
 import {section} from './brisbane-links.js';
+import {sceneControls} from './scene-controls.js';
 import {buildPodTunnel,movePod,releasePods,lookInside,podParts} from './brisbane-3d.js';
 
 const carrier=(id,label,description)=>({id,label,cut:4.5,width:1.45,height:1.9,carrier:true,description});
@@ -54,7 +55,7 @@ function displayParts(T,car,nose){
 
 // Frame the complete object from its eight bounding corners. Account for
 // the depth of the nearest corner when turning on a narrow phone.
-function frame(T,camera,bounds,yaw,pitch){
+function frame(T,camera,bounds,yaw,pitch,{base,closer,offset}){
  const centre=bounds.getCenter(new T.Vector3()),half=bounds.getSize(new T.Vector3()).multiplyScalar(.5);
  const across=new T.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
  const toward=new T.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
@@ -65,8 +66,9 @@ function frame(T,camera,bounds,yaw,pitch){
    const v=new T.Vector3(x,y,z);
    distance=Math.max(distance,toward.dot(v)+Math.max(Math.abs(across.dot(v))/camera.aspect,Math.abs(up.dot(v)))/slope);
  }
+ base.copy(centre);centre.add(offset);distance*=closer;
  camera.position.copy(centre).addScaledVector(toward,distance);
- camera.lookAt(centre);
+ camera.lookAt(centre);return distance
 }
 
 export function ridePods(host,signal,openLayout=false){
@@ -102,7 +104,8 @@ export function ridePods(host,signal,openLayout=false){
    scene.add(daylight,rim,new T.HemisphereLight(0xe7f6ff,0x98b7bb,1.54));
    let data,model,unit,track,cut,rack,bounds,layout;
    let elapsed=0,prev=0,paused=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-   let view=openLayout?'layout':'ride',turn=0,tilt=0,drag;
+   let view=openLayout?'layout':'ride',turn=0,tilt=0,drag,closer=1,reach=5,mover;
+   const base=new T.Vector3();
    function button(parent,label,action){
      const b=document.createElement('button');
      b.type='button';b.textContent=label;b.onclick=action;
@@ -133,7 +136,7 @@ export function ridePods(host,signal,openLayout=false){
      }
      select(next);
    }
-   function select(next){view=next;turn=tilt=0;refresh()}
+   function select(next){view=next;turn=tilt=0;closer=1;mover?.reset();refresh()}
    function refresh(){
      const riding=view==='ride';
      scene.background.setHex(view==='layout'||view==='shelves'?0x113940:0x092831);
@@ -161,7 +164,7 @@ export function ridePods(host,signal,openLayout=false){
      if(view==='layout'||view==='shelves'){
        const shelf=view==='shelves';
        camera.fov=25;camera.updateProjectionMatrix();
-       frame(T,camera,bounds[view],(shelf?1.26:1.11)+turn,(shelf?.12:.22)+tilt);
+       reach=frame(T,camera,bounds[view],(shelf?1.26:1.11)+turn,(shelf?.12:.22)+tilt,{base,closer,offset:mover.offset});
        renderer.render(scene,camera);return;
      }
      for(const {side,wall} of model.halves)wall.visible=view==='cabin'||side!==1;
@@ -202,6 +205,7 @@ export function ridePods(host,signal,openLayout=false){
        aim.set(centre*Math.cos(a)-lift*Math.sin(a)*Math.sin(b),lift*Math.cos(b),
          -centre*Math.sin(a)-lift*Math.cos(a)*Math.sin(b));
      }
+     base.copy(aim);aim.add(mover.offset);d*=closer;reach=d;
      camera.position.set(Math.sin(a)*Math.cos(b)*d,Math.sin(b)*d,Math.cos(a)*Math.cos(b)*d).add(aim);
      camera.lookAt(aim);renderer.render(scene,camera);
    }
@@ -214,17 +218,24 @@ export function ridePods(host,signal,openLayout=false){
      turn=view==='shelves'||view==='layout'?turn+x:Math.min(.49,Math.max(-.49,turn+x));
      tilt=Math.min(.72,Math.max(-.32,tilt+y));invalidate();
    }
-   canvas.onpointerdown=e=>{if(e.isPrimary&&e.button===0){drag=e;canvas.setPointerCapture(e.pointerId)}};
-   canvas.onpointermove=e=>{
+   mover=sceneControls(T,canvas,{camera,base,root:()=>scene,active:()=>view!=='cabin',keys:false,
+     scale:k=>{const next=Math.min(1.5,Math.max(.12,closer*k)),done=next/closer;closer=next;return done},
+     turn:(dx,dy)=>orbit(-dx*.005,dy*.004),unit:()=>2*reach*Math.tan(camera.fov*Math.PI/360)/Math.max(1,viewport.clientHeight),
+     changed:invalidate,home:()=>{closer=1;turn=tilt=0;mover.reset();invalidate()}});
+   // Inside the cabin a drag looks around instead.
+   canvas.addEventListener('pointerdown',e=>{if(view==='cabin'&&e.isPrimary&&e.button===0){drag=e;canvas.setPointerCapture(e.pointerId)}});
+   canvas.addEventListener('pointermove',e=>{
      if(e.pointerId!==drag?.pointerId)return;
      orbit((drag.clientX-e.clientX)*.005,(e.clientY-drag.clientY)*.004);drag=e;
-   };
-   canvas.onlostpointercapture=()=>drag=null;
+   });
+   canvas.addEventListener('lostpointercapture',()=>{drag=null});
    canvas.onkeydown=e=>{
      if(e.key==='ArrowLeft')orbit(-.1,0);
      else if(e.key==='ArrowRight')orbit(.1,0);
      else if(e.key==='ArrowUp')orbit(0,.1);
      else if(e.key==='ArrowDown')orbit(0,-.1);
+     else if('+=-'.includes(e.key))mover.zoom(e.key==='-'?1.25:.8);
+     else if(e.key==='Home'){closer=1;turn=tilt=0;mover.reset();invalidate()}
      else if(e.key===' ')view==='ride'?pause.click():select('ride');
      else return;
      e.preventDefault();e.stopPropagation();

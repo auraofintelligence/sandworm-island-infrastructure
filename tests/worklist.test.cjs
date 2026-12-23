@@ -14,12 +14,13 @@ test('A new skill version puts every place it applies to on the worklist',async(
  const result=audit({skills}),waiting=result.places.filter(p=>due(p,skills).some(s=>s.name==='launch-lift')).map(p=>p.id)
  assert.ok(waiting.includes('amity-claytons')&&waiting.includes('amity-reserve')&&waiting.includes('mallon-north'))
  assert.ok(!waiting.includes('mallon-south'),'one tunnel does not need the lift')
- assert.match(render(result,[]),/launch-lift 1 → 2: Trial rule/)
+ const now=readSkills().find(s=>s.name==='launch-lift').version
+ assert.match(render(result,[]),new RegExp('launch-lift '+now+' → '+(now+1)+': Trial rule'))
 })
 test('A place cannot claim a skill without loading the part, and a new 3D scene must be listed',async()=>{
- const {audit}=await load()
+ const {audit,readSkills}=await load()
  const system=JSON.parse(fs.readFileSync('system/places.json','utf8'))
- system.places.find(p=>p.id==='flinders-hq').skills['launch-lift']=1
+ system.places.find(p=>p.id==='flinders-hq').skills['launch-lift']=readSkills().find(s=>s.name==='launch-lift').version
  const {problems}=audit({system,scenes:[...system.places.flatMap(p=>p.scenes),'brand-new-yard']})
  assert.ok(problems.some(p=>/Flinders HQ yard claims launch-lift but never loads Turning launch lift/.test(p)))
  assert.ok(problems.some(p=>/brand-new-yard/.test(p)))

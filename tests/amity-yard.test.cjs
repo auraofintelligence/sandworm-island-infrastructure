@@ -17,8 +17,11 @@ const example=planYard(ref,'point')
 for(const [yard,street] of [['claytons','Claytons Road'],['reserve','Parking aisle']]){
  const study=yard==='claytons'?ref:amityStudy(T,yard)
  for(const arm of ['point','reef','toompany'])test(yard+' · '+arm+' centres the launch deck on the lift and returns spoil behind it',()=>{
-  const route=study.routes.find(t=>t.amity===arm)
   const p=yard==='claytons'&&arm==='point'?example:planYard(study,arm)
+  // The deck turns, so the plant may line up with a different drive when the
+  // first one would put the bucket elevator in front of another tunnel.
+  const route=study.routes.find(t=>t.amity===p.feed)
+  assert.equal(p.drive.bearing,heading(study.routes.find(t=>t.amity===arm),p.site.origin).bearing)
   const {site,parts,paths,lane,axis}=p
   assert.deepEqual(p.issues,[])
   assert.ok(p.options>0&&p.tested>=p.options)

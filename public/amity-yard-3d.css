@@ -10,6 +10,7 @@
 .y3Pins{position:absolute;inset:0;pointer-events:none}
 .y3Pins>*{position:absolute;top:0;left:0;padding:4px 9px;border-radius:8px;background:#041e29e0;color:#fff;font:700 12px/1.25 system-ui;white-space:nowrap}
 .yard3d .y3Pins button{min-height:28px;padding:4px 9px;border:2px solid var(--line);border-radius:8px;background:#041e29ee;color:#fff;font-size:12.5px;pointer-events:auto}
+.yard3d .y3Pins .y3Look{min-height:26px;padding:4px 9px;border:1px solid #ffffff33;background:#041e29e0;font-size:12px;cursor:zoom-in}
 .yard3d .y3Pins button[aria-pressed=true]{background:var(--line);color:#061a22}
 .y3Bar{position:absolute;left:9px;right:9px;bottom:9px;padding:9px 12px;border-radius:14px;background:#06202be8;color:#fff}
 .y3Step{margin:0 0 7px;font:600 13.5px/1.35 system-ui;color:#fff}
