@@ -16,6 +16,7 @@ const asset=/\.(?:m?js|css|json(?:\.gz)?|csv|txt|md|png|jpe?g|avif|gif|webp|svg|
 // A small number of loaders construct URLs from identifiers instead of
 // literals. Keep these explicit so data changes only reach their readers.
 const generatedURLs={
+  'amity-coast.js':['frames.json','wide.jpg','region.jpg','north.jpg','south.jpg','amity.jpg','jumpinpin.jpg','spit.jpg','tweed.jpg'].map(file=>'images/amity-coast/'+file),
   'smbi-builder.js':['smbi-roads.json','smbi-points.json'],
   'smbi-subway.js':['smbi-roads.json','smbi-points.json','coochi-roads.json'],
   'tour-bay.js':['smbi-roads.json','coochi-roads.json'],

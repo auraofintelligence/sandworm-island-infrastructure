@@ -6,6 +6,7 @@ export function network(traces){
  let markers=0;
  const lookup=new Map();
  traces.forEach((line,i)=>{
+   if(line.amity)return; // Freight must not create passenger shortcuts or stops.
    const ports=[];
    line.points.forEach((p,j)=>{
      if(!p.name)return;
@@ -29,7 +30,7 @@ export function network(traces){
    }
  });
  const origin=stops.find(s=>s.name==='Junner Street')||stops[0];
- const access=accessReport(traces);
+ const access=accessReport(traces.map(line=>line.amity?{points:[]}:line));
  for(const c of access)if(c.best&&c.best.max<=400)lookup.get(c.best.p).beach=c.beach;
  if(origin){
    origin.distance=0;origin.path=[];

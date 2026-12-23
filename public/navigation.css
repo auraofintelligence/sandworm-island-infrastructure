@@ -82,6 +82,11 @@ main .pager a:last-child{text-align:right}
 @media(max-width:24em){.mast .wordmark img{width:30px;height:30px}.mast>.wrap{gap:.55rem}.mast .open-menu span{display:none}}
 .readingMap h1{margin:clamp(1.5rem,4vw,3rem) 0 .4rem}
 .readingMap>p{margin:0 0 1.4rem}
+.sandyWelcome{display:flex;align-items:center;gap:clamp(.55rem,2vw,1.5rem);margin-bottom:1rem}
+.sandyWelcome>a{flex:0 0 clamp(6rem,20vw,10rem)}
+.sandyWelcome img{display:block;width:100%;height:auto}
+.sandyWelcome h2,.sandyWelcome p{margin:0 0 .3rem}
+#sandyMotion{background:transparent;border:0;text-decoration:underline;text-underline-offset:.2em;color:var(--aqua);font-size:.84rem;padding:.3rem 0;cursor:pointer}
 .mapCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;padding:0}
 .mapCards a{position:relative;display:flex;align-items:end;min-height:190px;isolation:isolate;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:#0a2027;color:white;text-decoration:none}
 .mapCards a:hover{border-color:var(--aqua)}
@@ -98,6 +103,7 @@ main .pager a:last-child{text-align:right}
 .mapChapter a,.mapExtra a{display:flex;gap:.7rem;align-items:center;min-height:44px;padding:.35rem 0;border-bottom:1px solid var(--line);text-decoration:none}
 .mapChapter a:hover,.mapExtra a:hover{text-decoration:underline}
 .mapChapter .isle{width:49px;flex:none}
+#ferry.mapChapter ol .isle{width:34px;margin:0 0 0 auto;order:1}
 .mapExtra{display:flex;flex-wrap:wrap;gap:0 1.5rem;margin-bottom:2rem}
 .readingPath{align-items:center}.readingPath a:first-child{border:none;color:var(--muted)}.readingPath a:last-child{text-align:right}
 @media(max-width:850px){.mapCards{grid-template-columns:repeat(2,minmax(0,1fr))}.readingMap .mapChapter{grid-template-columns:1fr 1fr}.mapChapter>div:first-child{grid-column:1/-1}.mapChapter img{display:none}}

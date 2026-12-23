@@ -2,6 +2,13 @@ import {valid,example} from './tunnel-plan.js?v=offshore';
 
 export const colours=['#37e5c0','#ff805d','#68adff','#ffd856','#df8dff','#9bea62','#ff85bb','#e7ecff','#fa4357','#9088ff','#dec294','#6ae0ff'];
 export const maxLines=12,maxHandles=600,fileLimit=256*1024;
+// Each Amity arm is editable, but together they use one network slot.
+const amityArms=new Set(['reef','point','toompany','sports','transfer']);
+export const maxLineRows=maxLines+amityArms.size-1;
+export function lineCount(lines){
+ const arms=lines.filter(l=>amityArms.has(l.amity)).length;
+ return lines.length-Math.max(0,arms-1)
+}
 export const defaultView={turn:0,pitch:0,exag:1,sat:true,speed:1};
 // The 14 ft machine is a nominal comparison. The middle rate is a
 // scenario, not a measured average. See the links in the excavation panel.
@@ -24,7 +31,7 @@ export function concept(value){
  check(value?.version===2&&label(value.title,64)&&value.view);
  const {turn,pitch,exag,sat,speed}=value.view;
  check(inside(turn,-180,180)&&inside(pitch,0,70)&&[1,3,6].includes(exag)&&typeof sat==='boolean'&&[1,3,10].includes(speed));
- check(Array.isArray(value.lines)&&inside(value.lines.length,1,maxLines)&&inside(value.active,0,value.lines.length-1));
+ check(Array.isArray(value.lines)&&inside(value.lines.length,1,maxLineRows)&&inside(value.active,0,value.lines.length-1));
  const dig=value.dig;
  check(dig&&typeof dig.all==='boolean'&&inside(dig.yield,0,100));
  check(dig.diameter===null||(Number.isFinite(dig.diameter)&&dig.diameter>=1&&dig.diameter<=6&&+dig.diameter.toFixed(4)===dig.diameter));
@@ -35,14 +42,20 @@ export function concept(value){
    if(['machines','method','carriers'].includes(id))check(Number.isInteger(dig[id]));
    inputs[id]=dig[id]
  }
+ const seen=new Set();
  let total=0;
  const lines=value.lines.map(line=>{
    check(valid(line)&&label(line.name,32)&&typeof line.colour==='string'&&/^#[a-f0-9]{6}$/i.test(line.colour));
+   if(line.amity!==undefined){
+     check(amityArms.has(line.amity)&&!seen.has(line.amity));
+     seen.add(line.amity)
+   }
    total+=line.points.length;check(total<=maxHandles);
    // Older files marked Junner for a rigid approach. Keep the actual points only.
    const points=line.points.map(({lon,lat,depth,name,levelSet})=>({lon,lat,depth,name,...(levelSet?{levelSet}:{})}));
-   return {name:line.name,colour:line.colour,points,loop:line.loop}
+   return {name:line.name,colour:line.colour,points,loop:line.loop,...(line.amity?{amity:line.amity}:{})}
  });
+ check(lineCount(lines)<=maxLines);
  return {version:2,title:value.title,active:value.active,dig:{diameter:dig.diameter,yield:dig.yield,all:dig.all,...inputs},view:{turn,pitch,exag,sat,speed},lines}
 }
 export function loadDraft(storage){
@@ -54,7 +67,7 @@ export function loadDraft(storage){
 // Use compact tuples in URL fragments. Keep original coordinates and Unicode names.
 export function encode(project){
  const {version,title,active,view,dig,lines}=concept(project);
- const rows=lines.map(l=>[l.name,l.colour,l.loop,l.points.map(p=>[p.lon,p.lat,p.depth,p.name,...(p.levelSet?['msl']:[])])]);
+ const rows=lines.map(l=>[l.name,l.colour,l.loop,l.points.map(p=>[p.lon,p.lat,p.depth,p.name,...(p.levelSet?['msl']:[])]),...(l.amity?[l.amity]:[])]);
  const bytes=new TextEncoder().encode(JSON.stringify([version,title,active,view,dig,rows]));
  let text='';for(const b of bytes)text+=String.fromCharCode(b);
  return btoa(text).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
@@ -63,10 +76,10 @@ export function decode(token){
  check(typeof token==='string'&&token.length<=fileLimit&&/^[A-Za-z0-9_-]+$/.test(token));
  const bytes=Uint8Array.from(atob(token.replaceAll('-','+').replaceAll('_','/')),ch=>ch.charCodeAt(0));
  const [version,title,active,view,dig,rows]=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
- check(Array.isArray(rows)&&rows.length<=maxLines);
- const lines=rows.map(([name,colour,loop,points])=>{
+ check(Array.isArray(rows)&&rows.length<=maxLineRows);
+ const lines=rows.map(([name,colour,loop,points,amity])=>{
    check(Array.isArray(points)&&points.length<=250);
-   return {name,colour,loop,points:points.map(([lon,lat,depth,name,tag])=>({lon,lat,depth,name,...(tag==='msl'?{levelSet:true}:{})}))}
+   return {name,colour,loop,amity,points:points.map(([lon,lat,depth,name,tag])=>({lon,lat,depth,name,...(tag==='msl'?{levelSet:true}:{})}))}
  });
  return concept({version,title,active,view,dig,lines})
 }

@@ -5,6 +5,8 @@ import {oneWharf} from './one-wharf.js';
 import {ferries} from './station-ferries.js';
 
 export function oneMile(ctx){
+ const layer=ctx.beginLayer||(()=>{});
+ layer('base');
  const {T,g,life,b,link,mesh,lawn,tar,paving,pale,steel,teal,cloud,gold,bed,gum,lamp,rng,sign,tex,noise,M,tube,people,slab,earth,sand}=ctx;
  const pi=Math.PI, shore=coast.map(p=>at(...p));
  const shape=pts=>new T.Shape(pts.map(([x,z])=>new T.Vector2(x,-z)));
@@ -39,6 +41,7 @@ export function oneMile(ctx){
  const ocean=M(0xffffff,{map:water,metalness:.28,roughness:.18,bumpMap:ripple,bumpScale:.057});
  surface(M(0x0d535e),seaPts,-.95,-3.3);
  surface(ocean,seaPts,-.92,null,false,true).castShadow=false;
+ layer('revetment');
  const rock=new T.DodecahedronGeometry(1,0),rocks=[M(0x666054),M(0x746558),M(0x96857a),M(0x675e52)];
  for(let j=1;j<shore.length;j++){
    const [x,z]=shore[j-1],[u,v]=shore[j];
@@ -52,6 +55,7 @@ export function oneMile(ctx){
      }
    }
  }
+ layer('ramp');
  const slip=ramp.map(p=>at(...p));
  const [[ax,az],[bx,bz],[cx,cz]]=slip;
  const w=Math.hypot(cx-bx,cz-bz),run=Math.hypot(ax-bx,az-bz);
@@ -110,10 +114,15 @@ export function oneMile(ctx){
 
  const lawnPts=[...coast.slice(coast.indexOf(ramp[3])),[1704,64.2],[1704,873],[816,873],[816,683],[750,680],[695,706]];
  poly(lawn,lawnPts,.009);
- const c={...ctx,at,poly,shore};
- oneClub(c);oneWharf(c);oneBank(c);ferries(T,g,'one',life.vehicle,life.addPerson);
+ const c={...ctx,at:ctx.detailAt||at,poly,shore};
+ layer('club');oneClub(c);
+ layer('marina');oneWharf(c);
+ layer('bank');oneBank(c);
+ layer('ferry');
+ if(!ctx.separateFerry)ferries(T,g,'one',life.vehicle,life.addPerson);
 
  // Keep through traffic, the crossing and the bays on the wharf side distinct.
+ layer('street');
  const edge=[[-14,.28],[-10,-1.76],[-6,-2],...[0,6.55,16,26,36,100].map(x=>[x,roadAxis(x)-4.12])];
  const inner=[...[100,36,26,16,6.55,0,-6].map(x=>[x,roadAxis(x)+4.12]),[-10,6.62],[-13.18,8.85],[-16.63,13.62],[-18.01,17.1],[-17.8,20]];
  const turnaround=[[-16.98,21.91]];
@@ -134,12 +143,14 @@ export function oneMile(ctx){
  for(let j=-4;j<=4;j++)b(pale,-6.4+.21*j,.059,2.18+j*.91,3.24,.014,.462,.22);
  for(let k of [-1,1])b(gold,-6.4+k*1.05,.067,2.18+4.64*k,3.52,.027,.55,.22);
  slab(tar,-4.26,7.036,-7.15,-1.87,.044);
+ layer('bays');
  for(const [x,z,type] of bays){
     const car=life.vehicle(g,type,Math.floor(x*26)+123);
     car.userData.dynamic=false;car.rotation.y=-pi/2;car.position.set(x,.065,z);
     for(const s of [-1,1])b(pale,x+s*1.35,.062,z,.054,.015,5.21);
     b(cloud,x,.114,-6.53,1.73,.14,.15)
  }
+ layer('fittings');
  // The ferry ramp lands in a break between the short parking rows.
  for(const x of [1.55,4.06])tube(steel,x,.58,-5.13,.067,1.14);
  for(const x of [12.5,33,68,94])lamp(x,roadAxis(x)+5.08);
@@ -153,6 +164,7 @@ export function oneMile(ctx){
  surface(verge,[[-15,41.95],[-45.9,41.95],[-45.9,34.6],[-36.1,29.2],[-34.3,33.52],[-29,37.34],[-23,38],[-18.56,35.74],[-15,32.31]],.012);
  for(let i=0;i<8;i++)bed(-19-i*3.37,39.64,2.2,1.68,114+i);
  // Translink shelter follows the bend, looking into the turning lane.
+ layer('shelter');
  const stop=new T.Group();stop.position.set(-23.35,.014,6.7);stop.rotation.y=.88;g.add(stop);
  const start=g.children.length;
  b(steel,0,2.59,0,5.33,.14,1.97);
@@ -162,6 +174,7 @@ export function oneMile(ctx){
  for(const item of g.children.slice(start))stop.add(item);
  people(-10,8.32,6.5,8.5,2);people(19,9.59,30,9.81,1);
  people(-20.25,4.97,-14.21,-.9,1);people(38,.79,57,.79,1);
+ layer('traffic');
  const curve=shuttleRoute(T),len=curve.getLength();
  const traffic=trafficPhases.map(([type,offset],i)=>[life.vehicle(g,type,263+i),offset]);
  return t=>{

@@ -4,7 +4,7 @@ import {soil} from './station-north.js';
 import {garden} from './station-trees.js';
 import {oneMile} from './one-site.js';
 
-export function surface(T,g,site,life,station){
+export function surface(T,g,site,life,station,buildOneScenery){
  const one=site==='one', north=site==='north', park=!one, PI=Math.PI;
  const {gum,bed,finish}=garden(T,g,4183);
  let seed=4183;
@@ -86,6 +86,10 @@ export function surface(T,g,site,life,station){
     sand(x1,x2,-10.45,-3.3,z1,z2);
     sand(x1,x2,-16,-14.69,z1,z2);
  }
+ // A ground study can supply its own entrance, terrain and registration.
+ // Share the site builder, fittings and materials with the station viewer.
+ if(one&&buildOneScenery)return buildOneScenery(oneMile,{T,g,life,b,link,mesh,lawn,tar,paving,pale,solar,beam,oak,cloud,steel,teal,gold,bed,gum,lamp,rng,sign,tex,noise,M,tube,slab,earth,sand,finish,
+   shelterRoof,glass,glow,masonry,dark,bench});
  if(site==='junner')return junner({T,g,cover,life,slab,b,link,mesh,sand,lawn,tar,paving,pale,solar,beam,oak,cloud,steel,teal,gold,earth,bed,gum,lamp,rng,sign,tex,noise,finish,M,tube});
  if(north){
    // The angled bores cross several parking blocks. Cut their shared
@@ -129,12 +133,10 @@ export function surface(T,g,site,life,station){
  for(let z of [14.14,20.92]){
    b(glass,-2,.56,z,13.9,1.12,.05);b(steel,-2,1.14,z,14.1,.07,.088)
  }
- const base=g;
- const options=[];
- for(let design=0;design<3;design++){
-  g=new T.Group();g.name=['Shelter','Verandah','Market'][design];options.push(g);
- const L=one?11.4:14,depth=one?9.5:11.8,mid=one?17.7:18.55;
- const roof=x=>design===1?5.08+.28*x/L:design===2?4.84+2.24*Math.sin(Math.PI*(x/L+1))**2:one?4.48+1.45*(x/L)**2+.32*x/L:4.85+Math.abs(x/L)*2.16;
+ // The registered One Mile study uses the same Shelter profile, beams
+ // and solar skin. Its glazing and posts follow the smaller site plan.
+ function shelterRoof(L,depth,mid,design=0,baseHeight=4.48,rise=1,glazing=true){
+ const roof=x=>design===1?5.08+.28*x/L:design===2?4.84+2.24*Math.sin(Math.PI*(x/L+1))**2:one?baseHeight+rise*(1.45*(x/L)**2+.32*x/L):4.85+Math.abs(x/L)*2.16;
  const N=design===2?56:28;
  for(let j=0;j<N;j++){
    let a=L*(2*j/N-1),q=a+2*L/N,x=(a+q)/2,Y=(roof(a)+roof(q))/2,slope=Math.atan2(roof(q)-roof(a),q-a),w=(q-a)/Math.cos(slope)+.025;
@@ -146,7 +148,7 @@ export function surface(T,g,site,life,station){
     b(pale,x,Y+.28,mid+k*(depth*.5+1.04),w,.09,.13,0,slope)
    }
    b(beam,x,Y-.24,mid,.12,.3,depth+1.8);
-   if(j%2===0||j===N-1){
+   if(glazing&&(j%2===0||j===N-1)){
     for(let k of [-1,1]){
      let z=mid+k*(depth/2-.99);
      if(Math.abs(x)>3.2&&(design!==1||Math.abs(x)>8.1))b(glass,x,(Y-.43)/2,z,(q-a)*2-.12,Y-.45,.06);
@@ -154,6 +156,14 @@ export function surface(T,g,site,life,station){
     }
    }
  }
+ return roof;
+ }
+ const base=g;
+ const options=[];
+ for(let design=0;design<3;design++){
+  g=new T.Group();g.name=['Shelter','Verandah','Market'][design];options.push(g);
+ const L=one?11.4:14,depth=one?9.5:11.8,mid=one?17.7:18.55;
+ const roof=shelterRoof(L,depth,mid,design);
  for(let k of [-1,1]){
    for(let v of [-1,1]){
      let x=k*(L-1.75),z=mid+v*(depth/2-.65);

@@ -52,7 +52,8 @@ function collection(filter){
    const items=list.filter(s=>s.group===group)
    if(!items.length)return ''
    const img=posters[i]||'tunnels'
-   return '<section><div class="shelfTop"><img alt="" loading="lazy" src="images/'+img+(img==='smbi-qsat'?'.jpg':'.webp')+'"><h2>'+group+'</h2></div>'+
+   const attrs=img==='station-inside'?'class="stationPoster" width="1536" height="1024" loading="eager"':'loading="lazy"'
+   return '<section><div class="shelfTop"><img alt="" '+attrs+' src="images/'+img+(img==='smbi-qsat'?'.jpg':'.webp')+'"><h2>'+group+'</h2></div>'+
     items.map(s=>'<a class="sceneRow" href="'+route(s)+'"><span>'+s.title+'</span><small>'+(chosen||s.kind)+'</small><i aria-hidden="true">'+(seen.has(s.id)?'✓':'→')+'</i></a>').join('')+'</section>'
   }).join('')+'</div>'
 }

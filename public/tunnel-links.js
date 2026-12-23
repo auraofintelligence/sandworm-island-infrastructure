@@ -1,4 +1,4 @@
-import {concept,encode,decode,fileLimit,maxHandles} from './tunnel-concept.js?v=offshore';
+import {concept,encode,decode,fileLimit,maxHandles,maxLineRows} from './tunnel-concept.js?v=amity1';
 
 // Keep metadata together and transpose coordinate bytes. Neighbouring points
 // share high bits. No rounding, station renumbering or network storage.
@@ -20,7 +20,7 @@ function transform(bytes,codec){
 export async function shareHash(project){
  const {title,active,view,dig,lines}=concept(project);
  if(!globalThis.CompressionStream||!globalThis.DecompressionStream)return 'route='+encode(project);
- const rows=lines.map(l=>[l.name,l.colour,l.loop,l.points.map(p=>[p.depth,p.name,...(p.levelSet?['msl']:[])])]);
+ const rows=lines.map(l=>[l.name,l.colour,l.loop,l.points.map(p=>[p.depth,p.name,...(p.levelSet?['msl']:[])]),...(l.amity?[l.amity]:[])]);
  const meta=new TextEncoder().encode(JSON.stringify([title,active,view,dig,rows])+'\n');
  const points=lines.flatMap(l=>l.points),n=points.length,buf=new Uint8Array(meta.length+n*16);
  buf.set(meta);
@@ -42,9 +42,10 @@ export async function readHash(hash,store){
  const data=await transform(bytes,DecompressionStream),start=data.indexOf(10)+1,n=(data.length-start)/16;
  if(!start||!Number.isInteger(n)||n>maxHandles)throw Error();
  const [title,active,view,dig,rows]=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(data.subarray(0,start-1)));
+ if(!Array.isArray(rows)||rows.length>maxLineRows)throw Error();
  const pair=new DataView(new ArrayBuffer(16));
  let i=0;
- const lines=rows.map(([name,colour,loop,list])=>({name,colour,loop,points:list.map(([depth,name,tag])=>{
+ const lines=rows.map(([name,colour,loop,list,amity])=>({name,colour,loop,amity,points:list.map(([depth,name,tag])=>{
    if(i>=n)throw Error();
    for(let j=0;j<16;j++)pair.setUint8(j,data[start+j*n+i]);
    i++;return {lon:pair.getFloat64(0),lat:pair.getFloat64(8),depth,name,...(tag==='msl'?{levelSet:true}:{})}

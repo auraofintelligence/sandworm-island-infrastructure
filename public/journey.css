@@ -20,7 +20,7 @@
 .forks,.visited,.shelves section{min-width:0}
 .forks{display:flex;flex-direction:column}
 .forks h2,.jumpHeading h2,.collectionHeading h2{font-weight:600;font-size:clamp(20px,2vw,25px);letter-spacing:-.035em}
-.fork,.visited a,.shortPaths a,.shelves a,.nextChoices a{display:flex;align-items:center;gap:15px}
+.fork,.forks>a,.visited a,.shortPaths a,.shelves a,.nextChoices a{display:flex;align-items:center;gap:15px}
 .fork{flex:1;padding:15px 1px;border-bottom:1px solid var(--line)}
 .fork b,.shortPaths b{font-size:17px;line-height:1.18;font-weight:600}
 #explore .fork small{font-size:14px}
@@ -49,6 +49,9 @@
 .shelfTop{position:relative;isolation:isolate;padding:53px 17px 14px}
 .shelfTop img,.shelfTop:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
 .shelfTop:after{content:'';background:linear-gradient(0deg,#001622f5,transparent)}
+.shelfTop .stationPoster{object-position:center 34%;z-index:0}
+.shelfTop:has(.stationPoster):after{z-index:1;background:linear-gradient(0deg,#001622dd,transparent 72%)}
+.stationPoster+h2{position:relative;z-index:2}
 .shelves h2{font-size:20px;line-height:1.2;letter-spacing:-.02em}
 .shelves a{gap:10px;min-height:44px;padding:10px 16px;font-size:15px;border-top:1px solid #29434e}
 #explore .shelves a small{margin:0 0 0 auto;font-size:12px}

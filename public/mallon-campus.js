@@ -1,6 +1,7 @@
 import {northSite,spine} from './mallon-layout.js?v=2';
 import {apron,workshopSite} from './mallon-workshop.js?v=3';
 import {hardstand,deckOffset} from './mallon-hardstand.js';
+import {reefCast,ringGeometry} from './reef-cast.js';
 
 const programs=[
  ['wash','Water recovery'],['bags','Sandbags'],['reef','Reef modules'],
@@ -261,11 +262,11 @@ export function createCampus(T,assembly,sx,sz,bays,site,footprints=[],siteLayout
  root.name=siteLayout.name+(siteLayout.compact?' – grounds':' – reuse and power');assembly.add(root);
  root.position.y=.36;
  const cube=new T.BoxGeometry(),round=new T.CylinderGeometry(1,1,1,20);
- const ring=new T.TorusGeometry(1,.135,6,24),hopper=new T.CylinderGeometry(1,.32,1,16);
+ const ring=ringGeometry(T),hopper=new T.CylinderGeometry(1,.32,1,16);
  const stone=new T.IcosahedronGeometry(1,0),sack=new T.SphereGeometry(1,10,6);
  const tool=new T.Object3D(),sets=new Map(),axis=new T.Vector3(0,1,0);
  const steel=0x21414b,light=0xe6ece7,slate=0x43545a,amber=0xeaa134,
-   concrete=0xe1d6c2,teal=0x168478,blue=0x265578,water=0x53baca,sand=0xd9b27b;
+   concrete=reefCast.colour,teal=0x168478,blue=0x265578,water=0x53baca,sand=0xd9b27b;
  let x0=0,z0=0,y0=0,k=1;
  function place(geo,c,x,y,z,a,h,b){
    tool.position.set(x0+k*x,y0+k*y,z0+k*z);tool.scale.set(k*a,k*h,k*b);tool.updateMatrix();
@@ -374,13 +375,11 @@ export function createCampus(T,assembly,sx,sz,bays,site,footprints=[],siteLayout
        for(let i=0;i<3;i++)for(let j=0;j<4;j++){
          const x=u-4.7+i*4.7,z=-9.3+j*4.72;
          box(slate,x,.125,z,3.95,.25,3.95);
-         for(const [y,r] of [[.55,1.64],[2.78,.91]]){
+         for(const [y,r] of reefCast.rings){
            tool.rotation.set(Math.PI/2,0,0);place(ring,concrete,x,y,z,r,r,r)
          }
-         for(let n=0;n<6;n++){
-           const a=n*Math.PI/3;
-           strut(concrete,[x+1.6*Math.cos(a),.56,z+1.6*Math.sin(a)],
-              [x+.92*Math.cos(a+.22),2.74,z+.92*Math.sin(a+.22)],.237)
+         for(const [[ax,ay,az],[bx,by,bz]] of reefCast.ribs){
+           strut(concrete,[x+ax,ay,z+az],[x+bx,by,z+bz],reefCast.ribRadius)
          }
        }
      }

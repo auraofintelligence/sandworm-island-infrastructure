@@ -12,7 +12,8 @@
 <link rel="stylesheet" href="station-export.css"><link rel="stylesheet" href="station-3d.css?v=gallery">
 <link rel="stylesheet" href="junctions.css?v=3"><link rel="stylesheet" href="island-yards.css?v=parcels">
 <link rel="stylesheet" href="island-stages.css?v=peak3">
-<script defer src="three.min.js"></script><script defer src="gumpi-geography.js"></script><script type="module" src="tunnel-studio.js?v=motion1"></script>
+<link rel="stylesheet" href="amity-line.css">
+<script defer src="three.min.js"></script><script defer src="gumpi-geography.js"></script><script type="module" src="tunnel-studio.js?v=amity1"></script>
 <script defer src="site-updates.js"></script></head><body>
 <aside id="panel">
 <header><a href="index.html" target="_top" aria-label="Sandworm home" title="Sandworm home"><img src="sandworm-mark-full.png" width="24" height="24" style="vertical-align:middle" alt=""></a> <a class="mapIndex" href="site-map.html" target="_top">Site map</a> · <a href="gumpi-access.html#loop-map">Ferry map</a> &nbsp; <a href="gumpi-access.html#stations">3D stations</a> · <a id="yardHeader" href="mallon-yard.html">3D yard</a> · <a href="smbi-builder.html">SMBI utilities</a> · <a href="smbi-subway.html">SMBI subway</a><h1>Tunnel studio</h1><p id="title">Dunwich · Minjerribah</p><button id="hide" aria-label="Close controls">×</button></header>
@@ -32,11 +33,16 @@
  <div class="between"><h2>Your route</h2><span id="saved"></span></div>
  <button id="showStages">Gumpi · Dunwich loop trial</button>
  <div class="between"><a href="tunnel-studio.html?site=north&amp;alignment=central">Centred North</a><a id="compareRoutes" href="mallon-yard.html?options=1">Compare routes ↗</a></div>
- <div class="between"><button id="showYards">Island yards · HQ &amp; depots</button><a href="spoil.html#amity">Amity study</a></div>
+ <div class="between"><button id="showYards">Island yards</button><button id="showAmity">Amity erosion control</button></div>
  <button id="showJunctions">Compare junctions</button>
  <button id="showFlow">Island flow · beaches &amp; peaks</button>
  <button id="showWater">Water &amp; borefields</button>
  <div id="lineList" aria-label="Choose a line" hidden></div>
+ <div id="amityBranches" hidden>
+  <div class="between"><b>Material branches</b><button id="fitAmity" class="text">Fit line</button></div>
+  <div id="armChoices" role="group" aria-label="Edit a branch"></div>
+  <small id="armSummary"></small>
+ </div>
  <select id="findStation" aria-label="Find a station on the map" hidden></select>
  <select id="extend" aria-label="Extend open line to a town or existing station" hidden></select>
  <div class="metrics"><strong id="length"></strong><span id="count"></span></div>
@@ -276,6 +282,106 @@
  <button id="flowBadge" hidden></button>
  <a hidden id="openSea" href="spaceport.html">Spaceport island study →</a><div class="credits"><span id="moretonCredit" hidden><a href="https://www.data.qld.gov.au/dataset/coastline-queensland" target="_blank" rel="noopener">Coastline © State of Queensland 2017</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · simplified · </span><a hidden id="seaCredit" href="https://www.ncei.noaa.gov/products/etopo-global-relief-model" target="_blank" rel="noopener">NOAA ETOPO 2022 · </a><span id="credit"><a href="qsat-credits.txt"><span id="imageryStatus">QSat 2017</span> · © Planet Labs</a> · </span><a href="gumpi-geography.md">© OpenStreetMap contributors · Protomaps</a></div>
 </main>
+<dialog id="amityStudy" aria-labelledby="amityTitle">
+ <div class="acHead">
+  <div><small>Amity Point · What if?</small><h2 id="amityTitle">Erosion control &amp; tidal anchors</h2></div>
+  <button id="closeAmity" aria-label="Close Amity study">×</button>
+ </div>
+ <div class="acSites" role="group" aria-label="Compare proposed yards">
+  <button data-yard="claytons">82 Claytons Road</button>
+  <button data-yard="reserve">Southern reserve</button>
+ </div>
+ <div class="acBody">
+  <div class="acMap">
+   <canvas id="amityAtlas" role="img" aria-label="Proposed Amity material routes"></canvas>
+   <canvas id="acCoast" hidden tabindex="0" role="img" aria-label="Possible paths for coastal sand" aria-describedby="acDirections"></canvas>
+   <div id="acMapTools" hidden role="group" aria-label="Coast map controls">
+    <button type="button" id="acZoomIn" aria-label="Zoom in">+</button>
+    <button type="button" id="acZoomOut" aria-label="Zoom out">−</button>
+    <button type="button" id="acFit">Full coast</button>
+    <button type="button" id="acOverlay">Hide arrows</button>
+   </div>
+   <a id="acSource" hidden href="qsat-credits.txt">Loading imagery…</a>
+   <div id="acCasts" hidden>
+    <canvas id="acReef" tabindex="0" aria-label="Cast reef module from the Mallon yard. Drag or use arrow keys to rotate."></canvas>
+    <canvas id="acRock" hidden tabindex="0" aria-label="Trial rock cast. Drag or use arrow keys to rotate."></canvas>
+    <span>Drag to turn · arrow keys</span>
+   </div>
+   <div class="acViews" role="group" aria-label="Amity map view">
+    <button data-phase-view="routes">Routes</button>
+    <button data-phase-view="coast">Sand drift</button>
+    <button data-phase-view="yard">Yard</button>
+    <button data-phase-view="casts">Casts</button>
+    <button data-phase-view="restore">Restored</button>
+    <button data-phase-view="sports">Club?</button>
+   </div>
+   <div class="acCredit"><a href="qsat-credits.txt"><span id="amityAerial">QSat 2017</span> · © Planet Labs</a></div>
+  </div>
+  <div id="acNotes">
+   <div class="acFlags"><small id="acStatus">What if? · Unapproved</small><b>No Turbines</b></div>
+   <h3 id="acQuestion"></h3>
+   <p id="acStory"></p>
+   <div id="acBypass" hidden></div>
+   <div id="acRoutes">
+    <b>Where could we connect?</b>
+    <div class="acModes" role="group" aria-label="Flinders connection">
+     <button data-tie="separate">Separate</button>
+     <button data-tie="bend">Bend</button>
+     <button data-tie="campground">Campground</button>
+    </div>
+    <p id="acTie" role="status"></p>
+    <div class="between acSum"><b>New material tunnels</b><strong id="acTotal"></strong></div>
+    <div id="acArms" role="group" aria-label="Highlight a branch"></div>
+    <p id="acInfo"></p>
+    <a id="acTrial" target="_blank" rel="noopener">Test this haul distance ↗</a>
+    <p class="acFine">Sketch lengths assume a level 14 m below mean sea level. Crossings at that depth would clash. Check separation, slopes and access before choosing a route.</p>
+   </div>
+   <div id="acPlan" hidden>
+    <div id="acWork" hidden>
+     <div class="acModes" role="group" aria-label="Inspect the site">
+      <button data-yard-view="ground">Site</button><button data-yard-view="levels">Levels</button>
+      <button data-yard-view="plant">Plant</button><button data-yard-view="table">Turntable</button>
+     </div>
+     <p class="acFine" id="acViewHelp"></p>
+     <div class="acDeck">
+      <div class="between"><label for="acBearing">Launcher bearing</label><output id="acAngle" for="acBearing"></output></div>
+      <input id="acBearing" aria-label="Clockwise from north" type="range" min="0" max="359.9" step="0.1" value="0">
+      <div id="acTargets" role="group" aria-label="Align with a line"></div>
+      <button id="acLaunch" type="button">Test launch</button>
+      <p id="acLauncherNote" class="acFine"></p>
+     </div>
+     <p id="acCheck" role="status"></p>
+     <h4>Which tunnel goes first?</h4>
+     <select id="acFirst" aria-label="First excavation"></select>
+     <p id="acFitNote" class="acFine"></p>
+     <div id="acAssessment"></div>
+    </div>
+    <strong id="acArea"></strong>
+    <ol id="acLegend"></ol>
+    <p id="acLimit"></p>
+    <a id="acRelated" target="_blank" rel="noopener"></a>
+   </div>
+   <div id="acShapes" hidden>
+    <div class="acModes" role="group" aria-label="Choose a cast">
+     <button data-ac-cast="0">Mallon</button><button data-ac-cast="1">Wedge</button><button data-ac-cast="2">Boulder</button><button data-ac-cast="3">Tile</button>
+    </div>
+    <p id="acSize"></p>
+    <div id="acMould" hidden>
+     <div class="acModes"><button id="acSolid">Cast</button><button id="acSplit">Open mould</button></div>
+     <h4>1:20 study models · STL in millimetres</h4>
+     <div class="acModes"><button data-download="cast">↓ Cast</button><button data-download="top">↓ Top half</button><button data-download="bottom">↓ Base</button></div>
+     <p>Check fit and release on a small print first. These moulds have no fasteners or allowance for shrinkage.</p>
+    </div>
+    <p id="acDubai"><a href="https://www.hydro-international.com/content/article/creating-the-world" target="_blank" rel="noopener">Dubai’s World Islands ↗</a> used 1–4 tonne rocks on the outside of the breakwater. The wedge and boulder are our own casting ideas inspired by that layer.</p>
+    <p id="acDutch"><a href="https://www.rijkswaterstaat.nl/en/news/archive/2025/10/second-place-2025-jan-agema-award-for-afsluitdijk-causeway-reinforcement" target="_blank" rel="noopener">The Dutch Afsluitdijk ↗</a> uses plus-shaped blocks low on the slope and alternating heights higher up. Our stepped tile explores a rough upper slope. The Dutch team tested waves in a long tank. How would our tile compare with a smooth slab?</p>
+    <a href="mallon-yard.html?site=north&amp;view=products">See the original casts at Mallon →</a>
+   </div>
+   <a id="acEdit" target="_blank" rel="noopener">Edit a separate copy ↗</a>
+   <p class="acFine">Based on Luke’s sketch. The copy includes the island lines. Your open map stays as it is. Recheck connections after editing.</p>
+   <div class="acFine">Check access, landholder consent, Quandamooka rights, ground conditions and coastal impacts. <a href="spoil.html#amity">Amity study →</a><br>Lot outlines · <a href="https://spatial-gis.information.qld.gov.au/arcgis/rest/services/PlanningCadastre/QSCF_LandParcelPropertyFramework/FeatureServer/120" target="_blank" rel="noopener">Queensland Spatial Cadastre</a> © State of Queensland 2026 · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Indicative only.</div>
+  </div>
+ </div>
+</dialog>
 <dialog id="yardStudy" aria-labelledby="yardHeading">
  <div class="yardBar"><h2 id="yardHeading">Island yards</h2><button id="closeYards" aria-label="Close island yards">×</button></div>
  <div class="yardSelector">
@@ -283,6 +389,7 @@
   <button data-location="depot">Industry Court</button>
   <button data-location="bus">Bus depot</button>
   <button data-location="mallon">Mallon</button>
+  <button id="yardAmity">Amity</button>
  </div>
  <div class="yardBody">
   <div class="yardAtlas">

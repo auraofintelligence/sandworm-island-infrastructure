@@ -42,21 +42,34 @@ export function transfer(c){
  const shifted=yard*c.share/100
  return {missing,yard,coast,shifted,source:yard-shifted,destination:coast+shifted,total:yard+coast}
 }
+// Only the route length comes across from Studio. Intake stays closed.
+export function haulRoute(params,hash){
+ if(hash!=='#amity-haul'||['arm','yard','metres'].some(k=>params.getAll(k).length!==1))return null
+ const yards={claytons:'82 Claytons Road',reserve:'South reserve yard'}
+ const arms={point:'Amity Point',toompany:'Toompany',reef:'Reef loading station'}
+ const yard=params.get('yard'),arm=params.get('arm'),metres=params.get('metres')
+ if(!Object.hasOwn(yards,yard)||!Object.hasOwn(arms,arm)||!/^\d{1,6}$/.test(metres)||+metres<1||+metres>100000)return null
+ return {from:yards[yard],to:arms[arm],metres:Number(metres)}
+}
 if(typeof document!=='undefined'){
  const root=document.getElementById('amity')
  const $=id=>root.querySelector('#'+id)
  const fmt=n=>n.toLocaleString('en-AU',{maximumFractionDigits:2})
  const money=n=>n.toLocaleString('en-AU',{style:'currency',currency:'AUD'})
  const entries={}
- const provided=new URLSearchParams(location.search).get('tonnes')
+ const params=new URLSearchParams(location.search)
+ const provided=params.get('tonnes'),route=haulRoute(params,location.hash)
+ if(route)$('amitySource').textContent='Tunnel Studio sketch · '+route.from+' → '+route.to+'. Starting length '+fmt(route.metres)+' m one way.'
  for(const fields of [settings,rates]){
    const group=$(fields===settings?'amityRoute':'amityRates')
    for(const [key,title,value,min,max] of fields){
     const el=document.createElement('input'),label=document.createElement('label')
     Object.assign(el,{type:'number',min,max,value:value??'',step:'any',placeholder:'Unpriced'})
+    if(key==='length'&&route)el.value=route.metres
     if(key==='batch'&&provided!==null&&/^\d+(\.\d+)?$/.test(provided)&&Number(provided)<=max){
      el.value=provided
-     $('amitySource').textContent='Starting quantity from the Dunwich erosion share · '+fmt(+provided)+' dry tonnes. Delivery to Amity is a separate leg. Change this quantity to test another batch.'
+     $('amityStock').hidden=false
+     $('amityStock').textContent='Starting quantity from the Dunwich erosion share · '+fmt(+provided)+' dry tonnes. Delivery to Amity is a separate leg. Change this quantity to test another batch.'
     }
     entries[key]=el
     label.append(title,el);group.append(label)

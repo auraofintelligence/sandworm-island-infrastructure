@@ -1,13 +1,13 @@
 import {at,landing,pontoonCentre} from './one-layout.js';
 // Metre-scale island ferries, floating berths and gangways. Local water level is -0.92 m.
-export function ferries(T,group,site,vehicle,addPerson) {
+export function ferries(T,group,site,vehicle,addPerson,{publicJetty=true}={}) {
  if(site!=='one')return;
  const pi=Math.PI, V=T.Vector3, up=new V(0,1,0);
  const mat=(color,metalness=.1,roughness=.48)=>new T.MeshStandardMaterial({color,metalness,roughness});
  const hull=mat(0xfaf9ed,.22,.31), fascia=mat(0xe2e6de,.33,.4),shadow=mat(0x263842), trim=mat(0x2a516b,.34,.32), steel=mat(0x9caeb1,.51,.32);
  const dark=mat(0x131a20,.12,.81), blue=mat(0x104c82,.3,.36),gold=mat(0xf3a021,.34,.31), rust=mat(0xaf382e,.17,.52);
  const glass=mat(0x123246,.41,.14), ash=mat(0x637074), cable=mat(0xa9b6b6,.4,.45), amber=mat(0xff6118), yellow=mat(0xffc74a);
- const wood=[mat(0xa7805c),mat(0xb89271),mat(0x956a48)], lit=new T.MeshBasicMaterial({color:0xffefcb});
+ const lit=new T.MeshBasicMaterial({color:0xffefcb});
  glass.emissive.setHex(0x0e2533);
  const cube=new T.BoxGeometry(), pole=new T.CylinderGeometry(1,1,1,9), hoop=new T.TorusGeometry(.315,.08,7,18);
  function local(parent,x,y,z,heading=0) {
@@ -172,33 +172,34 @@ export function ferries(T,group,site,vehicle,addPerson) {
   addPerson(a,-3.6,.022,-.62,-3.6,-.62,257);
   for(const s of [-1,1])strut(a,cable,.027,s*6.7,.82,d*2.25,s*5.5,.83,3.04*d);
  }
- function timberJetty(){
-  // The public timber returns meet the diagonal shore on either side of the small berth.
+ function publicLanding(){
+  // Solid U around the small berth. Concrete is a provisional finish.
+  const slab=mat(0xc6c1b2,0,.86),wall=mat(0x939996,0,.88),wet=mat(0x626f6b,0,.72);
   const [x0,z0]=at(418,794);
   const a=local(group,x0,.06,z0,.735),left=-13.23,right=0,land=0,end=-10.78,w=.83,r=.74;
-  function planks(x,z,length,yaw) {
-   const f=local(a,x,0,z,yaw),n=Math.ceil(length/.17),pitch=length/n;
-   for(const side of [-1,1])box(f,wood[2],length/2,-.15,side*.59,length,.22,.22);
-   for(let i=0;i<n;i++)box(f,wood[(7*i+Math.floor(i/5))%3],(i+.5)*pitch,-.017,0,pitch-.007,.074,2*w);
+  function pour(x,z,length,yaw) {
+   const f=local(a,x,0,z,yaw),n=Math.ceil(length/3);
+   box(f,wet,length/2,-1.35,0,length,1.1,2*w-.08);
+   box(f,wall,length/2,-.545,0,length,.61,2*w-.04);
+   box(f,slab,length/2,-.11,0,length,.26,2*w);
+   for(let i=1;i<n;i++)box(f,ash,i*length/n,.022,0,.016,.005,2*w);
   }
   function pile(x,z){
-   post(a,wood[2],.126,x,z,-1.91,1.064);
-   post(a,shadow,.132,x,z,-1.04,-.42);
-   post(a,steel,.133,x,z,.962,1.04);
-   post(a,wood[1],.127,x,z,1.04,1.072);
+   post(a,ash,.09,x,z,.02,.1);
+   post(a,steel,.052,x,z,.1,1.064);
   }
   for(const [x,s] of [[left,-1],[right,1]]){
-   planks(x,land,land-end-w,pi/2);
+   pour(x,land,land-end-w,pi/2);
    for(const dir of [-1,1]){
     const u=x+dir*r,outer=dir===s,v=end+(outer?-r:r);
-    rail(a,u,land,u,v,.02,1,wood[0],1.84);
+    rail(a,u,land,u,v,.02,1,steel,1.84);
     for(const z of [land-.16,(land+v)/2,v])pile(u,z);
    }
   }
-  planks(left-w,end,right-left+2*w,0);
+  pour(left-w,end,right-left+2*w,0);
   for(const sign of [-1,1]){
    const z=end+sign*r;
-   rail(a,left+sign*r,z,right-sign*r,z,.02,1,wood[0],1.77);
+   rail(a,left+sign*r,z,right-sign*r,z,.02,1,steel,1.77);
    for(let i=1;i<4;i++)pile(left+i*(right-left)/4,z);
   }
   safetyRing(a,right-1.24,.557,end+r+.095);
@@ -225,6 +226,6 @@ export function ferries(T,group,site,vehicle,addPerson) {
   gangway(x,z,angle,Math.hypot(u-x,v-z)-8.16,.18);
   pontoon(u,v,angle,true);
   passenger(u-5.6*Math.sin(angle),v-5.6*Math.cos(angle),angle,gold);
-  timberJetty();
+  if(publicJetty)publicLanding();
  }
 }

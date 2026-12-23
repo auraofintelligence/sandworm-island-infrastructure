@@ -1,5 +1,5 @@
 import {straddieStart,islandLabels} from './straddie-start.js?v=13';
-import {concept,loadDraft,maxLines,maxHandles} from './tunnel-concept.js?v=10';
+import {concept,loadDraft,maxLines,maxHandles,lineCount} from './tunnel-concept.js?v=amity1';
 
 // A dedicated autosave keeps the former standalone Studio draft recoverable.
 export const islandKey='sandworm.straddie.v11';
@@ -26,7 +26,7 @@ export function moretonOptions(lines,active){
  let name='Mulgumpin',n=1;
  while(lines.some(l=>l.name===name))name='Mulgumpin '+(++n);
  const full=lines.reduce((sum,l)=>sum+l.points.length,0)>=maxHandles;
- const canStart=!full&&empty!==active&&(empty>=0||lines.length<maxLines);
+ const canStart=!full&&empty!==active&&(empty>=0||lineCount(lines)<maxLines);
  // A named line may start at Amity by choice. Existing or renamed lines
  // already on the island can also be extended with the destination picker.
  const local=line.points.some(onMoretonMap);

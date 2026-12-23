@@ -1,6 +1,17 @@
 Minjerribah, SMBI and Brisbane aerial and satellite maps
 
+Amity · Sand drift from the Tweed to Moreton
+
+EOxCloudless https://cloudless.eox.at by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2025)
+The regional, north, south, Amity and Jumpinpin extracts are from the 2025 Sentinel-2 mosaic (s2cloudless-2025_3857). Multiple dates and tides are combined. These Web Mercator map extracts are shared under CC BY-NC-SA 4.0 for non-commercial use.
+https://cloudless.eox.at/license-non-commercial
+https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+The Spit and Tweed close-ups use the Latest State Program layer credited below. Dates vary across each image. The aerial extracts are geographic WGS 84. Coverage and pixel dimensions are in images/amity-coast/frames.json. The arrows and markers are separate interpretations by Sandworm. They indicate directions and sites, not measured quantities or surveyed pipelines.
+
 Queensland imagery, Latest State Program (all users)
+
+The Amity yard maps use two WGS 84 aerial extracts from this service. Claytons covers 153.4425–153.4470° E, 27.4009–27.4049° S. The reserve covers 153.4360–153.4430° E, 27.4000–27.4075° S. Capture dates vary. Parcel lines from the Queensland Spatial Cadastre, © State of Queensland 2026, CC BY 4.0. Roads, creek and context © OpenStreetMap contributors (https://www.openstreetmap.org/copyright). Ground heights derived from © Commonwealth of Australia (Geoscience Australia), CC BY 4.0 (https://services.ga.gov.au/gis/rest/services/DEM_LiDAR_5m_2025/MapServer).
 Includes material © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development); © Planet Labs Netherlands B.V. reproduced under licence from Planet and Geoplex, all rights reserved, 2026.
 
 The online aerial layer is available for non-commercial use under CC BY-NC. Capture dates and resolution vary with coverage. The service may show satellite imagery where aerial coverage is unavailable. Map tiles are requested by geographic grid cell. Use ?imagery=local for the offline QSat layer.

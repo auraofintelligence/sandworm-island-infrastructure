@@ -7,9 +7,16 @@ const {pages,articleShortcuts}=require('../public/page-directory.js')
 const {stopFor}=require('../public/tour-scenes.js')
 const {makeSearch}=require('../public/journey.js')
 
-test('Every current HTML page has a single directory entry',()=>{
+test('Every current HTML page is accounted for by the directory or the 404 fallback',()=>{
  const files=fs.readdirSync(path.join(__dirname,'../public')).filter(f=>f.endsWith('.html')&&f!=='possibilities.html')
- assert.deepEqual(pages.map(p=>p.href).sort(),files.sort())
+ assert.deepEqual([...pages.map(p=>p.href),'404.html'].sort(),files.sort())
+})
+test('The 404 page links back to all three entry points from a nested missing URL',()=>{
+ const html=fs.readFileSync(path.join(__dirname,'../public/404.html'),'utf8')
+ const base=new URL(html.match(/<base href="([^"]+)"/)[1],'https://sandworm.test/missing/nested/page')
+ const nav=html.match(/<nav\b[^>]*>([\s\S]*?)<\/nav>/)[1]
+ const links=Array.from(nav.matchAll(/href="([^"]+)"/g),m=>new URL(m[1],base).href)
+ assert.deepEqual(links,['https://sandworm.test/index.html','https://sandworm.test/command-centre.html','https://sandworm.test/site-map.html'])
 })
 test('Both filters include moving 3D installations and exclude the flat conveyor diagram',()=>{
  const ids=type=>scenes.filter(s=>sceneTypes(s).includes(type)).map(s=>s.id)

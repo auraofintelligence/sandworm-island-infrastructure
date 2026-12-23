@@ -1,4 +1,5 @@
 import {local} from './tunnel-plan.js'
+import {layouts} from './amity-layout.js'
 import {satelliteLayer} from './tunnel-ground.js?v=map2'
 
 // Queensland Spatial Cadastre, QSCF FeatureServer 120. © State of Queensland 2026, CC BY 4.0.
@@ -49,8 +50,8 @@ export function mountMap(canvas){
    tag(bank,'Reported sandbank','#fff',-s*170-17)
   }
   if(mode!==2){
-   tag([153.44485,-27.40275],'82 Claytons Rd','#ffcb66',-19)
-   tag([153.4396,-27.404],'Reserve','#68ffe5',15)
+   tag(layouts.claytons.centre,'82 Claytons Rd','#ffcb66',-19)
+   tag(layouts.reserve.centre,'South reserve','#68ffe5',15)
   }
   const scale=mode===0?500:200
   ctx.fillStyle='white';ctx.fillRect(16,h-20,scale*s,3)
@@ -64,7 +65,7 @@ export function mountMap(canvas){
  new ResizeObserver(queue).observe(canvas)
  select(0,false)
 }
-if(typeof document!=='undefined'){
+if(typeof document!=='undefined'&&document.getElementById('amityMap')){
  const canvas=document.getElementById('amityMap')
  const observer=new IntersectionObserver(([entry])=>{
    if(entry.isIntersecting){observer.disconnect();mountMap(canvas)}

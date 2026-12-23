@@ -13,18 +13,20 @@ import {mallonAxis,mallonSouthAxis} from './station-axis.js?v=4';
 import {alignmentChoice,mallonStudy,moveMallonStop,yardVariant,northOnly} from './mallon-route.js?v=lot2';
 import {alignmentName,compareSite} from './mallon-options.js?v=lot2';
 import {trialHref} from './mallon-links.js';
-import {islandKey,islandDraft,initialLine,moretonOptions,onMoretonMap} from './island-draft.js?v=4';
+import {islandKey,islandDraft,initialLine,moretonOptions,onMoretonMap} from './island-draft.js?v=amity1';
+import {amityName,amityStudy,armLabels,yardNames,tieNames,moveAmityPoint} from './amity-network.js';
+import {layouts} from './amity-layout.js';
 import {straddieStart,gumpiLoop,islandLabels} from './straddie-start.js?v=13';
 import {attachJunctions} from './junctions.js?v=5';
 import {attachStages} from './island-stages.js?v=oncall1';
 import {attachWater} from './island-water.js';
 import {attachLesson} from './beach-lesson.js?v=2';
-import {shareHash,readHash} from './tunnel-links.js?v=offshore';
+import {shareHash,readHash} from './tunnel-links.js?v=amity1';
 import {sizes,service,podBend,shuttlePosition,shuttleMotion} from './pod-service.js?v=motion1';
 import {local,lonLat,studyLimits,projection,trace,nearest,tightestBend} from './tunnel-plan.js?v=offshore';
 import {basemap} from './tunnel-ground.js?v=regional1';
 import {trackView} from './tunnel-track.js?v=11';
-import {concept,loadDraft,colours,maxLines,maxHandles,fileLimit,takeoff,ranges,production,machine,schedule,flow,trialLining} from './tunnel-concept.js?v=offshore';
+import {concept,loadDraft,colours,maxLines,lineCount,maxHandles,fileLimit,takeoff,ranges,production,machine,schedule,flow,trialLining} from './tunnel-concept.js?v=amity1';
 const T=window.THREE,$=id=>document.getElementById(id),view=$('view'),pad=$('markers');
 const map=$('ground').getContext('2d'),ctx=pad.getContext('2d'),chart=$('profile').getContext('2d');
 const scene=trackView(T,$('world')),key=islandKey,rad=Math.PI/180;
@@ -41,7 +43,15 @@ async function incoming(){
  try{return await readHash(location.hash.slice(1),location.hash.startsWith('#local=')?localStorage:null)}catch{badLink=true}
 }
 const shared=await incoming();
+const amityCopy=params.get('view')==='amity-line'&&!shared&&!badLink;
+const amityYard=Object.hasOwn(yardNames,params.get('yard'))?params.get('yard'):'claytons';
+const amityTie=Object.hasOwn(tieNames,params.get('tie'))?params.get('tie'):'separate';
 if(shared){temporary=true;projectData=shared}
+else if(amityCopy){
+ temporary=true;projectData=amityStudy(T,amityYard,amityTie).project;
+ const index=projectData.lines.findIndex(l=>l.amity===params.get('arm'));
+ if(index>=0)projectData.active=index
+}
 else if(!badLink&&params.get('start')==='original'){
  temporary=true;projectData=straddieStart();projectData.active=initialLine(projectData,params)
 }else if(!badLink&&params.get('start')==='previous'){
@@ -111,8 +121,8 @@ function pointActions(){
  const p=plan.points[selected],picked=!!p&&p===actionPoint;
  $('pointActions').hidden=!picked&&!undo.length;
  $('pointDelete').hidden=$('pointEdit').hidden=!picked;
- $('pointDesign').hidden=!picked||!p.name;
- $('stationExport').hidden=!p?.name;
+ $('pointDesign').hidden=!picked||!p.name||!!plan.amity;
+ $('stationExport').hidden=!p?.name||!!plan.amity;
  $('pointUndo').disabled=!undo.length;
  if(picked)$('pointDelete').textContent=p.name?'Delete station':'Delete bend'
 }
@@ -148,28 +158,56 @@ $('pointUndo').onclick=()=>{
  $('undo').click();view.focus({preventScroll:true})
 };
 let tabState='';
+function frameAmity(){
+ showMoreton(false);
+ const extent=traces.filter(t=>t.amity).flatMap(t=>t.points);
+ if(extent.length){
+  const xs=extent.map(p=>p.x),zs=extent.map(p=>p.z);
+  const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...zs),bottom=Math.max(...zs);
+  regionalFrame((left+right)/2,(top+bottom)/2,Math.max(120,right-left),Math.max(120,bottom-top),108)
+ }
+ panel(false)
+}
+$('fitAmity').onclick=frameAmity;
 function lineControls(){
  $('title').textContent=title;
  $('copyBox').hidden=!temporary;
- $('clear').textContent=lines.length>1?'Delete line':'New route';
- $('addLine').disabled=lines.length>=maxLines;
+ $('clear').textContent=plan.amity&&lines.length>1?'Delete arm':lines.length>1?'Delete line':'New route';
+ $('addLine').disabled=lineCount(lines)>=maxLines;
  $('lineName').value=plan.name;$('colour').value=plan.colour;
  document.body.style.setProperty('--line',plan.colour);
- const state=JSON.stringify([active,...lines.map(l=>[l.name,l.colour])]);
+ $('amityBranches').hidden=!plan.amity;
+ if(plan.amity){
+   const total=traces.reduce((n,t)=>n+(t.amity?t.length:0),0);
+   $('armSummary').textContent=distance(total)+' combined · '+distance(route.length)+' on this arm';
+ }
+ const state=JSON.stringify([active,...lines.map(l=>[l.name,l.colour,l.amity])]);
  if(state===tabState)return;
  tabState=state;$('lineList').hidden=lines.length<2;
- $('lineList').replaceChildren(...lines.map((l,i)=>{
+ const main=[],arms=[];
+ lines.forEach((l,i)=>{
    const b=document.createElement('button');b.style.setProperty('--swatch',l.colour);
    b.textContent=l.name;b.setAttribute('aria-pressed',i===active);
-   b.onclick=()=>chooseLine(i);return b
- }))
+   b.onclick=()=>chooseLine(i);
+   if(!l.amity){main.push(b);return}
+   if(!arms.length){
+     const group=document.createElement('button');
+     group.style.setProperty('--swatch','#46ebc9');
+     group.textContent=amityName;group.setAttribute('aria-pressed',!!plan.amity);
+     group.onclick=()=>{if(!plan.amity)chooseLine(i);frameAmity()};
+     main.push(group)
+   }
+   b.textContent=l.name.replace(/^Amity · /,'')||armLabels[l.amity];
+   arms.push(b)
+ });
+ $('lineList').replaceChildren(...main);$('armChoices').replaceChildren(...arms)
 }
 function chooseLine(i){
  resetCut();active=i;plan=lines[i];selected=plan.points.length?0:-1;at=0;dir=1;
  retrace();if(digging&&cut.hub)selected=cut.index;controls();save();setTool(plan.points.length?'move':'stop')
 }
 function newLine(origin,name){
- if(lines.length>=maxLines||origin&&allPoints.length>=maxHandles)return;
+ if(lineCount(lines)>=maxLines||origin&&allPoints.length>=maxHandles)return;
  resetCut();
  edit(()=>{
    const colour=colours.find(c=>!lines.some(l=>l.colour===c))||colours[lines.length%colours.length];
@@ -218,7 +256,7 @@ function linkChoices(){
  const picker=$('linkTo'),origin=plan.points[selected];
  picker.hidden=!origin?.name||lines.length<2;
  if(picker.hidden)return;
- picker.disabled=lines.length>=maxLines||allPoints.length+2>maxHandles;
+ picker.disabled=lineCount(lines)>=maxLines||allPoints.length+2>maxHandles;
  const key=active+'|'+selected+'|'+stationState;
  if(key===linkState)return;
  linkState=key;
@@ -291,6 +329,8 @@ function showLevel(p){
  $('metres').textContent=(p.levelSet?'Trial':'Provisional')+' · '+signed(-p.depth)+' m MSL'
 }
 function controls(){
+ $('editCruise').hidden=!!plan.amity||digging||$('flowLesson').open;
+ $('play').hidden=$('speed').hidden=!!plan.amity&&!digging||$('flowLesson').open;
  if(!$('moretonBuilder').hidden)syncMoreton();
  lineControls();
  pointActions();
@@ -298,7 +338,7 @@ function controls(){
  $('undo').disabled=!undo.length;$('redo').disabled=!redo.length;
  const p=plan.points[selected],n=plan.points.length;
  $('branch').hidden=!p?.name;
- $('branch').disabled=lines.length>=maxLines||allPoints.length>=maxHandles;
+ $('branch').disabled=lineCount(lines)>=maxLines||allPoints.length>=maxHandles;
  stationChoices();linkChoices();extendChoices();
  $('edit').hidden=!p;$('loop').checked=plan.loop;$('loop').disabled=n<3;
  $('fit').disabled=!allPoints.length;$('fit').textContent=lines.length>1?'Fit all':'Fit route';$('play').disabled=!route.length;$('speed').disabled=!route.length;
@@ -332,6 +372,11 @@ let podCount=0,stationKey='',cruise=$('cruise').valueAsNumber;
 const serviceFields=['people','seats','empty','rider','cruise','regen','rolling','aux'];
 let podJourney;
 function podResults(){
+ $('service').hidden=$('showPods').disabled=!!plan.amity;
+ $('showPods').title=plan.amity?'Choose a passenger line to run pods':'';
+ if(plan.amity){
+   $('service').open=false;podJourney=null;podCount=0;return
+ }
  const stops=route.points.filter(p=>p.name);
  const key=JSON.stringify([active,...stops.map(p=>p.name)]);
  if(key!==stationKey){
@@ -415,8 +460,8 @@ $('swapPods').onclick=()=>{
 // changes must agree, including when the browser coalesces toggle events.
 function syncPlayback(){
  const flowing=$('flowLesson').open,pods=$('service').open;
- $('play').hidden=$('speed').hidden=flowing;
- $('editCruise').hidden=flowing||digging;
+ $('play').hidden=$('speed').hidden=flowing||!!plan.amity&&!digging;
+ $('editCruise').hidden=flowing||digging||!!plan.amity;
  $('showPods').setAttribute('aria-pressed',pods);
  $('showFlow').setAttribute('aria-pressed',flowing);
  const url=new URL(location.href),prior=url.searchParams.get('service');
@@ -439,6 +484,7 @@ $('flowLesson').addEventListener('toggle',()=>{
  syncPlayback()
 });
 function openService(){
+ if(plan.amity)return hint('Select a passenger line for pod trips.');
  activatePods();panel(true);$('service').scrollIntoView({block:'start'})
 }
 $('showPods').onclick=openService;
@@ -462,7 +508,7 @@ function retrace(){
  mint=plan.colour;
  traces=lines.map(l=>{
    const r=trace(T,l);
-   return {...r,name:l.name,colour:l.colour,points:r.anchors.map((p,i)=>({...p,name:l.points[i].name,levelSet:l.points[i].levelSet}))}
+   return {...r,name:l.name,colour:l.colour,amity:l.amity,points:r.anchors.map((p,i)=>({...p,name:l.points[i].name,levelSet:l.points[i].levelSet}))}
  });
  route=traces[active];points=route.points;allPoints=traces.flatMap(t=>t.points);
  const axis=route.loop&&plan.name==='Dunwich'?(southYard?mallonSouthAxis:mallonAxis)(T,plan):null;
@@ -483,7 +529,7 @@ function showBendRadius(){
  }
 }
 function refresh(mesh=false){dirty=true;geometry||=mesh;start()}
-function start(){if(!frame&&!document.hidden)frame=requestAnimationFrame(draw)}
+function start(){if(!frame&&!document.hidden&&!$('amityStudy').open)frame=requestAnimationFrame(draw)}
 function resize(){
  const resized=w!==view.clientWidth||h!==view.clientHeight;
  w=view.clientWidth;h=view.clientHeight;const d=Math.min(2,devicePixelRatio);
@@ -543,13 +589,12 @@ $('coast').onclick=()=>offshore?island():openSea();
 function island(){showMoreton(false);leaveSea();angle(0,0);frameArea(...local([153.47,-27.565]),17700,40200)}
 const placeList=[...moretonPlaces,
  {name:'Amity Village · Library',lon:153.440776603,lat:-27.39541265,group:'Amity options',source:'spoil.html#amity'},
- {name:'82 Claytons Road',lon:153.44485,lat:-27.4029,group:'Amity options',source:'spoil.html#amity'},
- {name:'Amity recreation reserve',lon:153.44,lat:-27.403,group:'Amity options',source:'spoil.html#amity'}]
+ ...Object.entries(layouts).map(([key,{centre:[lon,lat]}])=>({name:yardNames[key],lon,lat,group:'Amity options',source:'spoil.html#amity'}))]
 const getPlace=()=>placeList[Number($('moretonPlace').value)]
-function regionalFrame(x,z,width,height){
+function regionalFrame(x,z,width,height,bottom=67){
  leaveSea();angle(0,0)
  // Reserve space above Cape Moreton for both toolbars and below the island for the compass.
- const top=w<536?173:151,bottom=67
+ const top=w<536?173:151
  scale=clamp(Math.min(Math.max(110,w-115)/width,Math.max(110,h-top-bottom)/height),.002,6)
  focus(x,z-(top-bottom)/(2*scale));refresh(true)
 }
@@ -573,7 +618,7 @@ function syncMoreton(){
    canAdd?plan.name+' · '+stops+(stops===1?' stop · ':' stops · ')+distance(route.length):
    canStart?plan.name+' stays as drawn. Choose “'+$('moretonNew').textContent+'” to begin here.':
    'All '+maxLines+' lines are in use. Select an open Mulgumpin line or an empty line below.'
- $('moretonStatus').textContent=lines.length+(lines.length===1?' line. ':' lines. ')+message
+ $('moretonStatus').textContent=lineCount(lines)+(lineCount(lines)===1?' line. ':' lines. ')+message
 }
 $('moretonKind').replaceChildren(...['All places',...new Set(placeList.map(p=>p.group))].map(name=>new Option(name,name)))
 $('moretonKind').onchange=()=>{
@@ -692,7 +737,7 @@ $('demo').onclick=()=>{
  const existing=lines.findIndex(l=>l.name===loop.name||l.loop&&['One Mile','Junner Street'].every(name=>l.points.some(p=>p.name===name)));
  if(existing>=0){if(active!==existing)chooseLine(existing)}
  else{
-   if(lines.length>=maxLines||allPoints.length+loop.points.length>maxHandles)return hint('There is no room for another line. View the original V11 copy to see the loop.');
+   if(lineCount(lines)>=maxLines||allPoints.length+loop.points.length>maxHandles)return hint('There is no room for another line. View the original V11 copy to see the loop.');
    resetCut();edit(()=>{plan=loop;active=lines.push(plan)-1;selected=0;at=0;dir=1})
  }
  angle(0,0);fit(points);setTool('move');panel(false)
@@ -826,7 +871,7 @@ pad.onpointermove=e=>{
  const [lon,lat]=lonLat([nx,nz]);
  const point=plan.points[i];
  if(plan.name==='Dunwich'&&point.name.startsWith('Mallon Street'))moveMallonStop(lines,point,lon,lat);
- else Object.assign(point,{lon,lat});
+ else moveAmityPoint(lines,plan,point,{lon,lat},T);
  retrace();controls()
 };
 function finish(e){
@@ -1026,10 +1071,10 @@ function markers(p,faces){
  if(p&&!scene&&!digging&&!regionalView())dot(ctx,...cam.screen(p.x,p.z,p.d),6,gold,dark);
 }
 function draw(time){
- frame=0;if(document.hidden)return;
+ frame=0;if(document.hidden||$('amityStudy').open)return;
  const flowing=$('flowLesson').open;
  const trip=!digging&&!flowing&&$('service').open&&podCount>0&&podJourney;
- const hasJourney=!$('service').open||!!trip;
+ const hasJourney=(!plan.amity||digging)&&(!$('service').open||!!trip);
  if(hasJourney&&!flowing&&run&&route.length&&old&&!drag&&!pinch&&!profileDrag){
    const dt=Math.min(.15,(time-old)/1000);
    if(digging){
@@ -1388,7 +1433,7 @@ function updateTakeoff(){
    $('daily').textContent='Check drive count, hours and work days.';
    $('rates').replaceChildren();$('cutFit').textContent=''
  }else compareRates(metres);
- $('scopeName').textContent=dig.all&&lines.length>1?'all '+lines.length+' lines':plan.name;
+ $('scopeName').textContent=dig.all&&lines.length>1?'all '+lineCount(lines)+' lines':plan.name;
  $('cutLength').textContent=metres.toLocaleString('en-AU',{maximumFractionDigits:1})+' m';
  $('yieldText').textContent=dig.yield+'%';
  const ready=metres>=1&&metres<=1000000&&dig.diameter!==null;
@@ -1436,7 +1481,7 @@ function startConcept(data,asCopy){
 const dialog=$('sharing');
 $('share').onclick=()=>{
  $('conceptName').value=title;
- $('summary').textContent=lines.length+' line'+(lines.length===1?'':'s')+' · '+distance(totalLength())+' · '+allPoints.filter(p=>p.name).length+' station markers';
+ $('summary').textContent=lineCount(lines)+' line'+(lineCount(lines)===1?'':'s')+' · '+distance(totalLength())+' · '+allPoints.filter(p=>p.name).length+' station markers';
  $('feedback').textContent='';$('link').hidden=true;dialog.showModal()
 };
 $('closeShare').onclick=()=>dialog.close();
@@ -1483,6 +1528,7 @@ $('import').onclick=()=>$('file').click();
 function resetURL(){
  const url=new URL(location.href);
  url.hash='';url.searchParams.delete('start');url.searchParams.delete('alignment');
+ if(url.searchParams.get('view')==='amity-line')for(const key of ['view','yard','tie','arm'])url.searchParams.delete(key);
  if(alignment)url.searchParams.set('site',southYard?'south':'north');
  alignment=null;
  history.replaceState(null,'',url.pathname+url.search)
@@ -1588,7 +1634,18 @@ const yards=attachYards(()=>traces,(line,axis)=>{
    hint(option.name+' · '+(temporary?'Separate copy':'Draft updated')+' · Undo in Controls')
  }
 });
-if(params.get('service')==='yards')yards.open(params.get('yard'),params.get('phase'));
+let amityPanel;
+async function compareAmity(){
+ const {attachAmity}=await import('./amity-panel.js');
+ amityPanel??=attachAmity(T,onlineAerial,amityYard,amityTie);
+ $('yardStudy').close();
+ amityPanel.open(traces.filter(t=>t.amity),plan.amity)
+}
+$('showAmity').onclick=$('yardAmity').onclick=compareAmity;
+$('amityStudy').addEventListener('close',()=>{old=0;refresh()});
+if(params.get('view')==='amity'||params.get('service')==='yards'&&params.get('yard')==='amity')compareAmity();
+else if(params.get('service')==='yards')yards.open(params.get('yard'),params.get('phase'));
+if(plan.amity&&(amityCopy||shared))frameAmity();
 const stages=attachStages(()=>traces,current,junctions,southYard,()=>alignment);
 const launch=params.get('drive');
 if(['both','reverse','forward'].includes(launch))switchDrive(launch);
