@@ -7,6 +7,8 @@ The regional, north, south, Amity and Jumpinpin extracts are from the 2025 Senti
 https://cloudless.eox.at/license-non-commercial
 https://creativecommons.org/licenses/by-nc-sa/4.0/
 
+images/amity-erosion-control.webp is a crop of the Amity extract with Sandworm arrows added. It is shared under the same CC BY-NC-SA 4.0 terms.
+
 The Spit and Tweed close-ups use the Latest State Program layer credited below. Dates vary across each image. The aerial extracts are geographic WGS 84. Coverage and pixel dimensions are in images/amity-coast/frames.json. The arrows and markers are separate interpretations by Sandworm. They indicate directions and sites, not measured quantities or surveyed pipelines.
 
 Queensland imagery, Latest State Program (all users)

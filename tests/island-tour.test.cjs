@@ -35,7 +35,7 @@ test('The proposed Dunwich loop connects both ferry terminals with inland parkin
 
 test('One public journey keeps old bookmarks and offers no duration or calculator',()=>{
   assert.equal(new Set(stops.map(s=>s.id)).size,stops.length)
-  assert.equal(stops[0].id,'ferry')
+  assert.equal(stops[0].id,'amity')
   assert.equal(stops.at(-1).id,'voice')
   assert.doesNotMatch(tour+html('island-tour.js'),/minutes?|\d+ min\b|<input |choose a tour/i)
   for(const stop of stops){
@@ -71,7 +71,7 @@ test('Each stop offers distinct choices, readable hints and a local fallback ill
       else if(!view.action.includes('.html?'))live.add(view.action)
     }
   }
-  assert.deepEqual(live,new Set(['berth',...models,'shafts','network','lines','places','services','passengers','lot','equity','costs','future','inspect','lining','outlets','residue','markets','city','pods','layouts','scale']))
+  assert.deepEqual(live,new Set(['amity-storm','amity-ebb','amity-drift','berth',...models,'shafts','network','lines','places','services','passengers','lot','equity','costs','future','inspect','lining','outlets','residue','markets','city','pods','layouts','scale']))
   for(const [action,image] of Object.entries(photos)){
     assert.ok(tour.includes('value="'+action+'"'))
     assert.ok(html('gumpi-360.js').includes(image+'.webp'))

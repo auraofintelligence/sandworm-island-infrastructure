@@ -1,4 +1,5 @@
 import {stops,stopFor} from './tour-scenes.js?v=cargo1';
+import {newBuild,buildDate} from './new-build.js';
 import {markets} from './tour-markets.js?v=sizes2';
 const activeMarket=()=>markets.find(m=>location.hash.endsWith('/'+m.id));
 const $=id=>document.getElementById(id);
@@ -24,7 +25,10 @@ function mapFiles(...files){
    link.href=file;document.head.append(link)
  }
 }
-const chapters=[['straddie','Eight lines','point-lookout'],['bay','Bay Islands','smbi-qsat.jpg'],['dive','The big dig','tunnels'],['products','Island futures','island-fish'],['brisbane','Brisbane network','brisbane-shopping'],['export','Egypt & beyond','export-egypt-1000mm']];
+const chapters=[['amity','Amity erosion','amity-erosion-control'],['straddie','Eight lines','point-lookout'],['bay','Bay Islands','smbi-qsat.jpg'],['dive','The big dig','tunnels'],['products','Island futures','island-fish'],['brisbane','Brisbane network','brisbane-shopping'],['export','Egypt & beyond','export-egypt-1000mm']];
+$('build').textContent=newBuild.title+' '+newBuild.version+' →';
+$('buildDate').textContent='New build · '+buildDate(newBuild);
+$('build').href='#'+newBuild.stop;
 function showCover(){
  if(cover.classList.contains('ready'))return;
  cover.classList.add('ready');
@@ -223,7 +227,7 @@ async function view(i){
    $('detail').append(document.createElement('br'),link)
  }
  const place=action==='markets'&&activeMarket();
- if(current.id!=='site'&&!['scale','pods','layouts'].includes(action))visual.append(place?picture(place.photo.slice('images/'.length),place.alt)
+ if(current.id!=='site'&&!['scale','pods','layouts'].includes(action)&&!action?.startsWith('amity-'))visual.append(place?picture(place.photo.slice('images/'.length),place.alt)
                      :picture(image||option.thumb||current.image,option.alt||current.place+' · '+option.label));
  $('tag').textContent=option.tag||((['export-training','sandcourt','digital-manufacturing'].includes(image)||image?.startsWith('island-')||image?.startsWith('brisbane-'))?'AI concept · Hypothetical project':'Concept art');
  if(!action)return;
@@ -238,6 +242,11 @@ async function view(i){
        $('tag').textContent=['Aerial','Launch yard','Proposed station'][i];
        siteChoice(i)
      }
+   }else if(action.startsWith('amity-')){
+     $('tag').textContent={storm:'Storm waves',ebb:'Outgoing tide',drift:'Tweed to Moreton'}[action.slice(6)]+' · Drag or pinch';
+     const host=el('div','','coastStop');visual.append(host);
+     const {tourCoast}=await import('./tour-amity.js');
+     if(!signal.aborted)tourCoast(host,action.slice(6),signal)
    }else if(['lot','equity','costs','future'].includes(action)){
      $('tag').textContent={lot:'Russell Island',equity:'Land values · AUD',costs:'Bamboo Road',future:'3D · Tap a pipe'}[action];
      const host=el('div');visual.append(host);

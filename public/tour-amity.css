@@ -1,0 +1,26 @@
+.coastStop canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.coastTools{position:absolute;right:10px;top:56px;display:flex;flex-direction:column;align-items:end;gap:6px}
+#acFit{display:none}
+.coastTools button{min-width:42px;min-height:42px;padding:6px 11px;border:1px solid #558582;border-radius:9px;background:#062630e8;color:white;font:600 13px system-ui;cursor:pointer}
+.coastCredit{position:absolute;left:8px;bottom:8px;padding:3px 7px;border-radius:5px;background:#041e29d9;color:white;font-size:11px}
+.buildStart{display:grid;gap:5px}
+.buildStart small{color:#ffcf60;font-weight:800;letter-spacing:.05em;text-transform:uppercase;font-size:13px}
+#build{display:inline-block;padding:15px 22px;border-radius:12px;background:#ffcf60;color:#241700;font-weight:800;font-size:clamp(18px,2vw,23px);text-decoration:none}
+#build:hover{background:white}
+.start{align-items:end}
+#jump a:first-child{border:2px solid #ffcf60}
+@media(min-width:601px){.routes{grid-template-columns:repeat(7,minmax(0,1fr))}#jump a:first-child strong{font-size:clamp(14px,1.45vw,22px)}}
+@media(max-width:600px){.routes a:first-child{grid-column:1/-1!important}}
+.tour-straddie .ts-build[data-amity]{cursor:pointer}
+.tour-straddie .ts-build circle{fill:#ffcf60;stroke:#241700;stroke-width:2}
+.tour-straddie .ts-build .ts-pulse{fill:#ffcf6033;stroke:#ffcf60;animation:tsPulse 2s ease-in-out infinite}
+.tour-straddie .ts-build rect{fill:#ffcf60;stroke:#241700}
+.tour-straddie .ts-build text{font:800 12.5px system-ui;fill:#241700;text-anchor:middle}
+.tour-straddie .ts-options .ts-new{background:#ffcf60;color:#241700;border-color:#ffcf60;font-weight:800}
+.tour-straddie .ts-options .ts-new b{width:auto;padding:0 .5em;border-radius:99px;background:#241700;color:#ffcf60;font-size:.78em}
+.tour-straddie .ts-options .ts-new[aria-pressed=true]{background:white;color:#241700}
+.tour-straddie .ts-options .ts-new[aria-pressed=true] b{background:#241700;color:#ffcf60}
+.tour-straddie .ts-note a{color:#ffcf60;font-weight:700;text-decoration:underline}
+@keyframes tsPulse{50%{stroke-width:7;stroke-opacity:.45}}
+@container ts (max-width:490px){.tour-straddie .ts-options .ts-new{grid-column:1/-1;justify-content:center}}
+@media(prefers-reduced-motion:reduce){.tour-straddie .ts-build .ts-pulse{animation:none}}

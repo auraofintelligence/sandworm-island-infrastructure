@@ -3,6 +3,7 @@ import {islandDraft} from './island-draft.js?v=3';
 import {validate,key as mainsKey} from './smbi-network.js';
 import {straddieStart} from './straddie-start.js?v=13';
 import {trace,local,projection} from './tunnel-plan.js';
+import {amityStudy} from './amity-network.js';
 import {satelliteLayer} from './tunnel-ground.js';
 import {segments,streets} from './smbi-coverage.js';
 const $=id=>document.getElementById(id);
@@ -32,6 +33,7 @@ const areas={
  ['cost','Jobs & costs','Explore the paid roster and budget','gumpi-costs.html'],
  ['book','Evidence register','Funding, site questions and sources','gumpi-evidence.html']]],
  straddie:['Minjerribah transport','Explore the wider Straddie proposal. Studio resumes your saved map. The construction trial begins in Dunwich.','Open the island map →',studio,'Island simulations','#ffc588',[
+ ['water','Amity Erosion Control V0.1','New build · sand drift, pumps, reef blocks and trial yards','tunnel-studio.html?view=amity'],
  ['map','Tunnel studio','Edit lines, stations and levels',studio],
  ['yard','Straddie station design','See the site and compare three entrances',studio+'&service=station3d'],
  ['link','Spaceport island','Point Lookout, seabed and future Hyperloop links','spaceport.html'],
@@ -50,6 +52,7 @@ const areas={
  ['book','Household services','Explore street connections and repairs','smbi.html'],
  ['cost','Cost workbench','Model capital and operating costs','economics.html']]],
  workshop:['Mallon Street yards','Compare the proposed factory layouts at Mallon North and South. Follow a wall segment underground and the sand back to the yard.','Open Mallon North →',yard+'view=site','Machines & materials','#fdd08a',[
+ ['yard','Amity launch turntable','New build · turn one launcher towards several tunnels','tunnel-studio.html?view=amity&phase=yard&inspect=table'],
  ['yard','Mallon North yard','See the northern factory campus and the sand reuse areas',yard+'view=site'],
  ['yard','Mallon South yard','Compare the same factory on the smaller southern site',yard+'site=south&view=site'],
  ['yard','Campus journey','Visit the office, moulds, TBM shed and machine garden. Watch the launch and follow the sand back to the workshop.',yard+'view=growth'],
@@ -85,6 +88,7 @@ let working,utility;
 try{working=islandDraft(localStorage)}catch{}
 try{utility=validate(JSON.parse(localStorage.getItem(mainsKey)))}catch{}
 const routes=(working||straddieStart()).lines.map(l=>({...l,...trace(window.THREE,l)}));
+const amityLines=amityStudy(window.THREE).routes;
 const layer=satelliteLayer(draw,()=>{}),bay=new Image();
 bay.onload=draw;
 let area,mains=utility?segments(utility):null;
@@ -126,12 +130,18 @@ function draw(){
      ctx.lineWidth=localLoop?9:5;ctx.strokeStyle='#05141da0';ctx.stroke();
      ctx.lineWidth=localLoop?5:2.8;ctx.strokeStyle=line.colour;ctx.stroke()
    }
+   // The new build is drawn separately from the passenger line count.
+   if(!localLoop&&!lines.some(l=>l.amity))for(const line of amityLines){
+     ctx.beginPath();for(const p of line.path)ctx.lineTo(...view.screen(p.x,p.z));
+     ctx.lineWidth=5;ctx.strokeStyle='#05141da0';ctx.stroke();ctx.lineWidth=2.8;ctx.strokeStyle=line.colour;ctx.stroke()
+   }
    $('tag').textContent=(lines.reduce((s,l)=>s+l.length,0)/1000).toFixed(2)+' km · '+(localLoop?'Two-way loop':lines.length+' lines');
    if(localLoop){
      if(!lines.length){$('tag').textContent='No Dunwich loop in this draft';return}
      const sites={'One Mile':'one','Junner Street':'junner','Mallon Street Park & Ride':'north'};
      lines[0].points.forEach(({name,lon,lat})=>{if(name)pin(...local([lon,lat]),name.replace(' Park & Ride',''),Object.hasOwn(sites,name)?station+sites[name]:trial,!['One Mile','Junner Street','Sandy Screen'].includes(name))})
    }else{
+     pin(amityLines[0].path[0].x,amityLines[0].path[0].z,'NEW · Amity erosion control','tunnel-studio.html?view=amity',false);
      pin(...local([153.404,-27.498]),'Dunwich',trial,false);
      pin(...local([153.542,-27.434]),'Point Lookout',studio);
      pin(...local([153.50,-27.523]),'Main Beach',studio+'&service=flow')

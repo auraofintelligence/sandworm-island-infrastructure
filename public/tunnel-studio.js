@@ -1070,6 +1070,26 @@ function markers(p,faces){
  }
  if(p&&!scene&&!digging&&!regionalView())dot(ctx,...cam.screen(p.x,p.z,p.d),6,gold,dark);
 }
+// Show the published erosion control lines over every map, including a saved
+// draft that predates them. They are never written into that draft.
+const amityReference=amityStudy(T).routes;
+function amityOverlay(){
+ const pin=$('amityPin'),shown=!lines.some(l=>l.amity)&&!digging&&!regionalView();
+ if(!shown){pin.hidden=true;return}
+ ctx.save();ctx.lineCap=ctx.lineJoin='round';
+ for(const {path,colour} of amityReference){
+   ctx.beginPath();for(const p of path)ctx.lineTo(...cam.screen(p.x,p.z,p.d));
+   ctx.lineWidth=6;ctx.strokeStyle=dark;ctx.stroke();ctx.lineWidth=3.2;ctx.strokeStyle=colour;ctx.stroke()
+ }
+ ctx.restore();
+ const yard=amityReference[0].path[0],[x,y]=cam.screen(yard.x,yard.z,yard.d);
+ dot(ctx,x,y,7,gold,dark);
+ pin.hidden=x<0||y<0||x>w||y>h;
+ if(!pin.hidden){
+   const wide=pin.offsetWidth,left=x-wide-16>8?x-wide-16:x+16;
+   pin.style.transform='translate('+Math.round(clamp(left,8,Math.max(8,w-wide-8)))+'px,'+Math.round(clamp(y-18,$('viewAmity').parentElement.getBoundingClientRect().bottom-view.getBoundingClientRect().top+8,h-44))+'px)'
+ }
+}
 function draw(time){
  frame=0;if(document.hidden||$('amityStudy').open)return;
  const flowing=$('flowLesson').open;
@@ -1132,6 +1152,7 @@ function draw(time){
    }
  }
  if(!regionalView())scene?.render(faces,fleet,+$('podLength').value);markers(fleet[0]?.[0],faces);
+ amityOverlay();
  if(!digging)beach.draw(ctx,cam,dot);
  if(!scene)for(const [node] of fleet.slice(1))dot(ctx,...cam.screen(node.x,node.z,node.d),6,gold,dark);
  if(route.length){
@@ -1641,7 +1662,7 @@ async function compareAmity(){
  $('yardStudy').close();
  amityPanel.open(traces.filter(t=>t.amity),plan.amity)
 }
-$('showAmity').onclick=$('yardAmity').onclick=compareAmity;
+$('showAmity').onclick=$('viewAmity').onclick=$('amityPin').onclick=$('yardAmity').onclick=compareAmity;
 $('amityStudy').addEventListener('close',()=>{old=0;refresh()});
 if(params.get('view')==='amity'||params.get('service')==='yards'&&params.get('yard')==='amity')compareAmity();
 else if(params.get('service')==='yards')yards.open(params.get('yard'),params.get('phase'));

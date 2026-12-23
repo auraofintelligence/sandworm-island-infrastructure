@@ -1,0 +1,54 @@
+/* The featured build. Sizes change with the page, never below a route card. */
+.newBuild{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:end;min-height:300px;border:2px solid #ffcf60;border-radius:18px;background:#062a33;color:white;text-decoration:none;box-shadow:0 0 0 4px #ffcf6022}
+.newBuild>img{position:absolute;inset:0 0 auto;width:100%;height:68%;object-fit:cover;object-position:42% 55%;z-index:-2;transition:transform .35s}
+.newBuild:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#062a3300 30%,#062a33e6 60%,#062a33 68%)}
+.newBuild:hover{border-color:white;color:white}.newBuild:hover>img{transform:scale(1.04)}
+.newBuild:focus-visible{outline:3px solid white;outline-offset:4px}
+.nbText{display:grid;justify-items:start;gap:.4rem;padding:1.1rem;line-height:1.35;font-size:1rem}
+.nbFlag{padding:.3em .8em;border-radius:99px;background:#ffcf60;color:#241700;font-size:.82rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+.nbText strong{font-size:clamp(1.75rem,7.4vw,2.2rem);line-height:1.08;letter-spacing:-.02em;color:white}
+.nbText small{color:#d3e4e4;font-size:.82rem}
+.nbGo{margin-top:.3rem;padding:.65em 1.1em;border-radius:8px;background:#79d9cf;color:#06241e;font-weight:700}
+.nbCredit{position:absolute;right:.6rem;top:.5rem;padding:.1rem .45rem;border-radius:5px;background:#02171db0;font-size:.68rem;color:white}
+/* Phone: first thing on the page. */
+.homeTop{padding-top:1rem}
+.homeTop .newBuild{min-height:min(66svh,470px)}
+.homeTop .sandyWelcome{padding-top:1.5rem;border-top:1px solid var(--line)}
+.newBuild.onMap{margin:0 0 1.2rem;min-height:440px}
+.newBuild.onCentre{margin:0 0 24px;min-height:440px}
+/* Tablet: a wide feature above the introduction. */
+@media(min-width:600px){
+ /* Wide cards put the words on the left and leave the beach clear. */
+ .newBuild,.newBuild.onMap,.newBuild.onCentre{min-height:340px}.homeTop .newBuild{min-height:370px}
+ .newBuild>img{inset:0 0 0 auto;width:66%;height:100%;object-position:50% 45%}
+ .newBuild:before{background:linear-gradient(90deg,#062a33 34%,#062a33c9 48%,#062a3300 74%)}
+ .nbText{align-self:center}.nbText>span:not(.nbFlag){max-width:21rem}
+ .nbText{padding:1.5rem;max-width:29rem}.nbText strong{font-size:2.5rem}
+}
+/* Laptop: beside Sandy, larger than the route cards below. */
+@media(min-width:900px){
+ .homeTop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:1.6rem;padding-top:0}
+ .homeTop .hero{grid-area:1/1/2/3}
+ .homeTop .sandyWelcome{grid-area:2/1/3/2;align-self:center;border:0;padding:0}
+ .homeTop .newBuild{grid-area:2/2/3/3;margin-bottom:1.4rem}
+ .homeTop .newBuild{min-height:400px}
+ .homeTop .newBuild>img{inset:0 0 auto;width:100%;height:62%}
+ .homeTop .newBuild:before{background:linear-gradient(#062a3300 28%,#062a33e6 54%,#062a33 62%)}
+ .homeTop .nbText{padding:1.2rem;align-self:end}.homeTop .nbText strong{font-size:1.9rem}
+}
+/* Desktop: full height beside the introduction. */
+@media(min-width:1180px){
+ .homeTop{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);column-gap:2.6rem;padding-top:1.8rem}
+ .homeTop .hero{grid-area:1/1/2/2}
+ .homeTop .newBuild{grid-area:1/2/3/3;min-height:600px}
+ .homeTop .nbText{padding:1.8rem}.homeTop .nbText strong{font-size:2.8rem}
+ .newBuild.onMap,.newBuild.onCentre{min-height:400px}
+}
+/* The menu keeps the feature above search. */
+#site-menu a.menuBuild{display:flex;align-items:center;gap:1rem;margin-top:.9rem;padding:.55rem;border:2px solid #d89b1c;border-radius:12px;background:#ffefc6;color:#221a06}
+#site-menu a.menuBuild:hover{background:#ffe3a0;color:#221a06}
+.menuBuild img{width:clamp(92px,24vw,150px);height:auto;aspect-ratio:1.35;object-fit:cover;object-position:40% 60%;border-radius:7px;flex:none}
+.menuBuild small{display:block;color:#7c2a10;font-size:.8rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.menuBuild b{display:block;font-size:1.2rem;line-height:1.2;margin:.15rem 0}
+@media(prefers-reduced-motion:reduce){.newBuild>img{transition:none}}
+@media print{.newBuild{display:none}}

@@ -39,7 +39,7 @@ test('Small releases accumulate distinct pages, then the next review starts clea
 })
 test('Journey covers the network, owner impact and shared costs before maintenance',()=>{
   const order=['bay','land','shared','service'].map(id=>stops.indexOf(stopFor(id)))
-  assert.deepEqual(order,[3,4,5,6])
+  assert.deepEqual(order,[4,5,6,7])
   for(const id of ['bay/passengers','land/equity','shared/future','service/scan','crew/plan','power/network','site/north','export/inspect','export/training','products/court'])assert.ok(stopFor(id),id)
   assert.equal(sand.reduce((s,row)=>s+row[1],0),100)
   assert.deepEqual(stopFor('fund').views.map(v=>v.key),['ferry','bay','export'])

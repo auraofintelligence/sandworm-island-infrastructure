@@ -10,13 +10,14 @@ const animatedModels=new Set([
 ])
 export function sceneTypes({kind,id}){
  if(animatedModels.has(id))return ['3D','Animation']
+ if(id==='amity-turntable')return ['Animation','Map']
  if(id==='studio')return ['3D','Animation','Map']
  if(id==='business')return ['Study','3D']
  if(['pods','dig','subway','flow','stages'].includes(id))return ['Animation','Map']
  return [kind]
 }
 
-const ferry='Ferry upgrade',island='Island transport',bay='Bay islands'
+const amity='Amity erosion control',ferry='Ferry upgrade',island='Island transport',bay='Bay islands'
 const works='Construction yard',tbm='Tunnel machines',sand='Materials & energy',future='Future projects',funding='Business & funding'
 const studio='tunnel-studio.html?start=straddie'
 const stop='gumpi-stations.html?site='
@@ -29,10 +30,30 @@ function scene(group,id,title,kind,href,description,next,image){
  return {id,title,group,href,description,kind,next,...(image?{image:'images/'+image}:{})}
 }
 
+const coast='tunnel-studio.html?view=amity'
 export const scenes=[
+ scene(amity,'amity-coast','Where the sand goes','Map',coast+'&phase=coast',
+   'Follow possible sand movement from the Tweed to Moreton, then compare tides and storm waves at Amity.',
+   ['amity-routes','amity-casts','ferry'],'amity-erosion-control.webp'),
+ scene(amity,'amity-routes','Amity Erosion Control V0.1','Map',coast,
+   'See how one trial yard could serve two pump sites, a reef landing and a sports stop.',
+   ['amity-yard','amity-coast','ledger'],'amity-erosion-control.webp'),
+ scene(amity,'amity-yard','Amity trial yards','Map',coast+'&phase=yard',
+   'Check access, ground levels and equipment at Claytons Road or the southern reserve.',
+   ['amity-turntable','amity-casts','island-yards'],'amity-erosion-control.webp'),
+ scene(amity,'amity-turntable','Launch turntable','Animation',coast+'&phase=yard&inspect=table',
+   'Turn the launcher to each tunnel in turn and test the first few metres of the drive.',
+   ['amity-casts','amity-yard','launch'],'amity-erosion-control.webp'),
+ scene(amity,'amity-casts','Reef blocks and anchors','3D',coast+'&phase=casts',
+   'Turn four cast shapes and ask which could shelter a shore or hold a tidal anchor.',
+   ['amity-restored','reuse','minerals'],'amity-erosion-control.webp'),
+ scene(amity,'amity-restored','After the yard leaves','Map',coast+'&phase=restore',
+   'See how the ground could be restored once the tunnels are finished.',
+   ['amity-coast','club-site','tracker'],'amity-erosion-control.webp'),
+
  scene(ferry,'ferry','Gumpi ferry terminal upgrade','Study','gumpi.html',
    'Start at Junner Street and see how keeping One Mile changes the proposal for Dunwich.',
-   ['panoramas','hall','growth'],'gumpi-junner-site.webp'),
+   ['amity-coast','panoramas','growth'],'gumpi-junner-site.webp'),
  scene(ferry,'panoramas','Walk the foreshore','360°','gumpi.html?scene=berth#view',
    'Look around five field photographs, from the ferry berth to the cliff below Bayly Street.',
    ['hall','junner','loop']),

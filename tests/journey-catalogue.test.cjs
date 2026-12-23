@@ -9,7 +9,7 @@ const targets=scenes.map(s=>new URL(s.href,'https://example.test/'))
 test('Journey branches reach every scene and leave a path to the funding tracker',()=>{
  const byId=new Map(scenes.map(s=>[s.id,s]))
  assert.equal(byId.size,scenes.length)
- assert.equal(scenes[0].id,'ferry')
+ assert.equal(scenes[0].id,'amity-coast')
  assert.equal(byId.get('tracker').href,'business.html#tracker')
  for(const s of scenes){
    assert.ok(s.next.length>=2&&s.next.length<=3,s.id)

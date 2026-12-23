@@ -1,3 +1,4 @@
+import {newBuild,buildCard} from './new-build.js'
 import {sceneStep} from './reading-routes.js'
 import {scenes,sceneTypes} from './journey-catalogue.js?v=ideas1'
 import {pageGroups,pages,pageKeywords,searchLinks} from './page-directory.js?v=paths1'
@@ -31,7 +32,7 @@ function intro(){
    ['reuse','materials','Follow the sand','From the tunnel to reusable products'],
    ['tracker','mutual-ownership','Funding island projects','What local projects need and who could contribute']
  ]
- return '<div class="openingGrid"><section class="leadImage">'+
+ return buildCard(newBuild,{href:'#scene/'+newBuild.scene,place:'onCentre'})+'<div class="openingGrid"><section class="leadImage">'+
   '<div><div class="kicker">Dunwich &nbsp; / &nbsp; Start here</div><h2>Gumpi ferry<br>terminal upgrade</h2>'+
   '<p>Keep One Mile, rebuild Junner Street and connect the two landings by underground pod.</p>'+
   '<a class="start" href="'+route(ferry)+'">Explore the ferry proposal <i>→</i></a></div></section>'+
@@ -41,7 +42,7 @@ function intro(){
   '<div class="jumpHeading"><h2>Jump ahead</h2><a href="site-map.html">Site map →</a></div>'+
   '<div class="shortPaths">'+paths.map(([id,image,title,desc])=>'<a href="'+route(byId.get(id))+'"><img alt="" src="images/'+image+'.webp"><span><b>'+title+'</b><small>'+desc+'</small></span><i>→</i></a>').join('')+'</div>'
 }
-const posters=['gumpi-hall','station-inside','smbi-qsat','workshop','tunnels','materials','point-lookout','gumpi-consultation']
+const posters=['amity-erosion-control','gumpi-hall','station-inside','smbi-qsat','workshop','tunnels','materials','point-lookout','gumpi-consultation']
 const types=['3D','Animation','360°','Map','Study']
 function collection(filter){
  const chosen=types.find(kind=>encodeURIComponent(kind)===filter||kind===filter)

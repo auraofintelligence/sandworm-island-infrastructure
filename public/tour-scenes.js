@@ -7,6 +7,12 @@ const mineralGuide=['Explore heavy mineral sands','spoil.html#minerals'];
 const photo=(label,image,hint)=>({label,image,hint});
 const live=(label,action,hint)=>({label,action,hint});
 export const stops=[
+ ['amity','Amity Point · New build','Where does the sand go?',
+  'Tides pull sand along Rainbow Channel and storm waves strip the beach. Start with the evidence, then ask whether pumps or reef blocks could help and which beach might miss out.',
+  'tunnel-studio.html?view=amity','amity-erosion-control',['spoil','tunnel-studio','sources'],
+  {...live('Storm waves','amity-storm','Mint shows waves from the north-east. Gold shows where sand may move along Amity Beach. The arrows are a sketch, not measurements.'),key:'storm',link:['Open Amity Erosion Control V0.1','tunnel-studio.html?view=amity']},
+  {...live('Tide out','amity-ebb','The outgoing tide carries sand north along Rainbow Channel towards South Passage Bar. Drag or pinch to look around.'),key:'tide',link:['Compare all the sand maps','tunnel-studio.html?view=amity&phase=coast']},
+  {...live('Whole coast','amity-drift','Gold and coral show drift under different waves. How much Gold Coast sand reaches Amity is still unknown.'),key:'coast',link:['See the trial yard','tunnel-studio.html?view=amity&phase=yard']}],
  ['ferry','Gumpi · Junner Street','A ferry hall by the bay',
   'Compare Junner Street today with a sheltered hall where you could watch the boats, buy local food and see work by island artists.',
   'gumpi-terminal.html#arrival','gumpi-hall',['gumpi','gumpi-evidence'],
@@ -163,7 +169,7 @@ export function stopFor(hash){
  const id=hash.replace(/^#?(?:(?:5|15|30)\/)?/,'');
  const [name,key,...extra]=id.split('/');
  if(name==='site'&&!extra.length&&['south','south-before','south-after'].includes(key))return stops.find(s=>s.id==='site');
- if(name==='straddie'&&!extra.length&&/^(?:line-[1-8]|adder-link)$/.test(key))return stops.find(s=>s.id===name);
+ if(name==='straddie'&&!extra.length&&/^(?:line-[1-8]|adder-link|amity)$/.test(key))return stops.find(s=>s.id===name);
  if(name==='export'&&!extra.length&&markets.some(m=>m.id===key))return stops.find(s=>s.id===name);
  const stop=stops.find(s=>s.id===name||s.id===previous[name]);
  if(!extra.length&&(!key||stop?.views.some(v=>v.key===key)))return stop

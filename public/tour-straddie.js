@@ -1,6 +1,8 @@
 import {straddieStart} from './straddie-start.js?v=13';
 
 import {trace,local,projection} from './tunnel-plan.js';
+import {amityStudy,armLabels} from './amity-network.js';
+import {newBuild} from './new-build.js';
 import {basemap} from './tunnel-ground.js?v=map2';
 
 const descriptions=[
@@ -117,8 +119,30 @@ function mapLabels(ctx,screen,w,h,items,overview){
  return `<g class="ts-labels" font-size="${font}">${markup}</g>`
 }
 
-function overlay(ctx,frame,w,h,routes,selection,places,landmarks){
- const {screen}=frame.view,overview=!selection;
+// The erosion control lines are a separate study. Draw them over the eight
+// passenger lines without adding them to the line count or the trip planner.
+function amityLayer(ctx,screen,w,h,arms,open){
+ const lines=arms.map(a=>{
+   const points=a.path.map(p=>project(screen,p).map(x=>x.toFixed(2)).join(',')).join(' ');
+   return `<g style="--ts-ink:${a.colour}"><polyline class="ts-edge" points="${points}"/><polyline class="ts-line" points="${points}"/></g>`
+ }).join('');
+ const yard=project(screen,arms[0].path[0]);
+ if(!open){
+   const [x,y]=yard,wide=186,left=Math.max(6,Math.min(w-wide-6,x-wide/2)),top=Math.max(34,y-46);
+   return `<g class="ts-build" data-amity><title>${newBuild.title} ${newBuild.version}</title>${lines}
+     <circle class="ts-pulse" cx="${x}" cy="${y}" r="13"/><circle cx="${x}" cy="${y}" r="5"/>
+     <rect x="${left}" y="${top}" width="${wide}" height="26" rx="13"/><text x="${left+wide/2}" y="${top+17.5}">NEW · Amity erosion control</text></g>`
+ }
+ const ends=arms.map(a=>({...a.path.at(-1),label:armLabels[a.amity]}));
+ const dots=ends.map(p=>{const [x,y]=project(screen,p);return `<circle class="ts-stop ts-change" cx="${x}" cy="${y}" r="5"/>`}).join('');
+ return `<g class="ts-build">${lines}${dots}<circle cx="${yard[0]}" cy="${yard[1]}" r="7"/></g>`+
+   mapLabels(ctx,screen,w,h,[{...arms[0].path[0],label:'Trial yard'},...ends],false)
+}
+
+function overlay(ctx,frame,w,h,routes,selection,places,landmarks,arms){
+ const {screen}=frame.view;
+ if(selection==='amity')return routes.map((r,i)=>track(screen,r,r.colour,i,true)).join('')+amityLayer(ctx,screen,w,h,arms,true);
+ const overview=!selection;
  const parts=overview?[]:places?selection.legs:[{...selection,line:routes.indexOf(selection)}];
  const tracks=routes.map((r,i)=>!places&&r===selection?'':track(screen,r,r.colour,i,!overview)).join('');
  const active=parts.map(p=>track(screen,p,routes[p.line].colour,p.line)).join('');
@@ -128,7 +152,7 @@ function overlay(ctx,frame,w,h,routes,selection,places,landmarks){
    const radius=overview?(shared?2.6:1.45):(shared?5:3.5);
    return `<circle class="ts-stop${shared?' ts-change':''}" cx="${x}" cy="${y}" r="${radius}"><title>${p.station.name}</title></circle>`
  }).join('');
- const labels=overview?landmarks:[markers[0],markers.at(-1),...markers.slice(1,-1)]
+ const labels=overview?landmarks.filter(p=>places||p.label!=='Amity Point'):[markers[0],markers.at(-1),...markers.slice(1,-1)]
    .map(p=>({...p,label:short(p.station.name)}));
  let ends='',rider='';
  if(places&&selection){
@@ -141,7 +165,8 @@ function overlay(ctx,frame,w,h,routes,selection,places,landmarks){
      return `<circle cx="${x}" cy="${y}" r="7" fill="${i?'#ffce74':'#66f0d1'}" stroke="#032627" stroke-width="2"/>`
    }).join('')
  }
- return tracks+active+dots+ends+rider+mapLabels(ctx,screen,w,h,labels,overview)
+ return tracks+active+dots+ends+rider+mapLabels(ctx,screen,w,h,labels,overview)+
+   (overview&&!places?amityLayer(ctx,screen,w,h,arms,false):'')
 }
 
 // Both menus draw the same read-only Studio alignment.
@@ -149,6 +174,7 @@ let network;
 export function straddie(host,mode,signal){
  network??=tourNetwork(window.THREE);
  const {routes,trips}=network,places=mode==='places';
+ const arms=places?[]:amityStudy(window.THREE).routes;
  const geo=window.GumpiGeography;
  const coast=geo.island.land[0].map(pt=>{const [x,z]=local(pt);return {x,z}});
  const landmarks=geo.island.places.map(([label,pt])=>{const [x,z]=local(pt);return {x,z,label}});
@@ -173,6 +199,7 @@ export function straddie(host,mode,signal){
    <div class="ts-menu">
      <strong>${places?'From Junner Street':'Proposed lines'}</strong>
      <div role="group" aria-label="${places?'Example destinations from Junner Street':'Proposed Straddie lines'}" class="ts-options">
+       ${places?'':`<button type="button" class="ts-new" data-amity><b>NEW</b><span>${newBuild.title}</span></button>`}
        ${options.map(({name,colour},i)=>`<button type="button" data-choice="${i}" style="--ts-ink:${colour||'#92efd7'}">
          ${places?'':i===8?'<i></i>':`<b>${i+1}</b>`}<span>${name}</span></button>`).join('')}
      </div>
@@ -194,9 +221,9 @@ export function straddie(host,mode,signal){
    if(signal.aborted)return;
    w=drawing.clientWidth;h=drawing.clientHeight;
    if(!w||h<120)return;
-   const dpr=Math.min(devicePixelRatio||1,2),chosen=options[active];
+   const dpr=Math.min(devicePixelRatio||1,2),chosen=active==='amity'?'amity':options[active];
    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
-   frame=mapFrame(!chosen?coast:places?chosen.legs.flatMap(leg=>leg.path):chosen.path,w,h);
+   frame=mapFrame(!chosen?coast:chosen==='amity'?arms.flatMap(a=>a.path):places?chosen.legs.flatMap(leg=>leg.path):chosen.path,w,h);
    // Feather only the outer sea where the local QSat mosaic ends.
    const left=frame.view.screen(...local([153.32,-27.32]))[0],right=frame.view.screen(...local([153.62,-27.82]))[0];
    const fade=Math.min(55,frame.scale*4100);
@@ -205,21 +232,24 @@ export function straddie(host,mode,signal){
    svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
    svg.setAttribute('aria-label','Minjerribah, north up. '+note.innerText);
    svg.classList.toggle('ts-overview',!chosen);
-   svg.innerHTML=overlay(ctx,frame,w,h,routes,chosen,places,landmarks);
+   svg.innerHTML=overlay(ctx,frame,w,h,routes,chosen,places,landmarks,arms);
    const metres=[10000,5000,2000,1000,500,200,100,50,20,10].find(n=>n*frame.scale<=76)||10;
    bar.style.width=metres*frame.scale+'px';
    bar.textContent=metres>=1000?metres/1000+' km':metres+' m'
  }
  function select(index){
    active=index;
+   one('.ts-new')?.setAttribute('aria-pressed',String(index==='amity'));
    if(!places&&location.hash.startsWith('#straddie')){
-     const suffix=index===null?'':index===8?'/adder-link':'/line-'+(index+1);
+     const suffix=index==='amity'?'/amity':index===null?'':index===8?'/adder-link':'/line-'+(index+1);
      history.replaceState(history.state,'','#straddie'+suffix)
    }
    host.querySelectorAll('[data-choice]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.choice===index)));
    reset.hidden=index===null;
    if(index===null){
      note.innerHTML=places?'Choose a destination to follow a trip from Junner Street.':'Select a line to zoom in. Larger dots mark shared stops.'
+   }else if(index==='amity'){
+     note.innerHTML=`<strong style="color:#ffcf60">${newBuild.title} ${newBuild.version}</strong>One trial yard, two sand pump sites, a reef landing and a sports stop. <a href="${newBuild.href}">Open the build →</a>`
    }else if(places){
      const {legs,name}=trips[index];
      const stops=legs.map(l=>short(l.stops.at(-1).name));
@@ -233,7 +263,9 @@ export function straddie(host,mode,signal){
  }
  host.addEventListener('click',event=>{
    const button=event.target.closest('[data-choice]'),line=event.target.closest('[data-track]');
-   if(button||(!places&&line)){
+   if(event.target.closest('[data-amity]')){
+     select(active==='amity'?null:'amity')
+   }else if(button||(!places&&line)){
      const index=Number(button?.dataset.choice??line.dataset.track);
      select(active===index?null:index)
    }else if(reset.contains(event.target)){
@@ -247,7 +279,7 @@ export function straddie(host,mode,signal){
    }
  },{signal});
  const line=location.hash.match(/^#straddie\/line-([1-8])$/);
- select(places?4:line?Number(line[1])-1:location.hash==='#straddie/adder-link'?8:null);
+ select(places?4:line?Number(line[1])-1:location.hash==='#straddie/adder-link'?8:location.hash==='#straddie/amity'?'amity':null);
  const observer=new ResizeObserver(()=>{
    if(w!==drawing.clientWidth||h!==drawing.clientHeight)render()
  });
