@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-23T18:09:07.920Z",
+  "generatedAt": "2026-12-23T18:12:57.910Z",
   "pages": {
     "gumpi": {
       "updated": "2026-12-23T14:37:44.938Z",
@@ -674,8 +674,8 @@
       ]
     },
     "tunnel-studio": {
-      "updated": "2026-12-23T17:57:42.309Z",
-      "digest": "c7113b973c5c4450008c20cc37217a482b48431a0a81c2c0a303e87fbdd2f093",
+      "updated": "2026-12-23T18:12:57.910Z",
+      "digest": "91dfeb7364c5092a9dcce6cb4da9c1c2b5a33cea28539f63788e82d0c75a3bdd",
       "files": [
         "tunnel-studio.html",
         "amity-atlas.js",
@@ -3855,8 +3855,8 @@
       ]
     },
     "island-tour": {
-      "updated": "2026-12-23T17:57:42.309Z",
-      "digest": "6baab9dddbe60521daf0b93269ba3751f963c0057d7ceadffa6e3daade9f4dcc",
+      "updated": "2026-12-23T18:12:57.910Z",
+      "digest": "7e24ff7cdb1967acf080d94c17e20fce1328972681b8dbc7741222021f9fe643",
       "files": [
         "island-tour.html",
         "amity-coast.js",
@@ -5731,7 +5731,7 @@
     "amity-yard-3d.css": "4c753a22023065655b19e5cb496ff93c962e67c176de3075744d88d2bf56c167",
     "amity-yard-3d.js": "98cc28b0a1bfe5cfbf200683b49ba238f610906840e4a3c294350ed56faac5b6",
     "amity-yard-map.js": "8468fe3aac082b73721d84fbb215dd1db4874b63ad924d6471a479c076648b57",
-    "amity-yard-view.js": "cebbf40b5ea7de3006c7c27b5068120e659a48737297d5c04aa1536224d74651",
+    "amity-yard-view.js": "9a8f92ce580e37bcc0e12415347ad97eac0371fd86670a3cbae89e94d9917ee4",
     "amity-yard.js": "1132abd98a5ee562d40a28d71f9a233dde38db6dc6f8d9107b35196f485551aa",
     "armour-cast.js": "066a163b489b92b3008cd696f1abb959deceaa92e91c01621f6f957e005e17f2",
     "beach-access.js": "448c9f7677d2287c376fb6cdd2c0a01e7862880fd32fa66211f480dc3726d5ac",
@@ -6128,6 +6128,17 @@
     "three-LICENSE.txt": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d"
   },
   "history": [
+    {
+      "at": "2026-12-23T18:12:57.910Z",
+      "pages": [
+        "island-tour",
+        "tunnel-studio"
+      ],
+      "files": [
+        "amity-yard-view.js"
+      ],
+      "message": "The Amity yards now run the full tunnel machine, build real rings from six segments and cast those segments on site. Zoom goes to the spot you point at in every 3D scene."
+    },
     {
       "at": "2026-12-23T18:09:07.920Z",
       "pages": [
@@ -7651,22 +7662,6 @@
         "smbi-bore-records.js"
       ],
       "message": "Prepare the source files for publication across platforms."
-    },
-    {
-      "at": "2026-12-16T02:58:58.253Z",
-      "pages": [
-        "command-centre",
-        "index",
-        "licence",
-        "sources"
-      ],
-      "files": [
-        "command-centre.html",
-        "index.html",
-        "licence.html",
-        "sources.html"
-      ],
-      "message": "Link the island journey and technical studies to the Sandworm Island Infrastructure source repository."
     }
   ]
 }

@@ -80,7 +80,9 @@ export function yardViewer(T,host,{names={},onPick=()=>{},online=true}={}){
  function place(){
   const w=canvas.clientWidth,h=canvas.clientHeight,used=[],v=new T.Vector3()
   // Keep labels clear of the buttons above and the play bar below.
-  const edge=free(),top=edge.top+3,low=edge.low+30
+  const edge=free(),top=edge.top+3,low=edge.low+30,area=canvas.getBoundingClientRect(),zoom=host.querySelector('.sceneZoom')?.getBoundingClientRect()
+  // The zoom buttons are always on top, so no label may sit behind them.
+  if(zoom)used.push([zoom.left-area.left,zoom.top-area.top,zoom.right-area.left,zoom.bottom-area.top])
   for(const p of pins){
    v.set(...(typeof p.at==='function'?p.at(drive()):p.at)).project(camera)
    if(p.label){const text=p.label(drive());if(p.b.textContent!==text)p.b.textContent=text}
