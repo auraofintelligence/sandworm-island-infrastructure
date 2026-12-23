@@ -1,4 +1,4 @@
-import {straddieStart} from './straddie-start.js?v=13'
+import {islandMap} from './mallon-route.js'
 
 // One entry per current HTML destination. The legacy recovery page stays unlisted.
 export const pageGroups=[
@@ -66,7 +66,7 @@ export const searchLinks=[
  ['mallon-yard.html?view=site','Mallon North yard','Island yards','Mallon Street North central launch'],
  ['mallon-yard.html?site=south&view=site','Mallon South yard','Island yards','Mallon Street South'],
  ['mallon-yard.html?view=wash','Mallon North wash plant','Island yards','sand washing sorting truck circuit hopper'],
- ...straddieStart().lines.map(({name,points},i)=>{
+ ...islandMap().lines.map(({name,points},i)=>{
    const branch=name==='Adder Rock link'
    return ['island-tour.html#straddie/'+(branch?'adder-link':'line-'+(i+1)),
      branch?name:'Line '+(i+1)+' · '+name,'Straddie · Island journey',points.map(p=>p.name).filter(Boolean).join(' ')]

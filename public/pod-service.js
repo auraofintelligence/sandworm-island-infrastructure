@@ -1,4 +1,4 @@
-import {sweptFit} from './station-sweep.js?v=pods';
+import {sweptFit} from './station-sweep.js';
 import {profile} from './station-profile.js';
 
 // Trial inputs, not measured specifications. The operator may vary mass and

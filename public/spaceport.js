@@ -1,4 +1,4 @@
-import {local} from './tunnel-plan.js?v=offshore';
+import {local} from './tunnel-plan.js';
 
 // Approximate Point Lookout shoreline reference, Queensland SL 2019 No. 76.
 // Great-circle distance on a mean-radius sphere, then project for display.

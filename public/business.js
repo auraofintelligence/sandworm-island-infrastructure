@@ -1,14 +1,14 @@
 import {mountWorkshop,buildThreshold} from './business-workshop.js';
-import {defaults,model,worksCoverage} from './business-model.js?v=works';
-import {fleetCuts,packages,priceMachine,pricingRows,forecastCSV} from './business-pricing.js?v=works';
-import {mountBelt} from './business-belt.js?v=idlers';
+import {defaults,model,worksCoverage} from './business-model.js';
+import {fleetCuts,packages,priceMachine,pricingRows,forecastCSV} from './business-pricing.js';
+import {mountBelt} from './business-belt.js';
 import {drawMachine} from './business-machine.js';
-import {cassette} from './mallon-production.js?v=2';
+import {cassette} from './mallon-production.js';
 
 const $=id=>document.getElementById(id);
-import {straddieStart} from './straddie-start.js?v=13';
+import {islandMap} from './mallon-route.js';
 import {trace} from './tunnel-plan.js';
-const lines=straddieStart().lines,loop=lines.find(l=>l.name==='Dunwich');
+const lines=islandMap().lines,loop=lines.find(l=>l.name==='Dunwich');
 const metres=trace(window.THREE,loop).length;
 const remaining=lines.filter(l=>l!==loop).reduce((m,l)=>m+trace(window.THREE,l).length,0);
 const number=(v,digits=2)=>v.toLocaleString('en-AU',{maximumFractionDigits:digits});

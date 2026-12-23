@@ -1,8 +1,8 @@
 import {validate,key,measure} from './smbi-network.js';
-import {options,pack} from './smbi-corridor.js?v=pod';
+import {options,pack} from './smbi-corridor.js';
 import {crewPod} from './smbi-crew.js';
-import {maintenance} from './smbi-rail.js?v=pod';
-import {railInspector,inspectionSite,crawlerCamera} from './smbi-inspection.js?v=pod';
+import {maintenance} from './smbi-rail.js';
+import {railInspector,inspectionSite,crawlerCamera} from './smbi-inspection.js';
 const T=window.THREE,$=id=>document.getElementById(id),canvas=$('scene');
 const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(2,devicePixelRatio));

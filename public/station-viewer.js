@@ -1,11 +1,11 @@
-import {sizes} from './pod-service.js?v=pods';
+import {sizes} from './pod-service.js';
 import {profile} from './station-profile.js';
-import {surface} from './station-surface.js?v=axis';
-import {railway} from './station-rail.js?v=axis';
-import {northStation,northLink,northGuide} from './station-north.js?v=north2';
+import {surface} from './station-surface.js';
+import {railway} from './station-rail.js';
+import {northStation,northLink,northGuide} from './station-north.js';
 import {centralStation,centralSurface} from './station-central.js';
-import {mallonRoute} from './mallon-route.js?v=lot2';
-import {platformSite,toRailCamera,junnerLink} from './junner-rail.js?v=pods';
+import {mallonRoute} from './mallon-route.js';
+import {platformSite,toRailCamera,junnerLink} from './junner-rail.js';
 import {life} from './station-life.js';
 const T=window.THREE, $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
 const canvas=$('canvas'), stage=$('main'), status=$('#info'), params=new URLSearchParams(location.search);

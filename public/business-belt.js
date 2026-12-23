@@ -1,4 +1,4 @@
-import {cassette} from './mallon-production.js?v=2';
+import {cassette} from './mallon-production.js';
 
 // The upper strand goes straight to the yard. Only the empty return
 // is reeved through the surface store. The drawing is a schematic.

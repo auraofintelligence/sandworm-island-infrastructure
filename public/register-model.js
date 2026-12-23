@@ -1,5 +1,5 @@
-import {pages} from './page-directory.js?v=7';
-import {stops} from './tour-scenes.js?v=suite1';
+import {pages} from './page-directory.js';
+import {stops} from './tour-scenes.js';
 
 // Editorial relationships are distinct from the build's source dependencies.
 // A related change prompts a review. It does not silently rewrite a narrative.

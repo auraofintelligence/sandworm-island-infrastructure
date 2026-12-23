@@ -1,5 +1,5 @@
 import {plot} from './flinders-layout.js';
-import {local} from './tunnel-plan.js?v=offshore';
+import {local} from './tunnel-plan.js';
 import {fieldGrid,rect,sportsAreas,plantPad} from './yard-plans.js';
 
 // A common site grid keeps the factory and the community reuse plan in

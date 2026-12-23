@@ -1,6 +1,6 @@
-import {mallonRoute,northOnly,alignmentChoice} from './mallon-route.js?v=lot2';
+import {mallonRoute,northOnly,alignmentChoice} from './mallon-route.js';
 import {trace,tightestBend} from './tunnel-plan.js';
-import {northSite,centralSite,southSite} from './mallon-layout.js?v=lot2';
+import {northSite,centralSite,southSite} from './mallon-layout.js';
 
 export const alignmentName={original:'Current map',central:'Centred North','shared-north':'North bend',north:'North only',south:'South only',both:'Both stops'};
 export function yardChoice(params){

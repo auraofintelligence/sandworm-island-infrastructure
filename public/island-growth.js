@@ -1,6 +1,6 @@
 import {defaultRide,rideKey,dwellSeconds,changeSeconds} from './ride-motion.js'
 import {travelRoutes} from './travel-routes.js'
-import {sizes} from './pod-service.js?v=3'
+import {sizes} from './pod-service.js'
 import {fleetDefaults} from './peak-service.js'
 
 export const phases={

@@ -4,7 +4,7 @@ import {hubNotes,caution} from './amity-hubs.js'
 import {layouts,sportsLegend,clubSize} from './amity-layout.js'
 import {planYard,firstDrives} from './amity-yard.js'
 import {launcher,degrees,indexes} from './yard-launcher.js'
-import {local} from './tunnel-plan.js?v=offshore'
+import {local} from './tunnel-plan.js'
 import {reefCast,attachCast} from './reef-cast.js'
 
 const metres=n=>Math.round(n).toLocaleString('en-AU')+' m'

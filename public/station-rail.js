@@ -1,6 +1,6 @@
-import {berthState} from './pod-service.js?v=pods';
+import {berthState} from './pod-service.js';
 import {profile} from './station-profile.js';
-import {junner} from './junner-path.js?v=pods';
+import {junner} from './junner-path.js';
 import {landing as northLanding,passageWidth} from './station-north.js';
 // The rail, lift and platform are modelled in metres in the station's local frame.
 export function railway(T, group, site, addPerson, entrance=group,podLength=6) {

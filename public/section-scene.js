@@ -1,14 +1,14 @@
-import {areas,inspectionView} from './section-inspect.js?v=2';
+import {areas,inspectionView} from './section-inspect.js';
 import {buildHead} from './cutterhead-model.js';
 import {train,breaks} from './cutterhead-train.js';
-import {track,joint,landing,returnAt,atTime,faceDepth,firstContact,spoilMotion} from './section-path.js?v=launch2';
+import {track,joint,landing,returnAt,atTime,faceDepth,firstContact,spoilMotion} from './section-path.js';
 import {sandTexture} from './section-sand.js';
 import {skyline} from './section-skyline.js';
 import {cradle} from './section-cradle.js';
 import {sectionBelts} from './section-belts.js';
 
-import {sectionLining} from './section-lining.js?v=2';
-import {roadTop} from './section-ev.js?v=2';
+import {sectionLining} from './section-lining.js';
+import {roadTop} from './section-ev.js';
 import {operation,portal,tail as shieldLength,ringWidth,ringOffset,inner,dock,pieces} from './section-cycle.js';
 
 const pi=Math.PI;

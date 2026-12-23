@@ -1,5 +1,5 @@
-import {launchSection} from './mallon-section.js?v=2';
-import {launchSpoil} from './mallon-spoil.js?v=2';
+import {launchSection} from './mallon-section.js';
+import {launchSpoil} from './mallon-spoil.js';
 import {parkedTBM} from './garden-machine.js';
 import {sectionBelts} from './section-belts.js';
 import {radiusMetres} from './section-cycle.js';
@@ -7,12 +7,12 @@ import {breaks} from './cutterhead-train.js';
 import {linerKit} from './mallon-liners.js';
 import {loadOrder} from './mallon-loading.js';
 import {stackPitch} from './mallon-stacks.js';
-import {pattern} from './mallon-production.js?v=2';
+import {pattern} from './mallon-production.js';
 
 // A movable launch study. Local metres, rear of apron at zero, travel along −X.
 // The short curve shows the start of the dive. It is independent of the survey
 // datum, the final station level and the production clock.
-import {launchCut} from './mallon-layout.js?v=lot2';
+import {launchCut} from './mallon-layout.js';
 export {launchCut};
 const clamp=x=>Math.min(1,Math.max(0,x));
 function ease(x){

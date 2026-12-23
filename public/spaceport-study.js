@@ -1,4 +1,4 @@
-import {projection,local,lonLat} from './tunnel-plan.js?v=offshore';
+import {projection,local,lonLat} from './tunnel-plan.js';
 import {pointAt,lookout,minimumKm} from './spaceport.js';
 import {sketch,barrier,exampleBearing,exampleSite,footprint,depthAt,locationFromLookout,seabed} from './offshore-depth.js';
 import {networkMap,destinations} from './spaceport-network.js';

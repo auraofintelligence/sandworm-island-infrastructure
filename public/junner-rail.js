@@ -1,6 +1,6 @@
 import {profile} from './station-profile.js';
-import {junner,walk} from './junner-path.js?v=pods';
-export {platformSite,railPoint,walk,toRailCamera} from './junner-path.js?v=pods';
+import {junner,walk} from './junner-path.js';
+export {platformSite,railPoint,walk,toRailCamera} from './junner-path.js';
 
 export function junnerLink(T,g,life){
  const deck=profile.deck;

@@ -1,4 +1,4 @@
-import {concept,encode,decode,fileLimit,maxHandles,maxLineRows} from './tunnel-concept.js?v=amity1';
+import {concept,encode,decode,fileLimit,maxHandles,maxLineRows} from './tunnel-concept.js';
 
 // Keep metadata together and transpose coordinate bytes. Neighbouring points
 // share high bits. No rounding, station renumbering or network storage.

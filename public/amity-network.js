@@ -1,7 +1,7 @@
 import {layouts} from './amity-layout.js'
-import {straddieStart} from './straddie-start.js?v=13'
-import {trace,local,lonLat,nearest,inStudy} from './tunnel-plan.js?v=offshore'
-import {concept} from './tunnel-concept.js?v=amity1'
+import {islandMap} from './mallon-route.js'
+import {trace,local,lonLat,nearest,inStudy} from './tunnel-plan.js'
+import {concept} from './tunnel-concept.js'
 
 // The shared V11 sketch, December 2026. Only the guessed yard origin changes.
 // Each arm starts at the yard. Never join the coast points in series.
@@ -40,7 +40,7 @@ function link(T,loop,arms,tie){
 }
 export function amityStudy(T,yard='claytons',tie='separate'){
  if(!Object.hasOwn(layouts,yard)||!Object.hasOwn(tieNames,tie))throw Error('Unknown Amity option')
- const project=straddieStart(),loop=project.lines.find(l=>l.name==='Flinders loop')
+ const project=islandMap(),loop=project.lines.find(l=>l.name==='Flinders loop')
  const stop=station(sportsPin,armLabels.sports)
  loop.points.push(stop)
  const hub=()=>station(layouts[yard].centre,yardNames[yard])

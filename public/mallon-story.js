@@ -2,7 +2,7 @@ import {createCampus} from './mallon-campus.js';
 import {workshopSite} from './mallon-workshop.js';
 import {local} from './tunnel-plan.js';
 import {origin} from './mallon-layout.js';
-import {gumpiLoop} from './straddie-start.js?v=12';
+import {gumpiLoop} from './straddie-start.js';
 
 
 // A close view of the same reuse areas as the North site model.

@@ -1,7 +1,7 @@
 // Each cut is a comparison using the measured two-track section. Seats,
 // mobility aids and baggage stay at their physical size across all trials.
-import {section} from './brisbane-links.js?v=threefleets';
-import {buildPodTunnel,movePod,releasePods,lookInside,podParts} from './brisbane-3d.js?v=cargo1';
+import {section} from './brisbane-links.js';
+import {buildPodTunnel,movePod,releasePods,lookInside,podParts} from './brisbane-3d.js';
 
 const carrier=(id,label,description)=>({id,label,cut:4.5,width:1.45,height:1.9,carrier:true,description});
 export const layouts=[

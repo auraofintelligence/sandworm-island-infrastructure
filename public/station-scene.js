@@ -1,7 +1,7 @@
-import {layout} from './station-layout.js?v=gallery';
-import {pavilion} from './station-pavilion.js?v=gallery';
+import {layout} from './station-layout.js';
+import {pavilion} from './station-pavilion.js';
 import {grounds} from './station-garden.js';
-import {below} from './station-below.js?v=site';
+import {below} from './station-below.js';
 import {life} from './station-life.js';
 
 // Each assembly owns its meshes and textures. A plot edit leaves the pod fleet

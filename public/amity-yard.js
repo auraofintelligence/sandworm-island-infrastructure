@@ -1,6 +1,6 @@
 import {layouts,reservePlan} from './amity-layout.js'
 import {parcels} from './amity-map.js'
-import {local} from './tunnel-plan.js?v=offshore'
+import {local} from './tunnel-plan.js'
 import {area,contains} from './yard-plans.js'
 import {distance,relative,heading,offset,rectangle,circle,gap,fits,roadGap,pathLength} from './yard-geometry.js'
 import {surroundings} from './amity-surroundings.js'

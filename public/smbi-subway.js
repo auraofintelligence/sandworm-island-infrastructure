@@ -1,9 +1,9 @@
 import {bayAerial,lineColours as colors} from './smbi-map.js';
 import {local,lonLat,projection,tightestBend} from './tunnel-plan.js';
-import {satelliteLayer} from './tunnel-ground.js?smbi=1';
-import {roadIndex,initial,key,model,islands,upgrade,attachRussell,russellReach} from './smbi-passenger.js?russell=1';
+import {satelliteLayer} from './tunnel-ground.js';
+import {roadIndex,initial,key,model,islands,upgrade,attachRussell,russellReach} from './smbi-passenger.js';
 import {smbiStationData} from './smbi-station-data.js';
-import {openStation} from './station-export.js?v=gallery';
+import {openStation} from './station-export.js';
 
 const $=id=>document.getElementById(id);
 const km=n=>(n/1000).toFixed(2)+' km',vol=n=>Math.round(n).toLocaleString('en-AU')+' m³';

@@ -1,33 +1,33 @@
 import {moretonPlaces} from './moreton-places.js';
 import {moretonCoast} from './moreton-coast.js';
-import {attachYards} from './island-yards.js?v=lot2';
+import {attachYards} from './island-yards.js';
 import {drawOffshore,lookout} from './spaceport.js';
 let offshore=false,seabedData;
 import {profile as passenger} from './station-profile.js';
 import {straddieStations} from './straddie-station-data.js';
-import {excavationPath,installationClock} from './excavation-path.js?v=3';
-import {readPilot,yardHref,yardInputs,supply,launchOrder} from './loop-supply.js?v=peak3';
+import {excavationPath,installationClock} from './excavation-path.js';
+import {readPilot,yardHref,yardInputs,supply,launchOrder} from './loop-supply.js';
 import {north,south} from './gumpi-boundaries.js';
 import {mallonBlock} from './mallon-parcel.js';
-import {mallonAxis,mallonSouthAxis} from './station-axis.js?v=4';
-import {alignmentChoice,islandMap,mallonStudy,moveMallonStop,yardVariant,northOnly} from './mallon-route.js?v=lot2';
-import {alignmentName,compareSite} from './mallon-options.js?v=lot2';
+import {mallonAxis,mallonSouthAxis} from './station-axis.js';
+import {alignmentChoice,islandMap,mallonStudy,moveMallonStop,yardVariant,northOnly} from './mallon-route.js';
+import {alignmentName,compareSite} from './mallon-options.js';
 import {trialHref} from './mallon-links.js';
-import {islandKey,islandDraft,initialLine,moretonOptions,onMoretonMap} from './island-draft.js?v=amity1';
+import {islandKey,islandDraft,initialLine,moretonOptions,onMoretonMap} from './island-draft.js';
 import {amityName,amityStudy,armLabels,armTitle,yardNames,tieNames,moveAmityPoint} from './amity-network.js';
 import {layouts} from './amity-layout.js';
 import {hubStudies,hubsFor,hubButtons,hubNotes,caution,dashed} from './amity-hubs.js';
-import {straddieStart,gumpiLoop,islandLabels} from './straddie-start.js?v=13';
-import {attachJunctions} from './junctions.js?v=5';
-import {attachStages} from './island-stages.js?v=oncall1';
+import {straddieStart,gumpiLoop,islandLabels} from './straddie-start.js';
+import {attachJunctions} from './junctions.js';
+import {attachStages} from './island-stages.js';
 import {attachWater} from './island-water.js';
-import {attachLesson} from './beach-lesson.js?v=2';
-import {shareHash,readHash} from './tunnel-links.js?v=amity1';
-import {sizes,service,podBend,shuttlePosition,shuttleMotion} from './pod-service.js?v=motion1';
-import {local,lonLat,studyLimits,projection,trace,nearest,tightestBend} from './tunnel-plan.js?v=offshore';
-import {basemap} from './tunnel-ground.js?v=regional1';
-import {trackView} from './tunnel-track.js?v=11';
-import {concept,loadDraft,colours,maxLines,lineCount,maxHandles,fileLimit,takeoff,ranges,production,machine,schedule,flow,trialLining} from './tunnel-concept.js?v=amity1';
+import {attachLesson} from './beach-lesson.js';
+import {shareHash,readHash} from './tunnel-links.js';
+import {sizes,service,podBend,shuttlePosition,shuttleMotion} from './pod-service.js';
+import {local,lonLat,studyLimits,projection,trace,nearest,tightestBend} from './tunnel-plan.js';
+import {basemap} from './tunnel-ground.js';
+import {trackView} from './tunnel-track.js';
+import {concept,loadDraft,colours,maxLines,lineCount,maxHandles,fileLimit,takeoff,ranges,production,machine,schedule,flow,trialLining} from './tunnel-concept.js';
 const T=window.THREE,$=id=>document.getElementById(id),view=$('view'),pad=$('markers');
 const map=$('ground').getContext('2d'),ctx=pad.getContext('2d'),chart=$('profile').getContext('2d');
 const scene=trackView(T,$('world')),key=islandKey,rad=Math.PI/180;
@@ -140,7 +140,7 @@ async function designStation(initial=false){
  }
  if(!data.stations.length)return hint('Give a station a name to start a design.');
  try{
-   const {openStation}=await import('./station-export.js?v=sea');
+   const {openStation}=await import('./station-export.js');
    openStation(data,initial===true?{model:params.get('service')==='station3d'}:{model:true})
  }catch(error){
    console.error(error);

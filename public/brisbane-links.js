@@ -1,5 +1,5 @@
 import {trip} from './smbi-passenger.js'
-import {brisbaneCuts,clearDiameter,liningDiameter} from './brisbane-model.js?v=threefleets'
+import {brisbaneCuts,clearDiameter,liningDiameter} from './brisbane-model.js'
 
 // Horizontal coordinates are local to the right-facing arc. A single car
 // can carry its flat across x=0. Paired cars keep the whole centre gap.

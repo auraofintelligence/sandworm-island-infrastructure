@@ -1,4 +1,4 @@
-import {network,arrivals} from './island-dispatch.js?v=10';
+import {network,arrivals} from './island-dispatch.js';
 
 // Independent classroom assumptions. Units are seconds, years and relative cost points.
 export const defaults={

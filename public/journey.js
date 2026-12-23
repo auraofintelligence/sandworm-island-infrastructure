@@ -1,7 +1,7 @@
 import {newBuild,buildCard} from './new-build.js'
 import {sceneStep} from './reading-routes.js'
-import {scenes,sceneTypes} from './journey-catalogue.js?v=ideas1'
-import {pageGroups,pages,pageKeywords,searchLinks} from './page-directory.js?v=paths1'
+import {scenes,sceneTypes} from './journey-catalogue.js'
+import {pageGroups,pages,pageKeywords,searchLinks} from './page-directory.js'
 
 const byId=new Map(scenes.map(s=>[s.id,s]))
 const groups=[...new Set(scenes.map(s=>s.group))]

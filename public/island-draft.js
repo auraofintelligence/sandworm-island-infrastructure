@@ -1,6 +1,6 @@
-import {straddieStart,islandLabels} from './straddie-start.js?v=13';
-import {refreshDraft} from './mallon-route.js?v=lot2';
-import {concept,loadDraft,maxLines,maxHandles,lineCount} from './tunnel-concept.js?v=amity1';
+import {straddieStart,islandLabels} from './straddie-start.js';
+import {refreshDraft} from './mallon-route.js';
+import {concept,loadDraft,maxLines,maxHandles,lineCount} from './tunnel-concept.js';
 
 // A dedicated autosave keeps the former standalone Studio draft recoverable.
 export const islandKey='sandworm.straddie.v11';

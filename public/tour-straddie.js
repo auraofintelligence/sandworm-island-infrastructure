@@ -1,10 +1,10 @@
-import {islandMap} from './mallon-route.js?v=lot2';
+import {islandMap} from './mallon-route.js';
 
 import {trace,local,projection} from './tunnel-plan.js';
 import {armLabels,yardNames} from './amity-network.js';
 import {hubStudies,hubsFor,hubButtons,hubNotes,caution,dashed} from './amity-hubs.js';
 import {newBuild} from './new-build.js';
-import {basemap} from './tunnel-ground.js?v=map2';
+import {basemap} from './tunnel-ground.js';
 
 const descriptions=[
  'The town loop joins the two ferry landings at Junner Street and One Mile with Mallon Street parking.',

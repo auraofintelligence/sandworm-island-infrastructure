@@ -1,4 +1,4 @@
-import {straddieStart} from './straddie-start.js'
+import {islandMap} from './mallon-route.js'
 import {trace} from './tunnel-plan.js'
 import {defaultRide,rideKey,sectionShape,sectionMotion,dwellSeconds,changeSeconds} from './ride-motion.js'
 import {network} from './island-dispatch.js'
@@ -89,7 +89,7 @@ function legs(end,lines) {
 let geometryCache
 const timetables=new Map()
 function buildGraph(){
-  const base = straddieStart().lines.slice(0,8)
+  const base = islandMap().lines.slice(0,8)
   const traces = base.map((line,id) => {
     const {length,loop,anchors,path}=trace(geometry,line)
     const points=anchors.map((anchor,i) => ({...anchor,...line.points[i]}))

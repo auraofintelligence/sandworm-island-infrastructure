@@ -1,6 +1,6 @@
-import {centralSite} from './mallon-layout.js?v=lot2';
-import {mallonAxis} from './station-axis.js?v=4';
-import {proposedStation,siteRoutes,parkingAccess} from './mallon-future.js?v=lot2';
+import {centralSite} from './mallon-layout.js';
+import {mallonAxis} from './station-axis.js';
+import {proposedStation,siteRoutes,parkingAccess} from './mallon-future.js';
 import {profile} from './station-profile.js';
 import {garden} from './station-trees.js';
 

@@ -1,5 +1,5 @@
-import {mainCuts,branchCuts,serviceCuts,brisbaneDefaults,simulateBrisbane} from './brisbane-model.js?v=threefleets'
-import {schemes} from './brisbane-links.js?v=threefleets'
+import {mainCuts,branchCuts,serviceCuts,brisbaneDefaults,simulateBrisbane} from './brisbane-model.js'
+import {schemes} from './brisbane-links.js'
 
 const format=(n,d=0)=>n.toLocaleString('en-AU',{maximumFractionDigits:d})
 const km=n=>format(n,3)+' km'

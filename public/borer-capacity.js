@@ -1,5 +1,5 @@
 import {supply} from './loop-supply.js';
-import {comparison,linerOrder} from './mallon-production.js?v=2';
+import {comparison,linerOrder} from './mallon-production.js';
 import {defaultDig} from './tunnel-concept.js';
 
 // Unverified target for a pair over 30 calendar days, not a rate per machine.

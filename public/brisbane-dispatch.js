@@ -1,5 +1,5 @@
-import {brisbaneCuts} from './brisbane-model.js?v=threefleets'
-import {section,hop} from './brisbane-links.js?v=threefleets'
+import {brisbaneCuts} from './brisbane-model.js'
+import {section,hop} from './brisbane-links.js'
 
 // One uninterrupted link. Inputs are people, percentages (uptake is the
 // design-hour fraction, share the busier end's fraction), and minutes

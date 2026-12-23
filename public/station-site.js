@@ -1,4 +1,4 @@
-import {local,lonLat,inStudy} from './tunnel-plan.js?v=offshore';
+import {local,lonLat,inStudy} from './tunnel-plan.js';
 
 export const distance=([a,b],[x,y])=>Math.hypot(a-x,b-y);
 // Keep the original Straddie and SMBI imagery extent separate from the

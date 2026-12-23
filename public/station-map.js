@@ -1,9 +1,9 @@
-import {satelliteLayer} from './tunnel-ground.js?v=complete-aerial';
+import {satelliteLayer} from './tunnel-ground.js';
 import {local,lonLat} from './tunnel-plan.js';
 import {loadParcels,classify,assessment,heightsIn} from './station-parcels.js';
 import {loadContours} from './station-contours.js';
-import {distance,measure,outline,siteNote,stationBounds,stationPin} from './station-site.js?v=offshore';
-import {entrance} from './station-layout.js?v=gallery';
+import {distance,measure,outline,siteNote,stationBounds,stationPin} from './station-site.js';
+import {entrance} from './station-layout.js';
 
 const clamp=(n,a,b)=>Math.min(b,Math.max(a,n));
 const backup={file:'images/smbi-qsat.jpg',nw:[153.235,-27.505],se:[153.475,-27.745]};

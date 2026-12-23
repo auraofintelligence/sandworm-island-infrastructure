@@ -1,7 +1,7 @@
-import {display,makeSearch} from './journey.js?v=paths1';
-import {islandDraft} from './island-draft.js?v=3';
+import {display,makeSearch} from './journey.js';
+import {islandDraft} from './island-draft.js';
 import {validate,key as mainsKey} from './smbi-network.js';
-import {islandMap} from './mallon-route.js?v=lot2';
+import {islandMap} from './mallon-route.js';
 import {trace,local,projection} from './tunnel-plan.js';
 import {amityStudy} from './amity-network.js';
 import {satelliteLayer} from './tunnel-ground.js';

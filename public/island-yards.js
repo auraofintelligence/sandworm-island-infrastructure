@@ -1,12 +1,12 @@
 import {readLots,area,sportsAreas,routeOption,launchPoint,plantTarget,busTarget,stripInLot} from './yard-plans.js';
 import {drawHQ,drawDepot} from './yard-drawing.js';
-import {local,lonLat,projection,trace} from './tunnel-plan.js?v=offshore';
-import {satelliteLayer} from './tunnel-ground.js?v=sea';
+import {local,lonLat,projection,trace} from './tunnel-plan.js';
+import {satelliteLayer} from './tunnel-ground.js';
 import {south} from './gumpi-boundaries.js';
 import {mallonBlock as north} from './mallon-parcel.js';
-import {centralPoint,mallonStudy} from './mallon-route.js?v=lot2';
-import {straddieStart} from './straddie-start.js?v=13';
-import {centralSite} from './mallon-layout.js?v=lot2';
+import {centralPoint,mallonStudy} from './mallon-route.js';
+import {straddieStart} from './straddie-start.js';
+import {centralSite} from './mallon-layout.js';
 import {streetEnds} from './mallon-streets.js';
 
 // Fixed points in the supplied views, independent of the editable alignments.

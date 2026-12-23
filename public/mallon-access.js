@@ -1,8 +1,8 @@
-import {centralSite,studyCentre} from './mallon-layout.js?v=lot2';
-import {fitsRect} from './mallon-campus.js?v=7';
-import {northHaul} from './mallon-haul.js?v=lot2';
+import {centralSite,studyCentre} from './mallon-layout.js';
+import {fitsRect} from './mallon-campus.js';
+import {northHaul} from './mallon-haul.js';
 import {streetLines,staffDrive,foot} from './mallon-streets.js';
-import {parkingAccess,stationFootprint} from './mallon-future.js?v=lot2';
+import {parkingAccess,stationFootprint} from './mallon-future.js';
 
 function corners({x,z,width,depth,angle}){
  const c=Math.cos(angle),s=Math.sin(angle);

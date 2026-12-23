@@ -1,7 +1,7 @@
 import {runPeak} from './peak-demand.js'
 import {defaults,loopMetres,landing,podFit} from './traffic-trial.js'
 import {defaultCruise,maxCruise,podRun} from './pod-speed.js'
-import {sizes} from './pod-service.js?v=3'
+import {sizes} from './pod-service.js'
 import {powerFields} from './pod-power.js'
 
 // A departure uses one set of seats over the whole circuit, even though

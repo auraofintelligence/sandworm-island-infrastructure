@@ -1,5 +1,5 @@
-import {design,linerOrder,after,work,binVolume} from './mallon-production.js?v=2';
-import {gumpiLoop} from './straddie-start.js?v=12';
+import {design,linerOrder,after,work,binVolume} from './mallon-production.js';
+import {gumpiLoop} from './straddie-start.js';
 import {loadingMinutes,entry} from './mallon-loading.js';
 import {spine} from './mallon-layout.js';
 

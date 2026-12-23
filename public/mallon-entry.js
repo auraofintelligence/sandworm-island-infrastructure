@@ -1,6 +1,6 @@
-import {southEntry} from './mallon-south-entry.js?v=2';
-import {fitsRect,overlapsRect} from './mallon-campus.js?v=5';
-import {spine} from './mallon-layout.js?v=lot2';
+import {southEntry} from './mallon-south-entry.js';
+import {fitsRect,overlapsRect} from './mallon-campus.js';
+import {spine} from './mallon-layout.js';
 import {northPins} from './mallon-streets.js';
 
 // The origin is the rear of the launch bay. The first drive heads along -X.

@@ -1,6 +1,6 @@
 // Right-hand half of a Brisbane paired carriage. Dimensions in mm.
 // The fixed tracks stay under root while the whole enclosed cab moves on Z.
-import {podParts,wallGuides} from './brisbane-3d.js?v=smbi1';
+import {podParts,wallGuides} from './brisbane-3d.js';
 
 export function crewPod(T,root,R=1500,L=6700){
  if(!Number.isFinite(R)||R<1350||!Number.isFinite(L)||L<=0)throw RangeError('Invalid crew bore or guide length');

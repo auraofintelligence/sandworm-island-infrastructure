@@ -1,7 +1,7 @@
-import {fitsRect,solarCanopy} from './mallon-campus.js?v=7';
+import {fitsRect,solarCanopy} from './mallon-campus.js';
 import {trace} from './tunnel-plan.js';
-import {mallonStudy,northOnly} from './mallon-route.js?v=lot2';
-import {straddieStart} from './straddie-start.js?v=13';
+import {mallonStudy,northOnly} from './mallon-route.js';
+import {straddieStart} from './straddie-start.js';
 import {streetEnds,streets} from './mallon-streets.js';
 
 function groundPoint({x,z,angle},u,v){

@@ -1,7 +1,7 @@
-import {mallonAxis,mallonSouthAxis} from './station-axis.js?v=4';
-import {northSite,centralSite,southSite,studyCentre,launchCut} from './mallon-layout.js?v=lot2';
+import {mallonAxis,mallonSouthAxis} from './station-axis.js';
+import {northSite,centralSite,southSite,studyCentre,launchCut} from './mallon-layout.js';
 import {local,lonLat} from './tunnel-plan.js';
-import {gumpiLoop,islandLabels,straddieStart} from './straddie-start.js?v=13';
+import {gumpiLoop,islandLabels,straddieStart} from './straddie-start.js';
 
 const northName='Mallon Street North',southName='Mallon Street South';
 export const northOnly=choice=>['central','north','shared-north'].includes(choice);

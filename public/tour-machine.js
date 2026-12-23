@@ -110,7 +110,7 @@ export async function machine(container,kind,signal){
   // WebGL context or build the scene until this chapter is still current.
   const modules=await Promise.all(tower?
     [import('./gravity-tower.js'),import('./gravity-dispatch.js')]:
-    [import('./section-scene.js?v=launch2'),import('./section-path.js?v=launch2')])
+    [import('./section-scene.js'),import('./section-path.js')])
   if(signal?.aborted)return
   if(!window.THREE&&document.readyState==='loading'){
     await new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true}))

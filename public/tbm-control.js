@@ -1,22 +1,22 @@
 import {createJoint} from './section-joint.js';
-import {createSection} from './section-scene.js?v=launch2';
+import {createSection} from './section-scene.js';
 import {sections,clipSeconds,clipTime} from './section-cameras.js';
 import {mountBanks} from './tbm-banks.js';
-import {beats as baseBeats,duration as baseDuration,shotAt as baseShot,sequence,reuseView} from './mallon-story.js?v=loadout1';
-import {gumpiLoop,straddieStart} from './straddie-start.js?v=13';
-import {mallonRoute,yardVariant} from './mallon-route.js?v=lot2';
+import {beats as baseBeats,duration as baseDuration,shotAt as baseShot,sequence,reuseView} from './mallon-story.js';
+import {gumpiLoop} from './straddie-start.js';
+import {islandMap,mallonRoute,yardVariant} from './mallon-route.js';
 import {connectTrialLinks,trialHref,yardContext,yardRunKey} from './mallon-links.js';
 import {mountConsole} from './tbm-console.js';
 import {controller} from './tbm-gamepad.js';
 import {instruments,instrumentFrame} from './tbm-instruments.js';
 import {trace} from './tunnel-plan.js';
-import {createTunnel} from './mallon-tunnel.js?v=idlers';
-import {createTransfer} from './mallon-transfer.js?v=idlers';
-import {createErector} from './mallon-erector.js?v=carriage';
-import {createDock} from './mallon-dock.js?v=loadout1';
-import {design,linerOrder} from './mallon-production.js?v=2';
-import {yardSettings,readLaunchOrder,yardLoop} from './mallon-preview.js?v=navigation1';
-import {defaultDig} from './tunnel-concept.js?v=production1';
+import {createTunnel} from './mallon-tunnel.js';
+import {createTransfer} from './mallon-transfer.js';
+import {createErector} from './mallon-erector.js';
+import {createDock} from './mallon-dock.js';
+import {design,linerOrder} from './mallon-production.js';
+import {yardSettings,readLaunchOrder,yardLoop} from './mallon-preview.js';
+import {defaultDig} from './tunnel-concept.js';
 
 const beats=[...baseBeats,...sections.map((_,i)=>baseDuration+i*clipSeconds)];
 const duration=baseDuration+sections.length*clipSeconds;
@@ -44,7 +44,7 @@ function study(){
    if(!book.cleared&&d.inner>0&&d.pieces<=12&&d.pieces>=3&&design(d).rings>0)
      return {d,label:'Saved yard trial'}
  }catch{}
- const base={...defaultDig,machines:1,metres:settings.metres||trace(window.THREE,route).length,diameter:settings.diameter||straddieStart().dig.diameter};
+ const base={...defaultDig,machines:1,metres:settings.metres||trace(window.THREE,route).length,diameter:settings.diameter||islandMap().dig.diameter};
  const d=readLaunchOrder(base,settings)||linerOrder({...base,diameter:defaultDig.diameter},1.524);
  return {d,label:'Example lining'}
 }

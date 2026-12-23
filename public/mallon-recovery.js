@@ -1,7 +1,7 @@
 import {createLoadout,createSilos,transferParts} from './mallon-loadout.js';
 import {createWashPlant,createSandLift} from './mallon-wash-plant.js';
-import {northHaul} from './mallon-haul.js?v=lot2';
-import {at} from './mallon-entry.js?v=lot2';
+import {northHaul} from './mallon-haul.js';
+import {at} from './mallon-entry.js';
 
 const half=Math.PI/2,grade=.42;
 

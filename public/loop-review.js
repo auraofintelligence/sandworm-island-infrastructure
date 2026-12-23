@@ -1,4 +1,4 @@
-import {supply} from './loop-supply.js?v=peak3'
+import {supply} from './loop-supply.js'
 
 // Run the two halves as separate orders. Keep every ring, including an odd
 // last ring, and take the later finish. Each line starts with its own yard.

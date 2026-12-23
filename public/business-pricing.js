@@ -1,6 +1,6 @@
 // Inputs in Australian dollars. A blank quantity or rate is unknown. A zero
 // quantity explicitly omits that line (e.g. an item in a bundled quote).
-import {fleetCuts} from './brisbane-model.js?v=threefleets'
+import {fleetCuts} from './brisbane-model.js'
 export {fleetCuts}
 
 export const packages=[

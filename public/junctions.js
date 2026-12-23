@@ -1,4 +1,4 @@
-import {junctionGraph,compare,defaults} from './junction-model.js?v=12';
+import {junctionGraph,compare,defaults} from './junction-model.js';
 const $=id=>document.getElementById(id);
 const fmt=n=>Math.round(n).toLocaleString('en-AU');
 const sec=t=>t<60?Math.round(t)+' s':(t/60).toFixed(1)+' min';

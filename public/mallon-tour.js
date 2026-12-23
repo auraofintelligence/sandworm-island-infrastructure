@@ -1,6 +1,6 @@
-import {rooms} from './mallon-office.js?v=3';
+import {rooms} from './mallon-office.js';
 import {officeScale} from './mallon-modules.js';
-import {watch,shifts,timeLabel,advanceWatch} from './mallon-shifts.js?v=2';
+import {watch,shifts,timeLabel,advanceWatch} from './mallon-shifts.js';
 import {validate,totals,scopes} from './business-register.js';
 
 export function chapters(cfg,plan){

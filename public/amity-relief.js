@@ -1,4 +1,4 @@
-import {local} from './tunnel-plan.js?v=offshore'
+import {local} from './tunnel-plan.js'
 
 // Each yard's plan origin. The sampled grid below never moves with it.
 export const reliefOrigins={

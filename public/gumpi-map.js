@@ -1,7 +1,7 @@
-import {mallonRoute,centralPoint} from './mallon-route.js?v=lot2';
+import {mallonRoute,centralPoint} from './mallon-route.js';
 import {south} from './gumpi-boundaries.js';
 import {mallonBlock as north} from './mallon-parcel.js';
-import {satelliteLayer} from './tunnel-ground.js?v=complete-aerial';
+import {satelliteLayer} from './tunnel-ground.js';
 import {local,lonLat,projection,trace as traceLine} from './tunnel-plan.js';
 /* Draw OpenStreetMap data in a local equirectangular projection. */
 (()=>{

@@ -1,4 +1,4 @@
-import {ledger} from './mallon-production.js?v=2';
+import {ledger} from './mallon-production.js';
 
 function amount(value,blank=null){
  if(value==null||String(value).trim()==='')return blank;

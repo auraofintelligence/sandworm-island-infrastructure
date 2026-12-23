@@ -1,5 +1,5 @@
-import {haulBalance,northHaul,workingVolume,radius} from './mallon-haul.js?v=lot2';
-import {hopperCapacity} from './mallon-spoil.js?v=2';
+import {haulBalance,northHaul,workingVolume,radius} from './mallon-haul.js';
+import {hopperCapacity} from './mallon-spoil.js';
 
 const $=id=>document.getElementById(id);
 const fmt=(n,digits=1)=>n==null?'—':n.toLocaleString('en-AU',{maximumFractionDigits:digits});

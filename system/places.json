@@ -16,7 +16,7 @@
   {"id":"tunnel-studio","name":"Tunnel Studio","kind":["map","animation"],"files":["public/tunnel-studio.js"],"scenes":["studio","pods","flow","stages","dig"],"skills":{"island-maps":1}},
   {"id":"journey-map","name":"Journey map","kind":["map"],"files":["public/tour-straddie.js"],"scenes":[],"skills":{"island-maps":1}},
   {"id":"command-map","name":"Command centre map","kind":["map"],"files":["public/command-centre.js"],"scenes":[],"skills":{"island-maps":1}},
-  {"id":"travel-map","name":"Travel times and business routes","kind":["map"],"files":["public/travel-routes.js"],"scenes":["business"],"skills":{},"todo":["Still reads the old V11 route."]},
+  {"id":"travel-map","name":"Travel times and business routes","kind":["map"],"files":["public/travel-routes.js","public/business.js"],"scenes":["business"],"skills":{"island-maps":1}},
   {"id":"tbm-section","name":"Tunnel machine cutaway","kind":["animation","tunnel"],"files":["public/tbm-section.js"],"scenes":["cutaway","lining","recovery"],"skills":{}},
   {"id":"tbm-control","name":"Tunnel machine cameras","kind":["animation"],"files":["public/tbm-control.js"],"scenes":["cameras"],"skills":{}},
   {"id":"cutterheads","name":"Cutterhead gallery","kind":["animation"],"files":["public/cutterheads.js"],"scenes":["cutterheads","trailer","equipment","cradle"],"skills":{}},
@@ -24,6 +24,6 @@
   {"id":"brisbane","name":"Brisbane branches and fleet","kind":["animation","tunnel"],"files":["public/brisbane-3d.js"],"scenes":["branch-pods","branch-turn","branch-fleet"],"skills":{},"todo":["Main lines are 4.5 m but use wall pods. Build the large container and passenger pods."]}
  ],
  "retired":[
-  {"use":"straddieStart","from":"public/mallon-route.js","instead":"islandMap","why":"Old V11 map, before Mallon was centred","allowed":["public/mallon-route.js","public/straddie-start.js","public/island-draft.js","public/mallon-future.js"]}
+  {"use":"straddieStart","from":"public/mallon-route.js","instead":"islandMap","why":"Old V11 map, before Mallon was centred","allowed":["public/mallon-route.js","public/straddie-start.js","public/island-draft.js","public/mallon-future.js","public/island-yards.js","public/tunnel-studio.js"]}
  ]
 }

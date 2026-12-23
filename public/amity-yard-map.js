@@ -1,4 +1,4 @@
-import {local} from './tunnel-plan.js?v=offshore'
+import {local} from './tunnel-plan.js'
 import {drawCastSymbol} from './reef-cast.js'
 import {groundAt} from './amity-relief.js'
 import {contains} from './yard-plans.js'

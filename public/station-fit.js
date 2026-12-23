@@ -1,4 +1,4 @@
-import {sizes,podBend} from './pod-service.js?v=pods';
+import {sizes,podBend} from './pod-service.js';
 import {profile} from './station-profile.js';
 
 // Both tunnels share one scale. Plot the envelope of a pod on a trial bend.

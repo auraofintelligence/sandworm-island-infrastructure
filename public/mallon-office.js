@@ -1,5 +1,5 @@
 import {createWorker} from './mallon-crew.js';
-import {shifts,watch,timeLabel,operator,docked} from './mallon-shifts.js?v=2';
+import {shifts,watch,timeLabel,operator,docked} from './mallon-shifts.js';
 import {prefab,staffEntry,threshold} from './mallon-modules.js';
 export {prefab};
 

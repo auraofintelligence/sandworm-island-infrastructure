@@ -1,6 +1,6 @@
 let railway,railLoad
 import {profile} from './station-profile.js'
-import {sizes} from './pod-service.js?v=3'
+import {sizes} from './pod-service.js'
 import {roadCar} from './road-car.js'
 
 const views = new WeakMap()
@@ -117,7 +117,7 @@ export function showTrain(host, n, vehicle='rail') {
     const key = [mode, current, w, h].join('/')
     if (last === key) return
     if (mode==='rail' && !railway) {
-      railLoad ??= import('./station-rail.js?v=axis').then(m => { railway = m.railway })
+      railLoad ??= import('./station-rail.js').then(m => { railway = m.railway })
       railLoad.then(draw).catch(fallback)
       return
     }

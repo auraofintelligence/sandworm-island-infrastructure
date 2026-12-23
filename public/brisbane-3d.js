@@ -2,8 +2,8 @@
 // all three guides for the left track. A single pod can extend beyond x=0.
 const {PI,sin,cos}=Math;
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
-import {seatMockup} from './brisbane-links.js?v=threefleets'
-import {toolbox,workGear,daypack,cargoModule,carriers} from './pod-kits.js?v=cargo1';
+import {seatMockup} from './brisbane-links.js'
+import {toolbox,workGear,daypack,cargoModule,carriers} from './pod-kits.js';
 import {wheelchair,walker} from './pod-mobility.js';
 const {width:seatWidth,bottom:seatBottom,top:seatTop}=seatMockup;
 

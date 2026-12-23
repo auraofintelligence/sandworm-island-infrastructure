@@ -1,4 +1,4 @@
-import {markets} from './tour-markets.js?v=sizes2';
+import {markets} from './tour-markets.js';
 
 // Rounded, dry tonnes out of 100. The 80% use objective in spoil.html
 // includes the ~8.9% lining requirement in business.html#coast.

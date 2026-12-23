@@ -1,6 +1,6 @@
-import {stops,stopFor} from './tour-scenes.js?v=cargo1';
+import {stops,stopFor} from './tour-scenes.js';
 import {newBuild,buildDate} from './new-build.js';
-import {markets} from './tour-markets.js?v=sizes2';
+import {markets} from './tour-markets.js';
 const activeMarket=()=>markets.find(m=>location.hash.endsWith('/'+m.id));
 const $=id=>document.getElementById(id);
 const cover=$('cover'),story=$('story'),finish=$('finish'),drawer=$('drawer');
@@ -251,7 +251,7 @@ async function view(i){
    }else if(['lot','equity','costs','future'].includes(action)){
      $('tag').textContent={lot:'Russell Island',equity:'Land values · AUD',costs:'Bamboo Road',future:'3D · Tap a pipe'}[action];
      const host=el('div');visual.append(host);
-     const {renderLand}=await import('./tour-land.js?v=street1');
+     const {renderLand}=await import('./tour-land.js');
      if(!signal.aborted)await renderLand(host,action,signal)
    }else if(['city','pods','layouts','scale'].includes(action)){
      const host=el('div');visual.append(host);
@@ -260,7 +260,7 @@ async function view(i){
        const {showNetwork}=await import('./brisbane-network.js');
        if(!signal.aborted)showNetwork(host,signal)
      }else if(action==='pods'||action==='layouts'){
-       const [{ridePods}]=await Promise.all([import('./tour-pods.js?v=cargo1'),import('./three.min.js')]);
+       const [{ridePods}]=await Promise.all([import('./tour-pods.js'),import('./three.min.js')]);
        if(!signal.aborted)ridePods(host,signal,action==='layouts')
      }else{
        const [{showScale}]=await Promise.all([import('./brisbane-scale.js'),import('./three.min.js')]);
@@ -269,34 +269,34 @@ async function view(i){
    }else if(action==='inspect'){
      $('tag').textContent='3D model · Drag to turn';
      const host=el('div');visual.append(host);
-     const [{inspectBorer}]=await Promise.all([import('./tour-inspect.js?v=shield'),import('./three.min.js')]);
+     const [{inspectBorer}]=await Promise.all([import('./tour-inspect.js'),import('./three.min.js')]);
      if(!signal.aborted)await inspectBorer(host,signal)
    }else if(['shafts','network'].includes(action)){
      $('tag').textContent='Station storage · Trial levels';
      const host=el('div');visual.append(host);
-     const {showStorage}=await import('./tour-storage.js?v=lift1');
+     const {showStorage}=await import('./tour-storage.js');
      if(!signal.aborted)await showStorage(host,action,signal)
    }else if(['lines','places','services','passengers','lining','outlets','residue','markets'].includes(action)){
      const host=el('div');visual.append(host);
      if(['lines','places'].includes(action)){
        $('tag').textContent='Proposed lines';
-       mapFiles('straddie-start.js?v=13','tunnel-plan.js','tunnel-ground.js?v=map2');
-       const [{straddie}]=await Promise.all([import('./tour-straddie.js?v=map2'),import('./gumpi-geography.js'),import('./three.min.js')]);
+       mapFiles('straddie-start.js','tunnel-plan.js','tunnel-ground.js');
+       const [{straddie}]=await Promise.all([import('./tour-straddie.js'),import('./gumpi-geography.js'),import('./three.min.js')]);
        if(!signal.aborted)straddie(host,action,signal)
      }else if(['services','passengers'].includes(action)){
        $('tag').textContent=action==='services'?'Street map':'Proposed subway';
        mapFiles('smbi-roads.json',action==='services'?'smbi-points.json':'coochi-roads.json',
          'smbi-passenger.js','smbi-coverage.js','smbi-network.js','smbi-corridor.js');
-       const [{bay}]=await Promise.all([import('./tour-bay.js?v=map2'),action==='passengers'&&import('./three.min.js')]);
+       const [{bay}]=await Promise.all([import('./tour-bay.js'),action==='passengers'&&import('./three.min.js')]);
        if(!signal.aborted)await bay(host,action,signal)
      }else{
        $('tag').textContent=action==='markets'?'Scale model · Proposed use':'Dunwich · Reuse target';
-       const {showStory}=await import('./tour-stories.js?v=sizes2');
+       const {showStory}=await import('./tour-stories.js');
        if(!signal.aborted)showStory(host,action,signal)
      }
    }else{
      $('tag').textContent='Concept animation';
-     const [{machine}]=await Promise.all([import('./tour-machine.js?v=launch2'),import('./three.min.js')]);
+     const [{machine}]=await Promise.all([import('./tour-machine.js'),import('./three.min.js')]);
      if(signal.aborted)return;
      const host=el('div');visual.append(host);
      await machine(host,action,signal)

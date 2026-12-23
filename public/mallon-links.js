@@ -1,5 +1,5 @@
-import {yardChoice} from './mallon-options.js?v=lot2';
-import {northOnly} from './mallon-route.js?v=lot2';
+import {yardChoice} from './mallon-options.js';
+import {northOnly} from './mallon-route.js';
 
 // Resolve site and drive exactly as the yard does. The yard can still reject
 // a linked layout if its entry track does not fit the selected parcel.

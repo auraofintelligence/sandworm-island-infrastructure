@@ -1,5 +1,5 @@
-import {junner} from './junner-site.js?v=pods';
-import {parking} from './station-parking.js?v=axis';
+import {junner} from './junner-site.js';
+import {parking} from './station-parking.js';
 import {soil} from './station-north.js';
 import {garden} from './station-trees.js';
 import {oneMile} from './one-site.js';

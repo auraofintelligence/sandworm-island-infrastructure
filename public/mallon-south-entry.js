@@ -1,5 +1,5 @@
-import {spine} from './mallon-layout.js?v=2';
-import {fitsRect,overlapsRect} from './mallon-campus.js?v=5';
+import {spine} from './mallon-layout.js';
+import {fitsRect,overlapsRect} from './mallon-campus.js';
 
 // In the shed frame the factory faces +X and the launch travels −X.
 // Distances here are centreline arc lengths. The EV leaves the gate

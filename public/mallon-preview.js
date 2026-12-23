@@ -1,12 +1,12 @@
-import {createLaunch,launchCut} from './mallon-launch.js?v=lot2';
-import {mallonDatum} from './mallon-route.js?v=lot2';
+import {createLaunch,launchCut} from './mallon-launch.js';
+import {mallonDatum} from './mallon-route.js';
 import {trace} from './tunnel-plan.js';
-import {northSite,centralSite,southSite} from './mallon-layout.js?v=lot2';
-import {fitsRect} from './mallon-campus.js?v=7';
+import {northSite,centralSite,southSite} from './mallon-layout.js';
+import {fitsRect} from './mallon-campus.js';
 import {islandDraft} from './island-draft.js';
-import {gumpiLoop} from './straddie-start.js?v=12';
-import {design,linerOrder} from './mallon-production.js?v=2';
-import {ranges} from './tunnel-concept.js?v=production1';
+import {gumpiLoop} from './straddie-start.js';
+import {design,linerOrder} from './mallon-production.js';
+import {ranges} from './tunnel-concept.js';
 
 const $=id=>document.getElementById(id);
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));

@@ -1,5 +1,5 @@
 import {profile} from './station-profile.js';
-import {berthState} from './pod-service.js?v=pods';
+import {berthState} from './pod-service.js';
 
 // Local model coordinates only. The surface is y=0 and the section opens
 // towards +z. The twelve metre drop is independent of the map's trial levels.

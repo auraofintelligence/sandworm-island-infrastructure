@@ -1,4 +1,4 @@
-import {markets} from './tour-markets.js?v=sizes2';
+import {markets} from './tour-markets.js';
 // A single public journey. Each stop also declares the sources an editor should
 // check when revising that part of the story. Deeper tools stay in the register.
 const yard='mallon-yard.html?view=',station='gumpi-stations.html?site=';

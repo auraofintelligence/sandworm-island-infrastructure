@@ -1,4 +1,4 @@
-import {network} from './island-dispatch.js?v=10';
+import {network} from './island-dispatch.js';
 
 // Keep the drawing as an optional reference. Use Studio's grouping for the
 // picker but retain every marker, including distinct levels at a junction.

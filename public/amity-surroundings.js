@@ -1,4 +1,4 @@
-import {local} from './tunnel-plan.js?v=offshore'
+import {local} from './tunnel-plan.js'
 
 // Amity map extract, © OpenStreetMap contributors, ODbL 1.0.
 // https://www.openstreetmap.org/copyright

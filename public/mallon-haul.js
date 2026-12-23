@@ -1,6 +1,6 @@
 import {siloLayout} from './mallon-loadout.js';
-import {hopperCapacity} from './mallon-spoil.js?v=2';
-import {streams} from './mallon-production.js?v=2';
+import {hopperCapacity} from './mallon-spoil.js';
+import {streams} from './mallon-production.js';
 
 // Mallon North local metres. Eastbound lane on the north side of the
 // Mallon St centreline at z≈121 (OSM via Protomaps, gumpi-geography.js).

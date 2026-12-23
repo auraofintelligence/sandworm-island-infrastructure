@@ -1,4 +1,4 @@
-import {podBend,sizes} from './pod-service.js?v=3'
+import {podBend,sizes} from './pod-service.js'
 import {profile} from './station-profile.js'
 import {defaultCruise,podRun} from './pod-speed.js'
 

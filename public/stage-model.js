@@ -1,6 +1,6 @@
 import {surfaceRouter} from './stage-roads.js';
-import {trace,lonLat,valid} from './tunnel-plan.js?v=10';
-import {junctionGraph,shortest,itinerary} from './junction-model.js?v=12';
+import {trace,lonLat,valid} from './tunnel-plan.js';
+import {junctionGraph,shortest,itinerary} from './junction-model.js';
 import {takeoff} from './tunnel-concept.js';
 
 export const hours=[8,12,17];

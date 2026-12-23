@@ -1,7 +1,7 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
 const {travelRoutes} = require('../public/travel-routes.js')
-const {straddieStart} = require('../public/straddie-start.js')
+const {islandMap} = require('../public/mallon-route.js')
 const {trace} = require('../public/tunnel-plan.js')
 const {network} = require('../public/island-dispatch.js')
 const THREE = require('../public/three.min.js')
@@ -11,7 +11,7 @@ function near(a,b) {
 }
 
 test('The eight lines preserve Studio geometry, including bends, depth, loop seams and marker grouping', () => {
-  const base=straddieStart().lines.slice(0,8)
+  const base=islandMap().lines.slice(0,8)
   const traces=base.map((line,id) => {
     const {anchors,loop,length}=trace(THREE,line)
     return {id,loop,length,points:anchors.map((p,i)=>({...p,name:line.points[i].name}))}

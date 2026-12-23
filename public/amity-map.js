@@ -1,6 +1,6 @@
 import {local} from './tunnel-plan.js'
 import {layouts} from './amity-layout.js'
-import {satelliteLayer} from './tunnel-ground.js?v=map2'
+import {satelliteLayer} from './tunnel-ground.js'
 
 // Queensland Spatial Cadastre, QSCF FeatureServer 120. © State of Queensland 2026, CC BY 4.0.
 // Preserve disconnected pieces of Lot 2. These polygons are graphical, never a survey.

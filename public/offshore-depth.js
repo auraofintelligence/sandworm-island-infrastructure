@@ -1,5 +1,5 @@
 import {south,west,cols,height,cells} from './point-lookout-grid.js';
-import {local} from './tunnel-plan.js?v=offshore';
+import {local} from './tunnel-plan.js';
 import {lookout,pointAt,minimumKm} from './spaceport.js';
 
 // Approximate tracing of the user's north-up sketch. Preserve the measured

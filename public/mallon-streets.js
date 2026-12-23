@@ -1,5 +1,5 @@
 import {local} from './tunnel-plan.js';
-import {centralSite} from './mallon-layout.js?v=lot2';
+import {centralSite} from './mallon-layout.js';
 
 // Short centreline excerpts from gumpi-geography.js, projected into yard
 // metres. © OpenStreetMap contributors via Protomaps, ODbL 1.0. See

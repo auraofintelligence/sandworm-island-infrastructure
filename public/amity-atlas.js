@@ -1,5 +1,5 @@
-import {local,projection} from './tunnel-plan.js?v=offshore'
-import {satelliteLayer} from './tunnel-ground.js?v=regional1'
+import {local,projection} from './tunnel-plan.js'
+import {satelliteLayer} from './tunnel-ground.js'
 import {parcels} from './amity-map.js'
 import {layouts,clubSize,clubPlace,reservePlan,drawSports} from './amity-layout.js'
 import {drawYard} from './amity-yard-map.js'

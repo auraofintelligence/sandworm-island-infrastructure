@@ -1,6 +1,6 @@
-import {example,examples} from './station-layout.js?v=gallery';
-import {siteMap} from './station-map.js?v=sea';
-import {studioScene} from './station-scene.js?v=gallery';
+import {example,examples} from './station-layout.js';
+import {siteMap} from './station-map.js';
+import {studioScene} from './station-scene.js';
 
 // The illustrations are generic references. Only the separate measuring tool
 // can draw a footprint on the map, and only after three points are marked.

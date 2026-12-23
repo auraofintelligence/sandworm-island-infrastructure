@@ -1,5 +1,5 @@
-import {northSite,spine} from './mallon-layout.js?v=2';
-import {apron,workshopSite} from './mallon-workshop.js?v=3';
+import {northSite,spine} from './mallon-layout.js';
+import {apron,workshopSite} from './mallon-workshop.js';
 import {hardstand,deckOffset} from './mallon-hardstand.js';
 import {reefCast,ringGeometry} from './reef-cast.js';
 

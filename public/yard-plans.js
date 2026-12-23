@@ -1,5 +1,5 @@
 import {plot} from './flinders-layout.js';
-import {local,lonLat,trace} from './tunnel-plan.js?v=offshore';
+import {local,lonLat,trace} from './tunnel-plan.js';
 
 // All layouts share Studio's local metres. Only the interpreted clearing
 // and the recorded parcel rings define the extent, never a building pad.

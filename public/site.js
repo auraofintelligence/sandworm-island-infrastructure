@@ -149,7 +149,7 @@
     dialog.querySelector('[role=status]').hidden=!!total;
   }
   // Supplement the static chapter links with any new destinations.
-  import('./page-directory.js?v=paths1').then(({pages,pageKeywords,articleShortcuts})=>{
+  import('./page-directory.js').then(({pages,pageKeywords,articleShortcuts})=>{
     keywords=pageKeywords;
     shortcuts=articleShortcuts;
     const listed=new Set(Array.from(dialog.querySelectorAll('nav a'),a=>a.getAttribute('href').split(/[?#]/)[0]));

@@ -1,8 +1,8 @@
-import {spine} from './mallon-layout.js?v=2';
-import {apron,workshopSite} from './mallon-workshop.js?v=3';
-import {campusLayout,padConflict} from './mallon-campus.js?v=6';
-import {mallonReserve,yardVariant} from './mallon-route.js?v=4';
-import {gumpiLoop} from './straddie-start.js?v=12';
+import {spine} from './mallon-layout.js';
+import {apron,workshopSite} from './mallon-workshop.js';
+import {campusLayout,padConflict} from './mallon-campus.js';
+import {mallonReserve,yardVariant} from './mallon-route.js';
+import {gumpiLoop} from './straddie-start.js';
 
 // Candidate transfer points in site metres. The original yard stays put
 // wherever possible. At North, try the east side of a westward approach,

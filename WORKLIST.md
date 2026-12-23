@@ -42,9 +42,6 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
 
 - [ ] **Tunnel Studio**
   - tours-and-simulations 0 → 1: One clock, play, pause and slider, named steps, reduced motion, shared 3D parts.
-- [ ] **Travel times and business routes**
-  - Still reads the old V11 route.
-  - island-maps 0 → 1: Centred Mallon everywhere. Amity shows both yards.
 
 ## Animations and 3D scenes
 
@@ -73,16 +70,7 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
 
 ## Old parts still in use
 
-- [ ] `public/amity-network.js` uses `straddieStart`. Use `islandMap`. Old V11 map, before Mallon was centred.
-- [ ] `public/business.js` uses `straddieStart`. Use `islandMap`. Old V11 map, before Mallon was centred.
-- [ ] `public/island-yards.js` uses `straddieStart`. Use `islandMap`. Old V11 map, before Mallon was centred.
-- [ ] `public/mallon-yard.js` uses `straddieStart`. Use `islandMap`. Old V11 map, before Mallon was centred.
-- [ ] `public/page-directory.js` uses `straddieStart`. Use `islandMap`. Old V11 map, before Mallon was centred.
-- [ ] `public/station-storage.js` uses `straddieStart`. Use `islandMap`. Old V11 map, before Mallon was centred.
-- [ ] `public/tbm-control.js` uses `straddieStart`. Use `islandMap`. Old V11 map, before Mallon was centred.
-- [ ] `public/travel-routes.js` uses `straddieStart`. Use `islandMap`. Old V11 map, before Mallon was centred.
-- [ ] `public/tunnel-studio.js` uses `straddieStart`. Use `islandMap`. Old V11 map, before Mallon was centred.
-- [ ] 28 files load under more than one `?v=` tag, so phones fetch them twice. Remove the tags: `brisbane-3d.js`, `gumpi-bid.css`, `gumpi-bid.js`, `island-dispatch.js`, `island-draft.js`, `loop-supply.js`, `mallon-campus.js`, `mallon-haul.js`, `mallon-layout.js`, `mallon-production.js`, `mallon-route.js`, `mallon-workshop.js`, `mallon-yard.css`, `page-directory.js`, `pod-service.js`, `section-inspect.js`, `section-lining.js`, `section-path.js`, `site.css`, `smbi-corridor.js`, `station-axis.js`, `station-export.js`, `station-north.js`, `straddie-start.js`, `tour-scenes.js`, `tunnel-concept.js`, `tunnel-ground.js`, `tunnel-plan.js`.
+None.
 
 ## Up to date
 
@@ -90,6 +78,7 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
 - Amity · Reserve South
 - Journey map
 - Command centre map
+- Travel times and business routes
 
 ## Skills
 

@@ -1,5 +1,5 @@
 import {trace} from './tunnel-plan.js';
-import {gumpiLoop} from './straddie-start.js?v=12';
+import {gumpiLoop} from './straddie-start.js';
 
 // Use the through line shown on the Gumpi map. The other two Mallon lines
 // terminate here. Sample either side of the stop, not the distant map bends.

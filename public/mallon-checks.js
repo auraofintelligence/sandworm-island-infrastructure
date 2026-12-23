@@ -1,4 +1,4 @@
-import {advance,ledger,binVolume,progress} from './mallon-production.js?v=2'
+import {advance,ledger,binVolume,progress} from './mallon-production.js'
 
 // Keep errors in separate physical accounts. A missing reading never proves balance.
 const close=(x,y)=>Number.isFinite(x)&&Number.isFinite(y)&&Math.abs(x-y)<=1e-8*Math.max(1,Math.abs(x),Math.abs(y))

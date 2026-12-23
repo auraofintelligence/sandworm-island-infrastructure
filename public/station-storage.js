@@ -1,4 +1,4 @@
-import {straddieStart} from './straddie-start.js?v=13';
+import {straddieStart} from './straddie-start.js';
 import {gravityStorage} from './mallon-allocation.js';
 import {bays,example} from './gravity-dispatch.js';
 

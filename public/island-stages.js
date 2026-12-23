@@ -1,12 +1,12 @@
-import {steps,findings,exitReview} from './loop-panels.js?v=peak3';
-import {makeEstimate,showRates} from './loop-review.js?v=peak3';
-import {yardVariant} from './mallon-route.js?v=lot2';
-import {batches,launchOrder,cutLoop,readPilot,supply,yardInputs,yardHref} from './loop-supply.js?v=peak3';
+import {steps,findings,exitReview} from './loop-panels.js';
+import {makeEstimate,showRates} from './loop-review.js';
+import {yardVariant} from './mallon-route.js';
+import {batches,launchOrder,cutLoop,readPilot,supply,yardInputs,yardHref} from './loop-supply.js';
 import {machine} from './tunnel-concept.js';
 import {roadLinks} from './stage-roads.js';
-import {junctionGraph,shortest} from './junction-model.js?v=12';
+import {junctionGraph,shortest} from './junction-model.js';
 import {segments,streets} from './smbi-coverage.js';
-import {fleetTrial,workshopOutput,dunwichLine,loopCheck,cuttingDay,uses,rank,exampleTrips,tally,refined,programme,progress,reachable,openGraph,ledger} from './stage-model.js?v=6';
+import {fleetTrial,workshopOutput,dunwichLine,loopCheck,cuttingDay,uses,rank,exampleTrips,tally,refined,programme,progress,reachable,openGraph,ledger} from './stage-model.js';
 const $=id=>document.getElementById(id);
 const num=n=>Math.round(n).toLocaleString('en-AU');
 const put=(id,value)=>$(id).textContent=value;

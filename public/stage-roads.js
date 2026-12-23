@@ -1,4 +1,4 @@
-import {local} from './tunnel-plan.js?v=10';
+import {local} from './tunnel-plan.js';
 
 // Selected Gumpi map streets only. Join shared vertices, never an arbitrary
 // line crossing. Each stop gets one proposed access link to the nearest street.

@@ -7,7 +7,7 @@ import {ridePlayback,stationHolds} from './ride-playback.js'
 import {fastestExpress} from './express-ride.js'
 import {vehicleQuotes} from './vehicle-quotes.js'
 import {islandMap} from './growth-map.js'
-import {showTrain} from './growth-train.js?v=road2'
+import {showTrain} from './growth-train.js'
 import {layoutCrowd,drawTraveller,portraitSheet} from './traveller-sprites.js'
 
 const root=document.getElementById('peak')

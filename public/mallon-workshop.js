@@ -1,4 +1,4 @@
-import {northSite,spine} from './mallon-layout.js?v=2';
+import {northSite,spine} from './mallon-layout.js';
 import {profile} from './station-profile.js';
 import {shedMachine} from './mallon-shed-machine.js';
 
