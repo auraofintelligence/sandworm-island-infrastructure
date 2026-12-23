@@ -360,7 +360,8 @@ export function createWashPlant(T){
 // In section so that the full buckets ascending and the inverted empty
 // buckets returning can be followed all the way around both drums. A deep yard
 // can ask for extra rise. The feed boot and drive head stay the same size.
-export function createSandLift(T,{rise=0}={}){
+// `open` glazes the feed side, for a lift that stands in a slot beside a shaft.
+export function createSandLift(T,{rise=0,open=false}={}){
  const group=new T.Group();
  group.name='Sand bucket elevator';
  const {stage,box,rod,post,rail,label,flow,finish}=plantTools(T,group);
@@ -376,7 +377,8 @@ export function createSandLift(T,{rise=0}={}){
    box(drive,rubber,x,(low+high)/2,0,.055,travel,.83);
    // Vertical casing stops either side of the feed and discharge apertures.
    const y1=s<0?2.9:.28,y2=(s<0?21.67:20.5)+rise;
-   box(frame,teal,2+s*.99,(y1+y2)/2,0,.081,y2-y1,1.19);
+   // In an open slot the side facing the shaft is glazed, so the buckets show.
+   if(!open||s>0)box(frame,teal,2+s*.99,(y1+y2)/2,0,.081,y2-y1,1.19);
    box(frame,teal,2,.94,s*.58,2.06,1.41,.072);
    box(frame,teal,2,20.94+rise,s*.58,2.06,1.44,.072);
    box(frame,iron,2,10.91+rise/2,s*.58,.116,18.88+rise,.09);

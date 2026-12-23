@@ -1,5 +1,5 @@
 [
- {"id":"launch-lift","name":"Turning launch lift","file":"public/launch-lift.js","make":"createLift","skill":"launch-lift"},
+ {"id":"launch-lift","name":"Turning launch lift with the whole sand route","file":"public/launch-lift.js","make":"createLift","skill":"launch-lift"},
  {"id":"tunnel-machine","name":"Working tunnel machine, rails and carrier slab","file":"public/live-tbm.js","make":"liveTBM, trackWay","skill":"yards-3d"},
  {"id":"display-machine","name":"Parked tunnel machine, for exhibits only","file":"public/garden-machine.js","make":"parkedTBM","skill":"tours-and-simulations"},
  {"id":"wall-stacks","name":"Wall segments: racks, carrier and built rings","file":"public/lining-stacks.js","make":"segmentRacks, segmentCarrier, ringWall","skill":"tunnels-and-pods"},
@@ -11,6 +11,7 @@
  {"id":"crew","name":"People at work","file":"public/mallon-crew.js","make":"createWorker","skill":"yards-3d"},
  {"id":"trees","name":"Gum trees and garden beds","file":"public/station-trees.js","make":"garden","skill":"yards-3d"},
  {"id":"reef-block","name":"Reef block","file":"public/reef-cast.js","make":"makeCast","skill":"yards-3d"},
+ {"id":"yard-neighbours","name":"Club, field, sheds and car park beside a yard","file":"public/amity-neighbours.js","make":"neighbourPlan, createNeighbours","skill":"yards-3d"},
  {"id":"surveyed-ground","name":"Surveyed ground at Amity","file":"public/amity-relief.js","make":"groundAt","skill":"sites-and-coast"},
  {"id":"yard-scene","name":"3D yard scene","file":"public/amity-yard-3d.js","make":"createYard","skill":"yards-3d"},
  {"id":"yard-viewer","name":"3D yard viewer","file":"public/amity-yard-view.js","make":"yardViewer","skill":"tours-and-simulations"},

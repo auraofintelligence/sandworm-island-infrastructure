@@ -122,30 +122,100 @@ test('Each yard casts its own segments and moves them by trolley, crane and carr
   const find=n=>yard3d.scene.getObjectByName(n),at=n=>{const o=find(n);o.updateWorldMatrix(true,true);return new T.Box3().setFromObject(o).getCenter(new T.Vector3())}
   for(const n of ['Segment casting plant','Tunnel trolley','Crane hook','Segment carrier','Carrier road'])assert.ok(find(n),yard+' '+n)
   const c=at('Factory EV apron');assert.ok(contains(plan.site.lot,[c.x,c.z]))
-  // One pair of stacks is followed from the trolley to the machine.
-  const crane=find('Stacks on the crane'),carrier=find('Segment carrier'),cargo=find('Two stacks of three'),seen=[],where={}
-  const first=(yard3d.lift.size.length+.6)/38
-  for(let i=0;i<=200;i++){
-   const out=first+1e-4+i/200*.327
-   yard3d.set({key:'point',down:1,cut:true,out,time:i/20})
-   const load=[...yard3d.scene.children].find(o=>o.name==='Open tunnel').getObjectByName('Two stacks of three')
-   const state=crane.visible?'crane':load.visible?'carrier':'other'
-   if(seen.at(-1)!==state){seen.push(state);where[state+seen.length]=state==='crane'?at('Stacks on the crane'):state==='carrier'?at('Two stacks of three'):null}
-   assert.ok(!(crane.visible&&load.visible),'the same stacks cannot be in two places')
+  // One delivery is followed from the trolley to the machine, once and slowly.
+  const crane=find('Stacks on the crane'),route=find('Carrier route'),load=route.getObjectByName('Two stacks of three'),seen=[]
+  for(let i=0;i<=300;i++){
+   const {down,out,build}=liftPose(.28+i/300*.5)
+   yard3d.set({key:'point',down,out,build,cut:true,time:i/10})
+   const state=crane.visible?'crane':yard3d.action?'machine':load.visible&&out>.3?'carrier':'other'
+   if(seen.at(-1)!==state)seen.push(state)
+   assert.ok(!(crane.visible&&load.visible&&out>.3),'the same stacks cannot be in two places')
   }
-  assert.deepEqual(seen.filter(s=>s!=='other').slice(0,2),['crane','carrier'],yard+' '+seen)
+  assert.deepEqual(seen.filter(s=>s!=='other'),['crane','carrier','machine'],yard+' '+seen)
   yard3d.set()
  }
 })
-test('The crane can reach the middle of the lift without its legs touching the bucket elevator',()=>{
+test('The crane stands still beside the shaft. Only its hook moves, and never in a rush',()=>{
  for(const [yard,{yard3d}] of Object.entries(made)){
+  const crane=yard3d.scene.getObjectByName('Gantry crane'),trolley=yard3d.scene.getObjectByName('Crane trolley'),hook=yard3d.scene.getObjectByName('Crane hook'),frame=crane.parent
+  yard3d.set();assert.ok(Math.abs(trolley.position.z)<.01,'the hook starts over the middle of the lift')
+  const tower=shown(yard3d.scene.getObjectByName('Sand bucket elevator'),frame);let last=null,far=0
+  for(let i=0;i<=720;i++){
+   const pose=liftPose(i/720);yard3d.set({key:'point',down:pose.down,out:pose.out,build:pose.build,time:i/10,cut:true})
+   assert.deepEqual([crane.position.x,crane.position.y,crane.position.z],[0,0,0],yard+' the crane moved')
+   const now=[trolley.position.z,hook.position.y];far=Math.max(far,Math.abs(now[0]))
+   // The replay lasts 72 seconds, so one step here is a tenth of a second.
+   if(last)assert.ok(Math.abs(now[0]-last[0])<.45&&Math.abs(now[1]-last[1])<.85,yard+' hook jumps at '+(i/720).toFixed(3))
+   last=now
+  }
+  assert.ok(far>13,'it reaches the trolley lane')
+  for(const [x,z] of yard3d.feet){const p=frame.worldToLocal(new T.Vector3(x,1,z));assert.ok(tower.distanceToPoint(p)>1&&Math.hypot(p.x,p.z)>yard3d.lift.size.collar+1,yard+' foot is too close')}
   yard3d.set()
-  const gantry=yard3d.scene.getObjectByName('Gantry crane'),frame=gantry.parent,tower=shown(yard3d.scene.getObjectByName('Sand bucket elevator'),frame)
-  gantry.updateWorldMatrix(true,true);const back=frame.matrixWorld.clone().invert();assert.ok(Math.abs(gantry.position.z)<.01)
-  const m=new T.Matrix4(),v=new T.Vector3();let nearest=9
-  gantry.traverse(o=>{if(!o.isInstancedMesh)return;for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);for(let k=0;k<=8;k++)for(const e of [-.5,.5]){v.set(0,k/8-.5,e).applyMatrix4(m).applyMatrix4(o.matrixWorld).applyMatrix4(back);if(v.y<8)nearest=Math.min(nearest,tower.distanceToPoint(v))}}})
-  assert.ok(nearest>.1,yard+' leg is '+nearest.toFixed(2)+' m from the elevator')
  }
+})
+// Is a point on the ground inside the wedge that a cutaway takes out?
+const missing=(yard3d,d,[x,z])=>{
+ const {way,width}=yard3d.cutOf(d),a=Math.atan2(z-yard3d.origin[2],x-yard3d.origin[0]),turn=(((a-d.angle)*way)%(2*Math.PI)+2*Math.PI)%(2*Math.PI);return turn<width
+}
+test('Every cutaway leaves solid ground under the crane and shows the sand elevator',()=>{
+ const onPiles=[]
+ for(const yard of ['claytons','reserve'])for(const arm of firstDrives){
+  const {yard3d}=arm==='point'?made[yard]:build(yard,arm),size=yard3d.lift.size
+  for(const d of yard3d.drives){
+   const {width,yaw}=yard3d.cutOf(d),name=[yard,arm,d.key].join(' ')
+   assert.ok(width>1.6&&width<=Math.PI+1e-9,name+' opens '+width.toFixed(2))
+   // Beside or under the crane there may be no clear side. Its piles hold it there.
+   if(yard3d.cutOf(d).piles)onPiles.push(name)
+   else for(const f of yard3d.feet)assert.ok(!missing(yard3d,d,f),name+' crane foot hangs in the air')
+   const back=yard3d.at(-(size.shaft+2),0),aligned=Math.abs(Math.sin((d.angle-yard3d.angle)/2))<.015
+   assert.ok(aligned||!missing(yard3d,d,back),name+' elevator is cut away')
+   // The camera looks into the wedge, and either across at the elevator or square on to it.
+   assert.ok(missing(yard3d,d,[yard3d.origin[0]+Math.cos(yaw)*50,yard3d.origin[2]+Math.sin(yaw)*50]),name+' camera is behind the soil')
+   assert.ok(aligned||yard3d.cutOf(d).piles||Math.cos(yaw-yard3d.angle)>.3,name+' elevator is out of sight')
+  }
+ }
+ // Never with the usual first drives, and rarely at all.
+ assert.ok(onPiles.length<=2&&!onPiles.some(n=>/^\w+ point/.test(n)),onPiles.join(', '))
+})
+test('Sand has a way out at every moment, from the machine to the bucket elevator',()=>{
+ for(const [yard,{yard3d}] of Object.entries(made)){
+  const {lift}=yard3d,{size,sand,bottom}=lift,tower=yard3d.scene.getObjectByName('Sand bucket elevator')
+  for(const d of yard3d.drives)for(let i=0;i<=60;i++){
+   const out=.06+i/60*.94;yard3d.set({key:d.key,down:1,out,cut:true,time:i})
+   const face=lift.at.face,path=sand.route(d,face,yard3d.cutOf(d).ringWay),name=yard+' '+d.key+' at '+out.toFixed(2)
+   for(let k=1;k<path.length;k++){
+    const [p,q]=[path[k-1],path[k]],l=Math.hypot(...p.map((v,j)=>v-q[j])),steps=Math.ceil(l/.1)
+    for(let n=0;n<=steps;n++){
+     const [x,y,z]=p.map((v,j)=>v+(q[j]-v)*n/steps),r=Math.hypot(x,z)
+     assert.ok(!(r<size.deck&&y<bottom+.05&&y>bottom-.7)&&!(r<size.deck-.4&&y<bottom&&y>bottom-1.07),name+' sand goes through the deck')
+     assert.ok(r<size.shaft+1.2,name+' sand is outside the shaft')
+    }
+    // It only climbs on a belt. The roof belt to the elevator is downhill or level.
+    if(face-13>size.shaft+.1)assert.ok(q[1]<=p[1]+.01,name+' sand runs uphill')
+   }
+   const feed=tower.localToWorld(new T.Vector3(.11,3.31,0)).sub(new T.Vector3(...yard3d.origin)),end=path.at(-1)
+   assert.ok(Math.hypot(end[0]-feed.x,end[1]-feed.y,end[2]-feed.z)<.45,name+' misses the elevator')
+  }
+  // The belts empty while a ring goes in, and nothing moves before the machine digs.
+  const grains=yard3d.scene.getObjectByName('Sand on its way out')
+  yard3d.set({key:'point',down:1,out:.7,cut:true});assert.ok(grains.count>200,'no sand on show')
+  yard3d.set({key:'point',down:1,out:1,build:.5,cut:true});assert.equal(grains.count,0);yard3d.set({cut:true});assert.equal(grains.count,0)
+  assert.ok(yard3d.scene.getObjectByName('Cross belt')&&yard3d.scene.getObjectByName('Tail belt')&&yard3d.scene.getObjectByName('Ring belt'));yard3d.set()
+ }
+})
+test('People can find their own place: streets, the gate, the club, the field and the sheds',()=>{
+ const {claytons,reserve}=made,{canopy}=require('../public/amity-trees.js'),{neighbourPlan}=require('../public/amity-neighbours.js'),{blocks}=require('../public/amity-yard-3d.js')
+ for(const [y,road] of [[claytons,'Claytons Road'],[reserve,'Wallum Creek Drive']]){
+  assert.ok(y.yard3d.streets.some(s=>s.name===road),road+' has no label');assert.ok(y.yard3d.scene.getObjectByName(road),road+' is not drawn');assert.ok(y.yard3d.scene.getObjectByName('Site gate'))
+ }
+ assert.deepEqual(reserve.yard3d.places.map(p=>p.name).sort(),['Amity Community Club','Car park','Club sheds','Cricket field'])
+ for(const n of ['Amity Community Club','Club sheds','Cricket field and car park','Walking path'])assert.ok(reserve.yard3d.scene.getObjectByName(n),n+' is not drawn')
+ const next=neighbourPlan(reserve.plan.site),[x0,z0,x1,z1]=blocks.reserve.edge
+ for(const p of [...next.club.ring,...next.sheds.ring,...next.field.ring,...next.parking.ring])assert.ok(p[0]>x0+3&&p[0]<x1-3&&p[1]>z0+3&&p[1]<z1-3,'a neighbour hangs off the block')
+ // The works never touch them, and the pitch is a real pitch on the real field.
+ for(const part of Object.values(reserve.plan.parts))for(const p of part.ring)assert.ok(next.clear(p)>10,part.id+' is too close')
+ const [a,b]=next.field.pitch;assert.ok(Math.abs(Math.hypot(a[0]-b[0],a[1]-b[1])-22.5)<1.5&&[a,b].every(p=>contains(next.field.ring,p)))
+ const planted=canopy('reserve').filter(q=>next.clear(q)<=0);assert.ok(planted.length<12,planted.length+' mapped trees stand on the field or roofs')
 })
 test('The future deck cuts its own shaft and the wall grows behind it',()=>{
  const {lift}=made.claytons.yard3d

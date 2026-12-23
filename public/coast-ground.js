@@ -32,22 +32,28 @@ export function coastGround(T,key,{shaft,level,hole=3.2,round=2.5,flat=5,detail=
  }
  const skins=[near,wide].map(()=>mat(0xa9a98e,{roughness:1}))
  const uvIn=(w,x,z)=>[(x-w.west)/w.width,1-(z-w.north)/w.height]
+ // The photo shows the top of the sea, so only land and shallows wear it. Deeper
+ // ground is plain sand, seen in a cutaway or from under the water.
+ const sandBed=mat(0xb7a987,{roughness:1})
  function sheet(xs,zs,w,material,skip,sink=()=>0){
-  const p=[],t=[],index=[],g=new T.BufferGeometry()
+  const p=[],t=[],index=[],under=[],g=new T.BufferGeometry()
   for(const z of zs)for(const x of xs){p.push(x,height(x,z)-sink(x,z),z);t.push(...uvIn(w,x,z))}
   for(let j=0;j<zs.length-1;j++)for(let i=0;i<xs.length-1;i++){
    if(skip((xs[i]+xs[i+1])/2,(zs[j]+zs[j+1])/2))continue
-   const k=j*xs.length+i;index.push(k,k+xs.length,k+1,k+1,k+xs.length,k+xs.length+1)
+   const k=j*xs.length+i,deep=[k,k+1,k+xs.length,k+xs.length+1].every(q=>p[q*3+1]<-1.1)
+   ;(deep?under:index).push(k,k+xs.length,k+1,k+1,k+xs.length,k+xs.length+1)
   }
-  g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(t,2));g.setIndex(index);g.computeVertexNormals()
-  const m=new T.Mesh(g,material);m.receiveShadow=true;group.add(m);return m
+  g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(t,2));g.setIndex([...index,...under]);g.computeVertexNormals();g.addGroup(0,index.length,0);g.addGroup(index.length,under.length,1)
+  const m=new T.Mesh(g,[material,sandBed]);m.receiveShadow=true;group.add(m);return m
  }
- const step=detail<1?2.6:1.7,e=near.west+near.width,s=near.north+near.height
- sheet(lines(near.west,e,step,[shaft.x-hole,shaft.x+hole]),lines(near.north,s,step,[shaft.z-hole,shaft.z+hole]),near,skins[0],
-  (x,z)=>abs(x-shaft.x)<hole&&abs(z-shaft.z)<hole).name='Close ground'
  const inset=3,we=wide.west+wide.width,ws=wide.north+wide.height,coarse=detail<1?9:6.5
- const inner=(x,z,m)=>x>near.west+m&&x<e-m&&z>near.north+m&&z<s-m
- const wx=lines(wide.west,we,coarse,[near.west,near.west+inset,e-inset,e]),wz=lines(wide.north,ws,coarse,[near.north,near.north+inset,s-inset,s])
+ // The close photo stops where the wide one does, so nothing hangs in the air.
+ const step=detail<1?2.6:1.7,nw=max(near.west,wide.west),nn=max(near.north,wide.north),e=min(near.west+near.width,we),s=min(near.north+near.height,ws)
+ sheet(lines(nw,e,step,[shaft.x-hole,shaft.x+hole]),lines(nn,s,step,[shaft.z-hole,shaft.z+hole]),near,skins[0],
+  (x,z)=>abs(x-shaft.x)<hole&&abs(z-shaft.z)<hole).name='Close ground'
+ // A shared border counts as inside, so the two sheets never fight there.
+ const inner=(x,z,m)=>(x>nw+m||nw===wide.west)&&(x<e-m||e===we)&&(z>nn+m||nn===wide.north)&&(z<s-m||s===ws)
+ const wx=lines(wide.west,we,coarse,[nw,nw+inset,e-inset,e]),wz=lines(wide.north,ws,coarse,[nn,nn+inset,s-inset,s])
  sheet(wx,wz,wide,skins[1],(x,z)=>inner(x,z,inset),(x,z)=>inner(x,z,.5)?.45:0).name='Wider ground'
  // A level square around the shaft, in the same photo, with a round opening.
  const plate=new T.Shape([[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>new T.Vector2(a*hole,b*hole)))
@@ -56,26 +62,9 @@ export function coastGround(T,key,{shaft,level,hole=3.2,round=2.5,flat=5,detail=
  for(let i=0;i<pu.count;i++)pu.setXY(i,...uvIn(near,shaft.x+pp.getX(i),shaft.z-pp.getY(i)))
  const apron=new T.Mesh(pg,skins[0]);apron.rotation.x=-PI/2;apron.position.set(shaft.x,level,shaft.z);apron.receiveShadow=true;group.add(apron)
  // --- Water -------------------------------------------------------------------
- const seaMat=new T.MeshStandardMaterial({color:0x1f7f88,transparent:true,opacity:.34,roughness:.34,metalness:.05,side:T.DoubleSide,depthWrite:false,...cutting})
- // The photo ends but the sea does not. Its colour carries on, then fades away.
- const round4=(xs,zs)=>[...xs.map(x=>[x,zs[0]]),...zs.map(z=>[xs.at(-1),z]),...xs.slice().reverse().map(x=>[x,zs.at(-1)]),...zs.slice().reverse().map(z=>[xs[0],z])]
- // How much of the border is sea: 1 where it is under water, 0 where it is land.
- const wetAt=([x,z])=>min(1,max(0,(.05-groundHeight(key,wide.x+(x-wide.x)*.985,wide.z+(z-wide.z)*.985))/.35))
- const rim=round4(lines(min(wide.west,near.west),max(we,e),6),lines(min(wide.north,near.north),max(ws,s),6)),wet=rim.map(wetAt)
- const open=wet.map((_,i)=>{let n=0;for(let j=-2;j<=2;j++)n+=wet[(i+j+wet.length)%wet.length]/5;return min(wet[i],n)})
- function water(rings,material,colour){
-  const p=[],t=[],c=[],index=[],n=rim.length,g=new T.BufferGeometry(),tint=new T.Color(colour)
-  rings.forEach(([f,share],j)=>rim.forEach(([x,z],i)=>{
-   const px=wide.x+(x-wide.x)*f,pz=wide.z+(z-wide.z)*f;p.push(px,0,pz);t.push(px/38,-pz/38);c.push(tint.r,tint.g,tint.b,share(open[i]))
-   if(j){const a=(j-1)*n+i,b=(j-1)*n+(i+1)%n;index.push(a,b,a+n,b,b+n,a+n)}
-  }))
-  g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(t,2));g.setAttribute('color',new T.Float32BufferAttribute(c,4));g.setAttribute('normal',new T.Float32BufferAttribute(p.map((_,i)=>i%3===1?1:0),3));g.setIndex(index)
-  const m=new T.Mesh(g,material);m.frustumCulled=false;group.add(m);return m
- }
- seaMat.vertexColors=true
- const sea=water([[0,()=>1],[.6,()=>1],[.88,()=>1],[1,k=>k],[1.5,k=>k],[2.1,()=>0]],seaMat,0xffffff);sea.name='Sea';sea.renderOrder=3
- const beyond=water([[.82,()=>0],[.94,k=>k],[1.5,k=>k],[2.1,()=>0]],mat(0xffffff,{vertexColors:true,transparent:true,depthWrite:false,roughness:1}),site.water||0x22302f);beyond.name='Sea beyond the photo';beyond.renderOrder=1
- if(page){
+ // The surface is the photo itself, flat at the level of the tide. It clears in
+ // the shallows, and turns solid and pale when you look along it.
+ const ripples=page&&(()=>{
   const n=256,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),d=g.createImageData(n,n)
   // Wind ripples: whole numbers of waves each way, so the tile joins up.
   const wave=Array.from({length:22},(_,i)=>{const a=(vary(i,1)-.5)*1.9+.7,f=4+vary(i,2)*17;return [Math.round(cos(a)*f),Math.round(sin(a)*f),1/f**.55,vary(i,3)*6.28]})
@@ -83,7 +72,52 @@ export function coastGround(T,key,{shaft,level,hole=3.2,round=2.5,flat=5,detail=
    let u=0,w=0;for(const [p,q,h,o] of wave){const k=cos((x*p+y*q)*2*PI/n+o)*h;u+=k*p/14;w+=k*q/14}
    const i=(y*n+x)*4;d.data[i]=128+u*34;d.data[i+1]=128+w*34;d.data[i+2]=246;d.data[i+3]=255
   }
-  g.putImageData(d,0,0);const map=new T.CanvasTexture(c);map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=8;seaMat.normalMap=map;seaMat.normalScale=new T.Vector2(.34,.34)
+  g.putImageData(d,0,0);const map=new T.CanvasTexture(c);map.wrapS=map.wrapT=T.RepeatWrapping;map.anisotropy=8;map.channel=1;return map
+ })()
+ const wave=(color,more={})=>{
+  const m=mat(color,{roughness:.4,metalness:0,transparent:true,depthWrite:false,vertexColors:true,...more});if(ripples){m.normalMap=ripples;m.normalScale=new T.Vector2(.26,.26)}
+  m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>','float graze=pow(1.-saturate(dot(normalize(vViewPosition),normal)),3.);\noutgoingLight=mix(outgoingLight,vec3(.27,.5,.54),graze*.62);diffuseColor.a=mix(diffuseColor.a,1.,smoothstep(.05,.4,graze)*step(.01,diffuseColor.a));\n#include <opaque_fragment>')}
+  return m
+ }
+ const afloat=new T.Group();afloat.name='On the water';group.add(afloat)
+ const seaSkins=[near,wide].map(()=>wave(site.water||0x22302f)),clearAt=h=>max(0,min(1,(.75-h)/1.9))
+ function surface(xs,zs,w,material,skip){
+  const p=[],t=[],r=[],c=[],index=[],g=new T.BufferGeometry(),n=xs.length
+  for(const z of zs)for(const x of xs){const a=clearAt(groundHeight(key,x,z));p.push(x,0,z);t.push(...uvIn(w,x,z));r.push(x/38,-z/38);c.push(1,1,1,.975*a*(2-a))}
+  for(let j=0;j<zs.length-1;j++)for(let i=0;i<n-1;i++){const k=j*n+i;if(skip((xs[i]+xs[i+1])/2,(zs[j]+zs[j+1])/2)||[k,k+1,k+n,k+n+1].every(q=>!c[q*4+3]))continue;index.push(k,k+n,k+1,k+1,k+n,k+n+1)}
+  g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(t,2));g.setAttribute('uv1',new T.Float32BufferAttribute(r,2));g.setAttribute('color',new T.Float32BufferAttribute(c,4));g.setAttribute('normal',new T.Float32BufferAttribute(p.map((_,i)=>i%3===1?1:0),3));g.setIndex(index)
+  const m=new T.Mesh(g,material);m.receiveShadow=true;m.renderOrder=3;m.name='Sea';afloat.add(m);return m
+ }
+ const fine=step*1.4
+ surface(lines(nw,e,fine),lines(nn,s,fine),near,seaSkins[0],()=>false)
+ surface(lines(wide.west,we,coarse,[nw,e]),lines(wide.north,ws,coarse,[nn,s]),wide,seaSkins[1],(x,z)=>inner(x,z,0))
+ // The photo ends but the sea does not. Its colour carries on, then fades away.
+ const round4=(xs,zs)=>[...xs.map(x=>[x,zs[0]]),...zs.map(z=>[xs.at(-1),z]),...xs.slice().reverse().map(x=>[x,zs.at(-1)]),...zs.slice().reverse().map(z=>[xs[0],z])]
+ // How much of the border is sea: 1 where it is under water, 0 where it is land.
+ const wetAt=([x,z])=>min(1,max(0,(.05-groundHeight(key,wide.x+(x-wide.x)*.985,wide.z+(z-wide.z)*.985))/.35))
+ const rim=round4(lines(wide.west,we,6),lines(wide.north,ws,6)),wet=rim.map(wetAt)
+ const open=wet.map((_,i)=>{let n=0;for(let j=-2;j<=2;j++)n+=wet[(i+j+wet.length)%wet.length]/5;return min(wet[i],n)})
+ function ring(rings,material){
+  const p=[],t=[],c=[],index=[],n=rim.length,g=new T.BufferGeometry()
+  rings.forEach(([f,share],j)=>rim.forEach(([x,z],i)=>{
+   const px=wide.x+(x-wide.x)*f,pz=wide.z+(z-wide.z)*f;p.push(px,0,pz);t.push(px/38,-pz/38);c.push(1,1,1,share(open[i]))
+   if(j){const a=(j-1)*n+i,b=(j-1)*n+(i+1)%n;index.push(a,b,a+n,b,b+n,a+n)}
+  }))
+  g.setAttribute('position',new T.Float32BufferAttribute(p,3));for(const u of ['uv','uv1'])g.setAttribute(u,new T.Float32BufferAttribute(t,2));g.setAttribute('color',new T.Float32BufferAttribute(c,4));g.setAttribute('normal',new T.Float32BufferAttribute(p.map((_,i)=>i%3===1?1:0),3));g.setIndex(index)
+  const m=new T.Mesh(g,material);m.frustumCulled=false;afloat.add(m);return m
+ }
+ const beyond=ring([[.82,()=>0],[.94,k=>k],[1.5,k=>k],[2.1,()=>0]],wave(site.water||0x22302f));beyond.name='Sea beyond the photo';beyond.renderOrder=3.5;beyond.position.y=.012
+ // From below, the same surface is a bright ceiling.
+ const roof=ring([[0,()=>1],[.9,()=>1],[1,k=>k],[1.5,k=>k],[2.1,()=>0]],new T.MeshBasicMaterial({color:0x58bcc0,vertexColors:true,transparent:true,opacity:.5,side:T.BackSide,depthWrite:false,...cutting}));roof.name='Water face above';roof.renderOrder=2.5;roof.position.y=-.02
+ // Pale foam where the water meets a hull or a pile. `path` is a closed outline.
+ const foamy=new T.MeshBasicMaterial({color:0xdff3ee,vertexColors:true,transparent:true,depthWrite:false,side:T.DoubleSide,...cutting})
+ function foam(path,width=.5,strength=.6){
+  const p=[],c=[],index=[],n=path.length,g=new T.BufferGeometry(),mid=path.reduce((a,q)=>[a[0]+q[0]/n,a[1]+q[1]/n],[0,0])
+  path.forEach(([x,z],i)=>{const [a,b]=[path[(i+n-1)%n],path[(i+1)%n]],l=hypot(b[0]-a[0],b[1]-a[1])||1;let u=(b[1]-a[1])/l,v=-(b[0]-a[0])/l;if(u*(x-mid[0])+v*(z-mid[1])<0){u=-u;v=-v}
+   for(const [k,q] of [[-.06,strength],[width*.35,strength*.55],[width,0]]){p.push(x+u*k,0,z+v*k);c.push(1,1,1,q)}
+   const k=i*3,m=((i+1)%n)*3;for(const q of [0,1])index.push(k+q,m+q,k+q+1,k+q+1,m+q,m+q+1)})
+  g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,4));g.setIndex(index)
+  const m=new T.Mesh(g,foamy);m.renderOrder=4;m.position.y=.03;m.name='Foam';m.frustumCulled=false;return m
  }
  // Upright faces of water hang from the tide level down to the seabed.
  const curtains=[],deepTone=new T.Color(0x0c4450),lightTone=new T.Color(0x3fa7ab)
@@ -95,7 +129,7 @@ export function coastGround(T,key,{shaft,level,hole=3.2,round=2.5,flat=5,detail=
  }
  let tide=0
  function setTide(y){
-  tide=y;sea.position.y=y;beyond.position.y=y-.06
+  tide=y;afloat.position.y=y
   for(const {m,points} of curtains){const a=m.geometry.attributes.position;points.forEach((q,i)=>a.setY(i*2,max(q[2],y)));a.needsUpdate=true}
  }
  // --- Sides of the block, where it ends on land -----------------------------
@@ -182,9 +216,9 @@ export function coastGround(T,key,{shaft,level,hole=3.2,round=2.5,flat=5,detail=
   const m=new T.Mesh(g,[w===near?skins[0]:skins[1],mat(0xe6e5dc)]);m.rotation.x=-PI/2;m.position.y=low;m.castShadow=m.receiveShadow=true;m.name='House';group.add(m)
  }
  setTide(0)
- return {group,site,clip,cutting,mat,height,facing,wedge,sea,setTide,openCut,closeCut,section,
-  ripple:t=>seaMat.normalMap?.offset.set(t*.006,t*.004),
+ return {group,site,clip,cutting,mat,height,facing,wedge,afloat,foam,setTide,openCut,closeCut,section,
+  ripple:t=>{if(ripples)ripples.offset.set(t*.006,t*.004)},
   get tide(){return tide},
-  photos:[[near.file,skins[0]],[wide.file,skins[1]]]}
+  photos:[[near.file,[skins[0],seaSkins[0]]],[wide.file,[skins[1],seaSkins[1]]]]}
 }
 export {nearestOn}

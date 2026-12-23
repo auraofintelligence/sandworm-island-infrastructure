@@ -5,8 +5,10 @@ import {steps,liftPose,buildStep} from './launch-lift.js'
 import {direction,turn} from './yard-launcher.js'
 import {sceneControls,seatZoom,hint} from './scene-controls.js'
 
-const views={yard:'Whole yard',cast:'Segments',lift:'The lift',cut:'Cutaway',tunnel:'In the tunnel',top:'From above'}
-const opened=['cut','tunnel']
+const views={yard:'Whole yard',cast:'Segments',lift:'The lift',cut:'Cutaway',sand:'Sand out',tunnel:'In the tunnel',top:'From above'}
+const opened=['cut','sand','tunnel']
+// By now the roof belt is joined up, so sand runs the whole way out.
+const flowing=.47
 export const seconds=72
 export function yardViewer(T,host,{names={},onPick=()=>{},online=true}={}){
  host.classList.add('yard3d')
@@ -27,7 +29,7 @@ export function yardViewer(T,host,{names={},onPick=()=>{},online=true}={}){
  Object.assign(sun.shadow.camera,{left:-62,right:62,top:62,bottom:-62,near:10,far:280});scene.add(sun,sun.target)
  const fill=new T.DirectionalLight(0xbfe6ff,.8);scene.add(fill,fill.target)
  let yard,signature,view='yard',key,t=0,aim=0,from=0,playing=false,clock=0,dirty=true,frame=0,last=0,seenFace=null
- let yaw=0,pitch=.6,range=90
+ let yaw=0,pitch=.6,range=90,lean=null
  const centre=new T.Vector3(),pins=[]
  // The part of the picture that the buttons and play bar leave free.
  function free(){
@@ -38,14 +40,46 @@ export function yardViewer(T,host,{names={},onPick=()=>{},online=true}={}){
  const drive=()=>yard.drives.find(d=>d.key===key)||yard.drives[0]
  function preset(){
   if(!yard)return
+  lean=null
   const {origin:[x,,z],angle,side}=yard,d=drive(),{room}=free(),aspect=(canvas.clientWidth||1)/(canvas.clientHeight||1),tall=Math.max(.86/room,1.35/aspect)
-  const [wx,wz]=yard.works.wash
-  if(view==='yard'){const [cx,cz]=yard.works.cast;centre.set(x+(wx-x)*.3+(cx-x)*.36,-4,z+(wz-z)*.3+(cz-z)*.36);yaw=angle+side*1.9;pitch=.78;range=150*tall}
-  else if(view==='cut'){centre.set(x+Math.cos(d.angle)*11,-7,z+Math.sin(d.angle)*11);yaw=d.angle+Math.PI/2;pitch=.15;range=80*tall}
-  else if(view==='tunnel'){const wide=aspect>1?12.5:7.8;yaw=d.angle+Math.PI/2-.3;pitch=.13;range=Math.max(wide/aspect,4.2/room)*yard.r/.573;follow(true)}
+  // Fit a set of places in the free part of the picture.
+  const frame=(spots,turn,tip,pad=0)=>{
+   yaw=turn;pitch=tip
+   const f=[-Math.cos(yaw)*Math.cos(tip),-Math.sin(tip),-Math.sin(yaw)*Math.cos(tip)],rt=[Math.sin(yaw),0,-Math.cos(yaw)],up=[rt[1]*f[2]-rt[2]*f[1],rt[2]*f[0]-rt[0]*f[2],rt[0]*f[1]-rt[1]*f[0]],dot=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2]
+   let c=[0,1,2].map(i=>(Math.min(...spots.map(p=>p[i]))+Math.max(...spots.map(p=>p[i])))/2),far=90
+   const t=Math.tan(camera.fov*Math.PI/360)
+   for(let k=0;k<9;k++){
+    const seen=spots.map(p=>{const v=p.map((n,i)=>n-c[i]),d=far+dot(v,f);return [dot(v,rt)/d,dot(v,up)/d]}),lim=i=>[Math.min(...seen.map(q=>q[i])),Math.max(...seen.map(q=>q[i]))],[l,r]=lim(0),[b,u]=lim(1)
+    c=c.map((n,i)=>n+(rt[i]*(l+r)/2+up[i]*(b+u)/2)*far);far*=Math.max((r-l)/2/(t*aspect)*(1+pad),(u-b)/2/(t*room)*(1+pad))
+   }
+   centre.set(...c);range=Math.max(8,far)
+  }
+  const flat=([a,b],y=0)=>[a,y,b]
+  if(view==='yard'){
+   // The works, the street entrance and whatever stands next door.
+   const {plan:{parts}}=yard,spots=[...parts.cast.ring,...parts.wash.ring,...parts.water.ring,...parts.bins.ring].map(p=>flat(p,2)).concat([flat(yard.door,2),flat(parts.turn.centre,2),[x,10,z]],yard.neighbours.map(p=>flat(p,3)),yard.places.map(p=>[p.at[0],p.at[1]+5,p.at[2]]))
+   const beside=yard.neighbours,mid=beside.length?[0,1].map(i=>beside.reduce((n,p)=>n+p[i],0)/beside.length):null
+   // Look across the works towards the neighbours, so both can be seen.
+   frame(spots,mid?Math.atan2(z-mid[1],x-mid[0])-.35:angle+side*1.9,mid?.74:.8,.05)
+  }
+  else if(view==='cut'){
+   // The crane, the whole shaft and the first stretch of tunnel.
+   const {yaw:turn}=yard.cutOf(d),c=Math.cos(d.angle),k=Math.sin(d.angle),top=yard.crane
+   frame([top,[x+c*33,-yard.depth-3,z+k*33],[yard.elevator[0],8,yard.elevator[2]],[yard.sandAt(d).boot[0],-yard.depth-6,yard.sandAt(d).boot[1]],...[0,1,2,3,4,5].flatMap(i=>[-yard.depth-5,1].map(y=>[x+Math.cos(i*Math.PI/3)*9,y,z+Math.sin(i*Math.PI/3)*9]))],turn,.15,.06)
+  }
+  else if(view==='sand'){
+   // From the chute at the tunnel mouth, around under the deck, up to the wash plant.
+   const {yaw:turn}=yard.cutOf(d),s=yard.sandAt(d),up=yard.elevator
+   frame([s.chute,s.ring,...[0,1,2,3,4,5].map(i=>[x+Math.cos(i*Math.PI/3)*9,-yard.depth-4,z+Math.sin(i*Math.PI/3)*9]),flat(s.boot,-yard.depth-6),[up[0],4,up[2]],[x+Math.cos(d.angle)*13,-yard.depth-3,z+Math.sin(d.angle)*13]],turn,.1,.12)
+  }
+  else if(view==='tunnel'){const wide=aspect>1?12.5:7.8,{way}=yard.cutOf(d);yaw=d.angle+way*(Math.PI/2-.3);pitch=.13;range=Math.max(wide/aspect,4.2/room)*yard.r/.573;follow(true)}
   else if(view==='cast'){const [cx,cz]=yard.works.cast,[lx,lz]=yard.works.lane;centre.set((cx*.55+lx*.45),1,(cz*.55+lz*.45));yaw=angle+(yard.plan.flip>0?Math.PI+side*.5:-side*.5);pitch=.62;range=66*tall}
-  else if(view==='lift'){centre.set(x,-1.5,z);yaw=angle+side*.95;pitch=.72;range=46*tall}
-  else{centre.set(x+(wx-x)*.4,0,z+(wz-z)*.4);yaw=Math.PI/2;pitch=1.53;range=165*tall}
+  else if(view==='lift'){centre.set(x,-1.5,z);yaw=angle-side*.75;pitch=.98;range=46*tall}
+  else{
+   // North is up, with the whole works, the street entrance and the neighbours.
+   const spots=[yard.works.wash,yard.works.bins,yard.works.cast,yard.plan.parts.turn.centre,yard.door,[x,z],...yard.neighbours],[u,v]=[0,1].map(i=>spots.map(p=>p[i])),mid=a=>(Math.min(...a)+Math.max(...a))/2,span=a=>Math.max(...a)-Math.min(...a)
+   centre.set(mid(u),0,mid(v));yaw=Math.PI/2;pitch=1.53;range=Math.max((span(v)+34)/room,(span(u)+44)/aspect)/.573
+  }
   dirty=true
  }
  // Stay with the back of the machine, where the wall is built.
@@ -60,6 +94,7 @@ export function yardViewer(T,host,{names={},onPick=()=>{},online=true}={}){
   view=next
   // There is no tunnel to look into until the machine has built some.
   if(view==='tunnel'&&yard&&!playing&&t<steps[buildStep][2]){t=steps[buildStep][2]+.1;clock=t*seconds;label()}
+  if(view==='sand'&&yard&&!playing&&(t<flowing||t>=steps[buildStep][2])){t=flowing;clock=t*seconds;label()}
   for(const b of host.querySelectorAll('[data-y3]'))b.setAttribute('aria-pressed',b.dataset.y3===view)
   preset();pose();kick()
  }
@@ -110,13 +145,15 @@ export function yardViewer(T,host,{names={},onPick=()=>{},online=true}={}){
   // Thirty pictures a second is plenty on a phone.
   if(playing&&small&&now-last<30){frame=requestAnimationFrame(tick);return}
   const dt=Math.min(.1,(now-last)/1000||0);last=now
+  // Tip over to look down between the trees, when a label asks for it.
+  if(lean!==null){pitch+=(lean-pitch)*.16;if(Math.abs(lean-pitch)<.004){pitch=lean;lean=null}dirty=true}
   if(playing){
    t=Math.min(1,t+dt/seconds);clock+=dt
    if(t>=1){playing=false;label()}
    pose()
   }
   if(dirty)draw()
-  if(playing)frame=requestAnimationFrame(tick)
+  if(playing||lean!==null)frame=requestAnimationFrame(tick)
  }
  function kick(){if(!frame){last=performance.now();frame=requestAnimationFrame(tick)}}
  function label(){play.textContent=playing?'Pause':t>=1?'Play again':t>0?'Continue':'Play launch'}
@@ -141,11 +178,11 @@ export function yardViewer(T,host,{names={},onPick=()=>{},online=true}={}){
   playing=false;label();pose();kick()
  }
  for(const b of host.querySelectorAll('[data-y3]'))b.onclick=()=>choose(b.dataset.y3)
- const leafy=/^(Gum|Bush|Trunks|Conveyed|Ring belt sand)/
+ const leafy=/^(Gum|Bush|Trunks|Conveyed|Sand on its way|Cricket field and)/
  const controls=sceneControls(T,canvas,{camera,centre,root:()=>yard?.scene,active:()=>!!yard,skip:m=>leafy.test(m.name),buttons:host,
   // Closest view is about a metre, so a single bolt pattern can fill the screen.
   scale:k=>{const next=Math.max(1.1,Math.min(330,range*k)),done=next/range;range=next;return done},
-  turn:(dx,dy)=>{yaw+=dx*.007;pitch=Math.max(opened.includes(view)?-.35:.04,Math.min(1.54,pitch+dy*.006));dirty=true;kick()},
+  turn:(dx,dy)=>{lean=null;yaw+=dx*.007;pitch=Math.max(opened.includes(view)?-.35:.04,Math.min(1.54,pitch+dy*.006));dirty=true;kick()},
   unit:()=>2*range*Math.tan(camera.fov*Math.PI/360)/(canvas.clientHeight||1),
   changed:()=>{dirty=true;kick()},home:()=>{preset();kick()}})
  const resize=()=>{
@@ -162,7 +199,7 @@ export function yardViewer(T,host,{names={},onPick=()=>{},online=true}={}){
  }
  function pin(text,at,options={}){
   const b=document.createElement('button');b.type='button';b.textContent=text;b.hidden=true
-  if(!options.key){b.className='y3Look';b.title='Go closer';b.onclick=()=>{const p=pins.find(q=>q.b===b),v=new T.Vector3(...(typeof p.at==='function'?p.at(drive()):p.at));if(p.look)v.set(...p.look(drive()));controls.fly(v,Math.min(1,(p.close||14)/range))}}
+  if(!options.key){b.className='y3Look';b.title='Go closer';b.onclick=()=>{const p=pins.find(q=>q.b===b),v=new T.Vector3(...(typeof p.at==='function'?p.at(drive()):p.at));if(p.look)v.set(...p.look(drive()));if(p.tilt&&pitch<p.tilt)lean=p.tilt;controls.fly(v,Math.min(1,(p.close||14)/range));kick()}}
   if(options.key){b.style.setProperty('--line',options.colour);b.setAttribute('aria-pressed',options.key===key);b.onclick=()=>pick(options.key)}
   pinBox.append(b);pins.push({b,at,...options})
  }
@@ -185,9 +222,12 @@ export function yardViewer(T,host,{names={},onPick=()=>{},online=true}={}){
   pin('',d=>along(d,Math.min(34,d.length*.4),-yard.depth+2.2),{views:['cut'],label:d=>'To '+(names[d.key]||d.key)+' →'})
   pin(Math.round(yard.depth)+' m down',d=>along(d,13,-yard.depth/2),{views:['cut'],look:d=>along(d,0,-yard.depth+.5),close:34})
   pin('Ground level',d=>along(d,22,.2),{views:['cut'],close:34})
-  pin('Machine',d=>{const s=yard.face-5*yard.r;return along(d,s,-yard.depth-3.4*yard.r)},{views:['cut'],look:d=>along(d,yard.face-4.6*yard.r,-yard.depth),close:15*yard.r})
+  pin('Machine',d=>{
+   // It rides on the deck until the launch, then the name follows it along the tunnel.
+   const at=yard.lift.at.reach,y=yard.lift.platform.position.y;return at>1?along(d,yard.face-5*yard.r,-yard.depth-3.4*yard.r):[x,y+3.6*yard.r,z]
+  },{views:['cut'],look:d=>yard.lift.at.reach>1?along(d,yard.face-4.6*yard.r,-yard.depth):[x,yard.lift.platform.position.y+1,z],close:15*yard.r})
   // The working parts, named where they are at that moment.
-  const near=(back,up,over=.5)=>d=>{const s=yard.face-back*yard.r,q=over*yard.r;return [x+Math.cos(d.angle)*s-Math.sin(d.angle)*q,-yard.depth+up*yard.r,z+Math.sin(d.angle)*s+Math.cos(d.angle)*q]}
+  const near=(back,up,over=.5)=>d=>{const s=yard.face-back*yard.r,q=over*yard.r*yard.cutOf(d).way;return [x+Math.cos(d.angle)*s-Math.sin(d.angle)*q,-yard.depth+up*yard.r,z+Math.sin(d.angle)*s+Math.cos(d.angle)*q]}
   const job=()=>{const a=yard.action;return a?'Segment '+(a.i+1)+' of 6 · '+a.action:'Next ring goes here'}
   pin('',near(3.55,1.12,0),{views:['tunnel'],label:job,look:near(3.3,0,0),close:5*yard.r})
   pin('Cutter',near(.1,1.12,0),{views:['tunnel'],look:near(.4,0,0),close:5*yard.r})
@@ -195,7 +235,19 @@ export function yardViewer(T,host,{names={},onPick=()=>{},online=true}={}){
   pin('',near(5.385,-1.45,0),{views:['tunnel'],look:near(5.2,-.45,0),close:4.4*yard.r,when:()=>yard.action,label:()=>yard.action?'Carrier · '+yard.action.onboard+' segments to go':''})
   pin('Sand screw',near(4.6,1.12,0),{views:['tunnel'],look:near(3.9,.3,0),close:4.8*yard.r})
   pin('Sand belt',near(7.4,1.12,0),{views:['tunnel'],look:near(7.4,.3,0),close:4.8*yard.r})
+  // The way out for sand, in the order it goes.
+  const running=()=>!!yard.lift.at.sand
+  pin('1 · Roof belt',d=>along(d,16,-yard.depth+2),{views:['sand'],look:d=>along(d,15,-yard.depth+.4),close:14,when:running})
+  pin('2 · Chute',d=>yard.sandAt(d).chute,{views:['sand'],close:16})
+  pin('Sand chute',d=>yard.sandAt(d).chute,{views:['cut'],close:16})
+  pin('3 · Ring belt',d=>yard.sandAt(d).ring,{views:['sand'],close:16})
+  pin('4 · Bucket elevator',d=>[yard.elevator[0],-yard.depth*.45,yard.elevator[2]],{views:['sand'],close:24})
+  pin('5 · To the wash plant',yard.elevator,{views:['sand'],close:24})
   pin('Bucket elevator',yard.elevator,{views:['cut','lift'],close:20})
+  // The street first, so people can see where the site meets it.
+  for(const s of yard.streets)pin(s.name,s.at,{views:['yard','top'],look:()=>s.at,close:60,tilt:1.32})
+  pin('Site gate',yard.gate,{views:['yard','top'],look:()=>yard.gate,close:34,tilt:1.15})
+  for(const s of yard.places)pin(s.name,s.at,{views:['yard','top'],look:()=>[s.at[0],s.at[1]-3,s.at[2]],close:s.close,tilt:s.tilt})
   pin('Turning lift',[x,11.5,z],{views:['yard'],look:()=>[x,0,z],close:36})
   pin('Wash plant',[yard.works.wash[0],9,yard.works.wash[1]],{views:['yard','top'],look:()=>spot(yard.works.wash,3),close:36})
   pin('Sand bays',[yard.works.bins[0],6.5,yard.works.bins[1]],{views:['yard','top'],look:()=>spot(yard.works.bins,1.5),close:28})

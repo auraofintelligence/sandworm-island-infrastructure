@@ -17,6 +17,7 @@
 .y3Row{display:flex;align-items:center;gap:9px}
 .y3Time{flex:1;min-width:50px;accent-color:#ffcf60}
 .y3Wait{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:#d6f3ee;font:600 15px system-ui;background:#0b2530}
+@container(max-width:700px){.y3Views{gap:4px}.yard3d .y3Views button{padding:6px 9px;font-size:12.5px}}
 @container(max-width:520px){.y3Row{flex-wrap:wrap}.y3Row .y3Time{order:3;flex:1 0 100%}.y3Row .y3Sink{margin-left:auto}.yard3d button{font-size:12.5px;padding:6px 10px}}
 .y3Choice{display:flex;gap:3px;padding:3px;border-radius:99px;background:#0b2f3a}
 .yard3d .y3Choice button{min-height:32px;padding:5px 11px}

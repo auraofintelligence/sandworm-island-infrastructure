@@ -125,13 +125,16 @@ function shoreline(T,ground){
  const [jx,jz]=[23,98],[kx,kz]=[-49,80.5],jl=hypot(kx-jx,kz-jz),ja=-atan2(kz-jz,kx-jx);k.box(0xb7b6ac,(jx+kx)/2,2.35,(jz+kz)/2,jl,.22,2.1,[0,ja,0]);k.box(0xb7b6ac,-49.5,2.35,77,5.4,.24,11)
  for(let i=0;i<=11;i++)for(const s of [-1,1]){const x=jx+(kx-jx)*i/11+s*.25,z=jz+(kz-jz)*i/11+s*.95,y=groundHeight('reef',x,z);k.tube(0x7a6a55,x,(y+2.3)/2,z,.14,2.3-y+.5)}
  for(const s of [-1,1])k.rod(silver,[jx,3.4,jz+s],[kx,3.4,kz+s],.035)
+ // A little foam at every post, so it reads as standing in water.
+ const posts=[...lanePiles.flat(),...net,...Array.from({length:12},(_,i)=>[-1,1].map(s=>[jx+(kx-jx)*i/11+s*.25,jz+(kz-jz)*i/11+s*.95])).flat()].filter(([x,z])=>seabed('reef',x,z)<-.15),loop=Array.from({length:10},(_,i)=>[cos(i*PI/5)*.19,sin(i*PI/5)*.19]),ringed=ground.foam(loop,.34,.5),wash=new T.InstancedMesh(ringed.geometry,ringed.material,posts.length),spotOn=new T.Object3D()
+ posts.forEach(([x,z],i)=>{spotOn.position.set(x,.03,z);spotOn.updateMatrix();wash.setMatrixAt(i,spotOn.matrix)});wash.renderOrder=4;wash.frustumCulled=false;wash.name='Foam';ground.afloat.add(wash)
  // A ute backs a tinny down the ramp while the terminal works.
  const ute=new T.Group(),u=kit(T,ute,ground.mat(0xffffff,{roughness:.45,metalness:.2}));ute.name='Ute and trailer'
  u.box(white,0,.78,0,4.9,.62,1.8);u.box(white,.35,1.36,0,2.0,.66,1.62);u.box(0x1b2b34,.35,1.4,0,2.06,.44,1.5);u.box(0x26343d,-1.65,1.14,0,1.5,.12,1.6);for(const x of [-1.5,1.5])for(const s of [-1,1])u.tube(0x15191c,x,.4,s*.84,.4,.26,[PI/2,0,0])
  u.box(0x9aa7a4,-4.9,.55,0,4.4,.08,.16);for(const s of [-1,1]){u.box(0x9aa7a4,-5.2,.6,s*.62,3.4,.08,.08);u.tube(0x15191c,-5.6,.36,s*.86,.34,.2,[PI/2,0,0])}
  const tinny=(kk,x,y,z,c)=>{kk.box(c,x,y,z,3.7,.5,1.36);kk.box(c,x+1.95,y+.06,z,.5,.4,.9);kk.box(0xe8eee9,x,y+.22,z,3.3,.1,1.1);kk.box(0x5f6f73,x-.4,y+.32,z,.3,.12,1.1);kk.box(0x20272b,x-2,y+.35,z,.3,.75,.36)}
  tinny(u,-5.4,.98,0,0x9fb7bd);u.finish();const slope=.115;ute.position.set(13.2,groundHeight('reef',13.2,21.8)+.05,21.8);ute.rotation.set(0,.16,0);ute.rotateZ(slope*.55);group.add(ute)
- const boat=new T.Group(),bk=kit(T,boat,ground.mat(0xffffff,{roughness:.5}));tinny(bk,0,.2,0,0x3b7fa0);bk.finish();boat.position.set(-27,0,36.5);boat.rotation.y=2.9;group.add(boat)
+ const boat=new T.Group(),bk=kit(T,boat,ground.mat(0xffffff,{roughness:.5}));tinny(bk,0,.2,0,0x3b7fa0);bk.finish();boat.add(ground.foam([[-1.9,-.7],[1.9,-.7],[2.3,0],[1.9,.7],[-1.9,.7]],.35,.45));boat.position.set(-27,0,36.5);boat.rotation.y=2.9;group.add(boat)
  k.finish();return {group,ute,boat}
 }
 
@@ -159,6 +162,7 @@ export function createTerminal(T,{yard='claytons',detail=1,berth='point'}={}){
  const people=[[5,9.4,0xff8127,-2.2],[9.5,16.6,0x2b7fb0,2.6],[8.6,26.8,0x9c4fb0,1.2]].map(([x,z,c,a],i)=>{const w=createWorker(T,c,i),y=ground.height(x,z);w.root.position.set(x,max(0,y)+.02,z);w.root.rotation.y=a;w.pose({brief:i?.2:.8});scene.add(w.root);w.root.traverse(o=>{if(o.isMesh){o.castShadow=true;for(const m of [].concat(o.material))Object.assign(m,ground.cutting)}});return w})
  // --- Barge and blocks --------------------------------------------------------
  const boat=reefBarge(T,{draft:plan.draft});scene.add(boat.group)
+ {const l=hull.length/2,w=hull.beam/2;boat.group.add(ground.foam([[-l,-w],[l-2.2,-w],[l,-w+1.7],[l,w-1.7],[l-2.2,w],[-l,w]],.75,.6))}
  const lowest=reefCast.rings[0][0]-reefCast.rings[0][1]*reefCast.tube,sit=boat.deck+.24-lowest
  const ready=hull.nests-1,done=Array.from({length:ready},(_,i)=>{const b=makeCast(T);b.position.set(boat.nests[i],sit,0);b.rotation.y=i*.35;b.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});b.name='Finished block '+(i+1);boat.group.add(b);return b})
  const kitOf=blockPieces(T),loose=new T.Group();loose.name='Block in twelve pieces';scene.add(loose);for(const p of kitOf)loose.add(p.mesh)

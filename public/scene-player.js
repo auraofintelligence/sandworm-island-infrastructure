@@ -8,7 +8,7 @@
 //   view(name,{room,aspect})  → {centre:[x,y,z],yaw,pitch,range}
 //   pins        [{text,at,views,look,close,when,label,tone}] with at a point or a function
 // and may offer: ride(name) → a moving point to stay with, tour [[time,view]],
-// mood(name) → {sky,fog,sun,fill}, sun:{target,size}, photos:[[url,material]], leafy, drawn().
+// mood(name) → {sky,fog,sun,fill}, sun:{target,size}, photos:[[url,material or materials]], leafy, drawn().
 import {sceneControls,seatZoom,hint} from './scene-controls.js'
 
 const {cos,sin,tan,max,min,abs,PI}=Math
@@ -155,7 +155,7 @@ export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],s
   }
   if(online)for(const [url,skin] of world.photos||[])new T.TextureLoader().load(url,map=>{
    if(world!==next)return map.dispose()
-   map.colorSpace=T.SRGBColorSpace;map.anisotropy=min(8,renderer.capabilities.getMaxAnisotropy());skin.map=map;skin.color.set(0xffffff);skin.needsUpdate=true;dirty=true;kick()
+   map.colorSpace=T.SRGBColorSpace;map.anisotropy=min(8,renderer.capabilities.getMaxAnisotropy());for(const s of [].concat(skin)){s.map=map;s.color.set(0xffffff);s.needsUpdate=true}dirty=true;kick()
   })
   wait.hidden=true;label();choose(look&&views[look]?look:view)
  }
