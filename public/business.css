@@ -133,3 +133,15 @@ body{font-size:10pt}header,button,.action,.quick,.plain,.skip,footer{display:non
 #fund .crew dt{color:var(--sand);font-weight:600}
 @media(max-width:600px){#fund .crew dl{display:block}#fund .crew dt{margin-top:1rem}}
 @media print{#benchmarks button[aria-pressed=true]{display:block}}
+#partner ul,#partner ol{margin:0;padding-left:20px}#partner ol{list-style:decimal}#partner-model+.fine{margin-top:12px}#partner li+li{margin-top:9px}
+.shareInputs{display:grid;align-items:end;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:16px 26px;margin:20px 0}
+.shareInputs label{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-size:15px;color:var(--muted)}
+.shareInputs output{color:var(--ink);font-weight:700}.shareInputs input{grid-column:1/-1;width:100%;padding:0;min-height:30px;accent-color:var(--sand)}
+.shareBars{display:grid;gap:12px}.shareBar{display:flex;gap:3px;height:42px;margin-top:5px}
+.shareBar i{flex:1 1 0;min-width:0;display:grid;place-items:center;border-radius:4px;overflow:hidden;font:700 14px/1 system-ui;color:#0a2129}
+.shareBar i[hidden]{display:none}
+.shareBar i[data-n=partner],.shareKey span[data-n=partner]:before{background:var(--sand)}
+.shareBar i[data-n=government],.shareKey span[data-n=government]:before{background:#97c5f3}
+.shareBar i[data-n=investors],.shareKey span[data-n=investors]:before{background:var(--mint)}
+.shareKey{margin:12px 0 14px}
+@media(max-width:480px){.shareBar i{font-size:12px}}

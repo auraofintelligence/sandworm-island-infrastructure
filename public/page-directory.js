@@ -1,4 +1,5 @@
 import {islandMap} from './mallon-route.js'
+import {newBuild} from './new-build.js'
 
 // One entry per current HTML destination. The legacy recovery page stays unlisted.
 export const pageGroups=[
@@ -55,6 +56,8 @@ export const searchLinks=[
  ["tunnel-studio.html?view=amity&phase=yard","Amity yard","Site map","Amity Point yard Claytons reserve construction launcher plant"],
  ["tunnel-studio.html?view=amity&phase=yard&inspect=table","Amity launch turntable","Site map","Amity Point 3D yard turntable elevator lift launcher bearing rotation first drive"],
  ["tunnel-studio.html?view=amity&phase=coast","Amity coastal flows","Site map","Amity Point coastal flows sand drift tides waves pump"],
+ ...newBuild.parts.map(p=>[p.href,p.name,newBuild.title+" "+newBuild.version,p.find]),
+ ["business.html#partner","Partner funding","Business plan","Ras El Hekma Egypt UAE Abu Dhabi Middle East investor licence non-dilutive grant fund Amity trial council state federal"],
  ["workforce.html#maker-lab","Print a prototype","Site map","maker space 3D printer right to repair workshop STL"],
  ["business.html#machine-cost","Estimate fabrication costs","Site map","machine price business make buy quote supplier budget TBM"],
 

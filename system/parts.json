@@ -18,5 +18,14 @@
  {"id":"amity-hubs","name":"Amity yard choice and ownership note","file":"public/amity-hubs.js","make":"hubStudies, hubButtons","skill":"island-maps"},
  {"id":"wall-pod","name":"Small wall pod","file":"public/brisbane-3d.js","make":"","skill":"tunnels-and-pods"},
  {"id":"station-rail","name":"Station rail, lift and platform","file":"public/station-rail.js","make":"railway","skill":"stations-3d"},
+ {"id":"scene-player","name":"Player for any 3D scene with a story","file":"public/scene-player.js","make":"scenePlayer","skill":"tours-and-simulations"},
+ {"id":"coast-sites","name":"Amity shore sites: pins, photos, heights, tides and tree line","file":"public/coast-sites.js","make":"coastSites, groundHeight, seabed, tides, setback","skill":"coast-works"},
+ {"id":"coast-ground","name":"Shore with photo, sea, rocks and cutaway","file":"public/coast-ground.js","make":"coastGround","skill":"coast-works"},
+ {"id":"shaft-kit","name":"Hidden 5 m lift, sealed lid, small tunnel and long carrier","file":"public/shaft-kit.js","make":"createShaft, createHoist, tunnelRun, longCarrier","skill":"coast-works"},
+ {"id":"folding-crane","name":"Folding crane that loads by camera","file":"public/reef-terminal-3d.js","make":"foldingCrane","skill":"coast-works"},
+ {"id":"reef-barge","name":"Electric reef barge with a deck slot","file":"public/reef-terminal-3d.js","make":"reefBarge","skill":"coast-works"},
+ {"id":"block-pieces","name":"Reef block in twelve pieces","file":"public/reef-terminal-3d.js","make":"blockPieces","skill":"coast-works"},
+ {"id":"sand-pump","name":"Underground sand pump","file":"public/sand-pump-3d.js","make":"createPump","skill":"coast-works"},
+ {"id":"bush","name":"Trees planted where the photo shows them","file":"public/bush.js","make":"plantBush","skill":"yards-3d"},
  {"id":"new-build","name":"Featured build card","file":"public/new-build.js","make":"newBuild, buildCard","skill":"tours-and-simulations"}
 ]

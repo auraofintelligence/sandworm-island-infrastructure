@@ -4,6 +4,7 @@ import {validate,key as mainsKey} from './smbi-network.js';
 import {islandMap} from './mallon-route.js';
 import {trace,local,projection} from './tunnel-plan.js';
 import {amityStudy} from './amity-network.js';
+import {newBuild} from './new-build.js';
 import {satelliteLayer} from './tunnel-ground.js';
 import {segments,streets} from './smbi-coverage.js';
 const $=id=>document.getElementById(id);
@@ -34,6 +35,7 @@ const areas={
  ['book','Evidence register','Funding, site questions and sources','gumpi-evidence.html']]],
  straddie:['Minjerribah transport','Explore the wider Straddie proposal. Studio resumes your saved map. The construction trial begins in Dunwich.','Open the island map →',studio,'Island simulations','#ffc588',[
  ['water','Amity Erosion Control V0.1','New build · sand drift, pumps, reef blocks and trial yards','tunnel-studio.html?view=amity'],
+ ...newBuild.parts.map(p=>['water',p.name,'New build · '+p.text,p.href]),
  ['map','Tunnel studio','Edit lines, stations and levels',studio],
  ['yard','Straddie station design','See the site and compare three entrances',studio+'&service=station3d'],
  ['link','Spaceport island','Point Lookout, seabed and future Hyperloop links','spaceport.html'],
@@ -62,6 +64,7 @@ const areas={
  ['loop','Brisbane 2032 · Island journey','See the proposal in the public tour','island-tour.html#brisbane'],
  ['cost','TBM build costs','Compare Australian fabrication quotes, island assembly and first or repeat machines','business.html#machine-cost'],
  ['cost','Sandworm business plan','Prove Dunwich, sell machines abroad and fund Straddie','business.html'],
+ ['cost','Partner funding','Could Ras El Hekma help pay for the Amity trial?','business.html#partner'],
  ['cost','Funding and patient capital','Track cash received, costs and returns to the Straddie Sovereign Wealth Fund','business.html#tracker'],
  ['cut','Cutterhead library','Compare designs and keep your own references','cutterheads.html'],
  ['yard','TBM command centre','24 cameras · tunnel, yard and side cutaway','tbm-control.html'],

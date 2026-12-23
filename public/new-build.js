@@ -6,12 +6,26 @@ export const newBuild={
  href:'tunnel-studio.html?view=amity',stop:'amity',scene:'amity-coast',
  image:'images/amity-erosion-control.webp',width:1200,height:900,
  alt:'Satellite view of Amity Point with storm waves in mint and possible sand movement along the beach in gold',
- text:'See where the sand could go. Compare pumps, reef blocks and yard sites.',
- note:'Independent concept · Not approved works',credit:'Sentinel-2 2025 · EOxCloudless'
+ text:'See where the sand could go. Load a reef barge, run a sand pump and compare yard sites in 3D.',
+ note:'Independent concept · Not approved works',credit:'Sentinel-2 2025 · EOxCloudless',
+ // Quick ways into the parts people ask about most. `name` is the menu label
+ // and `find` holds extra words for the search box.
+ parts:[
+  {title:'Reef terminal',name:'Amity reef terminal',find:'reef loading station barge crane lift boat ramp module blocks Amity 3D',text:'Lift, crane and barge',href:'tunnel-studio.html?view=amity&phase=terminal',image:'images/amity-reef-terminal.webp',alt:'3D idea for a crane loading reef blocks onto a barge beside the Amity boat ramp'},
+  {title:'Sand pumps',name:'Amity sand pumps',find:'Toompany Amity Point pump slurry beach nourishment outlet pipe tide erosion 3D',text:'From the tunnel to the beach',href:'tunnel-studio.html?view=amity&phase=pumps',image:'images/amity-sand-pump.webp',alt:'3D cutaway of a sand pump under the trees with pipes running to the beach'}],
+ // Two more buttons for the menu.
+ more:[{title:'Compare yards',href:'tunnel-studio.html?view=amity&phase=yard'},{title:'Who could pay?',href:'business.html#partner'}]
 }
 export const buildDate=({date})=>new Date(date+'T00:00:00Z').toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})
 export function buildCard(b=newBuild,{href=b.href,place='',lazy=true}={}){
  return '<a class="newBuild '+place+'" href="'+href+'"><img src="'+b.image+'" width="'+b.width+'" height="'+b.height+'" alt="'+b.alt+'"'+(lazy?' loading="lazy"':' fetchpriority="high"')+'>'+
   '<small class="nbCredit">'+b.credit+'</small><span class="nbText"><span class="nbFlag">New build · <time datetime="'+b.date+'">'+buildDate(b)+'</time></span>'+
   '<strong>'+b.title+' '+b.version+'</strong><span>'+b.text+'</span><small>'+b.note+'</small><b class="nbGo">Open the build →</b></span></a>'
+}
+// Buttons under the card in every menu. They hide while someone searches.
+export function buildMenu(b=newBuild){
+ return '<div class="menuParts" role="group" aria-label="Inside '+b.title+'">'+[...b.parts,...b.more].map(p=>'<a href="'+p.href.replaceAll('&','&amp;')+'">'+p.title+'</a>').join('')+'</div>'
+}
+export function buildParts(b=newBuild){
+ return '<nav class="nbParts" aria-label="Inside '+b.title+'">'+b.parts.map(p=>'<a href="'+p.href.replaceAll('&','&amp;')+'"><img src="'+p.image+'" width="1200" height="900" loading="lazy" alt="'+p.alt+'"><span><strong>'+p.title+'</strong><small>'+p.text+' · 3D</small></span></a>').join('')+'</nav>'
 }

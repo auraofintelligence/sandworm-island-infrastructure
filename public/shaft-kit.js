@@ -29,11 +29,27 @@ export function createShaft(T,{inner=2.3,outer=2.5,ground=2,rim=.5,bottom=-18,mo
   places.forEach(([y,a,k],i)=>{pose.position.set(0,y,0);pose.rotation.set(0,-a,0);pose.updateMatrix();m.setMatrixAt(i,pose.matrix);m.setColorAt(i,tones[k])})
   m.receiveShadow=true;m.frustumCulled=false;m.name='Shaft wall';group.add(m)
  }
+ // Grout behind the wall. Without it, daylight shows through every joint.
+ {
+  const g=new T.BufferGeometry(),p=[],index=[],cols=80,rows=ceil((ground-bottom)/.4),r=outer+.015
+  for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){const a=i*2*PI/cols;p.push(r*cos(a),bottom+(ground-bottom)*j/rows,r*sin(a))}
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+   const a=(i+.5)*2*PI/cols,y=bottom+(ground-bottom)*(j+.5)/rows;if(mouths.some(m=>hypot(y-m.y,mid*(((a-m.angle+5*PI)%(2*PI)+2*PI)%(2*PI)-PI))<m.r+.3))continue
+   const k=j*(cols+1)+i;index.push(k,k+1,k+cols+1,k+1,k+cols+2,k+cols+1)
+  }
+  g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(index);g.computeVertexNormals()
+  const grout=new T.Mesh(g,mat(0x66716f,{side:T.DoubleSide}));grout.name='Grout';grout.receiveShadow=true;group.add(grout)
+ }
  const slab=new T.Mesh(new T.CylinderGeometry(outer,outer,.5,48),mat(0x7f8c8a));slab.position.y=bottom-.25;group.add(slab)
  for(const m of mouths){
   const holder=new T.Group();holder.position.y=m.y;holder.rotation.y=-m.angle;group.add(holder)
-  const collar=new T.Mesh(new T.RingGeometry(m.r,m.r+.75,48).rotateY(-PI/2),mat(grey,{side:T.DoubleSide}));collar.position.x=mid;holder.add(collar)
-  const lip=new T.Mesh(new T.TorusGeometry(m.r+.05,.09,10,48).rotateY(PI/2),mat(m.colour||yellow));lip.position.x=inner-.02;holder.add(lip)
+  // Cast concrete fills the gap between the wall segments and the round mouth.
+  const g=new T.BufferGeometry(),p=[],index=[],cols=48,rows=38,wide=1.3,reach=2.55
+  for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){const f=(i/cols*2-1)*wide;p.push(mid*cos(f),(j/rows*2-1)*reach,mid*sin(f))}
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const f=((i+.5)/cols*2-1)*wide,y=((j+.5)/rows*2-1)*reach;if(hypot(mid*sin(f),y)<m.r)continue;const k=j*(cols+1)+i;index.push(k,k+1,k+cols+1,k+1,k+cols+2,k+cols+1)}
+  g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(index);g.computeVertexNormals()
+  const collar=new T.Mesh(g,mat(0x98a6a4,{side:T.DoubleSide}));collar.name='Tunnel collar';collar.receiveShadow=true;holder.add(collar)
+  const lip=new T.Mesh(new T.TorusGeometry(m.r+.05,.13,10,48).rotateY(PI/2),mat(m.colour||yellow));lip.position.x=inner-.02;holder.add(lip)
  }
  // A seat-high rim in the ground, then two leaves that seal like a hatch.
  const lipMat=mat(concrete),half=outer+.42,frame=new T.Shape([[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>new T.Vector2(a*half,b*half)))

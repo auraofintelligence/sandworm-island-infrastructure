@@ -13,7 +13,11 @@ const calm=()=>globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').match
 export function zoomAbout(centre,point,k){centre.sub(point).multiplyScalar(k).add(point);return centre}
 // Only what a person can see counts: no hidden parts, no cut-away halves.
 const seen=o=>{for(;o;o=o.parent)if(!o.visible)return false;return true}
-const kept=hit=>[].concat(hit.object.material).every(m=>(m.clippingPlanes||[]).every(p=>p.distanceToPoint(hit.point)>=-1e-4))
+// Some scenes cut a wedge: there a point stays if any one plane keeps it.
+export const kept=hit=>[].concat(hit.object.material).every(m=>{
+ const planes=m.clippingPlanes||[],inside=p=>p.distanceToPoint(hit.point)>=-1e-4
+ return !planes.length||(m.clipIntersection?planes.some(inside):planes.every(inside))
+})
 export function pickPoint(T,camera,root,centre,x,y,skip=()=>false){
  const ray=new T.Raycaster();ray.setFromCamera({x,y},camera)
  const list=[];root?.traverseVisible(o=>{if(o.isMesh&&!skip(o)&&(!o.isInstancedMesh||o.count)&&o.material.opacity!==0)list.push(o)})
@@ -127,5 +131,11 @@ export function sceneControls(T,canvas,options){
  }
  canvas.style.touchAction=page?'pan-y':'none'
  return {zoom,slide,fly,spot,stop,offset,reset(){stop();offset.set(0,0,0)},get flying(){return !!flight},dispose(){stop();abort.abort()}}
+}
+// Keep the zoom buttons in the part of the picture that other panels leave free.
+export function seatZoom(host,{top=0,low=0}={}){
+ const box=host.querySelector('.sceneZoom');if(!box)return
+ const h=host.clientHeight,y=Math.round(top+(h-top-low)/2)+'px';if(box.style.top!==y)box.style.top=y
+ box.style.gridTemplateColumns=h-top-low<150?'repeat(3,auto)':''
 }
 export const hint=()=>globalThis.matchMedia?.('(pointer: coarse)').matches?'Drag to turn · Pinch to zoom · Two fingers to slide · Double-tap to go closer':'Drag to turn · Scroll to zoom · Right-drag to slide · Double-click to go closer'

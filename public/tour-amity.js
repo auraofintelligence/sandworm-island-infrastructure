@@ -33,3 +33,13 @@ export async function tourYard(host,signal){
  open('claytons')
  signal.addEventListener('abort',()=>viewer.dispose(),{once:true})
 }
+
+// The reef terminal and the sand pumps, in the same viewer as the full study.
+export async function tourWorks(host,kind,signal){
+ const [{terminalViewer,pumpViewer}]=await Promise.all([import('./coast-view.js'),import('./three.min.js')])
+ if(signal.aborted)return
+ const box=document.createElement('div');box.className='tourWorks';host.replaceChildren(box)
+ const viewer=await (kind==='pumps'?pumpViewer:terminalViewer)(window.THREE,box)
+ if(signal.aborted)viewer.dispose()
+ else signal.addEventListener('abort',()=>viewer.dispose(),{once:true})
+}

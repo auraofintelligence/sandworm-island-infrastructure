@@ -1,5 +1,5 @@
 'use strict'
-// The three Amity views from the latest update must be reachable from every
+// The Amity views, with the reef terminal and sand pumps, must be reachable from every
 // directory of site destinations: the shared Explore Sandworm menu (and its
 // no-JavaScript list), the site map and the search-link directory that feeds
 // the menu's "Go directly to" results and the command centre search.
@@ -17,12 +17,15 @@ const hrefs = html => [...html.matchAll(/<a\b[^>]*\shref="([^"]+)"/g)].map(m => 
 const amityViews = [
   ['Amity yard', 'tunnel-studio.html?view=amity&phase=yard'],
   ['Amity launch turntable', 'tunnel-studio.html?view=amity&phase=yard&inspect=table'],
-  ['Amity coastal flows', 'tunnel-studio.html?view=amity&phase=coast']
+  ['Amity coastal flows', 'tunnel-studio.html?view=amity&phase=coast'],
+  ['Amity reef terminal', 'tunnel-studio.html?view=amity&phase=terminal'],
+  ['Amity sand pumps', 'tunnel-studio.html?view=amity&phase=pumps']
 ]
+const partner = 'business.html#partner'
 
 const menuPages = fs.readdirSync(root).filter(f => f.endsWith('.html') && read(f).includes('id="site-menu"'))
 
-test('The shared Explore Sandworm menu links the three Amity views on every page that has it', () => {
+test('The shared Explore Sandworm menu links the Amity views on every page that has it', () => {
   assert.equal(menuPages.length, 24, 'Pages with the shared menu')
   for (const file of menuPages) {
     const source = read(file)
@@ -33,6 +36,7 @@ test('The shared Explore Sandworm menu links the three Amity views on every page
       assert.ok(listed.includes(href), file + ' menu is missing ' + label)
       assert.ok(maps.includes('>' + label + '</a>'), file + ' menu label ' + label)
     }
+    assert.ok(hrefs(menu).includes(partner) && hrefs(menu).includes('business.html'), file + ' menu is missing the business plan')
     const noscript = source.match(/<noscript><nav class="wrap basic-nav">([\s\S]*?)<\/nav>/)
     if (noscript) for (const [label, href] of amityViews) {
       assert.ok(hrefs(noscript[1]).includes(href), file + ' no-JavaScript list is missing ' + label)
@@ -40,18 +44,27 @@ test('The shared Explore Sandworm menu links the three Amity views on every page
   }
 })
 
-test('The site map lists the three Amity views under Using sand locally', () => {
+test('The site map lists the Amity views under Using sand locally', () => {
   const source = read('site-map.html')
   const sand = source.match(/<section class="mapChapter" id="sand">[\s\S]*?<\/section>/)[0]
   const tools = sand.slice(sand.indexOf('<h3>Tools and studies</h3>'))
   const listed = hrefs(tools)
   for (const [label, href] of amityViews) assert.ok(listed.includes(href), 'Site map is missing ' + label)
+  assert.ok(hrefs(source).includes(partner), 'Site map is missing partner funding')
 })
 
-test('The search-link directory offers the three Amity views', () => {
+test('The search-link directory offers the Amity views', () => {
   const listed = searchLinks.map(([href]) => href)
   for (const [label, href] of amityViews) assert.ok(listed.includes(href), 'searchLinks is missing ' + label)
-  for (const [query, href] of [['amity yard', amityViews[0][1]], ['amity turntable', amityViews[1][1]], ['amity coastal', amityViews[2][1]]]) {
+  for (const [query, href] of [['amity yard', amityViews[0][1]], ['amity turntable', amityViews[1][1]], ['amity coastal', amityViews[2][1]], ['reef barge', amityViews[3][1]], ['toompany', amityViews[4][1]], ['egypt', partner], ['partner funding', partner]]) {
     assert.ok(articleShortcuts(query).some(([h]) => h === href), 'Menu search "' + query + '" does not offer ' + href)
   }
+})
+
+test('The command centre and the sand page lead to the reef terminal and sand pumps', () => {
+  const centre = read('command-centre.js')
+  assert.match(centre, /newBuild\.parts\.map/)
+  assert.ok(centre.includes(partner))
+  const sand = hrefs(read('spoil.html'))
+  for (const [label, href] of amityViews.slice(3)) assert.ok(sand.includes(href), 'Sand page is missing ' + label)
 })

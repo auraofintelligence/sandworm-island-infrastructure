@@ -7,13 +7,14 @@ import {planYard,firstDrives} from './amity-yard.js'
 import {launcher,degrees,indexes} from './yard-launcher.js'
 import {local} from './tunnel-plan.js'
 import {reefCast,attachCast} from './reef-cast.js'
+import {attachCoastWorks} from './coast-panel.js'
 
 const metres=n=>Math.round(n).toLocaleString('en-AU')+' m'
 const size=reefCast.diameter.toFixed(2)+' m'
 const notes={
- reef:'Could a small barge collect reef blocks here? The Mallon cast spans '+size+' and cannot pass whole through a 2 m bore. Compare casting near the landing with surface delivery.',
- toompany:'What if a sand pump served Toompany? Check local sand size, outlet access and whether the next beach would lose sand.',
- point:'What if a pump delivered sand near Amity Point? Compare surveys before and after storms to see where the sand went.',
+ reef:'A small lift beside the boat ramp could bring reef blocks up in twelve pieces and load them onto a barge. A finished block is '+size+' wide, so it cannot pass whole through a 2 m tunnel.',
+ toompany:'A pump could bring sand up from the tunnel and send it to the beach beside the rock wall. Check local sand size and whether the next beach would lose sand.',
+ point:'A pump could feed the beach that carries sand west towards town. Compare surveys before and after storms to see where the sand went.',
  sports:'What if the reserve had its own stop? The line reaches the proposed Sandy Sports site. A club and a passenger connection would each need their own approval.',
  transfer:'What if materials could change lines here? Check vertical clearance, loading space and how to keep passenger operations separate.'
 }
@@ -39,6 +40,10 @@ export function attachAmity(T,online,yard,tie){
  function story(question,body){
   set('acQuestion',question);set('acStory',body);$('acStory').hidden=!body
  }
+ let pumpSite=null
+ const works=attachCoastWorks(T,{box:$('acWorks3d'),notes:$('acWorks'),story,online,site:params.get('site')||'toompany',berth:params.get('berth')||'point',
+  onCoast(key){mode=key;phase='coast';render();coastPick(key)}})
+ const coastPick=key=>$('acBypass').querySelector('[data-drift="'+key+'"]')?.click()
  const compare=()=>both&&phase==='routes'?amityStudy(T,yard==='claytons'?'reserve':'claytons',tie):null
  function editLink(){
   $('acEdit').href='tunnel-studio.html?'+new URLSearchParams({view:'amity-line',yard,tie,arm:chosen})
@@ -54,6 +59,9 @@ export function attachAmity(T,online,yard,tie){
   trial.href='spoil.html?'+new URLSearchParams({arm:key,metres:Math.round(length),yard})+'#amity-haul'
   trial.textContent='Test hauling sand over '+metres(length)+' ↗'
   map(study,phase,key,undefined,compare())
+  const go=$('acGo'),tab=key==='reef'?'terminal':key==='toompany'||key==='point'?'pumps':''
+  go.hidden=!tab;go.textContent=key==='reef'?'See the reef terminal in 3D →':'See this sand pump in 3D →'
+  go.onclick=()=>{if(tab==='pumps')pumpSite=key;phase=tab;render()}
   editLink()
  }
  function routes(){
@@ -161,7 +169,7 @@ export function attachAmity(T,online,yard,tie){
      '<p>'+access.road+' · '+metres(layout.roadMetres)+' to the turn centre. '+access.note+' Test a '+2*parts.turn.radius+' m turning circle with the actual vehicles.</p>'+
      '<p>'+evidence.water+' The plant stays about '+metres(layout.plantCreek)+' from the mapped creek line. '+(reserve?'Everything sits inside the planning area Luke marked, outlined in green on the Site view. ':'')+'That is a design aim, not an approved setback. Check the '+link('https://www.redland.qld.gov.au/download/downloads/id/3032/fact_sheet_-_waterway_corridors_and_wetlands_overlay.pdf','council waterway and wetland overlay')+' and the vegetation rules before going further.</p>'+
      '<h4>How would the yard run?</h4><p>A lift '+2*parts.table.radius+' m across lowers the machine about '+Math.round(layout.elevation-axis.level)+' m on a turning deck. It points at a station, locks and drives straight in. The same lift then serves the next tunnel. Shaft walls, groundwater and the lift itself all need engineering.</p>'+
-     '<p>'+castingText+'</p><p>A bucket elevator would raise the sand beside the lift, then a fixed '+layout.reach+' m belt would feed '+layout.lines+(reserve?' wash lines':' wash line')+'. Sort it into '+layout.bays+' bays and return water to the washer. Keep whole reef blocks on the surface.</p>'+
+     '<p>'+castingText+'</p><p>A bucket elevator would raise the sand beside the lift, then a fixed '+layout.reach+' m belt would feed '+layout.lines+(reserve?' wash lines':' wash line')+'. Sort it into '+layout.bays+' bays and return water to the washer. Whole reef blocks are too wide for this tunnel, so they would travel in twelve pieces.</p>'+
      '<p class="acFine">We test both sides of the bed and two belt lengths. Clear layouts with a shorter belt come first, then those with less height variation. The tunnel starts at '+axis.level+' m relative to mean sea level. Survey the ground datum, water table, road turns and clearances. The lifting system and rotation still need engineering tests. No site approval is assumed.</p>'+
      '<p class="acFine">'+link(reliefSource.url,'Geoscience Australia · 5 m terrain')+' · '+link(reliefSource.licence,'CC BY 4.0')+' · '+link(evidence.url,evidence.source)+' · '+link(evidence.report,'Creek study')+' · © State of Queensland cadastre</p>':
      '<p>Choose an attached tunnel with a measurable first metre.</p>'
@@ -180,7 +188,7 @@ export function attachAmity(T,online,yard,tie){
   $('acMould').hidden=!cast;$('acDutch').hidden=cast!==3;$('acDubai').hidden=cast!==1&&cast!==2
   if(!cast){
    story('Could the Mallon reef block also act as an anchor?','Turn the original two rings and six ribs. A tidal power anchor would need separate tests for pull, fatigue and sand washing out beneath it.')
-   set('acSize','About '+size+' across the base. This block is wider than the 2 m trial bore. How would it reach a barge?')
+   set('acSize','About '+size+' across the base. This block is wider than the 2 m trial tunnel, so it would travel in twelve pieces. Open Reef terminal to see how.')
    disposeReef??=attachCast($('acReef'),T)
    return
   }
@@ -214,24 +222,26 @@ export function attachAmity(T,online,yard,tie){
   drawCoast()
  }
  function render(reset=true){
-  machine.stop()
+  machine.stop();works.stop()
   if(phase==='sports'&&yard!=='reserve')phase='yard'
   if(study?.yard!==yard||study.tie!==tie)study=amityStudy(T,yard,tie)
   if(chosen==='transfer'&&tie==='separate')chosen='point'
   press('yard',compare()?'both':yard);press('phase-view',phase)
   dialog.querySelector('[data-phase-view="sports"]').hidden=yard!=='reserve'
-  const isCast=phase==='casts',isDrift=phase==='coast',isRoutes=phase==='routes'
+  const isCast=phase==='casts',isDrift=phase==='coast',isRoutes=phase==='routes',isWorks=phase==='terminal'||phase==='pumps'
   $('acCasts').hidden=$('acShapes').hidden=!isCast
-  $('amityAtlas').hidden=dialog.querySelector('.acCredit').hidden=isCast||isDrift
+  $('amityAtlas').hidden=dialog.querySelector('.acCredit').hidden=isCast||isDrift||isWorks
+  $('acWorks').hidden=$('acWorks3d').hidden=!isWorks
   $('acCoast').hidden=$('acBypass').hidden=$('acMapTools').hidden=$('acSource').hidden=!isDrift
   $('acYard3d').hidden=true;scene3d?.stop()
-  $('acRoutes').hidden=!isRoutes;$('acPlan').hidden=isRoutes||isCast||isDrift
-  set('acStatus',isDrift?'Coastal evidence':isCast?'Model study':phase==='sports'?'Club · Unapproved':'What if? · Unapproved')
+  $('acRoutes').hidden=!isRoutes;$('acPlan').hidden=isRoutes||isCast||isDrift||isWorks
+  set('acStatus',isDrift?'Coastal evidence':isWorks?'Idea to test':isCast?'Model study':phase==='sports'?'Club · Unapproved':'What if? · Unapproved')
   $('amityAtlas').setAttribute('aria-label',({routes:'One proposed line with three coastal branches and a link to Sandy Sports',yard:'Proposed yard with numbered equipment and circulation',sports:'Possible club layout with a proposed stop',restore:'Outline of the former yard'})[phase]||'Amity')
   editLink()
   if(isRoutes)routes()
   else if(isCast)casts()
   else if(isDrift)drift()
+  else if(isWorks){works.open(phase,yard,pumpSite);pumpSite=null}
   else plan()
   if(reset)$('acNotes').scrollTop=0
  }
@@ -247,7 +257,7 @@ export function attachAmity(T,online,yard,tie){
  $('acSolid').onclick=()=>{split=false;casts()}
  $('acSplit').onclick=()=>{split=true;casts()}
  $('closeAmity').onclick=()=>dialog.close()
- dialog.addEventListener('close',()=>{machine.stop();scene3d?.stop()})
+ dialog.addEventListener('close',()=>{machine.stop();scene3d?.stop();works.stop()})
  return {open(routes=[],active){
   const source=routes.find(t=>t.amity===active&&firstDrives.includes(active))||routes.find(t=>firstDrives.includes(t.amity))
   if(source?.anchors?.length){

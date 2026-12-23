@@ -5,13 +5,17 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
 
 ## Yards
 
+- [ ] **Amity · 82 Claytons Road**
+  - tours-and-simulations 1 → 2: One shared player for every scene with a story, and slow first moves.
+- [ ] **Amity · Reserve South**
+  - tours-and-simulations 1 → 2: One shared player for every scene with a story, and slow first moves.
 - [ ] **Mallon North yard**
   - Put the launch deck on a lift. Three lines meet here.
   - launch-lift 0 → 2: Ring building as the last step, elevator clear of every tunnel, rails laid behind the shield.
-  - tours-and-simulations 0 → 1: One clock, play, pause and slider, named steps, reduced motion, shared 3D parts.
+  - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
   - yards-3d 0 → 2: Working machine, segments cast and moved on site, never whole rings.
 - [ ] **Mallon South yard**
-  - tours-and-simulations 0 → 1: One clock, play, pause and slider, named steps, reduced motion, shared 3D parts.
+  - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
   - yards-3d 0 → 2: Working machine, segments cast and moved on site, never whole rings.
 - [ ] **Flinders HQ yard**
   - Flat plan only. Build it with the 3D yard scene.
@@ -35,47 +39,53 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
 - [ ] **One Mile, Junner and Mallon stations**
   - Station pods and tunnel wall pods are two different designs. Choose one for small bores.
   - stations-3d 0 → 1: Shared rail and platform parts, doors that line up, full names, boarding people can play.
-  - tours-and-simulations 0 → 1: One clock, play, pause and slider, named steps, reduced motion, shared 3D parts.
+  - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
   - tunnels-and-pods 0 → 2: 1.5 m rings of six segments, a cutter wider than the wall, and a tail skin.
 - [ ] **Any Straddie or Bay Islands station**
   - stations-3d 0 → 1: Shared rail and platform parts, doors that line up, full names, boarding people can play.
-  - tours-and-simulations 0 → 1: One clock, play, pause and slider, named steps, reduced motion, shared 3D parts.
+  - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
 
 ## Maps
 
 - [ ] **Tunnel Studio**
   - scene-controls 0 → 1: Zoom to the pointer, fly to a spot, slide, reset and keyboard, shared by every scene.
-  - tours-and-simulations 0 → 1: One clock, play, pause and slider, named steps, reduced motion, shared 3D parts.
+  - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
 
 ## Animations and 3D scenes
 
+- [ ] **Amity reef loading terminal**
+  - Round one spot only. Luke means the old boat ramps, which are not found yet. Get the exact place from him, then move the terminal there.
+  - Heights come from a laser map. Survey the gravel, the rocks and the seabed before drawing it any finer.
+- [ ] **Toompany and Amity Point sand pumps**
+  - Find a steady source of clean sand. Show it on the map.
+  - Heights are estimated from the photo. Replace them with a survey.
 - [ ] **Tunnel lining factory**
-  - tours-and-simulations 0 → 1: One clock, play, pause and slider, named steps, reduced motion, shared 3D parts.
+  - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
 - [ ] **Flinders wash plant**
-  - tours-and-simulations 0 → 1: One clock, play, pause and slider, named steps, reduced motion, shared 3D parts.
+  - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
 - [ ] **Bay Islands service tunnel**
-  - tours-and-simulations 0 → 1: One clock, play, pause and slider, named steps, reduced motion, shared 3D parts.
+  - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
   - tunnels-and-pods 0 → 2: 1.5 m rings of six segments, a cutter wider than the wall, and a tail skin.
 - [ ] **Bay Islands subway map**
   - scene-controls 0 → 1: Zoom to the pointer, fly to a spot, slide, reset and keyboard, shared by every scene.
-  - tours-and-simulations 0 → 1: One clock, play, pause and slider, named steps, reduced motion, shared 3D parts.
+  - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
 - [ ] **Tunnel machine cutaway**
   - The cutter is drawn the same size as the wall and there is no tail skin. Its dive is too tight for one. Redraw the dive, then use the working machine from the Amity yards.
   - It has its own orbit code. It already zooms to the pointer, but share the common one.
   - scene-controls 0 → 1: Zoom to the pointer, fly to a spot, slide, reset and keyboard, shared by every scene.
-  - tours-and-simulations 0 → 1: One clock, play, pause and slider, named steps, reduced motion, shared 3D parts.
+  - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
   - tunnels-and-pods 0 → 2: 1.5 m rings of six segments, a cutter wider than the wall, and a tail skin.
 - [ ] **Tunnel machine cameras**
   - scene-controls 0 → 1: Zoom to the pointer, fly to a spot, slide, reset and keyboard, shared by every scene.
-  - tours-and-simulations 0 → 1: One clock, play, pause and slider, named steps, reduced motion, shared 3D parts.
+  - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
 - [ ] **Cutterhead gallery**
-  - tours-and-simulations 0 → 1: One clock, play, pause and slider, named steps, reduced motion, shared 3D parts.
+  - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
 - [ ] **Gravity batteries**
   - The tower in the journey still turns one way only. Move public/tour-machine.js to the shared controls.
-  - tours-and-simulations 0 → 1: One clock, play, pause and slider, named steps, reduced motion, shared 3D parts.
+  - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
 - [ ] **Brisbane branches and fleet**
   - Main lines are 4.5 m but use wall pods. Build the large container and passenger pods.
-  - tours-and-simulations 0 → 1: One clock, play, pause and slider, named steps, reduced motion, shared 3D parts.
+  - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
   - tunnels-and-pods 0 → 2: 1.5 m rings of six segments, a cutter wider than the wall, and a tail skin.
 
 ## Old parts still in use
@@ -84,8 +94,6 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
 
 ## Up to date
 
-- Amity · 82 Claytons Road
-- Amity · Reserve South
 - Journey map
 - Command centre map
 - Travel times and business routes
@@ -95,12 +103,13 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
 | Skill | Version | Use it when |
 | --- | --- | --- |
 | [add-or-change-a-part](.agents/skills/add-or-change-a-part/SKILL.md) | 1 | What to do when you make a better part, design or process. Use when adding a machine, replacing an older version, or learning something the next yard, station or animation should have. |
+| [coast-works](.agents/skills/coast-works/SKILL.md) | 1 | Build a small station on the shore. Use for a reef terminal, sand pump, ferry lift, outlet or any other work beside a beach or boat ramp. |
 | [island-maps](.agents/skills/island-maps/SKILL.md) | 1 | Draw routes, yards or stations on any island map. Use for the home map, journey map, Tunnel Studio, command centre and coverage maps. |
 | [launch-lift](.agents/skills/launch-lift/SKILL.md) | 2 | Launch several tunnels from one yard. Use for any yard with two or more tunnels, turntables, launch shafts or the future self-sinking deck. |
 | [scene-controls](.agents/skills/scene-controls/SKILL.md) | 1 | Let people move around a 3D scene. Use for any canvas a visitor can turn, zoom or slide, and for any new viewer. |
 | [sites-and-coast](.agents/skills/sites-and-coast/SKILL.md) | 1 | Check the land and the coast before designing on them. Use for lots, access, ground heights, waterways, neighbours, pump sites, sand movement and evidence. |
 | [stations-3d](.agents/skills/stations-3d/SKILL.md) | 1 | Build or change a station. Use for platforms, boarding, pods at a platform, station roofs and station names. |
-| [tours-and-simulations](.agents/skills/tours-and-simulations/SKILL.md) | 1 | Make or change a guided tour, animation or simulation. Use for anything that plays, scrubs or moves. |
+| [tours-and-simulations](.agents/skills/tours-and-simulations/SKILL.md) | 2 | Make or change a guided tour, animation or simulation. Use for anything that plays, scrubs or moves. |
 | [tunnels-and-pods](.agents/skills/tunnels-and-pods/SKILL.md) | 2 | Choose a tunnel size, track or pod. Use for bores, wall pods, large pods, freight, containers and passenger vehicles. |
 | [yards-3d](.agents/skills/yards-3d/SKILL.md) | 2 | Build or change a construction yard. Use for any yard, plant layout or yard animation. Every yard is a real 3D scene, never only a drawing. |
 
@@ -127,4 +136,13 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
 | Amity yard choice and ownership note | `public/amity-hubs.js` | `hubStudies, hubButtons` |
 | Small wall pod | `public/brisbane-3d.js` | – |
 | Station rail, lift and platform | `public/station-rail.js` | `railway` |
+| Player for any 3D scene with a story | `public/scene-player.js` | `scenePlayer` |
+| Amity shore sites: pins, photos, heights, tides and tree line | `public/coast-sites.js` | `coastSites, groundHeight, seabed, tides, setback` |
+| Shore with photo, sea, rocks and cutaway | `public/coast-ground.js` | `coastGround` |
+| Hidden 5 m lift, sealed lid, small tunnel and long carrier | `public/shaft-kit.js` | `createShaft, createHoist, tunnelRun, longCarrier` |
+| Folding crane that loads by camera | `public/reef-terminal-3d.js` | `foldingCrane` |
+| Electric reef barge with a deck slot | `public/reef-terminal-3d.js` | `reefBarge` |
+| Reef block in twelve pieces | `public/reef-terminal-3d.js` | `blockPieces` |
+| Underground sand pump | `public/sand-pump-3d.js` | `createPump` |
+| Trees planted where the photo shows them | `public/bush.js` | `plantBush` |
 | Featured build card | `public/new-build.js` | `newBuild, buildCard` |

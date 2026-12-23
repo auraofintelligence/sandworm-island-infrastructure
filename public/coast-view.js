@@ -23,7 +23,7 @@ export async function terminalViewer(T,host,{yard='claytons',online=true,berth='
    view:(name,{aspect})=>({
     site:{centre:[-17,0,7],yaw:-2.28,pitch:.6,range:104},
     lift:{centre:[-19,-6.2,2],yaw:ground.facing-.12,pitch:.12,range:64},
-    crane:{centre:[-21,5,5],yaw:-2.02,pitch:.36,range:56},
+    crane:place==='ramp'?{centre:[-14,4.5,14],yaw:-2.2,pitch:.42,range:60}:{centre:[-24.5,3.6,4],yaw:-1.86,pitch:.42,range:62},
     barge:{centre:boat(1,2.4)(),yaw:place==='ramp'?-2.5:-2.75,pitch:.5,range:36},
     reef:{centre:[drop[0],drop[1]+7.5,drop[2]],yaw:-1.75,pitch:.04,range:46},
     top:{centre:[-14,0,9],yaw:PI/2,pitch:1.53,range:138}
@@ -73,7 +73,7 @@ export async function pumpViewer(T,host,{yard='claytons',online=true,site='toomp
    start:{beach:[.42,1]},
    view:name=>({
     site:point?{centre:[-58,0,-46],yaw:-1.36,pitch:.62,range:334}:{centre:[-32,0,2],yaw:-2.12,pitch:.56,range:122},
-    cut:{centre:along(point?33:20,-7.6),yaw:ground.facing+swing*(point?.5:.1),pitch:point?.13:.1,range:point?96:70},
+    cut:{centre:along(point?33:19.5,point?-7.6:-6.8),yaw:ground.facing+swing*(point?.5:-.09),pitch:point?.13:.18,range:point?96:66},
     pump:{centre:along(.2,road-1.35),yaw:ground.facing-.2,pitch:.14,range:17},
     beach:{centre:along(L+1,plan.beach+.4),yaw:outlet.angle+(point?-.75:.75),pitch:.34,range:30},
     top:{centre:point?[-62,0,-34]:[-26,0,2],yaw:PI/2,pitch:1.53,range:point?372:168}

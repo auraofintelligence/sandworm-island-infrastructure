@@ -15,9 +15,11 @@ export function plantBush(T,woods,spots,{near:reach,height,clip=[],detail=1,full
   list.forEach((q,i)=>{o.position.set(q[0],height(...q),q[1]);o.rotation.y=vary(q,1)*6.28;o.scale.setScalar(scale(q)*size);o.updateMatrix();m.setMatrixAt(i,o.matrix)})
   m.castShadow=shadow;m.receiveShadow=true;m.frustumCulled=false;woods.add(m);return m
  }
+ // Far trees borrow the near trees' leaf colours, so no ring shows between them.
+ const mean=g=>{const {array,count,itemSize}=g.attributes.color,s=[0,0,0];for(let i=0;i<count;i++)for(let d=0;d<3;d++)s[d]+=array[i*itemSize+d]/count;return s},hues=[]
  if(near.length)for(let k=0;k<3;k++){
   const group=new T.Group(),g=garden(T,group,4183+k*31);g.gum(0,0,10,k+2);g.finish()
-  const list=near.filter((_,i)=>i%3===k)
+  const list=near.filter((_,i)=>i%3===k);hues.push(mean(group.children.find(m=>m.name.startsWith('Gum leaves')).geometry))
   for(const m of group.children){dress(m.material);const row=plantRow(m.geometry,m.material,list,q=>.95+.55*vary(q,3),m.castShadow);row.name='Gum trees'}
  }
  // Further out, the same gum with fewer, larger leaf clusters.
@@ -37,7 +39,8 @@ export function plantBush(T,woods,spots,{near:reach,height,clip=[],detail=1,full
   for(const [name,list,w] of [['position',out.p,3],['color',out.c,3],['normal',out.n,3],['uv',out.u,2]])light.setAttribute(name,new T.Float32BufferAttribute(list,w))
   light.setIndex(out.i);dress(leaves.material)
   const scale=q=>(detail<1?1.05:.85)+.5*vary(q,3),m=plantRow(light,leaves.material,rest,scale,detail>=1),c=new T.Color()
-  rest.forEach((q,i)=>m.setColorAt(i,c.set([0xffffff,0xe6ecd8,0xd9e6da,0xf3ecd2,0xd8dccb][i%5])));m.name='Bush'
+  const own=mean(leaves.geometry)
+  rest.forEach((q,i)=>{const h=hues[i%3]||own,k=.8+.16*vary(q,5);m.setColorAt(i,c.setRGB(...h.map((v,d)=>v/own[d]*k)))});m.name='Bush'
   const trunk=new T.CylinderGeometry(.1,.2,7,5,1,true);trunk.translate(0,3.4,0)
   plantRow(trunk,dress(new T.MeshStandardMaterial({color:0xb9ad97,roughness:.9})),rest,scale,detail>=1).name='Trunks'
  }

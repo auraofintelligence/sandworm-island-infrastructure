@@ -3,7 +3,7 @@
 import {createYard} from './amity-yard-3d.js'
 import {steps,liftPose,buildStep} from './launch-lift.js'
 import {direction,turn} from './yard-launcher.js'
-import {sceneControls,hint} from './scene-controls.js'
+import {sceneControls,seatZoom,hint} from './scene-controls.js'
 
 const views={yard:'Whole yard',cast:'Segments',lift:'The lift',cut:'Cutaway',tunnel:'In the tunnel',top:'From above'}
 const opened=['cut','tunnel']
@@ -80,7 +80,8 @@ export function yardViewer(T,host,{names={},onPick=()=>{},online=true}={}){
  function place(){
   const w=canvas.clientWidth,h=canvas.clientHeight,used=[],v=new T.Vector3()
   // Keep labels clear of the buttons above and the play bar below.
-  const edge=free(),top=edge.top+3,low=edge.low+30,area=canvas.getBoundingClientRect(),zoom=host.querySelector('.sceneZoom')?.getBoundingClientRect()
+  const edge=free(),top=edge.top+3,low=edge.low+30,area=canvas.getBoundingClientRect();seatZoom(host,edge)
+  const zoom=host.querySelector('.sceneZoom')?.getBoundingClientRect()
   // The zoom buttons are always on top, so no label may sit behind them.
   if(zoom)used.push([zoom.left-area.left,zoom.top-area.top,zoom.right-area.left,zoom.bottom-area.top])
   for(const p of pins){

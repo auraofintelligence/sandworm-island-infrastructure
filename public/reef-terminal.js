@@ -5,7 +5,7 @@ import {reefCast} from './reef-cast.js'
 import {coastSites,arrival,groundHeight,isLand,nearestOn,shoreLine} from './coast-sites.js'
 import {comparison} from './mallon-production.js'
 
-const {PI,cos,sin,hypot,atan2,max,min,sqrt,ceil,abs}=Math
+const {PI,cos,sin,acos,hypot,atan2,max,min,sqrt,ceil,abs}=Math
 export const clamp=(x,a=0,b=1)=>max(a,min(b,x))
 export const ease=x=>{const t=clamp(x);return t*t*(3-2*t)}
 export const mix=(a,b,t)=>a+(b-a)*t
@@ -53,6 +53,10 @@ export const berths={
  ramp:{name:'At the ramp',x:-19.8,z:27,turn:-.16,path:[[-19.8,27],[-45,31.2],[-66,22],[-94,-14],[-116,-42]],turns:[-.16,-.16,.5,1.6,2.5]}
 }
 export const lanePiles=[[[-20.8,23],[-17.7,22.5],[-14.7,22],[-11.7,21.5],[-8.7,21],[-5.8,20.3]],[[-19,31.5],[-16,31],[-13.2,30.7],[-10.2,30],[-7.3,29.7],[-4.4,29.2]]]
+// A barrier closes the end of the point while the crane works. Both ends meet
+// the water, so nobody can walk under a load. It goes when the crane parks.
+export const barrier=[[-30.4,-1.4],[-21,-.6],[-12,-.8],[-7,-3.4],[-1.2,-2.4],[1.6,5],[2.2,13.4],[-7.9,17.2],[-14,16.7],[-22,17.9],[-27,18.2]]
+export const closedArea=[...barrier,[-46,18.2],[-46,-1.4]]
 export const onBarge=(at,s,across=0)=>[at.x+cos(at.turn)*s-sin(at.turn)*across,at.z+sin(at.turn)*s+cos(at.turn)*across]
 export const bargeRing=at=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>onBarge(at,a*barge.length/2,b*barge.beam/2))
 
@@ -76,8 +80,22 @@ export function terminalPlan(yard='claytons'){
 export const craneLimit=crane.main*cos(.64)+crane.outer
 export function cranePose(x,y,z,base){
  const dx=x-crane.x,dz=z-crane.z,out=hypot(dx,dz),up=y-(base+crane.height)
- const lean=mix(1.08,.64,clamp((out-10)/15)),ex=crane.main*cos(lean),ey=crane.main*sin(lean)
+ let lean=mix(1.08,.64,clamp((out-10)/15))
+ // Close in, the telescope is shut and the first arm stands up to fold the hook back.
+ if(hypot(out-crane.main*cos(lean),up-crane.main*sin(lean))<crane.inner){
+  const d=hypot(out,up);lean=atan2(up,out)+acos(clamp((crane.main**2+d*d-crane.inner**2)/(2*crane.main*d),-1,1))
+ }
+ const ex=crane.main*cos(lean),ey=crane.main*sin(lean)
  return {slew:atan2(dz,dx),out,lean,arm:atan2(up-ey,out-ex),extend:clamp(hypot(out-ex,up-ey),crane.inner,crane.outer)}
+}
+// One trip of the hook between two points on the ground. It pulls in, turns
+// close to the crane, then reaches out, so a load stays behind the barrier.
+export const tuck=7.5
+export function hookTrip(a,b,way,s){
+ const polar=([x,z])=>[atan2(z-crane.z,x-crane.x),hypot(x-crane.x,z-crane.z)],[ta,ra]=polar(a),[tb,rb]=polar(b)
+ let turn=(tb-ta)%(2*PI);if(way<0&&turn>0)turn-=2*PI;if(way>0&&turn<0)turn+=2*PI
+ const h=ease(clamp((s-.14)/.72)),r=mix(mix(ra,min(ra,rb,tuck),ease(clamp(s/.36))),rb,ease(clamp((s-.62)/.38))),angle=ta+turn*h
+ return {x:crane.x+cos(angle)*r,z:crane.z+sin(angle)*r,h,r}
 }
 export const parked={slew:PI*.97,lean:1.5,arm:-1.42,extend:crane.inner}
 
@@ -90,17 +108,18 @@ export const steps=[
  ['Leave','The lid shuts, the crane folds down and the barge pulls out. The point goes back to everyone.',.74,.87],
  ['Place','At a surveyed and approved reef site, the barge lowers each block through a slot in its deck.',.87,1]
 ]
-// Loading, in beats. A piece takes one beat out and a shorter one back. The
-// lift swaps carriers while the crane returns.
-const out=1,back=.6,swap=1.5
+// Loading, in beats. The first pieces go slowly enough to follow, then the
+// replay speeds up. The lift swaps carriers while the crane returns.
+const out=n=>[3,1.7,1.25][n]||.85,back=n=>n<2?.9:.6,swap=1.5
 const plan=[];{
  let at=0,n=0
  loads.forEach((load,k)=>{
   if(k){plan.push({what:'swap',load:k,from:at,to:at+swap});at+=swap}
   load.pieces.forEach((p,j)=>{
-   plan.push({what:'carry',load:k,slot:j,piece:p,n:n++,from:at,to:at+out});at+=out
+   plan.push({what:'carry',load:k,slot:j,piece:p,n,from:at,to:at+out(n)});at+=out(n)
    const last=j===load.pieces.length-1
-   if(!last||k===loads.length-1){plan.push({what:'back',load:k,from:at,to:at+back});at+=back}
+   if(!last||k===loads.length-1){plan.push({what:'back',load:k,from:at,to:at+back(n)});at+=back(n)}
+   n++
   })
  })
  plan.total=at

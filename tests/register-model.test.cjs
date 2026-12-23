@@ -39,11 +39,13 @@ test('Small releases accumulate distinct pages, then the next review starts clea
 })
 test('Journey covers the network, owner impact and shared costs before maintenance',()=>{
   const order=['bay','land','shared','service'].map(id=>stops.indexOf(stopFor(id)))
-  assert.deepEqual(order,[4,5,6,7])
+  // The order matters, not the count before it: Amity gained a second stop.
+  assert.ok(order[0]>0);assert.deepEqual(order.map(i=>i-order[0]),[0,1,2,3])
   for(const id of ['bay/passengers','land/equity','shared/future','service/scan','crew/plan','power/network','site/north','export/inspect','export/training','products/court'])assert.ok(stopFor(id),id)
   assert.equal(sand.reduce((s,row)=>s+row[1],0),100)
   assert.deepEqual(stopFor('fund').views.map(v=>v.key),['ferry','bay','export'])
   assert.equal(stopFor('fund/export').views[2].link[1],'business.html#machine-cost')
+  assert.equal(stopFor('fund/export').views[2].example[1],'business.html#partner')
 })
 test('Each international location has a shareable real area and distinct illustration',()=>{
   assert.equal(new Set(markets.map(m=>m.photo)).size,4)

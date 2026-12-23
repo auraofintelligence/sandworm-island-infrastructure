@@ -8,7 +8,7 @@ import {plantBush} from './bush.js'
 import {createShaft,createHoist,longCarrier,tunnelRun,bed,kit,ease,clamp} from './shaft-kit.js'
 import {createWorker} from './mallon-crew.js'
 import {reefCast,makeCast} from './reef-cast.js'
-import {terminalPlan,pieces,loads,crane as spot,barge as hull,berths,lanePiles,onBarge,cranePose,parked,terminalPose,schedule,steps,seconds,mix} from './reef-terminal.js'
+import {terminalPlan,pieces,loads,crane as spot,barge as hull,berths,lanePiles,barrier,onBarge,cranePose,hookTrip,parked,terminalPose,schedule,steps,seconds,mix} from './reef-terminal.js'
 
 const {PI,cos,sin,max,min,hypot,atan2,abs,floor,round}=Math
 const steel=0x36505d,dark=0x17262f,yellow=0xffb122,teal=0x12858a,silver=0xc3d0d1,concrete=0xb8bcb1,white=0xf1f3ec,orange=0xf0702c
@@ -153,10 +153,10 @@ export function createTerminal(T,{yard='claytons',detail=1,berth='point'}={}){
  const base=groundHeight('reef',spot.x,spot.z)+.45,crane=foldingCrane(T,{base});scene.add(crane.group)
  const shore=shoreline(T,ground);scene.add(shore.group)
  // Barriers go up only while the crane works, then the point is public again.
- const fence=new T.Group(),fk=kit(T,fence,new T.MeshStandardMaterial({roughness:.7})),line=[[-27.5,3.5],[-21,1.2],[-12,.4],[-7,-3.4],[-1.2,-2.4],[1.6,5],[2.2,13.4],[-8,16],[-21,16.6],[-27.5,12.5]];fence.name='Loading barrier'
- for(let i=0;i<line.length;i++){const [a,b]=[line[i],line[(i+1)%line.length]],n=max(1,round(hypot(b[0]-a[0],b[1]-a[1])/3.2));for(let j=0;j<n;j++){const p=q=>{const x=a[0]+(b[0]-a[0])*q,z=a[1]+(b[1]-a[1])*q;return [x,max(.2,groundHeight('reef',x,z)),z]},u=p(j/n),w=p((j+1)/n);fk.tube(orange,u[0],u[1]+.55,u[2],.06,1.1);for(const h of [.45,.95])fk.rod(j%2?orange:white,[u[0],u[1]+h,u[2]],[w[0],w[1]+h,w[2]],.045)}}
+ const fence=new T.Group(),fk=kit(T,fence,new T.MeshStandardMaterial({roughness:.7})),line=barrier;fence.name='Loading barrier'
+ for(let i=0;i<line.length-1;i++){const [a,b]=[line[i],line[i+1]],n=max(1,round(hypot(b[0]-a[0],b[1]-a[1])/3.2));for(let j=0;j<n;j++){const p=q=>{const x=a[0]+(b[0]-a[0])*q,z=a[1]+(b[1]-a[1])*q;return [x,max(.2,groundHeight('reef',x,z)),z]},u=p(j/n),w=p((j+1)/n);fk.tube(orange,u[0],u[1]+.55,u[2],.06,1.1);for(const h of [.45,.95])fk.rod(j%2?orange:white,[u[0],u[1]+h,u[2]],[w[0],w[1]+h,w[2]],.045)}}
  fk.finish();scene.add(fence)
- const people=[[5,9.4,0xff8127,-2.2],[9.5,16.6,0x2b7fb0,2.6],[-2.6,31.6,0x9c4fb0,1.2]].map(([x,z,c,a],i)=>{const w=createWorker(T,c,i),y=ground.height(x,z);w.root.position.set(x,max(0,y)+.02,z);w.root.rotation.y=a;w.pose({brief:i?.2:.8});scene.add(w.root);w.root.traverse(o=>{if(o.isMesh){o.castShadow=true;for(const m of [].concat(o.material))Object.assign(m,ground.cutting)}});return w})
+ const people=[[5,9.4,0xff8127,-2.2],[9.5,16.6,0x2b7fb0,2.6],[8.6,26.8,0x9c4fb0,1.2]].map(([x,z,c,a],i)=>{const w=createWorker(T,c,i),y=ground.height(x,z);w.root.position.set(x,max(0,y)+.02,z);w.root.rotation.y=a;w.pose({brief:i?.2:.8});scene.add(w.root);w.root.traverse(o=>{if(o.isMesh){o.castShadow=true;for(const m of [].concat(o.material))Object.assign(m,ground.cutting)}});return w})
  // --- Barge and blocks --------------------------------------------------------
  const boat=reefBarge(T,{draft:plan.draft});scene.add(boat.group)
  const lowest=reefCast.rings[0][0]-reefCast.rings[0][1]*reefCast.tube,sit=boat.deck+.24-lowest
@@ -178,7 +178,6 @@ export function createTerminal(T,{yard='claytons',detail=1,berth='point'}={}){
   const t=lens[i]?w/lens[i]:0;return {x:mix(path[i][0],path[i+1][0],t),z:mix(path[i][1],path[i+1][1],t),turn:mix(turns[i],turns[i+1],t)}
  }
  const slotAt=(load,j,deckY,out)=>{const [z,h]=loads[load].at[j];return out.set(0,bed+h,z).applyQuaternion(heading).add(v.set(shaft.x,deckY+.784,shaft.z))}
- const polar=(x,z)=>[atan2(z-spot.z,x-spot.x),hypot(x-spot.x,z-spot.z)]
  const over=piece=>piece.height/2+link+.08
  const swing=(a,b,way)=>{let d=(b-a)%(2*PI);if(way<0&&d>0)d-=2*PI;if(way>0&&d<0)d+=2*PI;return d}
  const from=new T.Vector3(),to=new T.Vector3(),work=new T.Vector3()
@@ -186,9 +185,8 @@ export function createTerminal(T,{yard='claytons',detail=1,berth='point'}={}){
  const lie=new T.Quaternion()
  // Hook height, slew and reach for one trip. u runs 0 to 1.
  function trip(a,b,u,loaded){
-  const [ta,ra]=polar(a.x,a.z),[tb,rb]=polar(b.x,b.z),west=place==='point'?-1:1,turn=swing(ta,tb,loaded?west:-west)
-  const h=loaded?ease(clamp((u-.24)/.5)):ease(u),angle=ta+turn*h,r=mix(ra,rb,h)
-  return [spot.x+cos(angle)*r,spot.z+sin(angle)*r]
+  const west=place==='point'?-1:1,{x,z,h}=hookTrip([a.x,a.z],[b.x,b.z],loaded?west:-west,loaded?clamp((u-.24)/.56):clamp((u-.1)/.9))
+  return [x,z,h]
  }
  const aim=(x,y,z)=>cranePose(x,y,z,base)
  const rest=()=>{slotAt(0,0,top,from);return aim(from.x,safeTip,from.z)}
@@ -196,7 +194,7 @@ export function createTerminal(T,{yard='claytons',detail=1,berth='point'}={}){
  function set({t=0,clock=0,cut=false}={}){
   const s=terminalPose(t),swell=.05*sin(clock*1.1);api.state=s
   const tide=.04+.08*sin(t*5);if(shown===null||abs(tide-shown)>.004){shown=tide;ground.setTide(tide)}
-  ground.ripple(clock);if(cut!==ground.section.visible){if(cut)ground.openCut({bottom:pit,bore:{y:plan.level,r:1.05}});else ground.closeCut();run.visible=cut}
+  ground.ripple(clock);if(cut!==ground.section.visible){if(cut)ground.openCut({bottom:pit,bore:{y:plan.level,r:1.05},wall:{inner:shaft.inner,top,slab:.5,tunnel:.89}});else ground.closeCut();run.visible=cut}
   // Lift, lid and carrier.
   lining.setLid(s.lid);const deckY=hoist.set(s.lift);let away=0,load=s.load
   if(s.step===0)away=1-ease(s.arrive)
@@ -210,10 +208,10 @@ export function createTerminal(T,{yard='claytons',detail=1,berth='point'}={}){
   shore.boat.position.y=tide+.03+swell;if(place==='ramp')shore.boat.position.set(-52,tide+.03,46);else shore.boat.position.set(-27,tide+.03,36.5)
   shore.ute.visible=place==='point'||s.step===0||s.step===4
   // Pieces: waiting on the carrier, in the clamp, or home in the nest.
-  const held=s.carry&&s.carry.u>.09&&s.carry.u<.93?s.carry.piece:null;let next=0
+  const held=s.carry&&s.carry.u>.15&&s.carry.u<.95?s.carry.piece:null;let next=0
   kitOf.forEach((p,i)=>{
    const m=p.mesh,on=loads[load]?.pieces.indexOf(i)??-1;m.visible=true
-   if(i<s.done||s.carry&&s.carry.piece===i&&s.carry.u>=.93){nestPose(p,m.position,m.quaternion);return}
+   if(i<s.done||s.carry&&s.carry.piece===i&&s.carry.u>=.95){nestPose(p,m.position,m.quaternion);return}
    if(i===held)return
    if(on<0||s.swap!==null&&s.swap<.5){m.visible=false;return}
    const [z,h]=loads[load].at[on];m.position.set(0,bed+h,z).applyQuaternion(heading).add(carrier.group.position);m.quaternion.copy(heading)
@@ -222,18 +220,19 @@ export function createTerminal(T,{yard='claytons',detail=1,berth='point'}={}){
   let pose
   if(s.carry){
    const {u,piece,slot}=s.carry,p=kitOf[piece];slotAt(s.carry.load,slot,top,from);nestPose(p,to,q2)
-   const [x,z]=trip(from,to,u,true),lift=over(p.piece),h=ease(clamp((u-.24)/.5))
-   const y=u<.09?mix(safeTip,from.y+lift,ease(u/.08)):u<.74?mix(from.y+lift,safeTip,ease(clamp((u-.1)/.16))):u<.93?mix(safeTip,to.y+lift,ease(clamp((u-.74)/.17))):mix(to.y+lift,safeTip,ease((u-.94)/.06))
+   const [x,z,h]=trip(from,to,u,true),lift=over(p.piece),pick=from.y+lift,set=to.y+lift
+   // Down to the piece, grip, up, across, down into the nest, let go.
+   const y=u<.16?mix(safeTip,pick,ease(u/.13)):u<.76?mix(pick,safeTip,ease(clamp((u-.17)/.13))):mix(safeTip,set,ease(clamp((u-.76)/.17)))
    pose=aim(x,y,z);q.copy(heading).slerp(q2,h)
    if(held!==null){p.mesh.position.set(x,y-lift,z);p.mesh.quaternion.copy(q)}
    carrying=p.piece
   }else if(s.back){
    const e=schedule.indexOf(schedule.find(k=>k.what==='back'&&k.from===s.back.from)),was=schedule[e-1],soon=schedule.slice(e+1).find(k=>k.what==='carry')
    nestPose(kitOf[was.piece],from,q2);if(soon)slotAt(soon.load,soon.slot,top,to);else slotAt(0,0,top,to)
-   const [x,z]=trip(from,to,s.back.u,false);pose=aim(x,safeTip,z)
+   const [x,z]=trip(from,to,s.back.u,false);pose=aim(x,mix(from.y+over(kitOf[was.piece].piece),safeTip,ease(clamp(s.back.u/.34))),z)
   }else if(s.swap!==null){
    const was=schedule.find(k=>k.what==='carry'&&k.n===s.done-1),soon=schedule.find(k=>k.what==='carry'&&k.n===s.done);nestPose(kitOf[was.piece],from,q2);slotAt(soon.load,soon.slot,top,to)
-   const [x,z]=trip(from,to,ease(clamp(s.swap/.7)),false);pose=aim(x,safeTip,z)
+   const go=clamp(s.swap/.75),[x,z]=trip(from,to,go,false);pose=aim(x,mix(from.y+over(kitOf[was.piece].piece),safeTip,ease(clamp(go/.34))),z)
   }else pose=blend(parked,rest(),s.crane)
   crane.set(pose,tunnel.angle);fence.visible=s.step>=1&&s.step<=2||s.step===3&&s.crane>.05
   // Gantry: waits over the slot, then lifts the nearest block and lowers it.
@@ -253,7 +252,7 @@ export function createTerminal(T,{yard='claytons',detail=1,berth='point'}={}){
  }
  const api={scene,plan,ground,set,state:null,steps,seconds,
   get berth(){return place},setBerth(next){place=next},
-  parts:{lining,hoist,carrier,crane,boat,pieces:kitOf,run,fence,reef},drop:[dropX,floorY,dropZ],goal,
+  parts:{lining,hoist,carrier,crane,boat,pieces:kitOf,run,fence,reef,people},drop:[dropX,floorY,dropZ],goal,
   at:{piece:()=>api.state?.carry?kitOf[api.state.carry.piece].mesh.position.toArray():null,carrier:()=>carrier.group.position.toArray(),barge:()=>boat.group.position.toArray(),tip:()=>crane.head.getWorldPosition(work).toArray()},
   carrying:()=>carrying,photos:ground.photos}
  set();return api

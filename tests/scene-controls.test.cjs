@@ -22,6 +22,10 @@ test('Picking ignores hidden parts and halves that are cut away',()=>{
  const at=()=>pickPoint(T,camera,root,centre,0,0).z
  assert.ok(Math.abs(at()-6.5)<1e-6);front.visible=false;assert.ok(Math.abs(at()+3.5)<1e-6,'the cut half is skipped');cut.visible=false
  root.clear();assert.ok(Math.abs(at())<1e-6,'empty space uses the depth of the current centre')
+ // A wedge cut takes away only what both planes agree on.
+ const wedge=box(3,[new T.Plane(new T.Vector3(0,0,-1),0),new T.Plane(new T.Vector3(1,0,0),1)]);root.updateMatrixWorld(true)
+ assert.ok(Math.abs(at())<1e-6,'one plane is enough to cut by default');wedge.material.clipIntersection=true
+ assert.ok(Math.abs(at()-3.5)<1e-6,'a wedge keeps what either plane keeps')
 })
 function rig(more={}){
  const events={},canvas={style:{},clientHeight:600,addEventListener(t,f){(events[t]??=[]).push(f)},setPointerCapture(){},focus(){},getBoundingClientRect(){return {left:0,top:0,width:900,height:600}}}

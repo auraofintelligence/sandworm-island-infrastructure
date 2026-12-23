@@ -100,7 +100,7 @@ export function createPump(T,key,{yard='claytons',detail=1}={}){
  // New sand: a fan at the outlet, then a low bar that grows along the drift.
  // Edges fade out, so it reads as sand on a beach and not as a painted strip.
  const fresh=new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:1,side:T.DoubleSide,transparent:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,...ground.cutting}),{drift}=coastSites[key],course=track(drift)
- const wide=key==='point'?17:12,tall=key==='point'?1:.85,grain=new T.Color(0xcab389),damp=new T.Color(0xa08657),tone=new T.Color()
+ const wide=key==='point'?17:12,tall=key==='point'?1:.85,grain=new T.Color(0xcfc1a4),damp=new T.Color(0xa3947a),tone=new T.Color()
  function spread(count,place,index){
   const g=new T.BufferGeometry(),p=new Float32Array(count*3),c=new Float32Array(count*4);g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('color',new T.BufferAttribute(c,4));g.setIndex(index)
   const m=new T.Mesh(g,fresh),spots=Array.from({length:count},(_,i)=>place(i));m.receiveShadow=true;m.frustumCulled=false;m.renderOrder=1;scene.add(m)
@@ -113,10 +113,10 @@ export function createPump(T,key,{yard='claytons',detail=1}={}){
   const x=p[0]-(b[1]-a[1])/l*w,z=p[1]+(b[0]-a[0])/l*w;return {x,z,s,y:max(groundHeight(key,x,z),-1.2),edge:(1-(2*j/(cols-1)-1)**2)**.7}
  },bi);beach.m.name='Where sand could settle'
  const spokes=36,hoops=9;for(let i=0;i<spokes;i++)for(let j=1;j<hoops;j++){const a=i*hoops+j,b=((i+1)%spokes)*hoops+j;fi.push(a-1,a,b-1,b-1,a,b)}
- const fan=spread(spokes*hoops,n=>{const a=floor(n/hoops)*2*PI/spokes,r=n%hoops/(hoops-1),[x,,z]=along(outlet.length+6.6+cos(a)*r*6,0,sin(a)*r*5);return {x,z,r,y:groundHeight(key,x,z)}},fi);fan.m.name='Fresh sand at the outlet'
+ const fan=spread(spokes*hoops,n=>{const a=floor(n/hoops)*2*PI/spokes,r=n%hoops/(hoops-1),lobe=1+.14*sin(3*a+1)+.09*sin(5*a+2),[x,,z]=along(outlet.length+6.6+cos(a)*r*6*lobe,0,sin(a)*r*5*lobe);return {x,z,r,y:groundHeight(key,x,z)}},fi);fan.m.name='Fresh sand at the outlet'
  let grown=-1,fanned=-1
  function grow(k,f){
-  if(abs(k-grown)>.004){grown=k;beach.m.visible=k>.01;const front=k*(course.total+26);beach.set(({s,edge})=>ease(clamp((front-s)/26))*edge*(1-.4*s/course.total)*ease(clamp((s+2)/7)))}
+  if(abs(k-grown)>.004){grown=k;beach.m.visible=k>.01;const front=k*(course.total+26);beach.set(({s,edge})=>ease(clamp((front-s)/26))*edge*(1-.4*s/course.total)*ease(clamp(s/(wide*.7))))}
   if(abs(f-fanned)>.004){fanned=f;fan.m.visible=f>.01;fan.set(({r})=>f*(1-r*r)**1.4*1.05)}
  }
  // Arrows on the water: mint for the tide, gold for the sand it carries.
@@ -143,7 +143,7 @@ export function createPump(T,key,{yard='claytons',detail=1}={}){
  function set({t=0,clock=0,cut=false}={}){
   const s=pumpPose(t);api.state=s
   if(abs(s.tide-ground.tide)>.003)ground.setTide(s.tide);ground.ripple(clock)
-  if(cut!==ground.section.visible){if(cut)ground.openCut({bottom:low,bore:{y:plan.level,r:1.05}});else ground.closeCut();run.visible=cut}
+  if(cut!==ground.section.visible){if(cut)ground.openCut({bottom:low,bore:{y:plan.level,r:1.05},wall:{inner:shaft.inner,top:lining.top,slab:.5,tunnel:.89}});else ground.closeCut();run.visible=cut}
   room.visible=slots.visible=carrier.visible=cut;for(const p of pipes){p.m.visible=cut||p===pipes[0]&&false;p.beads.visible=cut}
   const far=s.along*44;carrier.position.set(cx*far,road+.784,cz*far)
   const left=1-s.dropped,open=ease(clamp(s.dropped*6))*(s.u<.75?1:0);heap.visible=left>.03;heap.scale.set(skip.length/2-.06,max(.02,.34*left+.02),skip.width/2-.05);heap.position.y=mid-skip.height/2+(skip.height-.2)*left**.8
@@ -162,7 +162,7 @@ export function createPump(T,key,{yard='claytons',detail=1}={}){
   drone.visible=s.step===4;if(drone.visible){const u=course.total*(.05+.9*s.check),p=course.at(u),y=max(0,groundHeight(key,...p)),h=9;drone.position.set(p[0],y+h,p[1]);drone.rotation.y=-atan2(...course.at(u+3).map((v,i)=>v-p[i]).reverse());beam.scale.set(4.4,h-.4,4.4)}
  }
  const bush=nearestOn(coastSites[key].bush,0,0)
- const api={scene,plan,ground,set,state:null,steps,seconds,photos:ground.photos,along,away,course,bush,parts:{room,carrier,pipes,fill,beach:beach.m,fan:fan.m,drone,lining,run,slots,pumps,grains},
+ const api={scene,plan,ground,set,state:null,steps,seconds,photos:ground.photos,along,away,course,bush,parts:{room,carrier,pipes,fill,beach:beach.m,fan:fan.m,drone,lining,run,slots,pumps,grains,crew},
   at:{carrier:()=>carrier.position.toArray(),drone:()=>drone.position.toArray(),front:()=>{const p=course.at(course.total*max(.04,(api.state?.spread||0)*.92));return [p[0],max(.2,groundHeight(key,...p))+tall,p[1]]}}}
  set();return api
 }

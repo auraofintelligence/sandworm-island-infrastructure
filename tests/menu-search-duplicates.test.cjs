@@ -74,7 +74,8 @@ test('Menu search does not repeat a destination that the menu groups already lis
     browser.kill()
     await exited
     server.close()
-    fs.rmSync(profile, {recursive: true, force: true, maxRetries: 10, retryDelay: 200})
+    // Chrome can still be writing here. A leftover temporary folder is not a fault in the site.
+    try { fs.rmSync(profile, {recursive: true, force: true, maxRetries: 10, retryDelay: 200}) } catch {}
   })
   const page = await connect(port)
   t.after(() => page.close())
@@ -95,7 +96,7 @@ test('Menu search does not repeat a destination that the menu groups already lis
       const repeated = direct.filter(([, href]) => listed.has(href)).map(([label, href]) => label + ' (' + href + ')')
       assert.deepEqual(repeated, [], file + ' search "' + query + '" repeats menu destinations under Go directly to')
       if (file === 'index.html' && query === 'amity') {
-        for (const href of ['tunnel-studio.html?view=amity&phase=yard', 'tunnel-studio.html?view=amity&phase=yard&inspect=table', 'tunnel-studio.html?view=amity&phase=coast']) {
+        for (const href of ['tunnel-studio.html?view=amity&phase=yard', 'tunnel-studio.html?view=amity&phase=yard&inspect=table', 'tunnel-studio.html?view=amity&phase=coast', 'tunnel-studio.html?view=amity&phase=terminal', 'tunnel-studio.html?view=amity&phase=pumps']) {
           const count = [...direct, ...groups].filter(([, h]) => h === href).length
           assert.equal(count, 1, 'index.html search "amity" should show ' + href + ' once')
         }
@@ -110,9 +111,9 @@ test('Menu search does not repeat a destination that the menu groups already lis
   }
 })
 
-test('The search-link directory keeps the three Amity views for the command centre search', () => {
+test('The search-link directory keeps the Amity views for the command centre search', () => {
   const listed = searchLinks.map(([href]) => href)
-  for (const href of ['tunnel-studio.html?view=amity&phase=yard', 'tunnel-studio.html?view=amity&phase=yard&inspect=table', 'tunnel-studio.html?view=amity&phase=coast']) {
+  for (const href of ['tunnel-studio.html?view=amity&phase=yard', 'tunnel-studio.html?view=amity&phase=yard&inspect=table', 'tunnel-studio.html?view=amity&phase=coast', 'tunnel-studio.html?view=amity&phase=terminal', 'tunnel-studio.html?view=amity&phase=pumps']) {
     assert.ok(listed.includes(href), 'searchLinks is missing ' + href)
   }
 })

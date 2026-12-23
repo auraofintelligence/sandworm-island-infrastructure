@@ -16,7 +16,8 @@ People judge a model by whether they can get close to the part they care about.
 4. Two fingers, right-drag and shift-drag slide the view. Home and the reset button undo everything.
 5. Let people get close: about a metre for a yard, closer for a machine.
 6. When something moves, carry the view along with it by the distance it moved. Never snap back to a preset.
-7. A small model in a long page takes `page: true`, so the page still scrolls until it is clicked.
+7. Call `seatZoom` when a play bar or menu covers part of the picture, so the buttons stay clear of it.
+8. A small model in a long page takes `page: true`, so the page still scrolls until it is clicked.
 
 A scene that works out its own middle passes that as `base` and adds `controls.offset`. Otherwise pass its `centre`.
 

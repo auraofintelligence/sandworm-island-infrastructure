@@ -2,10 +2,12 @@ import {mountWorkshop,buildThreshold} from './business-workshop.js';
 import {defaults,model,worksCoverage} from './business-model.js';
 import {fleetCuts,packages,priceMachine,pricingRows,forecastCSV} from './business-pricing.js';
 import {mountBelt} from './business-belt.js';
+import {mountPartner} from './business-partner.js';
 import {drawMachine} from './business-machine.js';
 import {cassette} from './mallon-production.js';
 
 const $=id=>document.getElementById(id);
+mountPartner($('partner-model'));
 import {islandMap} from './mallon-route.js';
 import {trace} from './tunnel-plan.js';
 const lines=islandMap().lines,loop=lines.find(l=>l.name==='Dunwich');

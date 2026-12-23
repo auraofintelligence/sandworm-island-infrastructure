@@ -297,6 +297,7 @@
   <div class="acMap">
    <canvas id="amityAtlas" role="img" aria-label="Proposed Amity material routes"></canvas>
    <div id="acYard3d" hidden></div>
+   <div id="acWorks3d" hidden></div>
    <canvas id="acCoast" hidden tabindex="0" role="img" aria-label="Possible paths for coastal sand" aria-describedby="acDirections"></canvas>
    <div id="acMapTools" hidden role="group" aria-label="Coast map controls">
     <button type="button" id="acZoomIn" aria-label="Zoom in">+</button>
@@ -314,6 +315,8 @@
     <button data-phase-view="routes">Routes</button>
     <button data-phase-view="coast">Sand drift</button>
     <button data-phase-view="yard">Yard</button>
+    <button data-phase-view="terminal">Reef terminal</button>
+    <button data-phase-view="pumps">Sand pumps</button>
     <button data-phase-view="casts">Casts</button>
     <button data-phase-view="restore">Restored</button>
     <button data-phase-view="sports">Club?</button>
@@ -325,6 +328,7 @@
    <h3 id="acQuestion"></h3>
    <p id="acStory"></p>
    <div id="acBypass" hidden></div>
+   <div id="acWorks" hidden></div>
    <div id="acRoutes">
     <p id="acHubNote" class="acHub"></p>
     <b>Where could we connect?</b>
@@ -337,8 +341,16 @@
     <div class="between acSum"><b>New material tunnels</b><strong id="acTotal"></strong></div>
     <div id="acArms" role="group" aria-label="Highlight a branch"></div>
     <p id="acInfo"></p>
+    <button type="button" id="acGo" hidden></button>
     <a id="acTrial" target="_blank" rel="noopener">Test this haul distance ↗</a>
     <p class="acFine">Sketch lengths assume a level 14 m below mean sea level. Crossings at that depth would clash. Check separation, slopes and access before choosing a route.</p>
+    <section class="acNews" aria-label="Amity news">
+     <small>In the news · December 2026</small>
+     <h4>Council has rock for urgent work</h4>
+     <p>Redland City Council is supplying a limited amount of quarry rock at $105 a cubic metre to owners along the central and northern shore. It is for emergency work only. Owners book their own trucks and must still lodge an application. <a href="https://www.redland.qld.gov.au/Roads-and-marine/Marine-facilities-permits-and-licences/Rock-supply-for-private-emergency-works-at-Central-and-Northern-Reach-Amity-Point" target="_blank" rel="noopener">Council rock supply ↗</a> · <a href="https://www.beloud.com/news/153651126" target="_blank" rel="noopener">A Current Affair summary, 22 December ↗</a></p>
+     <h4>The state rules are open for comment</h4>
+     <p>Queensland is reviewing its rules for sea walls, jetties and boat ramps. Comments close on 5 February 2027. <a href="https://www.qld.gov.au/government/engage/have-your-say" target="_blank" rel="noopener">Have your say ↗</a></p>
+    </section>
    </div>
    <div id="acPlan" hidden>
     <div id="acWork" hidden>

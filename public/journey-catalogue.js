@@ -5,7 +5,7 @@
 const animatedModels=new Set([
  'one-mile','junner','mallon-south','mallon-north','boarding','station-design','bay-station',
  'trolley','growth','factory','office','handover','batch','moulds','stacks','loading','ride-north','ride-south',
- 'portal','shed','launch','face','lining','amity-yard','amity-turntable',
+ 'portal','shed','launch','face','lining','amity-yard','amity-turntable','amity-terminal','amity-pumps',
  'cutaway','cameras','recovery','hoist','gravity','tower','cranes','shafts','branch-pods'
 ])
 export function sceneTypes({kind,id}){
@@ -42,7 +42,13 @@ export const scenes=[
    ['amity-turntable','amity-casts','island-yards'],'amity-erosion-control.webp'),
  scene(amity,'amity-turntable','Turning launch lift','3D',coast+'&phase=yard&inspect=table',
    'Lower a tunnel machine down the shaft, turn it to a station and watch the launch in cutaway.',
-   ['amity-casts','amity-yard','launch'],'amity-erosion-control.webp'),
+   ['amity-terminal','amity-yard','launch'],'amity-erosion-control.webp'),
+ scene(amity,'amity-terminal','Reef terminal and barge','3D',coast+'&phase=terminal',
+   'Watch a lift, a crane and an electric barge load a reef block beside the Amity boat ramp.',
+   ['amity-pumps','amity-casts','reuse'],'amity-reef-terminal.webp'),
+ scene(amity,'amity-pumps','Sand pumps at the coast','3D',coast+'&phase=pumps',
+   'See sand come through a tunnel, mix with seawater and pump out to the beach on the incoming tide.',
+   ['amity-casts','amity-coast','amity-terminal'],'amity-sand-pump.webp'),
  scene(amity,'amity-casts','Reef blocks and anchors','3D',coast+'&phase=casts',
    'Turn four cast shapes and ask which could shelter a shore or hold a tidal anchor.',
    ['amity-restored','reuse','minerals'],'amity-erosion-control.webp'),

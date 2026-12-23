@@ -9,7 +9,7 @@
 //   pins        [{text,at,views,look,close,when,label,tone}] with at a point or a function
 // and may offer: ride(name) → a moving point to stay with, tour [[time,view]],
 // mood(name) → {sky,fog,sun,fill}, sun:{target,size}, photos:[[url,material]], leafy, drawn().
-import {sceneControls,hint} from './scene-controls.js'
+import {sceneControls,seatZoom,hint} from './scene-controls.js'
 
 const {cos,sin,tan,max,min,abs,PI}=Math
 const calm=()=>globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -76,8 +76,10 @@ export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],s
  }
  const v=new T.Vector3(),spot=p=>typeof p==='function'?p():p
  function place(){
-  const w=canvas.clientWidth,h=canvas.clientHeight,used=[],edge=free(),top=edge.top+3,low=edge.low+30,area=canvas.getBoundingClientRect(),zoom=q('.sceneZoom')?.getBoundingClientRect()
-  if(zoom)used.push([zoom.left-area.left,zoom.top-area.top,zoom.right-area.left,zoom.bottom-area.top])
+  const w=canvas.clientWidth,h=canvas.clientHeight,used=[],edge=free(),top=edge.top+3,low=edge.low+30,area=canvas.getBoundingClientRect()
+  seatZoom(host,edge)
+  // Labels never sit behind the zoom buttons or the photo credit.
+  for(const s of ['.sceneZoom','.y3Credit']){const r=q(s)?.getBoundingClientRect();if(r)used.push([r.left-area.left,r.top-area.top,r.right-area.left,r.bottom-area.top])}
   for(const p of pins){
    const at=(!p.views||p.views.includes(view))&&(!p.when||p.when())&&spot(p.at)
    if(!at){p.b.hidden=true;continue}

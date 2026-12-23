@@ -18,7 +18,7 @@ Read the existing site model and its tests. For Amity start with public/amity-ne
 
 ## Continuous evolution
 
-Turn each missed condition into a failing regression test before fixing it. For yards read `yards-3d` next. Perturb the geometry or input evidence to demonstrate that the check detects a real failure. Keep one valid comparison case. Document why a redundant check can be retired and which coverage remains. Carry lessons to the next yard, pump station or simulation. Record public changes with `node scripts/page-history.mjs --message "Describe the change"` before the final checks.
+Turn each missed condition into a failing regression test before fixing it. For yards read `yards-3d` next. For a terminal, pump or other small coast station read `coast-works`. Perturb the geometry or input evidence to demonstrate that the check detects a real failure. Keep one valid comparison case. Document why a redundant check can be retired and which coverage remains. Carry lessons to the next yard, pump station or simulation. Record public changes with `node scripts/page-history.mjs --message "Describe the change"` before the final checks.
 
 ## Changes
 - 1: Site and coast evidence, split from the old single skill.
