@@ -20,7 +20,7 @@ export const armLabels={reef:'Amity Reef Loading Station',point:'Amity Point Ero
 // Short line titles for saved files, which limit the length of a line name.
 const lineTitles={reef:'Reef loading',point:'Amity Point',toompany:'Toompany',sports:'Sandy Sports',transfer:'Flinders link'}
 export const armTitle=line=>line.name==='Amity · '+lineTitles[line.amity]?armLabels[line.amity]:line.name.replace(/^Amity · /,'')||armLabels[line.amity]
-export const yardNames={claytons:'82 Claytons Road',reserve:'South reserve yard'}
+export const yardNames={claytons:'82 Claytons Road',reserve:'Reserve South'}
 export const tieNames={separate:'Separate network',bend:'Flinders bend',campground:'Campground'}
 const station=([lon,lat],name='',depth=14)=>({lon,lat,depth,name})
 const xy=p=>local([p.lon,p.lat])

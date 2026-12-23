@@ -1,7 +1,7 @@
 import {local,projection} from './tunnel-plan.js?v=offshore'
 import {satelliteLayer} from './tunnel-ground.js?v=regional1'
 import {parcels} from './amity-map.js'
-import {layouts,clubSize,drawSports} from './amity-layout.js'
+import {layouts,clubSize,clubPlace,reservePlan,drawSports} from './amity-layout.js'
 import {drawYard} from './amity-yard-map.js'
 import {armLabels,yardNames} from './amity-network.js'
 
@@ -18,10 +18,12 @@ export function atlas(canvas,online,status){
   const w=canvas.clientWidth,h=canvas.clientHeight
   if(!w||!h||!state)return
   const {study,phase,chosen}=state,{routes,yard,tie,loop}=study
+  const other=phase==='routes'?state.other:null
   const r=Math.min(devicePixelRatio||1,2),wide=w>535
   canvas.width=w*r;canvas.height=h*r
   ctx.setTransform(r,0,0,r,0,0)
-  const {centre}=layouts[yard],{width,height}=clubSize
+  const club=phase==='sports'
+  const {centre}=club?clubPlace:layouts[yard],{width,height}=club?{width:Math.hypot(clubSize.width,clubSize.height),height:Math.hypot(clubSize.width,clubSize.height)}:clubSize
   if(state.launch&&(phase==='yard'||phase==='restore')){
    ctx.fillStyle='#0b2731';ctx.fillRect(0,0,w,h)
    drawYard(ctx,w,h,state.launch,phase==='restore',queue,status)
@@ -29,7 +31,7 @@ export function atlas(canvas,online,status){
   }
   let [x,z]=local(centre),scale=Math.min((w-42)/width,(h-68)/height)
   if(phase==='routes'){
-   const points=routes.flatMap(t=>t.path)
+   const points=[...routes,...(other?.routes??[])].flatMap(t=>t.path)
    const xs=points.map(p=>p.x),zs=points.map(p=>p.z)
    x=(Math.min(...xs)+Math.max(...xs))/2;z=(Math.min(...zs)+Math.max(...zs))/2
    scale=Math.min((w-76)/(Math.max(...xs)-Math.min(...xs)),(h-94)/(Math.max(...zs)-Math.min(...zs)))
@@ -77,6 +79,10 @@ export function atlas(canvas,online,status){
   if(phase==='routes'){
    const orange='#ff9867',gold='#ffcf76'
    line(loop.path,'#041e27a8',5);line(loop.path,orange,3,[8,6])
+   // The second yard reaches the same stations with dashed lines.
+   if(other)for(const t of other.routes){
+    line(t.path,'#021923d0',t.amity===chosen?8:6);line(t.path,t.colour,t.amity===chosen?5:3,[9,8])
+   }
    const sorted=routes.slice().sort((a,b)=>Number(a.amity===chosen)-Number(b.amity===chosen))
    for(const t of sorted){
     const size=t.amity===chosen?7:4
@@ -94,11 +100,18 @@ export function atlas(canvas,online,status){
    }
    dot(origin,gold,6)
    tag(origin,yardNames[yard],gold,1,false)
+   if(other){
+    const second=at(other.routes[0].anchors[0])
+    dot(second,'#fff',6)
+    tag(second,yardNames[other.yard],'#fff',1,true)
+   }
    const bend=loop.path.map(at).filter(([u,v])=>u>w*.48&&u<w-20&&v>5&&v<h*.55)
     .sort(([u],[v])=>Math.abs(u-w*.57)-Math.abs(v-w*.57))[0]
    if(bend)tag(bend,'Flinders loop',orange,0,true)
   }else if(phase==='sports'){
-   drawSports(ctx,...origin,scale)
+   const xz=ll=>{const [x,z]=local(ll);return {x,z}}
+   line([...reservePlan.area,reservePlan.area[0]].map(xz),'#a8f03c',2)
+   drawSports(ctx,...at(xz(clubPlace.centre)),scale)
    dot(sports,'#46ebc9',6);tag(sports,'Proposed stop','#46ebc9',0,true)
   }
   const size=[500,200,100,50,20,10,5,2,1].find(n=>n*scale<=74)||1
@@ -109,5 +122,5 @@ export function atlas(canvas,online,status){
   ctx.textAlign='left';ctx.lineWidth=3;ctx.strokeStyle='#041a21'
   ctx.strokeText('↑ N',10,19);ctx.fillText('↑ N',10,19)
  }
- return (study,phase,chosen,launch)=>{state={study,phase,chosen,launch};queue()}
+ return (study,phase,chosen,launch,other)=>{state={study,phase,chosen,launch,other};queue()}
 }

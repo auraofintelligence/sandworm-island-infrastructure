@@ -52,7 +52,7 @@ const areas={
  ['book','Household services','Explore street connections and repairs','smbi.html'],
  ['cost','Cost workbench','Model capital and operating costs','economics.html']]],
  workshop:['Mallon Street yards','Compare the proposed factory layouts at Mallon North and South. Follow a wall segment underground and the sand back to the yard.','Open Mallon North →',yard+'view=site','Machines & materials','#fdd08a',[
- ['yard','Amity launch turntable','New build · turn one launcher towards several tunnels','tunnel-studio.html?view=amity&phase=yard&inspect=table'],
+ ['yard','Amity turning lift','New build · one lift launches several tunnels','tunnel-studio.html?view=amity&phase=yard&inspect=table'],
  ['yard','Mallon North yard','See the northern factory campus and the sand reuse areas',yard+'view=site'],
  ['yard','Mallon South yard','Compare the same factory on the smaller southern site',yard+'site=south&view=site'],
  ['yard','Campus journey','Visit the office, moulds, TBM shed and machine garden. Watch the launch and follow the sand back to the workshop.',yard+'view=growth'],

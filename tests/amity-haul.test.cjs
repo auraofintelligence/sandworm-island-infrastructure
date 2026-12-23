@@ -13,7 +13,7 @@ test('Studio hands off one coastal branch length without opening the receiving b
  const result=shuttle({...c,length:route.metres,batch:Number(params.get('tonnes'))})
  assert.equal(result.sent,0)
  assert.equal(result.held,72.5)
- assert.deepEqual(haulRoute(query('toompany','reserve','1'),'#amity-haul'),{from:'South reserve yard',to:'Toompany Erosion Control',metres:1})
+ assert.deepEqual(haulRoute(query('toompany','reserve','1'),'#amity-haul'),{from:'Reserve South',to:'Toompany Erosion Control',metres:1})
  assert.equal(haulRoute(query('reef','reserve','100000'),'#amity-haul').metres,100000)
 })
 

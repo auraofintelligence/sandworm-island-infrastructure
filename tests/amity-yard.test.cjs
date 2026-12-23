@@ -14,9 +14,9 @@ const edge=(p,box)=>roadGap(p,[...box.ring,box.ring[0]])
 const ref=amityStudy(T,'claytons')
 const example=planYard(ref,'point')
 
-for(const [yard,street] of [['claytons','Claytons Road'],['reserve','Wallum Creek Drive']]){
+for(const [yard,street] of [['claytons','Claytons Road'],['reserve','Parking aisle']]){
  const study=yard==='claytons'?ref:amityStudy(T,yard)
- for(const arm of ['point','reef','toompany'])test(yard+' · '+arm+' starts on the trace and returns spoil behind the entrance',()=>{
+ for(const arm of ['point','reef','toompany'])test(yard+' · '+arm+' centres the launch deck on the lift and returns spoil behind it',()=>{
   const route=study.routes.find(t=>t.amity===arm)
   const p=yard==='claytons'&&arm==='point'?example:planYard(study,arm)
   const {site,parts,paths,lane,axis}=p
@@ -24,7 +24,7 @@ for(const [yard,street] of [['claytons','Claytons Road'],['reserve','Wallum Cree
   assert.ok(p.options>0&&p.tested>=p.options)
   assert.deepEqual(auditLayout(site,route,p),[])
   // Measure the drawn guide bed independently of the reported angle. The
-  // Point arm bends, so aiming at its final station gives a different bearing.
+  // live trace owns the heading, never a stored number.
   const a=route.sample(0),b=route.sample(1)
   const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz)
   const entrance=[a.x-site.origin[0],a.z-site.origin[1]]
@@ -32,10 +32,12 @@ for(const [yard,street] of [['claytons','Claytons Road'],['reserve','Wallum Cree
   assert.ok(Math.abs(axis.bearing-(Math.atan2(dx,-dz)*180/Math.PI+360)%360)<.001)
   coincident(axis.origin,entrance)
   const {pit,belt,table}=parts
-  coincident(mid(pit.ring[1],pit.ring[2]),entrance)
-  coincident(mid(pit.ring[0],pit.ring[3]),behind(pit.length))
-  coincident(paths.returns[0],entrance)
-  coincident(paths.returns.at(-1),behind(pit.length))
+  // The deck turns about its own centre, so the bed sits evenly on the lift.
+  coincident(pit.centre,entrance)
+  coincident(mid(pit.ring[1],pit.ring[2]),behind(-pit.length/2))
+  coincident(mid(pit.ring[0],pit.ring[3]),behind(pit.length/2))
+  coincident(paths.returns[0],behind(-pit.length/2))
+  coincident(paths.returns.at(-1),behind(pit.length/2))
   coincident(paths.returns.at(-1),paths.lift[0])
   coincident(paths.lift.at(-1),behind(table.radius))
   coincident(paths.lift.at(-1),paths.belt[0])

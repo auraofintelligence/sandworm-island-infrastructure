@@ -5,12 +5,11 @@
 const animatedModels=new Set([
  'one-mile','junner','mallon-south','mallon-north','boarding','station-design','bay-station',
  'trolley','growth','factory','office','handover','batch','moulds','stacks','loading','ride-north','ride-south',
- 'portal','shed','launch','face','lining',
+ 'portal','shed','launch','face','lining','amity-yard','amity-turntable',
  'cutaway','cameras','recovery','hoist','gravity','tower','cranes','shafts','branch-pods'
 ])
 export function sceneTypes({kind,id}){
  if(animatedModels.has(id))return ['3D','Animation']
- if(id==='amity-turntable')return ['Animation','Map']
  if(id==='studio')return ['3D','Animation','Map']
  if(id==='business')return ['Study','3D']
  if(['pods','dig','subway','flow','stages'].includes(id))return ['Animation','Map']
@@ -38,11 +37,11 @@ export const scenes=[
  scene(amity,'amity-routes','Amity Erosion Control V0.1','Map',coast,
    'See how one trial yard could serve two pump sites, a reef landing and a sports stop.',
    ['amity-yard','amity-coast','ledger'],'amity-erosion-control.webp'),
- scene(amity,'amity-yard','Amity trial yards','Map',coast+'&phase=yard',
-   'Check access, ground levels and equipment at Claytons Road or the southern reserve.',
+ scene(amity,'amity-yard','Amity yards in 3D','3D',coast+'&phase=yard',
+   'Walk around two possible yards at 82 Claytons Road and Reserve South, with real ground levels.',
    ['amity-turntable','amity-casts','island-yards'],'amity-erosion-control.webp'),
- scene(amity,'amity-turntable','Launch turntable','Animation',coast+'&phase=yard&inspect=table',
-   'Turn the launcher to each tunnel in turn and test the first few metres of the drive.',
+ scene(amity,'amity-turntable','Turning launch lift','3D',coast+'&phase=yard&inspect=table',
+   'Lower a tunnel machine down the shaft, turn it to a station and watch the launch in cutaway.',
    ['amity-casts','amity-yard','launch'],'amity-erosion-control.webp'),
  scene(amity,'amity-casts','Reef blocks and anchors','3D',coast+'&phase=casts',
    'Turn four cast shapes and ask which could shelter a shore or hold a tidal anchor.',

@@ -19,8 +19,8 @@ export function drawYard(ctx,w,h,state,restore,queue,status){
  const land=view==='ground',dial=view==='table'&&parts&&!restore,shaded=view==='levels'
  const span=dial?parts.table.radius*2.75:0
  const [x,z,width,height]=dial?[...axis.origin,span,span]:land?
-  (reserve?[-60,-102,590,650]:[0,-35,265,280]):
-  (reserve?[25,-15,251,212]:[0,-8,145,150])
+  (reserve?[-22,-56,590,650]:[0,-35,265,280]):
+  (reserve?[24,0,262,222]:[0,-8,145,150])
  const scale=Math.min((w-12)/width,(h-34)/height)
  const mid=[w/2-x*scale,h/2-z*scale-7]
  const screen=([a,b])=>[mid[0]+a*scale,mid[1]+b*scale]
@@ -83,6 +83,7 @@ export function drawYard(ctx,w,h,state,restore,queue,status){
   }
  }
  if(site.lot)line(site.lot,gold,2,[],'#fff0b10a')
+ if(site.area){line([...site.area,site.area[0]],'#052b10',5);line([...site.area,site.area[0]],'#a8f03c',2.2,[],'#a8f03c14')}
  for(const f of site.sensitive)line(f.path,'#ffe9c69e',1.2,[4,4],'#ffc77d22')
  for(const road of site.roads){
   line(road.path,'#0d2230da',Math.max(4,scale*5))
@@ -171,8 +172,9 @@ export function drawYard(ctx,w,h,state,restore,queue,status){
   for(const t of targets)disc(offset(q,direction(t.bearing),r),dial?6:3,t.route.colour)
   if(f){
    const bed=site.spec.width
-   line([f.rear,q],'#8399a3',scale*bed)
-   for(const s of [-1,1])line([offset(f.rear,arm,0,s*bed*.33),offset(q,arm,0,s*bed*.33)],'#bfd0d2',Math.max(1,scale*.34))
+   const end=offset(q,arm,site.spec.pit/2)
+   line([f.rear,end],'#8399a3',scale*bed)
+   for(const s of [-1,1])line([offset(f.rear,arm,0,s*bed*.33),offset(end,arm,0,s*bed*.33)],'#bfd0d2',Math.max(1,scale*.34))
    line([q,offset(q,arm,r*1.23)],gold,2,target?[]:[4,4])
    arrow(offset(q,arm,r*1.16),arm,gold,dial?10:6)
    // The head follows the sampled curve. A 10 m machine body trails it.

@@ -1,0 +1,106 @@
+'use strict'
+const test=require('node:test')
+const assert=require('node:assert/strict')
+const fs=require('node:fs')
+const T=require('../public/three.min.js')
+const {amityStudy}=require('../public/amity-network.js')
+const {planYard,firstDrives}=require('../public/amity-yard.js')
+const {createYard}=require('../public/amity-yard-3d.js')
+const {createLift,liftSize,liftPose,steps,machineRadii}=require('../public/launch-lift.js')
+const {contains}=require('../public/yard-plans.js')
+const {gap}=require('../public/yard-geometry.js')
+
+const box=o=>{o.updateWorldMatrix(true,true);return new T.Box3().setFromObject(o)}
+const build=(yard,arm='point')=>{
+ const study=amityStudy(T,yard),plan=planYard(study,arm)
+ assert.deepEqual(plan.issues,[],yard+' '+arm)
+ return {study,plan,yard3d:createYard(T,plan,study.routes)}
+}
+const made=Object.fromEntries(['claytons','reserve'].map(y=>[y,build(y)]))
+
+test('The lift is sized from the real machine, which turns on it without touching the wall',()=>{
+ for(const bore of [2,4.5]){
+  const size=liftSize(bore)
+  assert.ok(Math.abs(size.length-machineRadii.length*bore/2)<1e-9)
+  const lift=createLift(T,{bore,depth:17})
+  const {min,max}=box(lift.machine)
+  const reach=Math.max(...[[min.x,min.z],[max.x,min.z],[min.x,max.z],[max.x,max.z]].map(([x,z])=>Math.hypot(x,z)))
+  assert.ok(reach<size.shaft-.2,'bore '+bore+' reaches '+reach.toFixed(2)+' inside '+size.shaft)
+ }
+})
+test('The deck lowers, then turns, then launches, never two at once',()=>{
+ assert.equal(steps.length,4)
+ for(let t=0;t<=1;t+=.005){
+  const {down,aim,out}=liftPose(t)
+  if(aim>0)assert.equal(down,1)
+  if(out>0)assert.equal(aim,1)
+ }
+ assert.deepEqual([liftPose(0).down,liftPose(1).out],[0,1])
+})
+for(const [yard,{study,plan,yard3d}] of Object.entries(made)){
+ test(yard+' · every station gets its own tunnel, aimed at the station on the map',()=>{
+  assert.deepEqual(yard3d.drives.map(d=>d.key).sort(),['point','reef','sports','toompany'])
+  for(const d of yard3d.drives){
+   const route=study.routes.find(r=>r.amity===d.key),a=route.path[0],b=route.path.at(-1)
+   const aim=Math.atan2(b.z-a.z,b.x-a.x)
+   assert.ok(Math.abs(Math.atan2(Math.sin(d.angle-aim),Math.cos(d.angle-aim)))<.002,d.key)
+   yard3d.set({key:d.key,down:1,out:1})
+   const m=box(yard3d.lift.machine),c=m.getCenter(new T.Vector3()),[ox,,oz]=yard3d.origin
+   const x=c.x-ox,z=c.z-oz,along=x*Math.cos(d.angle)+z*Math.sin(d.angle),off=Math.abs(-x*Math.sin(d.angle)+z*Math.cos(d.angle))
+   assert.ok(along>20&&off<.6,d.key+' machine is '+off.toFixed(2)+' m off its tunnel')
+   assert.ok(Math.abs(c.y+yard3d.depth)<1.2,d.key+' machine is not at tunnel level')
+  }
+  yard3d.set()
+ })
+ test(yard+' · the 3D plant stands on the planned pads and inside the lot',()=>{
+  yard3d.set()
+  const plants=[];yard3d.scene.traverse(o=>{if(o.name==='Sand washing and grading plant')plants.push(o)})
+  assert.equal(plants.length,plan.lines)
+  for(const p of plants){
+   const c=box(p).getCenter(new T.Vector3())
+   assert.ok(contains(plan.parts.wash.ring,[c.x,c.z])&&contains(plan.site.lot,[c.x,c.z]),'wash plant off its pad')
+  }
+  for(const name of ['Turning deck','Tunnel machine','Shaft wall','Sand bucket elevator','Gantry crane','Mallon tipper','Reef blocks','Lining rings','Surveyed ground','Cleared ground','Wallum Creek','Haul road'])
+   assert.ok(yard3d.scene.getObjectByName(name),name+' is missing')
+  const lift=box(yard3d.scene.getObjectByName('Sand bucket elevator'))
+  assert.ok(lift.min.y<yard3d.lift.bottom&&lift.max.y>5,'the elevator must join the tunnel level to the wash feed')
+ })
+ test(yard+' · trees stay clear of the works and the ground follows the survey',()=>{
+  const {canopy}=require('../public/amity-trees.js')
+  assert.ok(canopy(yard).length>500)
+  assert.ok(yard3d.counts.near+yard3d.counts.far>300)
+  assert.equal(yard3d.height(...plan.axis.origin),0)
+  const p=yard3d.scene.getObjectByName('Surveyed ground').geometry.attributes.position
+  let low=9,high=-9;for(let i=0;i<p.count;i++){low=Math.min(low,p.getY(i));high=Math.max(high,p.getY(i))}
+  assert.ok(high-low>1,'flat ground')
+ })
+ test(yard+' · the cutaway follows the chosen tunnel and opens again',()=>{
+  for(const d of yard3d.drives){
+   yard3d.set({key:d.key,cut:true,down:1})
+   const s=yard3d.scene.getObjectByName('Cutaway')
+   assert.ok(s.visible&&Math.abs(s.rotation.y+d.angle)<1e-9,d.key)
+  }
+  yard3d.set({cut:false});assert.equal(yard3d.scene.getObjectByName('Cutaway').visible,false)
+ })
+}
+test('The future deck cuts its own shaft and the wall grows behind it',()=>{
+ const {lift}=made.claytons.yard3d
+ lift.setSinking(true)
+ const at=[.1,.5,1].map(down=>{lift.set({down});return lift.wall.count})
+ assert.ok(at[0]<at[1]&&at[1]<at[2]);assert.ok(lift.group.getObjectByName('Self-sinking cutter').visible)
+ lift.setSinking(false);lift.set()
+})
+test('Reserve South has its own layout, not a copy of 82 Claytons Road',()=>{
+ const [a,b]=['claytons','reserve'].map(y=>made[y].plan)
+ assert.notEqual(a.lines,b.lines);assert.notEqual(a.bays,b.bays)
+ assert.ok(Math.abs(a.axis.bearing-b.axis.bearing)>5)
+ assert.notEqual(made.claytons.yard3d.photo,made.reserve.yard3d.photo)
+})
+test('The other first drives build in 3D too',()=>{
+ for(const yard of ['claytons','reserve'])for(const arm of firstDrives.slice(1))assert.equal(build(yard,arm).yard3d.drives.length,4)
+})
+test('3D is the first view of a yard in the study and the journey',()=>{
+ const panel=fs.readFileSync('public/amity-panel.js','utf8'),html=fs.readFileSync('public/tunnel-studio.html','utf8')
+ assert.match(panel,/\?inspect:'3d'/);assert.ok(html.indexOf('data-yard-view="3d"')<html.indexOf('data-yard-view="ground"'))
+ assert.match(fs.readFileSync('public/tour-scenes.js','utf8'),/live\('3D yard','amity-yard'/)
+})

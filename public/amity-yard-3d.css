@@ -1,0 +1,19 @@
+/* 3D yard viewer. Works in the Amity study and in the journey. */
+.yard3d{position:relative;overflow:hidden;background:#0b2530;container-type:inline-size}
+.yard3d canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-3px}
+.yard3d canvas:active{cursor:grabbing}
+.yard3d [hidden]{display:none!important}
+.yard3d button{min-height:36px;padding:6px 12px;border:1px solid #9fd8cf55;border-radius:99px;background:#0f2e39ee;color:#fff;font:700 13px/1.2 system-ui;white-space:nowrap}
+.yard3d button:is(:hover,:focus-visible){background:#1c5360}
+.yard3d button[aria-pressed=true]{background:#ffcf60;border-color:#ffcf60;color:#241700}
+.y3Views{position:absolute;top:9px;left:9px;right:9px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.y3Pins{position:absolute;inset:0;pointer-events:none}
+.y3Pins>*{position:absolute;top:0;left:0;padding:4px 9px;border-radius:8px;background:#041e29e0;color:#fff;font:700 12px/1.25 system-ui;white-space:nowrap}
+.yard3d .y3Pins button{min-height:28px;padding:4px 9px;border:2px solid var(--line);border-radius:8px;background:#041e29ee;color:#fff;font-size:12.5px;pointer-events:auto}
+.yard3d .y3Pins button[aria-pressed=true]{background:var(--line);color:#061a22}
+.y3Bar{position:absolute;left:9px;right:9px;bottom:9px;padding:9px 12px;border-radius:14px;background:#06202be8;color:#fff}
+.y3Step{margin:0 0 7px;font:600 13.5px/1.35 system-ui;color:#fff}
+.y3Row{display:flex;align-items:center;gap:9px}
+.y3Time{flex:1;min-width:50px;accent-color:#ffcf60}
+.y3Wait{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:#d6f3ee;font:600 15px system-ui;background:#0b2530}
+@container(max-width:520px){.y3Row{flex-wrap:wrap}.y3Row .y3Time{order:3;flex:1 0 100%}.y3Row .y3Sink{margin-left:auto}.yard3d button{font-size:12.5px;padding:6px 10px}}

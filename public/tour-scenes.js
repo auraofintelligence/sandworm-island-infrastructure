@@ -12,7 +12,7 @@ export const stops=[
   'tunnel-studio.html?view=amity','amity-erosion-control',['spoil','tunnel-studio','sources'],
   {...live('Storm waves','amity-storm','Mint shows waves from the north-east. Gold shows where sand may move along Amity Beach. The arrows are a sketch, not measurements.'),key:'storm',link:['Open Amity Erosion Control V0.1','tunnel-studio.html?view=amity']},
   {...live('Tide out','amity-ebb','The outgoing tide carries sand north along Rainbow Channel towards South Passage Bar. Drag or pinch to look around.'),key:'tide',link:['Compare all the sand maps','tunnel-studio.html?view=amity&phase=coast']},
-  {...live('Whole coast','amity-drift','Gold and coral show drift under different waves. How much Gold Coast sand reaches Amity is still unknown.'),key:'coast',link:['See the trial yard','tunnel-studio.html?view=amity&phase=yard']}],
+  {...live('3D yard','amity-yard','What if a turning lift could launch every tunnel from one yard? Compare 82 Claytons Road with Reserve South. Neither has been agreed.'),key:'yard',link:['Open the full yard study','tunnel-studio.html?view=amity&phase=yard']}],
  ['ferry','Gumpi · Junner Street','A ferry hall by the bay',
   'Compare Junner Street today with a sheltered hall where you could watch the boats, buy local food and see work by island artists.',
   'gumpi-terminal.html#arrival','gumpi-hall',['gumpi','gumpi-evidence'],

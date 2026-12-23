@@ -243,10 +243,11 @@ async function view(i){
        siteChoice(i)
      }
    }else if(action.startsWith('amity-')){
-     $('tag').textContent={storm:'Storm waves',ebb:'Outgoing tide',drift:'Tweed to Moreton'}[action.slice(6)]+' · Drag or pinch';
+     $('tag').textContent={storm:'Storm waves',ebb:'Outgoing tide',yard:'3D yard · Guesswork'}[action.slice(6)]+' · Drag or pinch';
      const host=el('div','','coastStop');visual.append(host);
-     const {tourCoast}=await import('./tour-amity.js');
-     if(!signal.aborted)tourCoast(host,action.slice(6),signal)
+     const {tourCoast,tourYard}=await import('./tour-amity.js');
+     if(signal.aborted)return;
+     if(action==='amity-yard')await tourYard(host,signal);else tourCoast(host,action.slice(6),signal)
    }else if(['lot','equity','costs','future'].includes(action)){
      $('tag').textContent={lot:'Russell Island',equity:'Land values · AUD',costs:'Bamboo Road',future:'3D · Tap a pipe'}[action];
      const host=el('div');visual.append(host);

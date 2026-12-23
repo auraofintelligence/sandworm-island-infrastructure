@@ -40,7 +40,7 @@ test('The journey, scene catalogue and guided sequence all start with the build'
 test('The erosion lines appear on the journey map and in Studio without joining the passenger count',()=>{
   const {straddieStart}=require('../public/straddie-start.js')
   assert.ok(!straddieStart().lines.some(l=>l.amity))
-  assert.match(read('tour-straddie.js'),/amityStudy\(window\.THREE\)\.routes/)
-  assert.match(read('tunnel-studio.js'),/const amityReference=amityStudy\(T\)\.routes/)
+  assert.match(read('tour-straddie.js'),/hubStudies\(window\.THREE\)/)
+  assert.match(read('tunnel-studio.js'),/const amityReference=hubStudies\(T\)/)
   assert.ok(read('tunnel-studio.html').includes('id="amityPin"'))
 })

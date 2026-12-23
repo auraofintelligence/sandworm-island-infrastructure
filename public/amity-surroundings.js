@@ -113,8 +113,8 @@ const options={
   water:'Wallum Creek runs north of Claytons Road here. Check runoff, groundwater and the crossing beneath the road.'
  },
  reserve:{
-  road:'Wallum Creek Drive',tie:[153.44095,-27.4038639],
-  note:'Test a spur from the one-way loop at the car park. Check turning space and separate trucks from people using the field and hall.',
+  road:'Parking aisle',tie:[153.4405758,-27.4039011],
+  note:'Test a short track from the south-west corner of the existing car park, away from the creek. Separate trucks from people using the field and hall.',
   land:'Trees cover much of the southern site. Keep the campground, community centre and playing field clear.',
   water:'Wallum Creek bends around the east and south towards a mangrove estuary. Survey the banks and flood extent before siting equipment.'
  }

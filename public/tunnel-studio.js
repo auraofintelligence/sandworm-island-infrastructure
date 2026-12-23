@@ -16,6 +16,7 @@ import {trialHref} from './mallon-links.js';
 import {islandKey,islandDraft,initialLine,moretonOptions,onMoretonMap} from './island-draft.js?v=amity1';
 import {amityName,amityStudy,armLabels,armTitle,yardNames,tieNames,moveAmityPoint} from './amity-network.js';
 import {layouts} from './amity-layout.js';
+import {hubStudies,hubsFor,hubButtons,hubNotes,caution,dashed} from './amity-hubs.js';
 import {straddieStart,gumpiLoop,islandLabels} from './straddie-start.js?v=13';
 import {attachJunctions} from './junctions.js?v=5';
 import {attachStages} from './island-stages.js?v=oncall1';
@@ -1074,37 +1075,61 @@ function markers(p,faces){
 }
 // Show the published erosion control lines over every map, including a saved
 // draft that predates them. They are never written into that draft.
-const amityReference=amityStudy(T).routes;
+const amityReference=hubStudies(T);
+let amityHub='both';
+const hubPanel=$('amityHubs');
+function showHubs(choice){
+ amityHub=choice;
+ hubPanel.querySelector('span').innerHTML=hubButtons(choice);
+ hubPanel.querySelector('p').innerHTML=hubNotes[choice]+' '+caution+' <a href="workforce.html#ideas">Bring your idea →</a>';
+ dirty=true
+}
+hubPanel.onclick=e=>{
+ const b=e.target.closest('[data-hub]');
+ if(b){showHubs(b.dataset.hub);start()}
+};
+showHubs('both');
 function amityOverlay(){
  const pin=$('amityPin'),shown=!lines.some(l=>l.amity)&&!digging&&!regionalView();
+ const near=scale>.09,visible=amityReference.filter(s=>hubsFor(amityHub).includes(s.yard));
+ hubPanel.hidden=true;
  if(!shown){pin.hidden=true;return}
  ctx.save();ctx.lineCap=ctx.lineJoin='round';
- for(const {path,colour} of amityReference){
+ for(const study of visible)for(const {path,colour} of study.routes){
    ctx.beginPath();for(const p of path)ctx.lineTo(...cam.screen(p.x,p.z,p.d));
-   ctx.lineWidth=6;ctx.strokeStyle=dark;ctx.stroke();ctx.lineWidth=3.2;ctx.strokeStyle=colour;ctx.stroke()
+   ctx.setLineDash([]);ctx.lineWidth=6;ctx.strokeStyle=dark;ctx.stroke();
+   if(dashed(study.yard))ctx.setLineDash([9,8]);
+   ctx.lineWidth=3.2;ctx.strokeStyle=colour;ctx.stroke()
+ }
+ ctx.setLineDash([]);
+ const hub=study=>{const {x,z,d}=study.routes[0].path[0];return cam.screen(x,z,d)};
+ function plate(name,[u,v],colour,dy){
+   const wide=ctx.measureText(name).width+18,left=clamp(u-wide/2,6,w-wide-6),top=v+dy;
+   ctx.beginPath();ctx.roundRect(left,top,wide,26,7);ctx.fillStyle=dark;ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle=colour;ctx.stroke();
+   ctx.fillStyle='#fff';ctx.fillText(name,left+wide/2,top+13.5)
+ }
+ // Name every station once the visitor is close enough to read them.
+ if(near){
+   ctx.font='700 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+   for(const {path,colour,amity} of visible[0].routes){
+     const end=path.at(-1),p=cam.screen(end.x,end.z,end.d);
+     if(p[0]<0||p[1]<0||p[0]>w||p[1]>h)continue;
+     dot(ctx,...p,6,dark,colour,3);plate(armLabels[amity],p,colour,amity==='sports'?-40:-40)
+   }
+   const reserve=visible.find(s=>s.yard==='reserve');
+   if(reserve){const p=hub(reserve);dot(ctx,...p,7,'#fff',dark);plate(yardNames.reserve,p,'#fff',14)}
  }
  ctx.restore();
- // Name every station once the visitor is close enough to read them.
- if(scale>.09){
-   ctx.save();ctx.font='700 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
-   for(const {path,colour,amity} of amityReference){
-     const end=path.at(-1),[u,v]=cam.screen(end.x,end.z,end.d),name=armLabels[amity],wide=ctx.measureText(name).width+18;
-     if(u<0||v<0||u>w||v>h)continue;
-     dot(ctx,u,v,6,dark,colour,3);
-     const left=clamp(u-wide/2,6,w-wide-6),top=v+(amity==='sports'?14:-40);
-     ctx.beginPath();ctx.roundRect(left,top,wide,26,7);ctx.fillStyle=dark;ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle=colour;ctx.stroke();
-     ctx.fillStyle='#fff';ctx.fillText(name,left+wide/2,top+13.5)
-   }
-   ctx.restore()
- }
- const yard=amityReference[0].path[0],[x,y]=cam.screen(yard.x,yard.z,yard.d);
- dot(ctx,x,y,7,gold,dark);
- pin.hidden=x<0||y<0||x>w||y>h;
- const text=scale>.09?yardNames.claytons+' · Open build':'Amity Erosion Control';
+ const lead=visible[0],[x,y]=hub(lead);
+ if(lead.yard==='claytons')dot(ctx,x,y,7,gold,dark);
+ pin.hidden=x<0||y<0||x>w||y>h||near&&lead.yard!=='claytons';
+ hubPanel.hidden=!near||pin.hidden&&lead.yard==='claytons';
+ const text=near?yardNames.claytons+' · Open build':'Amity Erosion Control';
  if(pin.lastChild.textContent!==' '+text)pin.lastChild.textContent=' '+text;
  if(!pin.hidden){
-   const wide=pin.offsetWidth,left=x-wide-16>8?x-wide-16:x+16;
-   pin.style.transform='translate('+Math.round(clamp(left,8,Math.max(8,w-wide-8)))+'px,'+Math.round(clamp(y-18,$('viewAmity').parentElement.getBoundingClientRect().bottom-view.getBoundingClientRect().top+8,h-44))+'px)'
+   const wide=pin.offsetWidth,left=x+wide+24<w?x+16:x-wide-16;
+   const top=$('viewAmity').parentElement.getBoundingClientRect().bottom-view.getBoundingClientRect().top+8;
+   pin.style.transform='translate('+Math.round(clamp(left,8,Math.max(8,w-wide-8)))+'px,'+Math.round(clamp(y-18,top,h-44))+'px)'
  }
 }
 function draw(time){
@@ -1683,9 +1708,11 @@ $('showAmity').onclick=$('amityPin').onclick=$('yardAmity').onclick=compareAmity
 // Like the other places in this row, Amity moves the map. The pin opens the build.
 $('viewAmity').onclick=()=>{
  showMoreton(false);
- const pts=amityReference.flatMap(r=>r.path),xs=pts.map(p=>p.x),zs=pts.map(p=>p.z);
+ const pts=amityReference.flatMap(s=>s.routes).flatMap(r=>r.path),xs=pts.map(p=>p.x),zs=pts.map(p=>p.z);
  const l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...zs),b=Math.max(...zs);
- regionalFrame((l+r)/2,(t+b)/2,r-l,b-t,190)
+ // Leave room below for the yard choice, so it never covers Reserve South.
+ const foot=(b-t)*.34;
+ regionalFrame((l+r)/2,(t+b+foot)/2,r-l,b-t+foot,190)
 };
 $('amityStudy').addEventListener('close',()=>{old=0;refresh()});
 if(params.get('view')==='amity'||params.get('service')==='yards'&&params.get('yard')==='amity')compareAmity();

@@ -1,9 +1,9 @@
 import {local} from './tunnel-plan.js?v=offshore'
 
-// Fixed sampling reference points, independent of any later change of pit.
+// Each yard's plan origin. The sampled grid below never moves with it.
 export const reliefOrigins={
  claytons:[153.4447505310742,-27.402950639740936],
- reserve:[153.439653,-27.404654]
+ reserve:[153.439268,-27.40424]
 }
 
 // Run python scripts/fetch-amity-relief.py to replace only this block.

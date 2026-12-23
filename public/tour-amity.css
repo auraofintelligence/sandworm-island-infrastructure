@@ -24,3 +24,19 @@
 @keyframes tsPulse{50%{stroke-width:7;stroke-opacity:.45}}
 @container ts (max-width:490px){.tour-straddie .ts-options .ts-new{grid-column:1/-1;justify-content:center}}
 @media(prefers-reduced-motion:reduce){.tour-straddie .ts-build .ts-pulse{animation:none}}
+.ts-hubs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+.tour-straddie .ts-hubs button{padding:6px 11px;border:1px solid #b7d9d155;border-radius:99px;background:#12393c;color:white;font-size:13px;font-weight:700}
+.tour-straddie .ts-hubs button[aria-pressed=true]{background:#ffcf60;color:#241700;border-color:#ffcf60}
+.tourYard.yard3d{position:absolute;inset:0}
+.tourHubs{position:absolute;z-index:3;left:9px;right:9px;top:9px;display:flex;gap:6px}
+.tourHubs button{min-height:36px;padding:6px 12px;border:1px solid #ffcf6088;border-radius:99px;background:#0f2e39ee;color:white;font:700 13px/1.2 system-ui;cursor:pointer}
+.tourHubs button[aria-pressed=true]{background:#ffcf60;color:#241700}
+.tourYard .y3Views{top:51px}
+.coastStop:has(.tourYard)~#tag,#tag:has(~* .tourYard),:has(>.coastStop>.tourYard)~#tag{display:none}
+@media(max-width:640px){
+ .tourYard .y3Bar{padding:7px 10px}
+ .tourYard .y3Step{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:5px;font-size:12.5px}
+ .tourYard .y3Sink{display:none}
+ .tourYard .y3Row{flex-wrap:nowrap}
+ .tourYard .y3Row .y3Time{order:0;flex:1}
+}

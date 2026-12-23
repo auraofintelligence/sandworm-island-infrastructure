@@ -24,6 +24,10 @@ The maps and 3D scenes invite discussion with Quandamooka rights holders, reside
 - **Live site** — Cloudflare Workers serves [sandwormsystems.xyz](https://sandwormsystems.xyz/) from [public/](public/). The existing Worker name `sandworm-subterranean-systems` keeps shared links working.
 - **Original edition** — [sandworm-subterranean-systems](https://github.com/auraofintelligence/sandworm-subterranean-systems) is the original repository. Visit [Sandworm](https://sandwormsystems.xyz/) for the current site. Its [cloudflare-first-principles branch](https://github.com/auraofintelligence/sandworm-subterranean-systems/tree/cloudflare-first-principles) preserves an earlier version of the island work.
 
+## Working with several AIs
+
+Start with [AGENTS.md](AGENTS.md). [WORKLIST.md](WORKLIST.md) shows which yards, stations, maps and animations still need the newest parts and rules.
+
 ## Run locally
 
 The site uses static HTML, CSS, JavaScript and a bundled copy of Three.js. Serve [public/](public/) over HTTP so modules, map tiles and archived machines load correctly. For example, from the repository root with Python 3 installed, run

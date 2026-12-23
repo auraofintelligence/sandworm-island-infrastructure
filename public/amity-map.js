@@ -51,7 +51,7 @@ export function mountMap(canvas){
   }
   if(mode!==2){
    tag(layouts.claytons.centre,'82 Claytons Road','#ffcb66',-19)
-   tag(layouts.reserve.centre,'South reserve','#68ffe5',15)
+   tag(layouts.reserve.centre,'Reserve South','#68ffe5',15)
   }
   const scale=mode===0?500:200
   ctx.fillStyle='white';ctx.fillRect(16,h-20,scale*s,3)

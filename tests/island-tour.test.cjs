@@ -71,7 +71,7 @@ test('Each stop offers distinct choices, readable hints and a local fallback ill
       else if(!view.action.includes('.html?'))live.add(view.action)
     }
   }
-  assert.deepEqual(live,new Set(['amity-storm','amity-ebb','amity-drift','berth',...models,'shafts','network','lines','places','services','passengers','lot','equity','costs','future','inspect','lining','outlets','residue','markets','city','pods','layouts','scale']))
+  assert.deepEqual(live,new Set(['amity-storm','amity-ebb','amity-yard','berth',...models,'shafts','network','lines','places','services','passengers','lot','equity','costs','future','inspect','lining','outlets','residue','markets','city','pods','layouts','scale']))
   for(const [action,image] of Object.entries(photos)){
     assert.ok(tour.includes('value="'+action+'"'))
     assert.ok(html('gumpi-360.js').includes(image+'.webp'))

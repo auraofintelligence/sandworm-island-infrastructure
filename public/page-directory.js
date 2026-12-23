@@ -53,7 +53,7 @@ export const searchLinks=[
  ["materials.html#lab","Test a geopolymer mix","Site map","chemistry lab strength test cure"],
  ["spoil.html#amity","Explore Amity Point","Site map","Amity erosion Claytons reserve shore reef South Passage bank Moreton aquaculture transport cost allocation"],
  ["tunnel-studio.html?view=amity&phase=yard","Amity yard","Site map","Amity Point yard Claytons reserve construction launcher plant"],
- ["tunnel-studio.html?view=amity&phase=yard&inspect=table","Amity launch turntable","Site map","Amity Point turntable launcher bearing rotation first drive"],
+ ["tunnel-studio.html?view=amity&phase=yard&inspect=table","Amity launch turntable","Site map","Amity Point 3D yard turntable elevator lift launcher bearing rotation first drive"],
  ["tunnel-studio.html?view=amity&phase=coast","Amity coastal flows","Site map","Amity Point coastal flows sand drift tides waves pump"],
  ["workforce.html#maker-lab","Print a prototype","Site map","maker space 3D printer right to repair workshop STL"],
  ["business.html#machine-cost","Estimate fabrication costs","Site map","machine price business make buy quote supplier budget TBM"],

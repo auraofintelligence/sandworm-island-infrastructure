@@ -29,13 +29,15 @@ export function launchFrame(plan,rotation,progress=0,target=null){
   }
   return offset(axis.origin,angle,metres)
  }
- const tail=path(advance-10),nose=path(advance)
- const rear=offset(axis.origin,angle,-site.spec.pit)
+ // The machine starts centred on the deck, so it can turn on its own length.
+ const front=site.spec.pit/2-.7
+ const tail=path(front+advance-12.6),nose=path(front+advance)
+ const rear=offset(axis.origin,angle,-site.spec.pit/2)
  const lift=offset(axis.origin,angle,-parts.table.radius)
  const arc=turn(rotation,axis.bearing)
  const ring=Array.from({length:Math.ceil(Math.abs(arc)/5)+1},(_,i)=>
   offset(axis.origin,direction(rotation+arc*i/(Math.ceil(Math.abs(arc)/5)||1)),-parts.table.radius))
- return {nose,tail,rear,lift,ring,angle,advance,arcMetres:Math.abs(arc)*Math.PI/180*parts.table.radius}
+ return {nose,tail,rear,lift,ring,angle,advance,front,arcMetres:Math.abs(arc)*Math.PI/180*parts.table.radius}
 }
 
 export function launcher(redraw){

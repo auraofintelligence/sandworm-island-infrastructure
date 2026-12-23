@@ -19,13 +19,13 @@ for(const yard of ['claytons','reserve'])test(yard+' · align the cutter on each
  const before=JSON.stringify(p.parts)
  for(const target of targets){
   const f=launchFrame(p,target.bearing,.2,target)
-  const {x,z}=target.route.sample(f.advance)
+  const {x,z}=target.route.sample(f.front+f.advance)
   assert.ok(gap(f.nose,[x-p.site.origin[0],z-p.site.origin[1]])<.001)
   assert.equal(launchFrame(p,target.bearing+1,.2,target),null)
  }
  for(let a=0;a<360;a++){
   const f=launchFrame(p,a)
-  assert.ok(Math.abs(gap(f.rear,p.axis.origin)-p.site.spec.pit)<.001)
+  assert.ok(Math.abs(gap(f.rear,p.axis.origin)-p.site.spec.pit/2)<.001)
   assert.ok(gap(f.rear,p.axis.origin)<=p.parts.table.radius+.001)
   assert.ok(gap(f.ring[0],f.lift)<.001)
   assert.ok(gap(f.ring.at(-1),p.paths.belt[0])<.001)

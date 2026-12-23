@@ -1,7 +1,8 @@
 import {islandMap} from './mallon-route.js?v=lot2';
 
 import {trace,local,projection} from './tunnel-plan.js';
-import {amityStudy,armLabels,yardNames} from './amity-network.js';
+import {armLabels,yardNames} from './amity-network.js';
+import {hubStudies,hubsFor,hubButtons,hubNotes,caution,dashed} from './amity-hubs.js';
 import {newBuild} from './new-build.js';
 import {basemap} from './tunnel-ground.js?v=map2';
 
@@ -121,11 +122,12 @@ function mapLabels(ctx,screen,w,h,items,overview){
 
 // The erosion control lines are a separate study. Draw them over the eight
 // passenger lines without adding them to the line count or the trip planner.
-function amityLayer(ctx,screen,w,h,arms,open){
- const lines=arms.map(a=>{
+function amityLayer(ctx,screen,w,h,studies,open){
+ const arms=studies[0].routes;
+ const lines=studies.flatMap(study=>study.routes.map(a=>{
    const points=a.path.map(p=>project(screen,p).map(x=>x.toFixed(2)).join(',')).join(' ');
-   return `<g style="--ts-ink:${a.colour}"><polyline class="ts-edge" points="${points}"/><polyline class="ts-line" points="${points}"/></g>`
- }).join('');
+   return `<g style="--ts-ink:${a.colour}"><polyline class="ts-edge" points="${points}"/><polyline class="ts-line"${dashed(study.yard)?' stroke-dasharray="8 7"':''} points="${points}"/></g>`
+ })).join('');
  const yard=project(screen,arms[0].path[0]);
  if(!open){
    const [x,y]=yard,wide=186,left=Math.max(6,Math.min(w-wide-6,x-wide/2)),top=Math.max(34,y-46);
@@ -135,8 +137,9 @@ function amityLayer(ctx,screen,w,h,arms,open){
  }
  const ends=arms.map(a=>({...a.path.at(-1),label:armLabels[a.amity]}));
  const dots=ends.map(p=>{const [x,y]=project(screen,p);return `<circle class="ts-stop ts-change" cx="${x}" cy="${y}" r="5"/>`}).join('');
- return `<g class="ts-build">${lines}${dots}<circle cx="${yard[0]}" cy="${yard[1]}" r="7"/></g>`+
-   mapLabels(ctx,screen,w,h,[{...arms[0].path[0],label:yardNames.claytons},...ends],false)
+ const starts=studies.map(s=>({...s.routes[0].path[0],label:yardNames[s.yard]}));
+ const hubs=starts.map(p=>{const [x,y]=project(screen,p);return `<circle cx="${x}" cy="${y}" r="7"/>`}).join('');
+ return `<g class="ts-build">${lines}${dots}${hubs}</g>`+mapLabels(ctx,screen,w,h,[...starts,...ends],false)
 }
 
 function overlay(ctx,frame,w,h,routes,selection,places,landmarks,arms){
@@ -174,7 +177,9 @@ let network;
 export function straddie(host,mode,signal){
  network??=tourNetwork(window.THREE);
  const {routes,trips}=network,places=mode==='places';
- const arms=places?[]:amityStudy(window.THREE).routes;
+ const studies=places?[]:hubStudies(window.THREE);
+ let hub='both';
+ const shown=()=>studies.filter(s=>hubsFor(hub).includes(s.yard));
  const geo=window.GumpiGeography;
  const coast=geo.island.land[0].map(pt=>{const [x,z]=local(pt);return {x,z}});
  const landmarks=geo.island.places.map(([label,pt])=>{const [x,z]=local(pt);return {x,z,label}});
@@ -223,7 +228,7 @@ export function straddie(host,mode,signal){
    if(!w||h<120)return;
    const dpr=Math.min(devicePixelRatio||1,2),chosen=active==='amity'?'amity':options[active];
    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
-   frame=mapFrame(!chosen?coast:chosen==='amity'?arms.flatMap(a=>a.path):places?chosen.legs.flatMap(leg=>leg.path):chosen.path,w,h);
+   frame=mapFrame(!chosen?coast:chosen==='amity'?studies.flatMap(s=>s.routes).flatMap(a=>a.path):places?chosen.legs.flatMap(leg=>leg.path):chosen.path,w,h);
    // Feather only the outer sea where the local QSat mosaic ends.
    const left=frame.view.screen(...local([153.32,-27.32]))[0],right=frame.view.screen(...local([153.62,-27.82]))[0];
    const fade=Math.min(55,frame.scale*4100);
@@ -232,7 +237,7 @@ export function straddie(host,mode,signal){
    svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
    svg.setAttribute('aria-label','Minjerribah, north up. '+note.innerText);
    svg.classList.toggle('ts-overview',!chosen);
-   svg.innerHTML=overlay(ctx,frame,w,h,routes,chosen,places,landmarks,arms);
+   svg.innerHTML=overlay(ctx,frame,w,h,routes,chosen,places,landmarks,chosen==='amity'?shown():studies.slice(0,1));
    const metres=[10000,5000,2000,1000,500,200,100,50,20,10].find(n=>n*frame.scale<=76)||10;
    bar.style.width=metres*frame.scale+'px';
    bar.textContent=metres>=1000?metres/1000+' km':metres+' m'
@@ -249,7 +254,7 @@ export function straddie(host,mode,signal){
    if(index===null){
      note.innerHTML=places?'Choose a destination to follow a trip from Junner Street.':'Select a line to zoom in. Larger dots mark shared stops.'
    }else if(index==='amity'){
-     note.innerHTML=`<strong style="color:#ffcf60">${newBuild.title} ${newBuild.version}</strong>One yard at 82 Claytons Road serves Amity Reef Loading Station, Amity Point and Toompany Erosion Control, and Sandy Sports Amity. <a href="${newBuild.href}">Open the build →</a>`
+     note.innerHTML=`<strong style="color:#ffcf60">${newBuild.title} ${newBuild.version}</strong><span class="ts-hubs" role="group" aria-label="Compare the possible yards">${hubButtons(hub)}</span>${hubNotes[hub]} ${caution} <a href="${newBuild.href}">Open the build →</a>`
    }else if(places){
      const {legs,name}=trips[index];
      const stops=legs.map(l=>short(l.stops.at(-1).name));
@@ -263,7 +268,10 @@ export function straddie(host,mode,signal){
  }
  host.addEventListener('click',event=>{
    const button=event.target.closest('[data-choice]'),line=event.target.closest('[data-track]');
-   if(event.target.closest('[data-amity]')){
+   const option=event.target.closest('[data-hub]');
+   if(option){
+     hub=option.dataset.hub;select('amity')
+   }else if(event.target.closest('[data-amity]')){
      select(active==='amity'?null:'amity')
    }else if(button||(!places&&line)){
      const index=Number(button?.dataset.choice??line.dataset.track);

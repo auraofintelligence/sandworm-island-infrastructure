@@ -1,8 +1,9 @@
 import {atlas} from './amity-atlas.js'
-import {amityStudy,armLabels} from './amity-network.js'
+import {amityStudy,armLabels,yardNames} from './amity-network.js'
+import {hubNotes,caution} from './amity-hubs.js'
 import {layouts,sportsLegend,clubSize} from './amity-layout.js'
 import {planYard,firstDrives} from './amity-yard.js'
-import {launcher,degrees} from './yard-launcher.js'
+import {launcher,degrees,indexes} from './yard-launcher.js'
 import {local} from './tunnel-plan.js?v=offshore'
 import {reefCast,attachCast} from './reef-cast.js'
 
@@ -21,8 +22,13 @@ export function attachAmity(T,online,yard,tie){
  const params=new URLSearchParams(location.search)
  const views=buttons('phase-view').map(b=>b.dataset.phaseView)
  let phase=views.includes(params.get('phase'))?params.get('phase'):'routes'
+ // Both yards are options for the same stations, so routes open side by side.
+ let both=params.get('yard')==='both'||!params.has('yard')
  let activeDraft,first=firstDrives.includes(params.get('arm'))?params.get('arm'):'point'
- let yardView=['table','levels','ground'].includes(params.get('inspect'))?params.get('inspect'):'plant'
+ // 3D is the yard. The flat drawings stay as references for checking it.
+ const inspect=params.get('inspect')
+ let yardView=['levels','ground','plant'].includes(inspect)?inspect:'3d'
+ let scene3d,loading3d,wanted
  let study,chosen=first,split=false,disposeReef,renderRock,armour,coast
  let mode=['ebb','flood','storm','spit','tweed','amity','jumpinpin','jumpEbb','jumpFlood','north','south'].includes(params.get('sand'))?params.get('sand'):'drift'
  let cast=Math.max(0,['mallon','wedge','boulder','tile'].indexOf(params.get('cast')))
@@ -32,6 +38,7 @@ export function attachAmity(T,online,yard,tie){
  function story(question,body){
   set('acQuestion',question);set('acStory',body);$('acStory').hidden=!body
  }
+ const compare=()=>both&&phase==='routes'?amityStudy(T,yard==='claytons'?'reserve':'claytons',tie):null
  function editLink(){
   $('acEdit').href='tunnel-studio.html?'+new URLSearchParams({view:'amity-line',yard,tie,arm:chosen})
  }
@@ -45,20 +52,22 @@ export function attachAmity(T,online,yard,tie){
   trial.hidden=key==='sports'||key==='transfer'
   trial.href='spoil.html?'+new URLSearchParams({arm:key,metres:Math.round(length),yard})+'#amity-haul'
   trial.textContent='Test hauling sand over '+metres(length)+' ↗'
-  map(study,phase,key)
+  map(study,phase,key,undefined,compare())
   editLink()
  }
  function routes(){
-  story('What if one yard served three coastal sites?',(yard==='reserve'?'Start at the south end of the recreation reserve.':'Start at the centre of the mapped Claytons lot.')+' One line branches to two pump sites and a reef landing. The green branch reaches the proposed Sandy Sports stop.')
+  const other=compare()
+  story(other?'Which yard could serve the coast?':'What if '+yardNames[yard]+' served three coastal sites?','Two sand pump sites, a reef block landing and a stop at Sandy Sports Amity. Every station connects to either yard. Compare one, the other or both.')
+  set('acHubNote',hubNotes[other?'both':yard]+' '+caution)
   press('tie',tie)
   const transfer=study.routes.find(t=>t.amity==='transfer')
   set('acTie',transfer?'Allow about '+metres(transfer.length)+' for a transfer at the '+(tie==='bend'?'bend':'campground')+'. The dashed orange Flinders loop stays in place.':'The dashed orange Flinders loop stays separate. A crossing on the map does not connect the tunnels.')
-  set('acTotal',(study.metres/1000).toFixed(2)+' km')
+  set('acTotal',[study,other].filter(Boolean).map(s=>(s.metres/1000).toFixed(2)).join(' or ')+' km')
   $('acArms').replaceChildren(...study.routes.map(t=>{
    const b=document.createElement('button'),n=document.createElement('span')
    b.dataset.acArm=t.amity
    b.style.setProperty('--arm',t.colour)
-   b.textContent=armLabels[t.amity];n.textContent=metres(t.length);b.append(n)
+   b.textContent=armLabels[t.amity];n.textContent=[t,other?.routes.find(r=>r.amity===t.amity)].filter(Boolean).map(r=>metres(r.length)).join(' or ');b.append(n)
    b.onclick=()=>highlight(t.amity)
    return b
   }))
@@ -66,13 +75,44 @@ export function attachAmity(T,online,yard,tie){
  }
  const machine=launcher(state=>map(study,phase,chosen,state))
  const help={
+  '3d':'Drag to turn it. Pick a station to aim the deck, then play the launch.',
   plant:'Gold marks the first drive and the belt to the wash plant. The other tunnel lines are dashed.',
   ground:'Gold outlines the mapped lot. Blue marks water, white marks roads. The grey spur is proposed.',
   levels:'Blue is lower ground and orange is higher. Colours compare heights within this lot. The grid is 5 m.',
   table:'Turn clockwise from north. Pick a line to lock on, or slide to test a new direction. The plant stays put.'
  }
  const selectView=value=>{
-  yardView=value;press('yard-view',value);set('acViewHelp',help[value]);machine.view(value)
+  yardView=value;press('yard-view',value);set('acViewHelp',help[value])
+  const solid=value==='3d'&&phase==='yard'
+  $('acYard3d').hidden=!solid;$('amityAtlas').hidden=dialog.querySelector('.acCredit').hidden=solid
+  $('acStations').hidden=!solid;dialog.querySelector('.acDeck').hidden=solid
+  if(solid)model();else{scene3d?.stop();machine.view(value)}
+ }
+ function stations(key){
+  for(const b of $('acStations').children)b.setAttribute('aria-pressed',b.dataset.station===key)
+ }
+ async function model(){
+  const {plan,routes,arm}=wanted
+  const targets=indexes(plan,routes)
+  $('acStations').replaceChildren(...targets.map(({key,bearing,route})=>{
+   const b=document.createElement('button');b.type='button';b.dataset.station=key;b.style.setProperty('--arm',route.colour)
+   b.textContent=armLabels[key]+' · '+degrees(bearing)
+   b.onclick=()=>{scene3d?.pick(key);stations(key)}
+   return b
+  }));stations(arm)
+  try{
+   loading3d??=import('./amity-yard-view.js')
+   const {yardViewer}=await loading3d
+   if(yardView!=='3d'||phase!=='yard')return
+   if(!scene3d){
+    scene3d=yardViewer(T,$('acYard3d'),{names:armLabels,onPick:stations,online})
+    if(inspect==='table')scene3d.choose('cut')
+   }
+   scene3d.show(wanted.plan,wanted.routes,wanted.arm)
+  }catch(error){
+   console.error(error);loading3d=scene3d=null
+   selectView('plant');set('acViewHelp','The 3D yard needs WebGL. This plan shows the same layout.')
+  }
  }
  for(const b of buttons('yard-view'))b.onclick=()=>selectView(b.dataset.yardView)
  $('acFirst').onchange=()=>{first=$('acFirst').value;plan()}
@@ -103,6 +143,7 @@ export function attachAmity(T,online,yard,tie){
     story('After the last drive',reserve?'What if the ground could return to community use?':'Could the grounds later support Living Well for Longer? The Diocese would need to agree separately.')
     set('acLimit','The dashed outlines show what would come out. Check for contamination, restore drainage and replant with local guidance.')
    }else{
+    set('acYardNote',hubNotes[yard]+' '+caution)
     story('Where would the first dig start?',(live?'Your Studio route. ':'Original sketch. ')+(axis?'The '+armLabels[arm]+' drive starts at '+degrees(axis.bearing)+' clockwise from north.':'Check the origin and direction.'))
     set('acCheck',issues.length?'Launch on hold · '+issues.join(', '):'Model fit only · '+layout.options+' of '+layout.tested+' layouts clear the mapped constraints.')
     $('acCheck').toggleAttribute('data-blocked',!!issues.length)
@@ -113,16 +154,17 @@ export function attachAmity(T,online,yard,tie){
     $('acAssessment').innerHTML=parts?
      '<h4>Ground and access</h4><p>'+site.spec.lot+' · '+text(site.lotArea/10000,2)+' ha in this mapped piece. '+evidence.land+'</p>'+
      '<div class="acData"><div>Height range across works<b>'+text(ground.range)+' m</b></div><div>Average fall<b>'+text(ground.slopePct)+'% '+(ground.downhillDeg==null?'':'to '+Math.round(ground.downhillDeg)+'°')+'</b></div></div>'+
-     '<p>The launch bed spans '+text(stats.range,2)+' m of ground height across '+stats.count+' grid points. The whole parcel section spans '+text(site.lotStats.range)+' m.</p>'+
+     '<p>The lift spans '+text(stats.range,2)+' m of ground height across '+stats.count+' grid points. The whole parcel section spans '+text(site.lotStats.range)+' m.</p>'+
      '<p>'+access.road+' · '+metres(layout.roadMetres)+' to the turn centre. '+access.note+' Test a '+2*parts.turn.radius+' m turning circle with the actual vehicles.</p>'+
-     '<p>'+evidence.water+' The nearest modelled works are about '+metres(layout.creek)+' from the mapped water line. This is not a surveyed setback.</p>'+
-     '<h4>How would the yard run?</h4><p>A '+2*parts.table.radius+' m turntable holds the '+site.spec.pit+' m launch bed. Stop the feed before turning. Lock onto a tunnel, then test the lift and ring conveyor before restarting.</p>'+
-     '<p>Excavated sand would travel back to the lift, around the ring and along a fixed '+layout.reach+' m belt to '+layout.lines+(reserve?' wash lines':' wash line')+'. Sort it into '+layout.bays+' bays and return water to the washer. Keep whole reef blocks on the surface.</p>'+
+     '<p>'+evidence.water+' The plant stays about '+metres(layout.plantCreek)+' from the mapped creek line. '+(reserve?'Everything sits inside the planning area Luke marked, outlined in green on the Site view. ':'')+'That is a design aim, not an approved setback. Check the '+link('https://www.redland.qld.gov.au/download/downloads/id/3032/fact_sheet_-_waterway_corridors_and_wetlands_overlay.pdf','council waterway and wetland overlay')+' and the vegetation rules before going further.</p>'+
+     '<h4>How would the yard run?</h4><p>A lift '+2*parts.table.radius+' m across lowers the machine about '+Math.round(layout.elevation-axis.level)+' m on a turning deck. It points at a station, locks and drives straight in. The same lift then serves the next tunnel. Shaft walls, groundwater and the lift itself all need engineering.</p>'+
+     '<p>A bucket elevator would raise the sand beside the lift, then a fixed '+layout.reach+' m belt would feed '+layout.lines+(reserve?' wash lines':' wash line')+'. Sort it into '+layout.bays+' bays and return water to the washer. Keep whole reef blocks on the surface.</p>'+
      '<p class="acFine">We test both sides of the bed and two belt lengths. Clear layouts with a shorter belt come first, then those with less height variation. The tunnel starts at '+axis.level+' m relative to mean sea level. Survey the ground datum, water table, road turns and clearances. The lifting system and rotation still need engineering tests. No site approval is assumed.</p>'+
      '<p class="acFine">'+link(reliefSource.url,'Geoscience Australia · 5 m terrain')+' · '+link(reliefSource.licence,'CC BY 4.0')+' · '+link(evidence.url,evidence.source)+' · '+link(evidence.report,'Creek study')+' · © State of Queensland cadastre</p>':
      '<p>Choose an attached tunnel with a measurable first metre.</p>'
    }
-   machine.bind(layout,routes,armLabels,restore?'plant':yardView)
+   wanted={plan:layout,routes,arm}
+   machine.bind(layout,routes,armLabels,restore||yardView==='3d'?'plant':yardView)
    if(!restore)selectView(yardView)
   }
   const related=$('acRelated')
@@ -173,12 +215,13 @@ export function attachAmity(T,online,yard,tie){
   if(phase==='sports'&&yard!=='reserve')phase='yard'
   if(study?.yard!==yard||study.tie!==tie)study=amityStudy(T,yard,tie)
   if(chosen==='transfer'&&tie==='separate')chosen='point'
-  press('yard',yard);press('phase-view',phase)
+  press('yard',compare()?'both':yard);press('phase-view',phase)
   dialog.querySelector('[data-phase-view="sports"]').hidden=yard!=='reserve'
   const isCast=phase==='casts',isDrift=phase==='coast',isRoutes=phase==='routes'
   $('acCasts').hidden=$('acShapes').hidden=!isCast
   $('amityAtlas').hidden=dialog.querySelector('.acCredit').hidden=isCast||isDrift
   $('acCoast').hidden=$('acBypass').hidden=$('acMapTools').hidden=$('acSource').hidden=!isDrift
+  $('acYard3d').hidden=true;scene3d?.stop()
   $('acRoutes').hidden=!isRoutes;$('acPlan').hidden=isRoutes||isCast||isDrift
   set('acStatus',isDrift?'Coastal evidence':isCast?'Model study':phase==='sports'?'Club · Unapproved':'What if? · Unapproved')
   $('amityAtlas').setAttribute('aria-label',({routes:'One proposed line with three coastal branches and a link to Sandy Sports',yard:'Proposed yard with numbered equipment and circulation',sports:'Possible club layout with a proposed stop',restore:'Outline of the former yard'})[phase]||'Amity')
@@ -189,7 +232,11 @@ export function attachAmity(T,online,yard,tie){
   else plan()
   if(reset)$('acNotes').scrollTop=0
  }
- for(const b of buttons('yard'))b.onclick=()=>{yard=b.dataset.yard;render()}
+ for(const b of buttons('yard'))b.onclick=()=>{
+  both=b.dataset.yard==='both'
+  if(both){yard='claytons';phase='routes'}else yard=b.dataset.yard
+  render()
+ }
  for(const b of buttons('phase-view'))b.onclick=()=>{phase=b.dataset.phaseView;render()}
  for(const b of buttons('tie'))b.onclick=()=>{tie=b.dataset.tie;chosen=tie==='separate'?'point':'transfer';render(false)}
  for(const b of buttons('ac-cast'))b.onclick=()=>{cast=Number(b.dataset.acCast);casts()}
@@ -197,7 +244,7 @@ export function attachAmity(T,online,yard,tie){
  $('acSolid').onclick=()=>{split=false;casts()}
  $('acSplit').onclick=()=>{split=true;casts()}
  $('closeAmity').onclick=()=>dialog.close()
- dialog.addEventListener('close',machine.stop)
+ dialog.addEventListener('close',()=>{machine.stop();scene3d?.stop()})
  return {open(routes=[],active){
   const source=routes.find(t=>t.amity===active&&firstDrives.includes(active))||routes.find(t=>firstDrives.includes(t.amity))
   if(source?.anchors?.length){
@@ -205,7 +252,7 @@ export function attachAmity(T,online,yard,tie){
    const dist=k=>{const [x,z]=local(layouts[k].centre);return Math.hypot(x-p.x,z-p.z)}
    yard=dist('claytons')<dist('reserve')?'claytons':'reserve'
    activeDraft={yard,routes}
-   first=source.amity
+   first=source.amity;both=false
   }else activeDraft=null
   dialog.showModal();render()
  }}

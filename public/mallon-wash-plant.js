@@ -358,47 +358,48 @@ export function createWashPlant(T){
 }
 
 // In section so that the full buckets ascending and the inverted empty
-// buckets returning can be followed all the way around both drums.
-export function createSandLift(T){
+// buckets returning can be followed all the way around both drums. A deep yard
+// can ask for extra rise. The feed boot and drive head stay the same size.
+export function createSandLift(T,{rise=0}={}){
  const group=new T.Group();
  group.name='Sand bucket elevator';
  const {stage,box,rod,post,rail,label,flow,finish}=plantTools(T,group);
- const inlet=new T.Vector3(0,3.5,0),outlet=new T.Vector3(4,19.8,0);
+ const inlet=new T.Vector3(0,3.5,0),outlet=new T.Vector3(4,19.8+rise,0);
  const frame=stage('Elevator tower'),drive=stage('Elevator drive');
- const radius=.59,low=1.15,high=20.71,travel=high-low,arc=Math.PI*radius;
+ const radius=.59,low=1.15,high=20.71+rise,travel=high-low,arc=Math.PI*radius;
  const loop=2*(travel+arc),count=Math.round(loop/.62),centre=2;
  box(frame,slab,2,.05,0,3.2,.1,2.19);
  box(frame,teal,2,.19,0,2.28,.24,1.33);
- box(frame,teal,2,21.72,0,2.32,.21,1.4);
+ box(frame,teal,2,21.72+rise,0,2.32,.21,1.4);
  for(const s of [-1,1]){
    const x=centre+s*radius;
    box(drive,rubber,x,(low+high)/2,0,.055,travel,.83);
    // Vertical casing stops either side of the feed and discharge apertures.
-   const y1=s<0?2.9:.28,y2=s<0?21.67:20.5;
+   const y1=s<0?2.9:.28,y2=(s<0?21.67:20.5)+rise;
    box(frame,teal,2+s*.99,(y1+y2)/2,0,.081,y2-y1,1.19);
    box(frame,teal,2,.94,s*.58,2.06,1.41,.072);
-   box(frame,teal,2,20.94,s*.58,2.06,1.44,.072);
-   box(frame,iron,2,10.91,s*.58,.116,18.88,.09);
-   for(const x of [.92,3.08])post(frame,x,21.64,s*.63);
-   for(let k=0;k<6;k++){
+   box(frame,teal,2,20.94+rise,s*.58,2.06,1.44,.072);
+   box(frame,iron,2,10.91+rise/2,s*.58,.116,18.88+rise,.09);
+   for(const x of [.92,3.08])post(frame,x,21.64+rise,s*.63);
+   for(let k=0;k<6+Math.floor(rise/3);k++){
      const y=1.82+k*3;
      box(frame,teal,2,y,s*.635,2.33,.15,.17);
      rod(frame,iron,[.92,y,s*.65],[3.08,y+3,s*.65],.045);
      rod(frame,iron,[3.08,y,s*.65],[.92,y+3,s*.65],.045)
    }
    // Access deck under the gear motor.
-   box(frame,steel,2,19.24,s*1.03,2.61,.18,.88);
-   rail(frame,.75,19.33,s*1.42,2.5,0);
-   rail(frame,.75,19.33,s*.71,0,s*.71);
-   rail(frame,3.25,19.33,s*.71,0,s*.71);
-   rod(frame,iron,[2,18.49,s*.63],[2,19.18,s*1.44],.072);
-   label(frame,'SAND LIFT',2,20.02,s*1.46,2.34,s<0)
+   box(frame,steel,2,19.24+rise,s*1.03,2.61,.18,.88);
+   rail(frame,.75,19.33+rise,s*1.42,2.5,0);
+   rail(frame,.75,19.33+rise,s*.71,0,s*.71);
+   rail(frame,3.25,19.33+rise,s*.71,0,s*.71);
+   rod(frame,iron,[2,18.49+rise,s*.63],[2,19.18+rise,s*1.44],.072);
+   label(frame,'SAND LIFT',2,20.02+rise,s*1.46,2.34,s<0)
  }
  // A sight panel exposes the material path in this cutaway.
- const glass=new T.Mesh(new T.BoxGeometry(2,18.55,1.13),new T.MeshStandardMaterial({
+ const glass=new T.Mesh(new T.BoxGeometry(2,18.55+rise,1.13),new T.MeshStandardMaterial({
    color:0x92c8d7,transparent:true,opacity:.15,depthWrite:false,roughness:.4
  }));
- glass.position.set(2,10.92,0);frame.add(glass);
+ glass.position.set(2,10.92+rise/2,0);frame.add(glass);
  for(const y of [low,high]){
    rod(drive,rubber,[2,y,-.45],[2,y,.45],radius);
    rod(drive,iron,[2,y,-.73],[2,y,.73],.235);
@@ -407,9 +408,9 @@ export function createSandLift(T){
  rod(drive,teal,[2,high,.68],[2,high,1.31],.37);
  rod(drive,silver,[2,high,1.3],[2,high,1.35],.38);
  for(let i=0;i<9;i++)rod(drive,iron,[2,high,.71+.06*i],[2,high,.73+.06*i],.407);
- for(const z of [.81,1.32])rod(frame,yellow,[3.45,.16,z],[3.45,19.85,z],.037);
- for(let i=1;i<=64;i++)rod(frame,silver,[3.45,.3*i,.81],[3.45,.3*i,1.32],.026);
- for(let i=1;i<=9;i++)rod(frame,steel,[3.08,2*i,.63],[3.45,2*i,.84],.038);
+ for(const z of [.81,1.32])rod(frame,yellow,[3.45,.16,z],[3.45,19.85+rise,z],.037);
+ for(let i=1;i<=64+Math.floor(rise/.3);i++)rod(frame,silver,[3.45,.3*i,.81],[3.45,.3*i,1.32],.026);
+ for(let i=1;i<=9+Math.floor(rise/2);i++)rod(frame,steel,[3.08,2*i,.63],[3.45,2*i,.84],.038);
 
  function chute(x,y,u,v){
    const angle=Math.atan2(v-y,u-x),length=Math.hypot(u-x,v-y);
@@ -419,9 +420,9 @@ export function createSandLift(T){
  }
  chute(.11,3.31,1.16,2.22);
  flow(inlet.toArray(),[.13,3.4,0],sand,4,.066,.29);
- chute(2.84,20.54,3.89,20.03);
- flow([2.49,21.22,0],[2.99,20.62,0],sand,8,.073,.29);
- flow([3.89,20.14,0],[3.98,19.85,0],sand,5,.072,.29);
+ chute(2.84,20.54+rise,3.89,20.03+rise);
+ flow([2.49,21.22+rise,0],[2.99,20.62+rise,0],sand,8,.073,.29);
+ flow([3.89,20.14+rise,0],[3.98,19.85+rise,0],sand,5,.072,.29);
 
  // A bent sheet with two end walls. Local +Y is the open mouth, turning
  // forwards over the head wheel and down the empty side.
@@ -437,10 +438,10 @@ export function createSandLift(T){
  const loads=new T.InstancedMesh(new T.BoxGeometry(.249,.1,.723),new T.MeshStandardMaterial({color:sand}),count);
  cups.name='Bucket chain';loads.name='Ascending sand';
  for(const m of [cups,loads]){
-   m.boundingSphere=new T.Sphere(new T.Vector3(centre,11,0),11.2);
+   m.boundingSphere=new T.Sphere(new T.Vector3(centre,11+rise/2,0),11.2+rise/2);
    group.add(m)
  }
- const moveMaterial=finish(new T.Sphere(new T.Vector3(centre,11,0),11.2));
+ const moveMaterial=finish(new T.Sphere(new T.Vector3(centre,11+rise/2,0),11.2+rise/2));
  const matrix=new T.Matrix4(),fill=new T.Matrix4().makeTranslation(-.156,.086,0);
  function update(seconds,running=true){
    moveMaterial(seconds,running);

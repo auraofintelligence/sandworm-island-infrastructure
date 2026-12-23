@@ -45,7 +45,7 @@ export function transfer(c){
 // Only the route length comes across from Studio. Intake stays closed.
 export function haulRoute(params,hash){
  if(hash!=='#amity-haul'||['arm','yard','metres'].some(k=>params.getAll(k).length!==1))return null
- const yards={claytons:'82 Claytons Road',reserve:'South reserve yard'}
+ const yards={claytons:'82 Claytons Road',reserve:'Reserve South'}
  const arms={point:'Amity Point Erosion Control',toompany:'Toompany Erosion Control',reef:'Amity Reef Loading Station'}
  const yard=params.get('yard'),arm=params.get('arm'),metres=params.get('metres')
  if(!Object.hasOwn(yards,yard)||!Object.hasOwn(arms,arm)||!/^\d{1,6}$/.test(metres)||+metres<1||+metres>100000)return null

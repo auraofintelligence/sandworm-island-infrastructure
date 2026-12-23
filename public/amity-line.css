@@ -27,7 +27,7 @@
 .acMap{position:relative;min-width:0;background:#071a23;--switchH:52px}
 .acViews{height:var(--switchH);padding:8px 12px;background:#0f2a35}
 .acViews button{border:0}
-#amityAtlas,#acCasts,#acCoast{position:absolute;bottom:0;left:0;width:100%;height:calc(100% - var(--switchH))}
+#amityAtlas,#acCasts,#acCoast,#acYard3d{position:absolute;bottom:0;left:0;width:100%;height:calc(100% - var(--switchH))}
 #acCoast{touch-action:none;cursor:grab;outline-offset:-3px}
 #acCoast:active{cursor:grabbing}
 #acMapTools{position:absolute;left:10px;top:calc(var(--switchH) + 10px);display:flex;gap:3px;padding:3px;background:#061e28e8;border-radius:12px;box-shadow:0 2px 6px #00141f50}
@@ -117,7 +117,7 @@
  .acSites{padding:0 12px 10px}
  .acSites button{flex:auto;padding-inline:4px}
  .acBody{grid-template-columns:100%;grid-template-rows:min(43dvh,390px) minmax(0,1fr)}
- .acBody:has(#acCoast:not([hidden])){grid-template-rows:min(52dvh,470px) minmax(0,1fr)}
+ .acBody:has(:is(#acCoast,#acYard3d):not([hidden])){grid-template-rows:min(52dvh,470px) minmax(0,1fr)}
  .acMap{--switchH:45px}
  #acNotes{padding:12px 16px 26px;border-left:0}
  #acNotes h3{margin-top:8px;font-size:19px}
@@ -143,3 +143,16 @@
 #amityPin:hover{background:white}
 #viewAmity,#showAmity{background:#ffcf60;color:#241700;font-weight:750}
 #viewAmity b,#showAmity b,#amityPin b{padding:1px 6px;border-radius:99px;background:#241700;color:#ffcf60;font-size:.78em}
+.acHub{padding:10px 12px;border-left:3px solid #ffcf60;border-radius:0 8px 8px 0;background:#ffcf6014;font-size:13px;line-height:1.45}
+#amityHubs{position:absolute;left:50%;bottom:74px;z-index:3;transform:translateX(-50%);width:max-content;max-width:min(94%,430px);padding:9px 12px;border:1px solid #ffcf6088;border-radius:14px;background:#06202bf2;font-size:13px}
+#amityHubs[hidden]{display:none}
+#amityHubs span{display:inline-flex;flex-wrap:wrap;gap:5px;margin-left:8px}
+#amityHubs button{min-height:34px;padding:5px 11px;border-radius:99px;font-size:13px}
+#amityHubs button[aria-pressed=true]{background:#ffcf60;color:#241700;border-color:#ffcf60}
+#amityHubs summary{margin-top:7px;color:#ffcf60;cursor:pointer}
+#amityHubs p{margin:6px 0 0;line-height:1.45}
+@media(max-width:640px){#amityHubs{bottom:84px}#amityHubs span{margin-left:0;margin-top:5px;display:flex}}
+#acStations{display:grid;gap:6px;margin:8px 0}
+#acStations button{text-align:left;border-left:6px solid var(--arm);min-height:40px}
+#acStations button[aria-pressed=true]{background:#1b4a55;border-color:var(--arm);color:white}
+@media(min-width:900px){#amityHubs{left:auto;right:16px;bottom:62px;transform:none}}

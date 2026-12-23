@@ -1,0 +1,18 @@
+[
+ {"id":"launch-lift","name":"Turning launch lift","file":"public/launch-lift.js","make":"createLift","skill":"launch-lift"},
+ {"id":"tunnel-machine","name":"Tunnel machine","file":"public/garden-machine.js","make":"parkedTBM","skill":"yards-3d"},
+ {"id":"cutterhead","name":"Cutterhead","file":"public/cutterhead-model.js","make":"buildHead","skill":"yards-3d"},
+ {"id":"wash-plant","name":"Wash plant and bucket elevator","file":"public/mallon-wash-plant.js","make":"createWashPlant, createSandLift","skill":"yards-3d"},
+ {"id":"tipper","name":"Tipper, loadout and silos","file":"public/mallon-loadout.js","make":"createLoadout, createSilos","skill":"yards-3d"},
+ {"id":"crew","name":"People at work","file":"public/mallon-crew.js","make":"createWorker","skill":"yards-3d"},
+ {"id":"trees","name":"Gum trees and garden beds","file":"public/station-trees.js","make":"garden","skill":"yards-3d"},
+ {"id":"reef-block","name":"Reef block","file":"public/reef-cast.js","make":"makeCast","skill":"yards-3d"},
+ {"id":"surveyed-ground","name":"Surveyed ground at Amity","file":"public/amity-relief.js","make":"groundAt","skill":"sites-and-coast"},
+ {"id":"yard-scene","name":"3D yard scene","file":"public/amity-yard-3d.js","make":"createYard","skill":"yards-3d"},
+ {"id":"yard-viewer","name":"3D yard viewer","file":"public/amity-yard-view.js","make":"yardViewer","skill":"tours-and-simulations"},
+ {"id":"island-map","name":"Current island map, Mallon centred","file":"public/mallon-route.js","make":"islandMap","skill":"island-maps"},
+ {"id":"amity-hubs","name":"Amity yard choice and ownership note","file":"public/amity-hubs.js","make":"hubStudies, hubButtons","skill":"island-maps"},
+ {"id":"wall-pod","name":"Small wall pod","file":"public/brisbane-3d.js","make":"","skill":"tunnels-and-pods"},
+ {"id":"station-rail","name":"Station rail, lift and platform","file":"public/station-rail.js","make":"railway","skill":"stations-3d"},
+ {"id":"new-build","name":"Featured build card","file":"public/new-build.js","make":"newBuild, buildCard","skill":"tours-and-simulations"}
+]

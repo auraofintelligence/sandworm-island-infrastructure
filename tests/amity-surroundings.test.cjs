@@ -35,7 +35,10 @@ test('Both provisional gates reach a mapped road and the reserve connection trac
   assert.ok(lane.path.some(p=>same(p,access.point)))
   for(const site of sensitive)assert.equal(contains(site.path,access.point),false,site.name)
   if(yard==='reserve'){
-   assert.ok(main.path.some(p=>same(p,lane.path[0])))
+   // The track leaves the car park, which joins the drive, which joins the street.
+   const drive=roads.find(f=>f.name==='Wallum Creek Drive')
+   assert.ok(drive.path.some(p=>same(p,lane.path[0])))
+   assert.ok(main.path.some(p=>same(p,drive.path[0])))
    const hall=sensitive.find(s=>s.name==='Amity Point Community Centre')
    assert.ok(access.point[1]>Math.max(...hall.path.map(p=>p[1])))
    assert.ok(roads.find(r=>r.name==='Parking aisle').path.some(p=>same(p,access.point)))

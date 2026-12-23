@@ -22,11 +22,14 @@ test('The terrain stays registered to the map, including split reserve parcels',
  }
 })
 
+// A fixed spot on the reserve, whatever happens to the yard.
+const spot=offset('reserve',[153.439653,-27.404654])
+
 test('The GA extract agrees with spot levels and east/south orientation at Amity',()=>{
  // Independently checked GA service pixels, in metres rounded to 0.1.
  assert.equal(reliefSource.spacing,5)
  assert.ok(Math.abs(groundAt('claytons',0,0)-3.4)<.1)
- assert.ok(Math.abs(groundAt('reserve',0,0)-2)<.1)
+ assert.ok(Math.abs(groundAt('reserve',...spot)-2)<.1)
  // Same geographic pixel approached from both local reference frames.
  const [x,z]=offset('reserve',reliefOrigins.claytons)
  assert.equal(groundAt('reserve',x,z),groundAt('claytons',0,0))
@@ -39,7 +42,7 @@ test('The GA extract agrees with spot levels and east/south orientation at Amity
 test('A local hollow is visible even when the average slope appears gentle',()=>{
  // Fixed reference rectangles are samples of terrain, not the working pads.
  const north=groundStats('claytons',rectangle(-45,-30,45,30))
- const south=groundStats('reserve',rectangle(-90,-60,90,60))
+ const south=groundStats('reserve',rectangle(spot[0]-90,spot[1]-60,spot[0]+90,spot[1]+60))
  assert.ok(north.slopePct>1&&north.slopePct<1.5)
  assert.ok(north.downhillDeg>290&&north.downhillDeg<315)
  assert.ok(south.slopePct>1.7&&south.slopePct<2.2)
