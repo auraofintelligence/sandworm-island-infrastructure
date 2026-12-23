@@ -7,8 +7,10 @@
 //   set({t,clock,view,cut})   puts everything where it belongs at time t, 0 to 1
 //   view(name,{room,aspect})  → {centre:[x,y,z],yaw,pitch,range}
 //   pins        [{text,at,views,look,close,when,label,tone}] with at a point or a function
+// (a pin with pick() calls that instead of moving in)
 // and may offer: ride(name) → a moving point to stay with, tour [[time,view]],
-// mood(name) → {sky,fog,sun,fill}, sun:{target,size}, photos:[[url,material or materials]], leafy, drawn().
+// mood(name) → {sky,fog,sun,fill}, sun:{target,size}, sunFor(name) → the same for one
+// view, far and reach for a long scene, photos:[[url,material or materials]], leafy, drawn().
 import {sceneControls,seatZoom,hint} from './scene-controls.js'
 
 const {cos,sin,tan,max,min,abs,PI}=Math
@@ -44,12 +46,19 @@ export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],s
  const fit=p=>p.range*(p.fixed?1:max(.86/free().room,1.35/((canvas.clientWidth||1)/(canvas.clientHeight||1))))
  function preset(glide=false){
   if(!world)return
+  aim(world.sunFor?.(view)||world.sun)
   const p=goal(view),to={c:new T.Vector3(...p.centre),yaw:p.yaw,pitch:p.pitch,range:fit(p)};rode=null
   if(glide&&!calm()){
    while(to.yaw-yaw>PI)to.yaw-=2*PI;while(to.yaw-yaw<-PI)to.yaw+=2*PI
    flight={from:{c:centre.clone(),yaw,pitch,range},to,k:0}
   }else{flight=null;centre.copy(to.c);({yaw,pitch,range}=to)}
   dirty=true
+ }
+ // A long scene lights only the part in view, so shadows stay sharp.
+ function aim({target=[0,0,0],size=62}={}){
+  const [x,y,z]=target,k=max(1,size/110)
+  Object.assign(sun.shadow.camera,{left:-size,right:size,top:size,bottom:-size,near:10,far:330*k});sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.1*max(1,k*.7)
+  sun.target.position.set(x,y,z);sun.position.set(x-46*k,y+118*k,z-74*k);soft.target.position.set(x,y,z);soft.position.set(x+50,y+46,z+76);renderer.shadowMap.needsUpdate=true
  }
  function mood(){
   const m=world?.mood?.(view)||{};sky.set(m.sky??0x0b2530);scene.fog.color.set(m.fog?.[0]??0x0b2530);scene.fog.density=m.fog?.[1]??1e-6;fill.intensity=m.fill??1.7;sun.intensity=m.sun??2.6
@@ -127,7 +136,7 @@ export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],s
  const controls=sceneControls(T,canvas,{camera,centre,root:()=>world?.scene,active:()=>!!world,skip:m=>world?.leafy?.test(m.name),buttons:host,
   // The first touch takes the camera from the guided tour.
   start:()=>{guided=false;flight=null},
-  scale:k=>{const next=max(1.1,min(460,range*k)),done=next/range;range=next;return done},
+  scale:k=>{const next=max(1.1,min(world?.reach||460,range*k)),done=next/range;range=next;return done},
   turn:(dx,dy)=>{yaw+=dx*.007;pitch=max(world?.lowest?.(view)??(cuts.includes(view)?-.35:.04),min(1.54,pitch+dy*.006));dirty=true;kick()},
   unit:()=>2*range*tan(camera.fov*PI/360)/(canvas.clientHeight||1),
   changed:()=>{dirty=true;kick()},home:()=>{preset(true);kick()}})
@@ -146,12 +155,10 @@ export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],s
  function show(next,{at=0,look}={}){
   clear();world=next;scene.add(world.scene);t=at;clock=t*seconds;playing=false;step=-1
   world.scene.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material))if(m.clippingPlanes?.length)m.clipShadows=true})
-  const {target=[0,0,0],size=62}=world.sun||{},[x,y,z]=target
-  Object.assign(sun.shadow.camera,{left:-size,right:size,top:size,bottom:-size,near:10,far:330});sun.shadow.camera.updateProjectionMatrix()
-  sun.target.position.set(x,y,z);sun.position.set(x-46,y+118,z-74);soft.target.position.set(x,y,z);soft.position.set(x+50,y+46,z+76)
+  camera.far=world.far||1400;aim(world.sun)
   for(const p of world.pins||[]){
    const b=document.createElement('button');b.type='button';b.textContent=p.text||'';b.hidden=true;b.className='y3Look';b.title='Go closer';if(p.tone)b.style.borderColor=p.tone
-   b.onclick=()=>{guided=false;v.set(...spot(p.look||p.at));controls.fly(v.clone(),min(1,(p.close||14)/range))};pinBox.append(b);pins.push({b,...p})
+   b.onclick=()=>{guided=false;if(p.pick)return p.pick();v.set(...spot(p.look||p.at));controls.fly(v.clone(),min(1,(p.close||14)/range))};pinBox.append(b);pins.push({b,...p})
   }
   if(online)for(const [url,skin] of world.photos||[])new T.TextureLoader().load(url,map=>{
    if(world!==next)return map.dispose()
