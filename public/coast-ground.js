@@ -1,0 +1,163 @@
+// Ground, seabed and water for an Amity coast scene, with the aerial photo
+// laid over real shapes. It can be cut open along two lines that meet at a
+// shaft, so a tunnel and an outlet both show even when they are not in line.
+// Metres: x east, y above mean sea level, z south, from Luke's pin.
+import {coastSites,groundHeight,isLand,nearestOn} from './coast-sites.js'
+import {sandTexture} from './section-sand.js'
+
+const {PI,cos,sin,max,min,abs,ceil,floor,hypot,atan2,sqrt}=Math
+export const base=-27
+const far=1e6,crest=5
+const vary=(a,b)=>{const v=sin(a*12.9898+b*78.233)*43758.5453;return v-floor(v)}
+
+export function coastGround(T,key,{shaft,level,hole=3.2,round=2.5,flat=5,detail=1,look=-PI/2,landward=0,seaward=PI}={}){
+ const site=coastSites[key],{near,far:wide}=site,page=typeof document!=='undefined'
+ const group=new T.Group();group.name='Ground · '+site.name
+ // Two planes meet at the shaft. Anything on the viewer's side of both goes.
+ const clip=[0,1].map(()=>new T.Plane(new T.Vector3(0,0,1),far))
+ const span=((landward-seaward)%(2*PI)+2*PI)%(2*PI),middle=seaward+span/2
+ const facing=cos(middle-look)>=0?middle:middle+PI,wedge=cos(middle-look)>=0?span:2*PI-span
+ const cutting={clippingPlanes:clip,clipIntersection:wedge<=PI,clipShadows:true}
+ const mat=(color,more={})=>new T.MeshStandardMaterial({color,roughness:.95,...cutting,...more})
+ const height=(x,z)=>{
+  const h=groundHeight(key,x,z),d=max(abs(x-shaft.x),abs(z-shaft.z))
+  if(d>flat+3||h<level-2.2)return h
+  const t=min(1,max(0,(d-flat)/3)),e=t*t*(3-2*t);return level*(1-e)+h*e
+ }
+ // --- Land and seabed, one sheet close in and one further out ---------------
+ const lines=(a,b,step,fixed=[])=>{
+  const keep=[a,b,...fixed],list=[...keep]
+  for(let v=a+step;v<b-.3*step;v+=step)if(keep.every(k=>abs(k-v)>.3*step))list.push(v)
+  return [...new Set(list)].sort((p,q)=>p-q)
+ }
+ const skins=[near,wide].map(()=>mat(0xa9a98e,{roughness:1}))
+ const uvIn=(w,x,z)=>[(x-w.west)/w.width,1-(z-w.north)/w.height]
+ function sheet(xs,zs,w,material,skip,sink=()=>0){
+  const p=[],t=[],index=[],g=new T.BufferGeometry()
+  for(const z of zs)for(const x of xs){p.push(x,height(x,z)-sink(x,z),z);t.push(...uvIn(w,x,z))}
+  for(let j=0;j<zs.length-1;j++)for(let i=0;i<xs.length-1;i++){
+   if(skip((xs[i]+xs[i+1])/2,(zs[j]+zs[j+1])/2))continue
+   const k=j*xs.length+i;index.push(k,k+xs.length,k+1,k+1,k+xs.length,k+xs.length+1)
+  }
+  g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(t,2));g.setIndex(index);g.computeVertexNormals()
+  const m=new T.Mesh(g,material);m.receiveShadow=true;group.add(m);return m
+ }
+ const step=detail<1?2.6:1.7,e=near.west+near.width,s=near.north+near.height
+ sheet(lines(near.west,e,step,[shaft.x-hole,shaft.x+hole]),lines(near.north,s,step,[shaft.z-hole,shaft.z+hole]),near,skins[0],
+  (x,z)=>abs(x-shaft.x)<hole&&abs(z-shaft.z)<hole).name='Close ground'
+ const inset=3,we=wide.west+wide.width,ws=wide.north+wide.height,coarse=detail<1?9:6.5
+ const inner=(x,z,m)=>x>near.west+m&&x<e-m&&z>near.north+m&&z<s-m
+ const wx=lines(wide.west,we,coarse,[near.west,near.west+inset,e-inset,e]),wz=lines(wide.north,ws,coarse,[near.north,near.north+inset,s-inset,s])
+ sheet(wx,wz,wide,skins[1],(x,z)=>inner(x,z,inset),(x,z)=>inner(x,z,.5)?.45:0).name='Wider ground'
+ // A level square around the shaft, in the same photo, with a round opening.
+ const plate=new T.Shape([[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>new T.Vector2(a*hole,b*hole)))
+ plate.holes.push(new T.Path().absarc(0,0,round,0,2*PI,true))
+ const pg=new T.ShapeGeometry(plate,40),pu=pg.attributes.uv,pp=pg.attributes.position
+ for(let i=0;i<pu.count;i++)pu.setXY(i,...uvIn(near,shaft.x+pp.getX(i),shaft.z-pp.getY(i)))
+ const apron=new T.Mesh(pg,skins[0]);apron.rotation.x=-PI/2;apron.position.set(shaft.x,level,shaft.z);apron.receiveShadow=true;group.add(apron)
+ // --- Water -------------------------------------------------------------------
+ const seaMat=new T.MeshStandardMaterial({color:0x1f7f88,transparent:true,opacity:.34,roughness:.34,metalness:.05,side:T.DoubleSide,depthWrite:false,...cutting})
+ const sea=new T.Mesh(new T.PlaneGeometry(wide.width,wide.height).rotateX(-PI/2),seaMat);sea.name='Sea';sea.position.set(wide.x,0,wide.z);sea.renderOrder=3;group.add(sea)
+ if(page){
+  const n=256,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),d=g.createImageData(n,n)
+  // Wind ripples: whole numbers of waves each way, so the tile joins up.
+  const wave=Array.from({length:22},(_,i)=>{const a=(vary(i,1)-.5)*1.9+.7,f=4+vary(i,2)*17;return [Math.round(cos(a)*f),Math.round(sin(a)*f),1/f**.55,vary(i,3)*6.28]})
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+   let u=0,w=0;for(const [p,q,h,o] of wave){const k=cos((x*p+y*q)*2*PI/n+o)*h;u+=k*p/14;w+=k*q/14}
+   const i=(y*n+x)*4;d.data[i]=128+u*34;d.data[i+1]=128+w*34;d.data[i+2]=246;d.data[i+3]=255
+  }
+  g.putImageData(d,0,0);const map=new T.CanvasTexture(c);map.wrapS=map.wrapT=T.RepeatWrapping;map.repeat.set(wide.width/38,wide.height/38);map.anisotropy=8;seaMat.normalMap=map;seaMat.normalScale=new T.Vector2(.34,.34)
+ }
+ // Upright faces of water hang from the tide level down to the seabed.
+ const curtains=[],deepTone=new T.Color(0x0c4450),lightTone=new T.Color(0x3fa7ab)
+ function curtain(points,parent,more={}){
+  const n=points.length,g=new T.BufferGeometry(),p=new Float32Array(n*6),c=[],index=[]
+  points.forEach(([x,z,bed],i)=>{for(let k=0;k<2;k++){p.set([x,bed,z],(i*2+k)*3);const q=k?deepTone:lightTone;c.push(q.r,q.g,q.b)}if(i&&(bed<1.4||points[i-1][2]<1.4))index.push(i*2-2,i*2-1,i*2,i*2,i*2-1,i*2+1)})
+  g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(index)
+  const m=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.62,side:T.DoubleSide,depthWrite:false,...more}));m.renderOrder=2;m.name='Water face';m.frustumCulled=false;parent.add(m);curtains.push({m,points});return m
+ }
+ let tide=0
+ function setTide(y){
+  tide=y;sea.position.y=y
+  for(const {m,points} of curtains){const a=m.geometry.attributes.position;points.forEach((q,i)=>a.setY(i*2,max(q[2],y)));a.needsUpdate=true}
+ }
+ // --- Sides of the block ----------------------------------------------------
+ const earth=[],tone=[],dry=new T.Color(0xb89a68),deep=new T.Color(0x5c4a35),rim=[...wx.map(x=>[x,wide.north]),...wz.map(z=>[we,z]),...wx.slice().reverse().map(x=>[x,ws]),...wz.slice().reverse().map(z=>[wide.west,z])].map(([x,z])=>[x,z,groundHeight(key,x,z)])
+ rim.push(rim[0])
+ for(let i=1;i<rim.length;i++){
+  const [a,b]=[rim[i-1],rim[i]]
+  for(const [q,y] of [[a,a[2]],[a,base],[b,b[2]],[b,b[2]],[a,base],[b,base]]){earth.push(q[0],y,q[1]);const c=y===base?deep:dry;tone.push(c.r,c.g,c.b)}
+ }
+ const sides=new T.BufferGeometry();sides.setAttribute('position',new T.Float32BufferAttribute(earth,3));sides.setAttribute('color',new T.Float32BufferAttribute(tone,3));sides.computeVertexNormals()
+ group.add(new T.Mesh(sides,mat(0xffffff,{vertexColors:true,side:T.DoubleSide})))
+ curtain(rim,group,cutting)
+ // --- The cut -----------------------------------------------------------------
+ const section=new T.Group();section.name='Cutaway';section.visible=false;group.add(section)
+ const soil=new T.MeshBasicMaterial({color:page?0xf3ede9:0xc9a878,vertexColors:true,side:T.DoubleSide})
+ const thick=crest-base,shade=y=>.62+.38*max(0,min(1,(y-base)/thick))
+ const inBlock=(x,z)=>x>=wide.west&&x<=we&&z>=wide.north&&z<=ws
+ // `bore` leaves a tunnel open: {from,to,y,r}. `floor` is the bottom of the shaft.
+ function face(angle,{bottom,bore}={}){
+  const c=cos(angle),q=sin(angle),line=[];let u=round
+  while(inBlock(shaft.x+c*u,shaft.z+q*u)&&u<260){line.push([u,height(shaft.x+c*u,shaft.z+q*u)]);u+=u<70?1:2.5}
+  const end=line.at(-1)[0],shapes=[],shape=points=>{const a=new T.Shape();points.forEach(([x,y],i)=>i?a.lineTo(x,y):a.moveTo(x,y));shapes.push(a)}
+  if(bore){
+   const stop=min(end,bore.to??end),low=bore.y-bore.r,high=bore.y+bore.r
+   shape([[round,base],[round,low],[stop,low],[stop,high],[round,high],...line,[end,base]])
+  }else shape([[round,base],...line,[end,base]])
+  shape([[0,base],[0,bottom],[round,bottom],[round,base]])
+  const g=new T.ShapeGeometry(shapes),a=g.attributes.position,uv=g.attributes.uv,tones=[]
+  for(let i=0;i<a.count;i++){const k=shade(a.getY(i));tones.push(k,k,k);uv.setXY(i,a.getX(i)/thick+angle,(a.getY(i)-base)/thick)}
+  g.setAttribute('color',new T.Float32BufferAttribute(tones,3))
+  const m=new T.Mesh(g,soil);m.name='Cut sand';m.position.set(shaft.x,0,shaft.z);m.rotation.y=-angle;section.add(m)
+  curtain(line.map(([v,h])=>[shaft.x+c*v,shaft.z+q*v,h]),section)
+  return {angle,end,line}
+ }
+ let faces=[]
+ function openCut(options={}){
+  if(!faces.length){
+   if(page){const map=sandTexture(T);soil.map=map;soil.needsUpdate=true}
+   faces=[face(landward,options),face(seaward,{bottom:options.bottom})];setTide(tide)
+  }
+  section.visible=true
+  for(const [i,a] of [landward,seaward].entries()){
+   let n=[-sin(a),cos(a)];if(n[0]*cos(facing)+n[1]*sin(facing)<0)n=n.map(v=>-v)
+   clip[i].setFromNormalAndCoplanarPoint(new T.Vector3(-n[0],0,-n[1]),new T.Vector3(shaft.x,0,shaft.z))
+  }
+ }
+ function closeCut(){section.visible=false;for(const p of clip)p.constant=far}
+ // --- Rocks and roofs -----------------------------------------------------------
+ const stones=[],stone=new T.Object3D()
+ for(const [kind,path] of site.shore){
+  if(kind!=='rock')continue
+  const total=path.slice(1).reduce((n,p,i)=>n+hypot(p[0]-path[i][0],p[1]-path[i][1]),0),count=ceil(total*(detail<1?1:2.1))
+  for(let i=0;i<count*3;i++){
+   let w=vary(i,total)*total,k=1;while(k<path.length-1&&w>hypot(path[k][0]-path[k-1][0],path[k][1]-path[k-1][1])){w-=hypot(path[k][0]-path[k-1][0],path[k][1]-path[k-1][1]);k++}
+   const [a,b]=[path[k-1],path[k]],l=hypot(b[0]-a[0],b[1]-a[1])||1,t=w/l,over=(vary(i,3)-.36)*6.4
+   // Land is to the left or right of the run. Try one side, keep what fits.
+   let x=a[0]+(b[0]-a[0])*t-(b[1]-a[1])/l*over,z=a[1]+(b[1]-a[1])*t+(b[0]-a[0])/l*over
+   if((over>0)!==isLand(key,x,z)){x=a[0]+(b[0]-a[0])*t+(b[1]-a[1])/l*over;z=a[1]+(b[1]-a[1])*t-(b[0]-a[0])/l*over}
+   if(hypot(x-shaft.x,z-shaft.z)<flat+3||site.quiet?.(x,z))continue
+   const size=.24+.46*vary(i,5)**1.8,y=groundHeight(key,x,z);if(y>3.4)continue
+   stone.position.set(x,y+size*.22,z);stone.rotation.set(vary(i,7)*6,vary(i,8)*6,0);stone.scale.set(size*1.25,size*.8,size);stone.updateMatrix();stones.push(stone.matrix.clone())
+  }
+ }
+ if(stones.length){
+  const rock=new T.InstancedMesh(new T.IcosahedronGeometry(1,0),mat(0xffffff),stones.length),c=new T.Color()
+  stones.forEach((m,i)=>{rock.setMatrixAt(i,m);rock.setColorAt(i,c.set([0xd9cfb8,0xc3b79c,0xa89d87,0xe3dac6,0x8f8676][floor(vary(i,2)*5)]))})
+  rock.castShadow=rock.receiveShadow=true;rock.frustumCulled=false;rock.name='Rock wall';group.add(rock)
+ }
+ for(const ring of site.roofs||[]){
+  // Real roofs from the photo, lifted to their height.
+  const w=ring.every(([x,z])=>inner(x,z,0))?near:wide,low=min(...ring.map(([x,z])=>groundHeight(key,x,z)))-.2,tall=4.2
+  const g=new T.ExtrudeGeometry(new T.Shape(ring.map(([x,z])=>new T.Vector2(x,-z))),{depth:tall,bevelEnabled:false}),p=g.attributes.position,uv=g.attributes.uv
+  for(let i=0;i<p.count;i++)uv.setXY(i,...uvIn(w,p.getX(i),-p.getY(i)))
+  const m=new T.Mesh(g,[w===near?skins[0]:skins[1],mat(0xe6e5dc)]);m.rotation.x=-PI/2;m.position.y=low;m.castShadow=m.receiveShadow=true;m.name='House';group.add(m)
+ }
+ setTide(0)
+ return {group,site,clip,cutting,mat,height,facing,wedge,sea,setTide,openCut,closeCut,section,
+  ripple:t=>seaMat.normalMap?.offset.set(t*.006,t*.004),
+  get tide(){return tide},
+  photos:[[near.file,skins[0]],[wide.file,skins[1]]]}
+}
+export {nearestOn}

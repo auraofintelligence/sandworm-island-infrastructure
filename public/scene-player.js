@@ -1,0 +1,165 @@
+// One viewer for any 3D scene with a story to play. Give it the views, the
+// steps and a scene, and it adds the camera, labels, play bar and controls.
+// Pictures are drawn only when something moves, so an idle phone stays cool.
+//
+// A scene ("world") offers:
+//   scene       a T.Group
+//   set({t,clock,view,cut})   puts everything where it belongs at time t, 0 to 1
+//   view(name,{room,aspect})  → {centre:[x,y,z],yaw,pitch,range}
+//   pins        [{text,at,views,look,close,when,label,tone}] with at a point or a function
+// and may offer: ride(name) → a moving point to stay with, tour [[time,view]],
+// mood(name) → {sky,fog,sun,fill}, sun:{target,size}, photos:[[url,material]], leafy, drawn().
+import {sceneControls,hint} from './scene-controls.js'
+
+const {cos,sin,tan,max,min,abs,PI}=Math
+const calm=()=>globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],seconds=70,play:playText='Play',choices=[],online=true,onStep=()=>{},credit=''}={}){
+ host.classList.add('yard3d')
+ const button=(attr,key,text)=>'<button type="button" '+attr+'="'+key+'">'+text+'</button>'
+ host.innerHTML='<canvas tabindex="0" role="img" aria-label="'+about+'. '+hint().replaceAll(' ·',',')+'. Arrow keys turn, plus and minus zoom."></canvas><div class="y3Pins"></div>'+
+  '<div class="y3Views" role="group" aria-label="Choose a 3D view">'+Object.entries(views).map(([k,v])=>button('data-y3',k,v)).join('')+'</div>'+
+  '<div class="y3Bar"><p class="y3Step" aria-live="polite"></p><div class="y3Row"><button type="button" class="y3Play"></button><input class="y3Time" type="range" min="0" max="1" step=".001" value="0" aria-label="Steps">'+
+  choices.map(c=>'<div class="y3Choice" role="group" aria-label="'+c.label+'" data-choice="'+c.key+'">'+Object.entries(c.options).map(([k,v])=>button('data-value',k,v)).join('')+'</div>').join('')+'</div></div>'+
+  (credit?'<p class="y3Credit">'+credit+'</p>':'')+'<p class="y3Wait" role="status">Building the 3D scene…</p>'
+ const q=s=>host.querySelector(s),canvas=q('canvas'),pinBox=q('.y3Pins'),play=q('.y3Play'),slider=q('.y3Time'),caption=q('.y3Step'),wait=q('.y3Wait')
+ const renderer=new T.WebGLRenderer({canvas,antialias:true}),small=min(innerWidth,innerHeight)<700
+ renderer.setPixelRatio(min(devicePixelRatio||1,small?1.5:1.75));renderer.localClippingEnabled=true
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,1,1400),sky=new T.Color(0x0b2530)
+ // Fog is always on, usually too thin to see, so going under water is only a
+ // change of colour and never a wait for new shaders.
+ scene.background=sky;scene.fog=new T.FogExp2(0x0b2530,1e-6)
+ const fill=new T.HemisphereLight(0xe9f4ff,0x8b8267,1.7),sun=new T.DirectionalLight(0xfff0d2,2.6),soft=new T.DirectionalLight(0xbfe6ff,.7)
+ sun.castShadow=true;sun.shadow.mapSize.set(small?1536:2048,small?1536:2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.1;scene.add(fill,sun,sun.target,soft,soft.target)
+ let world=null,view=Object.keys(views)[0],t=0,clock=0,playing=false,guided=false,dirty=true,frame=0,last=0,step=-1,rode=null,flight=null,stop=null
+ let yaw=0,pitch=.6,range=90
+ const centre=new T.Vector3(),pins=[]
+ function free(){
+  const b=canvas.getBoundingClientRect(),h=b.height||1
+  const top=max(0,q('.y3Views').getBoundingClientRect().bottom-b.top),low=max(0,b.bottom-q('.y3Bar').getBoundingClientRect().top)
+  return {top,low,room:max(.4,(h-top-low)/h)}
+ }
+ const goal=name=>{const aspect=(canvas.clientWidth||1)/(canvas.clientHeight||1);return world.view(name,{...free(),aspect})}
+ // Views are framed for a wide screen. A tall one steps back to fit.
+ const fit=p=>p.range*(p.fixed?1:max(.86/free().room,1.35/((canvas.clientWidth||1)/(canvas.clientHeight||1))))
+ function preset(glide=false){
+  if(!world)return
+  const p=goal(view),to={c:new T.Vector3(...p.centre),yaw:p.yaw,pitch:p.pitch,range:fit(p)};rode=null
+  if(glide&&!calm()){
+   while(to.yaw-yaw>PI)to.yaw-=2*PI;while(to.yaw-yaw<-PI)to.yaw+=2*PI
+   flight={from:{c:centre.clone(),yaw,pitch,range},to,k:0}
+  }else{flight=null;centre.copy(to.c);({yaw,pitch,range}=to)}
+  dirty=true
+ }
+ function mood(){
+  const m=world?.mood?.(view)||{};sky.set(m.sky??0x0b2530);scene.fog.color.set(m.fog?.[0]??0x0b2530);scene.fog.density=m.fog?.[1]??1e-6;fill.intensity=m.fill??1.7;sun.intensity=m.sun??2.6
+ }
+ function choose(name,{glide=false,keep=false}={}){
+  if(!views[name])return
+  view=name;if(!keep)guided=false
+  for(const b of host.querySelectorAll('[data-y3]'))b.setAttribute('aria-pressed',b.dataset.y3===view)
+  const near=world?.start?.[name];if(near!==undefined&&!playing&&!keep&&(t<near[0]||t>near[1])){t=near[0];clock=t*seconds;label()}
+  mood();preset(glide);pose();kick()
+ }
+ function pose(){
+  if(!world)return
+  world.set({t,clock,view,cut:cuts.includes(view)})
+  const now=max(0,steps.findIndex(s=>t<s[3]||s[3]===1)),[name,text]=steps[now]
+  const line=(now+1)+' · '+name+'. '+(world.says?.(now)||text)
+  if(caption.textContent!==line)caption.textContent=line
+  slider.value=t;slider.setAttribute('aria-valuetext',name)
+  if(now!==step){step=now;onStep(now)}
+  const due=playing&&guided&&world.tour?.filter(k=>t>=k[0]).at(-1)?.[1]
+  if(due&&due!==stop){stop=due;if(due!==view){choose(due,{glide:true,keep:true});return}}
+  const at=world.ride?.(view);if(at){if(rode&&!flight){centre.x+=at[0]-rode[0];centre.y+=at[1]-rode[1];centre.z+=at[2]-rode[2]}else if(rode&&flight)flight.to.c.add(new T.Vector3(at[0]-rode[0],at[1]-rode[1],at[2]-rode[2]));rode=at}
+  renderer.shadowMap.needsUpdate=true;dirty=true
+ }
+ const v=new T.Vector3(),spot=p=>typeof p==='function'?p():p
+ function place(){
+  const w=canvas.clientWidth,h=canvas.clientHeight,used=[],edge=free(),top=edge.top+3,low=edge.low+30,area=canvas.getBoundingClientRect(),zoom=q('.sceneZoom')?.getBoundingClientRect()
+  if(zoom)used.push([zoom.left-area.left,zoom.top-area.top,zoom.right-area.left,zoom.bottom-area.top])
+  for(const p of pins){
+   const at=(!p.views||p.views.includes(view))&&(!p.when||p.when())&&spot(p.at)
+   if(!at){p.b.hidden=true;continue}
+   v.set(...at).project(camera);if(p.label){const text=p.label();if(p.b.textContent!==text)p.b.textContent=text}
+   if(v.z>1||abs(v.x)>1.02||abs(v.y)>.98){p.b.hidden=true;continue}
+   p.b.hidden=false
+   const bw=p.b.offsetWidth,bh=p.b.offsetHeight,x=max(5,min(w-bw-5,(v.x+1)*w/2-bw/2)),y=(1-v.y)*h/2-bh-6,box=[x,y,x+bw,y+bh]
+   if(used.some(u=>box[0]<u[2]+3&&box[2]>u[0]-3&&box[1]<u[3]+3&&box[3]>u[1]-3)||y<top||y>h-low){p.b.hidden=true;continue}
+   used.push(box);p.b.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)'
+  }
+ }
+ function draw(){
+  dirty=false
+  const c=cos(pitch),{top,low}=free(),w=canvas.clientWidth,h=canvas.clientHeight
+  camera.position.set(centre.x+cos(yaw)*c*range,centre.y+sin(pitch)*range,centre.z+sin(yaw)*c*range)
+  camera.near=max(.05,min(1,range*.02));camera.setViewOffset(w,h,0,(low-top)/2,w,h);camera.lookAt(centre);camera.updateMatrixWorld();renderer.render(scene,camera);place()
+ }
+ function tick(now){
+  frame=0
+  if(!host.isConnected||!canvas.clientWidth){playing=false;label();return}
+  // Thirty pictures a second is plenty on a phone.
+  if((playing||flight)&&small&&now-last<30){frame=requestAnimationFrame(tick);return}
+  const dt=min(.1,(now-last)/1000||0);last=now
+  if(playing){t=min(1,t+dt/seconds);clock+=dt;if(t>=1){playing=false;label()}pose()}
+  if(flight){
+   flight.k=min(1,flight.k+dt/1.5);const e=flight.k**2*(3-2*flight.k),{from,to}=flight
+   centre.lerpVectors(from.c,to.c,e);yaw=from.yaw+(to.yaw-from.yaw)*e;pitch=from.pitch+(to.pitch-from.pitch)*e;range=from.range*(to.range/from.range)**e
+   if(flight.k===1)flight=null;dirty=true
+  }
+  if(dirty)draw()
+  if(playing||flight)frame=requestAnimationFrame(tick)
+ }
+ function kick(){if(!frame){last=performance.now();frame=requestAnimationFrame(tick)}}
+ function label(){play.textContent=playing?'Pause':t>=1?'Play again':t>0?'Continue':playText}
+ play.onclick=()=>{
+  if(!world)return
+  playing=!playing
+  if(playing){guided=true;stop=null;if(t>=1)t=0;step=-1}
+  label();kick()
+ }
+ slider.oninput=()=>{playing=false;t=slider.valueAsNumber;clock=t*seconds;label();pose();kick()}
+ for(const b of host.querySelectorAll('[data-y3]'))b.onclick=()=>choose(b.dataset.y3,{glide:true})
+ const press=(key,value)=>{for(const b of host.querySelectorAll('[data-choice="'+key+'"] button'))b.setAttribute('aria-pressed',b.dataset.value===value)}
+ for(const c of choices){press(c.key,c.value);q('[data-choice="'+c.key+'"]').onclick=e=>{const b=e.target.closest('button');if(!b)return;press(c.key,b.dataset.value);c.pick(b.dataset.value);if(world){pose();if(c.look)choose(c.look,{glide:true});kick()}}}
+ const controls=sceneControls(T,canvas,{camera,centre,root:()=>world?.scene,active:()=>!!world,skip:m=>world?.leafy?.test(m.name),buttons:host,
+  // The first touch takes the camera from the guided tour.
+  start:()=>{guided=false;flight=null},
+  scale:k=>{const next=max(1.1,min(460,range*k)),done=next/range;range=next;return done},
+  turn:(dx,dy)=>{yaw+=dx*.007;pitch=max(world?.lowest?.(view)??(cuts.includes(view)?-.35:.04),min(1.54,pitch+dy*.006));dirty=true;kick()},
+  unit:()=>2*range*tan(camera.fov*PI/360)/(canvas.clientHeight||1),
+  changed:()=>{dirty=true;kick()},home:()=>{preset(true);kick()}})
+ const resize=()=>{
+  const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return
+  const was=camera.aspect;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()
+  if(abs(was-camera.aspect)>.05)preset();dirty=true;kick()
+ }
+ const watch=new ResizeObserver(resize);watch.observe(canvas)
+ function clear(){
+  if(!world)return
+  scene.remove(world.scene);const seen=new Set()
+  world.scene.traverse(o=>{if(!o.isMesh)return;o.geometry.dispose();for(const m of [].concat(o.material))if(!seen.has(m)){seen.add(m);m.map?.dispose();m.normalMap?.dispose();m.dispose()}if(o.isInstancedMesh)o.dispose()})
+  world=null;pins.length=0;pinBox.replaceChildren()
+ }
+ function show(next,{at=0,look}={}){
+  clear();world=next;scene.add(world.scene);t=at;clock=t*seconds;playing=false;step=-1
+  world.scene.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material))if(m.clippingPlanes?.length)m.clipShadows=true})
+  const {target=[0,0,0],size=62}=world.sun||{},[x,y,z]=target
+  Object.assign(sun.shadow.camera,{left:-size,right:size,top:size,bottom:-size,near:10,far:330});sun.shadow.camera.updateProjectionMatrix()
+  sun.target.position.set(x,y,z);sun.position.set(x-46,y+118,z-74);soft.target.position.set(x,y,z);soft.position.set(x+50,y+46,z+76)
+  for(const p of world.pins||[]){
+   const b=document.createElement('button');b.type='button';b.textContent=p.text||'';b.hidden=true;b.className='y3Look';b.title='Go closer';if(p.tone)b.style.borderColor=p.tone
+   b.onclick=()=>{guided=false;v.set(...spot(p.look||p.at));controls.fly(v.clone(),min(1,(p.close||14)/range))};pinBox.append(b);pins.push({b,...p})
+  }
+  if(online)for(const [url,skin] of world.photos||[])new T.TextureLoader().load(url,map=>{
+   if(world!==next)return map.dispose()
+   map.colorSpace=T.SRGBColorSpace;map.anisotropy=min(8,renderer.capabilities.getMaxAnisotropy());skin.map=map;skin.color.set(0xffffff);skin.needsUpdate=true;dirty=true;kick()
+  })
+  wait.hidden=true;label();choose(look&&views[look]?look:view)
+ }
+ return {show,choose,busy(text='Building the 3D scene…'){wait.textContent=text;wait.hidden=false},press,stop(){playing=false;label()},refresh(){pose();kick()},
+  get ready(){return !!world},get world(){return world},get drawn(){const {triangles,calls}=renderer.info.render;return {triangles,calls}},
+  // Checks and picture sheets can jump to an exact moment.
+  seek(value,name){playing=false;t=value;clock=t*seconds;if(name)choose(name,{keep:true});label();pose();flight=null;draw()},
+  dispose(){watch.disconnect();controls.dispose();clear();renderer.dispose();host.replaceChildren()}}
+}

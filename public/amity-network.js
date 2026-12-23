@@ -8,7 +8,7 @@ import {concept} from './tunnel-concept.js'
 export const amityName='Amity erosion control'
 const sportsPin=[153.4388745967123,-27.404551347341645]
 const bend=[153.45575121806473,-27.393505784791046]
-const pins={
+export const pins={
  reef:[153.4376077329323,-27.400825092143506],
  point:[153.45338133559287,-27.38952043449749],
  toompany:[153.44097190532776,-27.39275155826722],

@@ -10,7 +10,7 @@ import {createWashPlant,createSandLift} from './mallon-wash-plant.js'
 import {createLoadout} from './mallon-loadout.js'
 import {createWorker} from './mallon-crew.js'
 import {makeCast} from './reef-cast.js'
-import {garden} from './station-trees.js'
+import {plantBush} from './bush.js'
 import {canopy} from './amity-trees.js'
 import {indexes} from './yard-launcher.js'
 import {createLift,liftSize,kit,ease,clamp} from './launch-lift.js'
@@ -306,41 +306,7 @@ export function createYard(T,plan,routes,{detail=1,trees=typeof document!=='unde
  }
  // --- Bush --------------------------------------------------------------------
  const open=canopy(yard).filter(q=>q[0]>x0+2&&q[0]<x1-2&&q[1]>z0+2&&q[1]<z1-2&&reach(q)>10&&roadside(q)>5)
- const order=open.map(q=>[q,reach(q)]).sort((a,b)=>a[1]-b[1]).map(([q])=>q)
- // Phones draw every second tree beyond the clearing, without its shadow.
- const near=trees?order.slice(0,Math.round(90*detail)):[],rest=order.slice(near.length).filter((_,i)=>detail>=1||i%2)
- const vary=(q,i)=>abs(sin(q[0]*12.9+q[1]*78.2+i))
- function plantRow(geometry,material,list,scale,shadow=true){
-  const m=new T.InstancedMesh(geometry,material,list.length),o=new T.Object3D()
-  list.forEach((q,i)=>{o.position.set(q[0],height(...q),q[1]);o.rotation.y=vary(q,1)*6.28;o.scale.setScalar(scale(q));o.updateMatrix();m.setMatrixAt(i,o.matrix)})
-  m.castShadow=shadow;m.receiveShadow=true;m.frustumCulled=false;woods.add(m);return m
- }
- if(near.length)for(let k=0;k<3;k++){
-  const group=new T.Group(),g=garden(T,group,4183+k*31);g.gum(0,0,10,k+2);g.finish()
-  const list=near.filter((_,i)=>i%3===k)
-  for(const m of group.children){m.material.clippingPlanes=clip;const row=plantRow(m.geometry,m.material,list,q=>.95+.55*vary(q,3),m.castShadow);row.name='Gum trees'}
- }
- // Further out, the same gum with fewer, larger leaf clusters.
- if(rest.length&&trees){
-  const group=new T.Group(),g=garden(T,group,4183);g.gum(0,0,10,2);g.finish()
-  const leaves=group.children.find(m=>m.name.startsWith('Gum leaves')),full=leaves.geometry,P=full.attributes.position,C=full.attributes.color,N=full.attributes.normal,U=full.attributes.uv
-  const every=detail<1?9:6,out={p:[],c:[],n:[],u:[],i:[]}
-  for(let k=0,n=0;k+4<P.count;k+=5*every,n++){
-   const mid=[0,1,2,3].reduce((v,j)=>v.map((x,d)=>x+P.array[(k+j)*3+d]/4),[0,0,0]),grow=detail<1?2.5:2.1
-   for(let j=0;j<5;j++){
-    out.p.push(...[0,1,2].map(d=>mid[d]+(P.array[(k+j)*3+d]-mid[d])*grow));out.c.push(...[0,1,2].map(d=>C.array[(k+j)*3+d]))
-    out.n.push(...[0,1,2].map(d=>N.array[(k+j)*3+d]));out.u.push(U.array[(k+j)*2],U.array[(k+j)*2+1])
-   }
-   for(let j=0;j<4;j++)out.i.push(n*5+j,n*5+(j+1)%4,n*5+4,n*5+(j+1)%4,n*5+j,n*5+4)
-  }
-  const light=new T.BufferGeometry()
-  for(const [name,list,w] of [['position',out.p,3],['color',out.c,3],['normal',out.n,3],['uv',out.u,2]])light.setAttribute(name,new T.Float32BufferAttribute(list,w))
-  light.setIndex(out.i);leaves.material.clippingPlanes=clip
-  const m=plantRow(light,leaves.material,rest,q=>(detail<1?1.05:.85)+.5*vary(q,3),detail>=1),c=new T.Color()
-  rest.forEach((q,i)=>m.setColorAt(i,c.set([0xffffff,0xe6ecd8,0xd9e6da,0xf3ecd2,0xd8dccb][i%5])));m.name='Bush'
-  const trunk=new T.CylinderGeometry(.1,.2,7,5,1,true);trunk.translate(0,3.4,0)
-  plantRow(trunk,mat(0xb9ad97),rest,q=>(detail<1?1.05:.85)+.5*vary(q,3),detail>=1).name='Trunks'
- }
+ const bush=plantBush(T,woods,open,{near:reach,height,clip,detail,draw:trees})
  // --- Cutaway -------------------------------------------------------------------
  // A soil face on the drive line, notched for the shaft, slot and tunnel.
  const section=new T.Group();section.name='Cutaway';section.visible=false;section.position.set(ox,0,oz);scene.add(section)
@@ -439,5 +405,5 @@ export function createYard(T,plan,routes,{detail=1,trees=typeof document!=='unde
  set()
  const [ex,ez]=at(-(size.shaft+2),0)
  return Object.assign(api,{scene,elevator:[ex,7.5,ez],at,height,ground:skin,photo:photo[0],set,lift,drives,depth,origin:[ox,0,oz],angle,side,
-  works:{wash:at(-washMid,0),bins:at(-washMid,binOver),rack:rack.centre,bench:at(0,bench),cast:at(plan.banks===2?0:plan.flip*7,side*(parts.table.radius+33.5)),lane:at(0,side*(parts.table.radius+17))},counts:{near:near.length,far:rest.length},plan})
+  works:{wash:at(-washMid,0),bins:at(-washMid,binOver),rack:rack.centre,bench:at(0,bench),cast:at(plan.banks===2?0:plan.flip*7,side*(parts.table.radius+33.5)),lane:at(0,side*(parts.table.radius+17))},counts:{near:bush.near.length,far:bush.rest.length},plan})
 }
