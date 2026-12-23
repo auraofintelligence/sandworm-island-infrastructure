@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-23T14:40:07.081Z",
+  "generatedAt": "2026-12-23T14:52:12.673Z",
   "pages": {
     "gumpi": {
       "updated": "2026-12-23T14:37:44.938Z",
@@ -673,8 +673,8 @@
       ]
     },
     "tunnel-studio": {
-      "updated": "2026-12-23T14:37:44.938Z",
-      "digest": "a910b2c8cb5f96947d062f3e3fa2f678fc0c65ad0582eaf6aed8cafc090e928d",
+      "updated": "2026-12-23T14:52:12.673Z",
+      "digest": "9d248f5a987f46d30019373fa369366ec81b1a9032f9cba80ef734d4a0eb5cf2",
       "files": [
         "tunnel-studio.html",
         "amity-atlas.js",
@@ -3130,8 +3130,8 @@
       ]
     },
     "spoil": {
-      "updated": "2026-12-23T14:37:44.938Z",
-      "digest": "cc402958291b128ad4ecfdf505cc476712de9ddb186f4e785898c9dd73bc876f",
+      "updated": "2026-12-23T14:52:12.673Z",
+      "digest": "f2f9dd41fb64db8bbd08148e39fbbdcab22de5aa86c61f3630e803e301d41bb8",
       "files": [
         "spoil.html",
         "amity-layout.js",
@@ -3813,8 +3813,8 @@
       ]
     },
     "island-tour": {
-      "updated": "2026-12-23T14:37:44.938Z",
-      "digest": "be3618fef2146aa3f8f7a27a758f9975c99370177c15829e8bf6c7f0e4c5062d",
+      "updated": "2026-12-23T14:52:12.673Z",
+      "digest": "04975f16328b8a7924d4bb1a37579c877e0b59e1550569f5e137e495ef6aaa68",
       "files": [
         "island-tour.html",
         "amity-coast.js",
@@ -4417,8 +4417,8 @@
       ]
     },
     "command-centre": {
-      "updated": "2026-12-23T14:40:07.081Z",
-      "digest": "bd6c931373acc59e6ca415d3d5c5cb44aa1908e4b05f0a036abb715d8cf5d61a",
+      "updated": "2026-12-23T14:52:12.673Z",
+      "digest": "29040470dd8b7786f8d6c919de3390ba249ab93a271c5e83ea112011f65538e7",
       "files": [
         "command-centre.html",
         "amity-layout.js",
@@ -5627,13 +5627,13 @@
     "gumpi-register.csv": "0e52e4874f59e421efc1d320cadf2dc1418b922dd37328cdbdc8b8584723ba83",
     "gumpi-register.js": "cf4c13516afc1fe590577cb2f0eb13c1964bd8b30e2fd880c6e357c1d7dd3ee9",
     "tunnel-studio.html": "48103c8e0c5fc00c63438fc12a813b2ef71a87d2f138414f63ffaf2225da5a60",
-    "amity-atlas.js": "e8d914d28c39617c84a672b9b9b9b6942dfb0ddacc07a58cd9ac6ba7ba397a97",
+    "amity-atlas.js": "0c2ab751b4d0cabf7dd7df129a604637d095a19b605c67e3d38ffae8160b881a",
     "amity-bypass.js": "d2e971b36b8bed4ca63c2a0677818b98b6f284ce87059980e19d763a9159a873",
     "amity-coast.js": "c39dcfcd1e82588f4a757ad96c727d93272d364c5664758188bd2e592f1d1b3e",
     "amity-layout.js": "7595275a8f8d33fcc24fe507325478640ecbb0d213aa85ba9796d827f685391e",
     "amity-line.css": "0a36efa1abf8e16d333583bdc8986e017ae444215df732f84b668b396a024289",
-    "amity-map.js": "cc0c3800ad5031da62109dccb8d564292ce814f2414c73839999f73142527ee6",
-    "amity-network.js": "f32a1ca9896bcd23fa2067eeb3838ba748fd1a4e5c3e3cd49a180970e076137b",
+    "amity-map.js": "5d1a0a1c6eabafa904e04d96482d62ce48139955d6a098068df0753e0679e63f",
+    "amity-network.js": "a43c81dc25f506fc5ab8a93a8338e5b6bd2fd272deeeb48fe4d798ac3d4c6dbe",
     "amity-panel.js": "d91acddab1f2a2ca022a2f8f40568072d48e19000142f19b67c97bf29c62c466",
     "amity-pumps.js": "693f6095dbefe74827de86ed4264cb10b8b44691e8e0d0bcaeb02ad22b0078f4",
     "amity-relief.js": "19702cfaba205b5d9c139ed49905921ba66ed478a7be6aaac25246548afd8676",
@@ -5706,7 +5706,7 @@
     "straddie-station-data.js": "cd7cb7e8ee8e4d1978e41f7e2fd51b15d4f14964e2e5adabb921ba6728712c49",
     "tunnel-links.js": "db6232b1a21d00f228a9b46f162bed3d3d91a0987a7f02804ed0cecddf086cca",
     "tunnel-studio.css": "eb23ffe8cd9404d80771f10289591deccfb69d22c3c74c225bbd410a60793dd7",
-    "tunnel-studio.js": "d778ac21806d23380ab82e6b3601309b57bb4381061eae871a8a7a6dc457373f",
+    "tunnel-studio.js": "5a953e43aed907cdac0357d9dd58ff943c32f732bf9dcc10ad05a0814ae1779a",
     "tunnel-track.js": "bff5330590ca4d1f4e96a7c44f6521eee5d51eff09c0ddcca112321bbd0a5333",
     "yard-drawing.js": "25097aed71e1b696eb40a515b83bec4855d5c977a52d70093ddf45f7b0d96581",
     "yard-geometry.js": "422339fb373f840f14b4cdcaf4aeeb3a33027336f2e1e64d6e3943e85ccb6bf5",
@@ -5894,7 +5894,7 @@
     "images/design-workshop.webp": "462dcae94b0640aad1b94808f79f7b5449fd8778025026439796221828b83954",
     "spoil.html": "c65d7b2459724eea8fa0cf9a2d069f934f2bec92e11e4c4fd50039a87141f1f8",
     "amity-study.css": "0a23559d9d67fa502d233037c567424972ae8c8d52268b0f1f51707af8da5b6d",
-    "amity-study.js": "620a93bb9142ca57c6fe0c7564fc4b2fd12cc08aeb979437ad820c50a4635954",
+    "amity-study.js": "e9590e8ca4b4556271284e17a38cf6fcc811db33783176f3cc85fba009ab71b5",
     "images/amity-erosion-1986.jpg": "eafc580aeb8f608ab6542dedc6a6784a05f7ee7141ee4cdeec699626586ae9da",
     "images/island-fish.webp": "2fd6b4762c86b407689735f5634e32761a98ea310594a857e7a76189b14e4ba6",
     "images/island-industry.webp": "4f1987eda51167c73241853563507c6ac81e011f7da36ce22b02780db1092903",
@@ -6000,7 +6000,7 @@
     "tour-stories.css": "43d19018577ed4e17139565ec041062af888b4fdd778d52bc99a5ecadde681b0",
     "tour-stories.js": "2da86d144d70502894e72d7a6b9d5f7427418846e750641ab37fd8e7d9a1813c",
     "tour-straddie.css": "3da147d41459ddb4bd5d9477d7dc75c4508bd6bb92cc05688bcdc0328409635e",
-    "tour-straddie.js": "44e92ea39597daf78c292f31d1ff1a90f3bca74457ea54471c054492daea36d2",
+    "tour-straddie.js": "d557814d5ae94ca2daddbb21bae51f55b7be1e41877abc72d13b20157dc0bd62",
     "command-centre.html": "929076baf1b33f71cf8f33689d3c5df47d15bb4f2ca7fc6029d4847f01f47d01",
     "command-centre.css": "f65116ff907c13f60c47587d7aef38559fa71e09d60e2ac3168c00e14700b37b",
     "command-centre.js": "03def8f0a2e0a7ab4aea68b199f1f15d9d905ba64428de0bc949008e91f539bb",
@@ -6029,6 +6029,24 @@
     "three-LICENSE.txt": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d"
   },
   "history": [
+    {
+      "at": "2026-12-23T14:52:12.673Z",
+      "pages": [
+        "command-centre",
+        "island-tour",
+        "spoil",
+        "tunnel-studio"
+      ],
+      "files": [
+        "amity-atlas.js",
+        "amity-map.js",
+        "amity-network.js",
+        "amity-study.js",
+        "tour-straddie.js",
+        "tunnel-studio.js"
+      ],
+      "message": "Show the original Amity station names on every map and fly to Amity in Tunnel Studio"
+    },
     {
       "at": "2026-12-23T14:40:07.081Z",
       "pages": [
@@ -7564,33 +7582,6 @@
         "updates.html"
       ],
       "message": "Restore the geographic Straddie map and follow Tunnel Studio V11 alignments in the island journey."
-    },
-    {
-      "at": "2026-12-15T14:18:09.388Z",
-      "pages": [
-        "brisbane-2032",
-        "command-centre",
-        "island-tour",
-        "page-register",
-        "updates"
-      ],
-      "files": [
-        "brisbane-2032.css",
-        "brisbane-2032.html",
-        "brisbane-2032.js",
-        "brisbane-3d.js",
-        "brisbane-dispatch.js",
-        "brisbane-fleet.js",
-        "brisbane-junction.js",
-        "brisbane-links.js",
-        "command-centre.js",
-        "island-tour.js",
-        "journey-catalogue.js",
-        "page-directory.js",
-        "tour-scenes.js",
-        "updates.html"
-      ],
-      "message": "Compare reversible and paired pods with local demand, cabin space, service frequency and investment. Send a trial cut to the TBM factory."
     }
   ]
 }

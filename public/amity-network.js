@@ -14,12 +14,17 @@ const pins={
  toompany:[153.44097190532776,-27.39275155826722],
  sports:sportsPin
 }
-export const armLabels={reef:'Reef loading',point:'Amity Point',toompany:'Toompany',sports:'Sandy Sports',transfer:'Flinders link'}
+// Luke's station names, exactly as drawn on the December 2026 map. Show these
+// in full on every map, list and button. tests/amity-names.test.cjs checks them.
+export const armLabels={reef:'Amity Reef Loading Station',point:'Amity Point Erosion Control',toompany:'Toompany Erosion Control',sports:'Sandy Sports Amity',transfer:'Flinders link'}
+// Short line titles for saved files, which limit the length of a line name.
+const lineTitles={reef:'Reef loading',point:'Amity Point',toompany:'Toompany',sports:'Sandy Sports',transfer:'Flinders link'}
+export const armTitle=line=>line.name==='Amity · '+lineTitles[line.amity]?armLabels[line.amity]:line.name.replace(/^Amity · /,'')||armLabels[line.amity]
 export const yardNames={claytons:'82 Claytons Road',reserve:'South reserve yard'}
 export const tieNames={separate:'Separate network',bend:'Flinders bend',campground:'Campground'}
 const station=([lon,lat],name='',depth=14)=>({lon,lat,depth,name})
 const xy=p=>local([p.lon,p.lat])
-const arm=(amity,colour,points)=>({name:'Amity · '+armLabels[amity],amity,colour,loop:false,points})
+const arm=(amity,colour,points)=>({name:'Amity · '+lineTitles[amity],amity,colour,loop:false,points})
 function projectedStop(T,line,anchor,name){
  const {point}=nearest(trace(T,line).path,(x,z)=>[x,z],...xy(anchor))
  return point&&station(lonLat([point.x,point.z]),name,Math.round(point.d))
@@ -36,13 +41,13 @@ function link(T,loop,arms,tie){
 export function amityStudy(T,yard='claytons',tie='separate'){
  if(!Object.hasOwn(layouts,yard)||!Object.hasOwn(tieNames,tie))throw Error('Unknown Amity option')
  const project=straddieStart(),loop=project.lines.find(l=>l.name==='Flinders loop')
- const stop=station(sportsPin,'Sandy Sports Amity')
+ const stop=station(sportsPin,armLabels.sports)
  loop.points.push(stop)
  const hub=()=>station(layouts[yard].centre,yardNames[yard])
  const arms=[
-  arm('reef','#fa4357',[hub(),station(pins.reef,'Amity Reef Loading Station')]),
-  arm('point','#9088ff',[hub(),station(bend),station(pins.point,'Amity Point Erosion Control')]),
-  arm('toompany','#dec294',[hub(),station(pins.toompany,'Toompany Erosion Control')]),
+  arm('reef','#fa4357',[hub(),station(pins.reef,armLabels.reef)]),
+  arm('point','#9088ff',[hub(),station(bend),station(pins.point,armLabels.point)]),
+  arm('toompany','#dec294',[hub(),station(pins.toompany,armLabels.toompany)]),
   arm('sports','#46ebc9',[hub(),{...stop}])
  ]
  if(tie!=='separate')arms.push(link(T,loop,arms,tie))

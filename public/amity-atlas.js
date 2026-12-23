@@ -3,7 +3,7 @@ import {satelliteLayer} from './tunnel-ground.js?v=regional1'
 import {parcels} from './amity-map.js'
 import {layouts,clubSize,drawSports} from './amity-layout.js'
 import {drawYard} from './amity-yard-map.js'
-import {armLabels} from './amity-network.js'
+import {armLabels,yardNames} from './amity-network.js'
 
 export function atlas(canvas,online,status){
  const ctx=canvas.getContext('2d')
@@ -93,7 +93,7 @@ export function atlas(canvas,online,status){
     }
    }
    dot(origin,gold,6)
-   tag(origin,yard==='claytons'?'82 Claytons':'Reserve yard',gold,1,false)
+   tag(origin,yardNames[yard],gold,1,false)
    const bend=loop.path.map(at).filter(([u,v])=>u>w*.48&&u<w-20&&v>5&&v<h*.55)
     .sort(([u],[v])=>Math.abs(u-w*.57)-Math.abs(v-w*.57))[0]
    if(bend)tag(bend,'Flinders loop',orange,0,true)

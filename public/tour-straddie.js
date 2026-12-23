@@ -1,7 +1,7 @@
 import {straddieStart} from './straddie-start.js?v=13';
 
 import {trace,local,projection} from './tunnel-plan.js';
-import {amityStudy,armLabels} from './amity-network.js';
+import {amityStudy,armLabels,yardNames} from './amity-network.js';
 import {newBuild} from './new-build.js';
 import {basemap} from './tunnel-ground.js?v=map2';
 
@@ -136,7 +136,7 @@ function amityLayer(ctx,screen,w,h,arms,open){
  const ends=arms.map(a=>({...a.path.at(-1),label:armLabels[a.amity]}));
  const dots=ends.map(p=>{const [x,y]=project(screen,p);return `<circle class="ts-stop ts-change" cx="${x}" cy="${y}" r="5"/>`}).join('');
  return `<g class="ts-build">${lines}${dots}<circle cx="${yard[0]}" cy="${yard[1]}" r="7"/></g>`+
-   mapLabels(ctx,screen,w,h,[{...arms[0].path[0],label:'Trial yard'},...ends],false)
+   mapLabels(ctx,screen,w,h,[{...arms[0].path[0],label:yardNames.claytons},...ends],false)
 }
 
 function overlay(ctx,frame,w,h,routes,selection,places,landmarks,arms){
@@ -249,7 +249,7 @@ export function straddie(host,mode,signal){
    if(index===null){
      note.innerHTML=places?'Choose a destination to follow a trip from Junner Street.':'Select a line to zoom in. Larger dots mark shared stops.'
    }else if(index==='amity'){
-     note.innerHTML=`<strong style="color:#ffcf60">${newBuild.title} ${newBuild.version}</strong>One trial yard, two sand pump sites, a reef landing and a sports stop. <a href="${newBuild.href}">Open the build →</a>`
+     note.innerHTML=`<strong style="color:#ffcf60">${newBuild.title} ${newBuild.version}</strong>One yard at 82 Claytons Road serves Amity Reef Loading Station, Amity Point and Toompany Erosion Control, and Sandy Sports Amity. <a href="${newBuild.href}">Open the build →</a>`
    }else if(places){
      const {legs,name}=trips[index];
      const stops=legs.map(l=>short(l.stops.at(-1).name));

@@ -50,7 +50,7 @@ export function mountMap(canvas){
    tag(bank,'Reported sandbank','#fff',-s*170-17)
   }
   if(mode!==2){
-   tag(layouts.claytons.centre,'82 Claytons Rd','#ffcb66',-19)
+   tag(layouts.claytons.centre,'82 Claytons Road','#ffcb66',-19)
    tag(layouts.reserve.centre,'South reserve','#68ffe5',15)
   }
   const scale=mode===0?500:200
