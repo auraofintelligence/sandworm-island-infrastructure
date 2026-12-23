@@ -2,6 +2,7 @@
 
 Copyright (c) 2026 Luke Nathan Hayes / Strange But True / Aura of Intelligence.
 All rights reserved except as allowed below.
+https://strangebuttrue.xyz
 
 This is a plain-language licence for sandworm-subterranean-systems.
 

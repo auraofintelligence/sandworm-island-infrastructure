@@ -486,7 +486,19 @@ export function createYard(T,plan,routes,{detail=1,trees=typeof document!=='unde
  set()
  const world=([x,y,z])=>[ox+x,y,oz+z],feet=[-1,1].flatMap(s=>[foot.near,foot.far].map(v=>at(-s*foot.x,side*v)))
  const [ex,ez]=at(-(size.shaft+2),0)
- return Object.assign(api,{scene,cutOf,feet,places,crane:[at(0,side*12.4)[0],high+3.6,at(0,side*12.4)[1]],
+ // Things a label must not cover: the crane and every tank, silo and mixer.
+ const tanks=[],spin=new T.Matrix4(),box=new T.Box3(),wide=new T.Vector3(),middle=new T.Vector3()
+ scene.updateMatrixWorld(true);scene.traverse(o=>{
+  if(!o.isMesh||!/Cylinder/.test(o.geometry.type)||o.count>600)return
+  o.geometry.computeBoundingBox()
+  for(let i=0;i<(o.isInstancedMesh?o.count:1);i++){
+   if(o.isInstancedMesh)o.getMatrixAt(i,spin);else spin.identity()
+   box.copy(o.geometry.boundingBox).applyMatrix4(spin.premultiply(o.matrixWorld)).getSize(wide);box.getCenter(middle)
+   if(wide.x>2.6&&wide.x<11&&abs(wide.x-wide.z)<.6&&middle.y>.8&&wide.y>.8)tanks.push([middle.toArray(),wide.x*.4])
+  }
+ })
+ const [cx,cz]=at(0,side*14.4),keepClear=[[[cx,5,cz],3],[[cx,high,cz],3],...[2,6,10].map(v=>[[at(0,side*v)[0],boom,at(0,side*v)[1]],1.2]),...tanks]
+ return Object.assign(api,{scene,cutOf,feet,places,avoid:view=>view==='tunnel'?[]:view==='cut'||view==='sand'?keepClear.slice(0,5):keepClear,crane:[at(0,side*12.4)[0],high+3.6,at(0,side*12.4)[1]],
   // Corners of what stands next door, for framing the picture.
   neighbours:next?[next.club.ring,next.sheds.ring,next.field.ring,next.parking.ring].flat():[],
   elevator:[ex,7.5,ez],

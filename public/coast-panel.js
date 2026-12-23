@@ -16,6 +16,7 @@ export const sources={
  plan:'https://www.redland.qld.gov.au/files/assets/public/v/1/roads-and-marine/marine-facilities-permits-and-licences/amity-point-semp/amity-point-semp-central-reach/documents/shorleine-erosion-management-plan.pdf',
  crane:'https://www.offshore-mag.com/equipment-engineering/article/14300929/optilft-joins-palfinger-aker-bps-remotely-controlled-offshore-crane-initiative',
  vessel:'https://www.amsa.gov.au/vessels-operators/domestic-commercial-vessels/autonomous-vessels-australia',
+ study:'https://www.redland.qld.gov.au/files/assets/public/v/2/roads-and-marine/marine-facilities-permits-and-licences/amity-point-semp/amity-point-semp-northern-reach/northern-reach-amity-point-coastal-processes-assessment.pdf',
  tidal:'https://www.qld.gov.au/environment/coasts-waterways/plans/development/tidal-works',
  review:'https://www.qld.gov.au/government/engage/have-your-say'
 }
@@ -48,6 +49,7 @@ export function pumpNotes(T,key,yard){
   question:'What if the sand came up from below?',
   story:'Electric carriers bring clean sand through the tunnel. Seawater turns it into slurry, and a pump sends it to the beach as the tide comes in.',
   html:'<div class="acData acFour">'+fact('Sand moved',round(run.sand)+' m³ an hour')+fact('Pump size',round(run.power)+' kW')+fact('Pipe to the beach',round(p.outlet.length)+' m')+fact('Carrier loads',round(p.loads)+' an hour')+'</div>'+
+   (point?'<h4>Why does the pipe go west?</h4><p>The front of the point faces the surf. The west side is more sheltered, and waves there push sand along the beach towards the houses and Toompany. The pipe runs '+round(p.outlet.length)+' m under the trees and the sand to reach it. '+link(sources.study,'Council’s 2024 study, page 31')+'</p><p>None of this is fixed. The tunnel could bend, and the lid could sit somewhere better.</p>':'')+
    '<h4>How big is the job?</h4><p>A 2024 council study estimated that outgoing tides take about '+count(lostEachYear)+' m³ of sand a year from this shore. One pump this size could move that in about '+p.hours.toFixed(1)+' hours a day, if it had the sand.</p>'+
    '<h4>Where would the sand come from?</h4><p>Digging the Amity tunnels would give a one-off start of about '+count(round(dug/100)*100)+' m³. After that the pump needs a steady source of clean, matching sand. That is the hardest question here.</p>'+
    (point?'<p>When the beach at the point is wide, as it is in this photo, the pipe could also run backwards and collect sand for Toompany. That needs its own study.</p>':'<p>Amity Point could sometimes help. When its beach is wide, a pump there could collect sand and send it here through the tunnels.</p>')+
@@ -58,7 +60,7 @@ export function pumpNotes(T,key,yard){
     'Sand that helps one beach can starve or smother the next. Survey both, and check turtle nesting, before pumping.'])+
    rules(['<b>The sand.</b> The state owns sand under tidal water. Taking any needs an allocation. '+link(sources.tidal,'Tidal works'),
     '<b>The beach.</b> Marine park approval, coastal approval and Quandamooka agreement come before any pipe or shaft.'])+
-   '<p class="acFine">Pump sums assume 0.2 mm sand, a '+round(run.pipe*1000)+' mm pipe and 15% sand by volume. Tide and drift arrows are a sketch. Heights are estimated from the photo. '+armLabels[key]+' keeps Luke’s pin.</p>'}
+   '<p class="acFine">Pump sums assume 0.2 mm sand, a '+round(run.pipe*1000)+' mm pipe and 15% sand by volume. Tide and drift arrows are a sketch. Heights are estimated from the photo.</p>'}
 }
 export function attachCoastWorks(T,{box,notes,story,online,site='toompany',berth='point',onCoast=()=>{}}){
  let viewer,kind,from,loading=0,here=Object.hasOwn(coastSites,site)&&site!=='reef'?site:'toompany'

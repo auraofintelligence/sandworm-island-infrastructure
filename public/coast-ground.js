@@ -151,7 +151,7 @@ export function coastGround(T,key,{shaft,level,hole=3.2,round=2.5,flat=5,detail=
  // `wall` shows the cut concrete: {inner,top,slab,tunnel}, all radii and heights.
  function face(angle,{bottom,bore,wall}={}){
   const c=cos(angle),q=sin(angle),line=[];let u=round
-  while(inBlock(shaft.x+c*u,shaft.z+q*u)&&u<260){line.push([u,height(shaft.x+c*u,shaft.z+q*u)]);u+=u<70?1:2.5}
+  while(inBlock(shaft.x+c*u,shaft.z+q*u)&&u<440){line.push([u,height(shaft.x+c*u,shaft.z+q*u)]);u+=u<70?1:2.5}
   const end=line.at(-1)[0],shapes=[],shape=points=>{const a=new T.Shape();points.forEach(([x,y],i)=>i?a.lineTo(x,y):a.moveTo(x,y));shapes.push(a)}
   if(bore){
    const stop=min(end,bore.to??end),low=bore.y-bore.r,high=bore.y+bore.r
@@ -216,7 +216,7 @@ export function coastGround(T,key,{shaft,level,hole=3.2,round=2.5,flat=5,detail=
   const m=new T.Mesh(g,[w===near?skins[0]:skins[1],mat(0xe6e5dc)]);m.rotation.x=-PI/2;m.position.y=low;m.castShadow=m.receiveShadow=true;m.name='House';group.add(m)
  }
  setTide(0)
- return {group,site,clip,cutting,mat,height,facing,wedge,afloat,foam,setTide,openCut,closeCut,section,
+ return {inBlock,group,site,clip,cutting,mat,height,facing,wedge,afloat,foam,setTide,openCut,closeCut,section,
   ripple:t=>{if(ripples)ripples.offset.set(t*.006,t*.004)},
   get tide(){return tide},
   photos:[[near.file,[skins[0],seaSkins[0]]],[wide.file,[skins[1],seaSkins[1]]]]}

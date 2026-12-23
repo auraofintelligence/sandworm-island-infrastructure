@@ -1,8 +1,8 @@
 ---
 name: scene-controls
-version: 1
+version: 2
 applies: yard, station, animation, tunnel
-proof: scene-controls
+proof: scene-controls, scene-labels
 description: Let people move around a 3D scene. Use for any canvas a visitor can turn, zoom or slide, and for any new viewer.
 ---
 
@@ -17,11 +17,13 @@ People judge a model by whether they can get close to the part they care about.
 5. Let people get close: about a metre for a yard, closer for a machine.
 6. When something moves, carry the view along with it by the distance it moved. Never snap back to a preset.
 7. Call `seatZoom` when a play bar or menu covers part of the picture, so the buttons stay clear of it.
-8. A small model in a long page takes `page: true`, so the page still scrolls until it is clicked.
+8. Labels never cover the thing they name, or a machine, a button or each other. Use `sceneLabels` in `public/scene-labels.js`, which sits each one beside its part with a thin line. Give a pin `look` for the exact part, `size` for the metres to leave clear and `from: 'side'` for tall things. List machines with no label under `avoid`.
+9. A small model in a long page takes `page: true`, so the page still scrolls until it is clicked.
 
 A scene that works out its own middle passes that as `base` and adds `controls.offset`. Otherwise pass its `centre`.
 
-**Copy from:** `public/amity-yard-view.js`. **Checks:** `tests/scene-controls.test.cjs`.
+**Copy from:** `public/amity-yard-view.js`. **Checks:** `tests/scene-controls.test.cjs`, `tests/scene-labels.test.cjs`.
 
 ## Changes
+- 2: Labels sit beside their part with a thin line, and never cover a machine.
 - 1: Zoom to the pointer, fly to a spot, slide, reset and keyboard, shared by every scene.

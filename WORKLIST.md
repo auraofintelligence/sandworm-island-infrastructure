@@ -12,25 +12,27 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
 - [ ] **Mallon North yard**
   - Put the launch deck on a lift. Three lines meet here.
   - launch-lift 0 → 3: Whole sand route on show, elevator in a pre-drilled hole, crane that stands still, wedge cutaway.
+  - scene-controls 1 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
   - yards-3d 0 → 3: Real streets, site gate, neighbours and a sand-out view.
 - [ ] **Mallon South yard**
+  - scene-controls 1 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
   - yards-3d 0 → 3: Real streets, site gate, neighbours and a sand-out view.
 - [ ] **Flinders HQ yard**
   - Flat plan only. Build it with the 3D yard scene.
   - launch-lift 0 → 3: Whole sand route on show, elevator in a pre-drilled hole, crane that stands still, wedge cutaway.
-  - scene-controls 0 → 1: Zoom to the pointer, fly to a spot, slide, reset and keyboard, shared by every scene.
+  - scene-controls 0 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - sites-and-coast 0 → 1: Site and coast evidence, split from the old single skill.
   - yards-3d 0 → 3: Real streets, site gate, neighbours and a sand-out view.
 - [ ] **Industry Court yard**
   - Flat plan only. Build it with the 3D yard scene.
-  - scene-controls 0 → 1: Zoom to the pointer, fly to a spot, slide, reset and keyboard, shared by every scene.
+  - scene-controls 0 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - sites-and-coast 0 → 1: Site and coast evidence, split from the old single skill.
   - yards-3d 0 → 3: Real streets, site gate, neighbours and a sand-out view.
 - [ ] **Bus depot yard**
   - Flat plan only. Build it with the 3D yard scene.
-  - scene-controls 0 → 1: Zoom to the pointer, fly to a spot, slide, reset and keyboard, shared by every scene.
+  - scene-controls 0 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - sites-and-coast 0 → 1: Site and coast evidence, split from the old single skill.
   - yards-3d 0 → 3: Real streets, site gate, neighbours and a sand-out view.
 
@@ -38,17 +40,19 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
 
 - [ ] **One Mile, Junner and Mallon stations**
   - Station pods and tunnel wall pods are two different designs. Choose one for small bores.
+  - scene-controls 1 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - stations-3d 0 → 1: Shared rail and platform parts, doors that line up, full names, boarding people can play.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
   - tunnels-and-pods 0 → 2: 1.5 m rings of six segments, a cutter wider than the wall, and a tail skin.
 - [ ] **Any Straddie or Bay Islands station**
+  - scene-controls 1 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - stations-3d 0 → 1: Shared rail and platform parts, doors that line up, full names, boarding people can play.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
 
 ## Maps
 
 - [ ] **Tunnel Studio**
-  - scene-controls 0 → 1: Zoom to the pointer, fly to a spot, slide, reset and keyboard, shared by every scene.
+  - scene-controls 0 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
 
 ## Animations and 3D scenes
@@ -60,31 +64,37 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
   - Find a steady source of clean sand. Show it on the map.
   - Heights are estimated from the photo. Replace them with a survey.
 - [ ] **Tunnel lining factory**
+  - scene-controls 1 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
 - [ ] **Flinders wash plant**
+  - scene-controls 1 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
 - [ ] **Bay Islands service tunnel**
+  - scene-controls 1 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
   - tunnels-and-pods 0 → 2: 1.5 m rings of six segments, a cutter wider than the wall, and a tail skin.
 - [ ] **Bay Islands subway map**
-  - scene-controls 0 → 1: Zoom to the pointer, fly to a spot, slide, reset and keyboard, shared by every scene.
+  - scene-controls 0 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
 - [ ] **Tunnel machine cutaway**
   - The cutter is drawn the same size as the wall and there is no tail skin. Its dive is too tight for one. Redraw the dive, then use the working machine from the Amity yards.
   - It has its own orbit code. It already zooms to the pointer, but share the common one.
-  - scene-controls 0 → 1: Zoom to the pointer, fly to a spot, slide, reset and keyboard, shared by every scene.
+  - scene-controls 0 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
   - tunnels-and-pods 0 → 2: 1.5 m rings of six segments, a cutter wider than the wall, and a tail skin.
 - [ ] **Tunnel machine cameras**
-  - scene-controls 0 → 1: Zoom to the pointer, fly to a spot, slide, reset and keyboard, shared by every scene.
+  - scene-controls 0 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
 - [ ] **Cutterhead gallery**
+  - scene-controls 1 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
 - [ ] **Gravity batteries**
   - The tower in the journey still turns one way only. Move public/tour-machine.js to the shared controls.
+  - scene-controls 1 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
 - [ ] **Brisbane branches and fleet**
   - Main lines are 4.5 m but use wall pods. Build the large container and passenger pods.
+  - scene-controls 1 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
   - tunnels-and-pods 0 → 2: 1.5 m rings of six segments, a cutter wider than the wall, and a tail skin.
 
@@ -103,10 +113,10 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
 | Skill | Version | Use it when |
 | --- | --- | --- |
 | [add-or-change-a-part](.agents/skills/add-or-change-a-part/SKILL.md) | 1 | What to do when you make a better part, design or process. Use when adding a machine, replacing an older version, or learning something the next yard, station or animation should have. |
-| [coast-works](.agents/skills/coast-works/SKILL.md) | 2 | Build a small station on the shore. Use for a reef terminal, sand pump, ferry lift, outlet or any other work beside a beach or boat ramp. |
+| [coast-works](.agents/skills/coast-works/SKILL.md) | 3 | Build a small station on the shore. Use for a reef terminal, sand pump, ferry lift, outlet or any other work beside a beach or boat ramp. |
 | [island-maps](.agents/skills/island-maps/SKILL.md) | 1 | Draw routes, yards or stations on any island map. Use for the home map, journey map, Tunnel Studio, command centre and coverage maps. |
 | [launch-lift](.agents/skills/launch-lift/SKILL.md) | 3 | Launch several tunnels from one yard. Use for any yard with two or more tunnels, turntables, launch shafts or the future self-sinking deck. |
-| [scene-controls](.agents/skills/scene-controls/SKILL.md) | 1 | Let people move around a 3D scene. Use for any canvas a visitor can turn, zoom or slide, and for any new viewer. |
+| [scene-controls](.agents/skills/scene-controls/SKILL.md) | 2 | Let people move around a 3D scene. Use for any canvas a visitor can turn, zoom or slide, and for any new viewer. |
 | [sites-and-coast](.agents/skills/sites-and-coast/SKILL.md) | 1 | Check the land and the coast before designing on them. Use for lots, access, ground heights, waterways, neighbours, pump sites, sand movement and evidence. |
 | [stations-3d](.agents/skills/stations-3d/SKILL.md) | 1 | Build or change a station. Use for platforms, boarding, pods at a platform, station roofs and station names. |
 | [tours-and-simulations](.agents/skills/tours-and-simulations/SKILL.md) | 2 | Make or change a guided tour, animation or simulation. Use for anything that plays, scrubs or moves. |
@@ -123,6 +133,7 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
 | Wall segments: racks, carrier and built rings | `public/lining-stacks.js` | `segmentRacks, segmentCarrier, ringWall` |
 | Segment casting plant | `public/segment-plant.js` | `castingPlant, castingRate` |
 | Turn, slide, zoom and fly-to controls | `public/scene-controls.js` | `sceneControls, zoomAbout, pickPoint` |
+| Labels that sit beside their part | `public/scene-labels.js` | `sceneLabels, seatLabels` |
 | Cutterhead | `public/cutterhead-model.js` | `buildHead` |
 | Wash plant and bucket elevator | `public/mallon-wash-plant.js` | `createWashPlant, createSandLift` |
 | Tipper, loadout and silos | `public/mallon-loadout.js` | `createLoadout, createSilos` |

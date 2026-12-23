@@ -6,6 +6,8 @@ import {photoCredit,siteNames} from './coast-sites.js'
 import {yardNames} from './amity-network.js'
 
 const {PI,cos,sin,round}=Math
+// Points down a shaft, so no label sits on it in a cutaway.
+const shaftParts=({x,z},top,low)=>{const out=[];for(let y=top-1.5;y>low-1;y-=3)out.push([[x,y,z],2.3]);return out}
 export async function terminalViewer(T,host,{yard='claytons',online=true,berth='point'}={}){
  const [{createTerminal},{steps,seconds,pieces,barge,crane}]=await Promise.all([import('./reef-terminal-3d.js'),import('./reef-terminal.js')])
  const small=Math.min(innerWidth,innerHeight)<700
@@ -29,6 +31,8 @@ export async function terminalViewer(T,host,{yard='claytons',online=true,berth='
     top:{centre:[-14,0,9],yaw:PI/2,pitch:1.53,range:138}
    })[name],
    ride:name=>name==='barge'?at.barge():null,
+   // Parts worth seeing that have no label of their own.
+   avoid:name=>name==='lift'?shaftParts(shaft,top,plan.level):[[[crane.x,3,crane.z],1.6],[[crane.x,7,crane.z],1.4],...[0,1,2,3].map(i=>[boat(barge.nest(i),2.2)(),1.9])],
    mood:name=>name==='reef'?{sky:0x11707b,fog:[0x11707b,.0145],sun:2,fill:2.2}:null,
    lowest:name=>name==='reef'?-.7:name==='lift'?-.35:.04,
    pins:[
@@ -38,15 +42,15 @@ export async function terminalViewer(T,host,{yard='claytons',online=true,berth='
     {text:'Folding crane',at:[crane.x,5.6,crane.z],views:['site','top'],look:[crane.x,4,crane.z],close:24},
     {text:'Electric barge',at:boat(6,5.4),views:['site','crane','top'],look:boat(0,1.5),close:34},
     {label:()=>{const c=held();return c?'Piece '+(c.n+1)+' of 12 · '+names[pieces[c.piece].kind]:''},at:()=>{const p=at.piece();return p&&[p[0],p[1]+2.4,p[2]]},views:['crane','barge','site'],when:()=>!!held(),look:()=>at.piece()||at.barge(),close:12},
-    {text:'Sealed lid',at:()=>[shaft.x,top+2.6*world.state.lid+.5,shaft.z],views:['lift'],look:[shaft.x,top,shaft.z],close:15},
-    {label:()=>'Lift · '+round(plan.travel)+' m',at:[shaft.x-3.4,-6,shaft.z-1],views:['lift'],look:()=>[shaft.x,parts.hoist.deck.position.y+.5,shaft.z],close:15},
+    {text:'Sealed lid',at:()=>[shaft.x,top+2.6*world.state.lid+.5,shaft.z],views:['lift'],look:()=>[shaft.x,top+2.4*world.state.lid,shaft.z],close:15},
+    {label:()=>'Lift · '+round(plan.travel)+' m',at:[shaft.x-3.4,-6,shaft.z-1],views:['lift'],look:[shaft.x,(top+plan.level)/2,shaft.z],close:26,size:3,from:'side'},
     {text:'Tunnel from '+yardNames[from],at:along(15,plan.level+2.6),views:['lift'],look:along(6,plan.level),close:16},
-    {text:'Electric carrier',at:()=>{const p=at.carrier();return [p[0],p[1]-2.2,p[2]]},views:['lift'],look:()=>at.carrier(),close:9,when:()=>world.state.lift<.6},
-    {text:'Highest tide',at:[-28,2.4,-3],views:['lift']},
+    {text:'Electric carrier',at:()=>{const p=at.carrier();return [p[0],p[1]-2.2,p[2]]},views:['lift'],look:()=>at.carrier(),close:9,size:2.4,when:()=>world.state.lift<.6},
+    {text:'Highest tide',at:[-28,2.4,-3],views:['lift'],look:[-28,1.22,-3],close:20},
     {text:'Four nests',at:boat(-4.6,5.6),views:['barge'],look:boat(-1,2),close:20},{text:'Deck gantry',at:boat(-barge.length/2+2,6.3),views:['barge'],look:boat(-barge.length/2+2.4,3),close:16},
     {text:'Slot',at:boat(-barge.length/2-1,1.6),views:['barge'],look:boat(-barge.length/2+2.4,.5),close:14},{text:'Batteries and solar',at:boat(barge.length/2-2.4,3),views:['barge'],close:12},
     {text:'Lowered through the deck',at:()=>{const b=parts.boat.group.getObjectByName('Finished block 1').getWorldPosition(new T.Vector3());return [b.x,b.y+3.6,b.z]},views:['reef'],when:()=>world.state.step===4&&world.state.lower<.97,close:16},
-    {text:'Example reef site',at:[drop[0]+7,drop[1]+3.4,drop[2]+3],views:['reef'],close:22}
+    {text:'Example reef site',at:[drop[0]+7,drop[1]+3.4,drop[2]+3],views:['reef'],look:[drop[0]+7,drop[1]+.4,drop[2]+3],close:22}
    ]})
   viewer.show(world,{look:'site'})
  }
@@ -65,39 +69,42 @@ export async function pumpViewer(T,host,{yard='claytons',online=true,site='toomp
  function open(){
   world=createPump(T,here,{yard:from,detail:small?.5:1})
   const {plan,ground,along,at,course,bush,away}=world,{outlet,pit,floor,road,ground:pad}=plan,land=plan.tunnel.angle+PI,point=here==='point',L=outlet.length
-  // A long pipe is easier to read from the tunnel end, looking out to sea.
   const swing=((land-ground.facing+3*PI)%(2*PI)+2*PI)%(2*PI)-PI,inland=(s,y)=>[cos(land)*s,y,sin(land)*s]
   Object.assign(world,{
-   sun:point?{target:[20,0,-55],size:104}:{target:[-24,0,-2],size:70},leafy:/^(Gum|Bush|Trunks|Sea|Water face|Falling|Sand on|Seawater)/,
+   sun:point?{target:[-120,0,0],size:165}:{target:[-24,0,-2],size:70},leafy:/^(Gum|Bush|Trunks|Sea|Water face|Falling|Sand on|Seawater)/,
    tour:[[0,'cut'],[.05,'pump'],[.37,'cut'],[.5,'beach'],[.62,'site']],
    start:{beach:[.42,1]},
-   view:name=>({
-    site:point?{centre:[-58,0,-46],yaw:-1.36,pitch:.62,range:334}:{centre:[-32,0,2],yaw:-2.12,pitch:.56,range:122},
-    cut:{centre:along(point?33:19.5,point?-7.6:-6.8),yaw:ground.facing+swing*(point?.5:-.09),pitch:point?.13:.18,range:point?96:66},
+   // On a tall screen, look from the sea so the pipe and the beach run up the picture.
+   view:(name,{aspect})=>({
+    site:point?aspect<.9?{centre:[-172,0,34],yaw:-2.92,pitch:.74,range:470,fixed:true}:{centre:[-150,0,6],yaw:-2.12,pitch:.62,range:390}:{centre:[-32,0,2],yaw:-2.12,pitch:.56,range:122},
+    cut:{centre:along(point?46:19.5,point?-8.4:-6.8),yaw:ground.facing+(point?.92:-swing*.09),pitch:point?.17:.18,range:point?126:66},
     pump:{centre:along(.2,road-1.35),yaw:ground.facing-.2,pitch:.14,range:17},
-    beach:{centre:along(L+1,plan.beach+.4),yaw:outlet.angle+(point?-.75:.75),pitch:.34,range:30},
-    top:{centre:point?[-62,0,-34]:[-26,0,2],yaw:PI/2,pitch:1.53,range:point?372:168}
+    beach:{centre:along(L+1,plan.beach+.4),yaw:outlet.angle+.75,pitch:.34,range:30},
+    top:{centre:point?[-140,0,4]:[-26,0,2],yaw:PI/2,pitch:1.53,range:point?455:168}
    })[name],
    mood:()=>null,lowest:name=>name==='cut'||name==='pump'?-.35:.04,
-   says:n=>point&&n===3?'The incoming tide and the waves carry the sand west along the beach, then around the point towards Macland Street.':n===3?'The incoming tide and the waves carry the sand along the beach to the worn corner beside the rock wall.':'',
+   avoid:name=>name==='cut'?shaftParts(plan.shaft,pad,floor):name==='pump'?[[inland(2.4,plan.level),1.1],[along(-.3,floor+1),.8],[along(1.2,floor+1),.6]]:[],
+   says:n=>point&&n===3?'The incoming tide and the waves carry the sand down the sheltered side of the point, towards the houses.':n===3?'The incoming tide and the waves carry the sand along the beach to the worn corner beside the rock wall.':'',
    pins:[
     {text:siteNames[here],at:[0,pad+(point?8:9.5),0],views:['site','top'],tone:point?'#9088ff':'#dec294',look:[0,pad,0],close:26},
     {text:'Beach outlet',at:along(L,outlet.y+1.6),views:['site','cut','top'],look:along(L,outlet.y),close:16},
-    {text:point?'Macland Street':'End of the rock wall',at:point?[-196,4,58]:[-67,3.6,53],views:['site','top'],close:40},
+    {text:'Pipe to the beach',at:()=>world.parts.pipes[0].at(point?.6:.72).toArray(),views:['site','top'],close:20},
+    {text:point?'Macland Street':'End of the rock wall',at:point?[-132,3,127]:[-67,3.6,53],views:['site','top'],close:40},
     {label:()=>'Tree line · '+round(bush.d)+' m from the lid',at:[bush.x,pad+(point?2:2.6),bush.z],views:['site','top'],look:[bush.x*.6,pad,bush.z*.6],close:26,when:()=>world.state.step<2},
     {text:'Sand could settle here',at:()=>at.front(),views:['site','top'],when:()=>world.state.spread>.12&&world.state.step<4,close:40},
     {text:'Survey drone',at:()=>{const p=at.drone();return [p[0],p[1]+1,p[2]]},views:['site','beach','top'],when:()=>world.state.step===4,look:()=>at.drone(),close:16},
-    {text:'Tunnel from '+yardNames[from],at:inland(14,plan.level+2.7),views:['cut'],look:inland(5,plan.level),close:16},
+    {text:'Tunnel from '+yardNames[from],at:inland(world.reach*.5,pad+1),views:['site','top'],tone:point?'#9088ff':'#dec294',close:60},
+    {text:'Tunnel from '+yardNames[from],at:inland(point?2.2:14,plan.level+2.7),views:['cut'],look:inland(point?2.4:5,plan.level),close:16},
     {text:'Sealed lid',at:[0,pad+1.6,0],views:['cut'],look:[0,pad,0],close:14},
-    {text:'Pump room',at:along(-3.6,floor+1.2),views:['cut'],look:[0,road-1.6,0],close:17},
-    {text:'Pipe runs under the trees',at:along(point?30:15,pad-1.1),views:['cut'],look:along(point?30:15,pad-2.6),close:18},
-    {text:'Seawater soaks in here',at:along(Math.hypot(plan.well[0],plan.well[2]),plan.well[1]-1.4),views:['cut'],close:18},
+    {text:'Pump room',at:along(-3.6,floor+1.2),views:['cut'],look:along(.4,floor+1),close:17,size:3,from:'side'},
+    {text:point?'Pipe runs under the trees and the sand':'Pipe runs under the trees',at:along(point?30:15,pad-1.1),views:['cut'],look:()=>world.parts.pipes[0].at(point?.55:.6).toArray(),close:18},
+    {text:'Seawater soaks in here',at:along(Math.hypot(plan.well[0],plan.well[2]),plan.well[1]-1.4),views:['cut'],look:along(Math.hypot(plan.well[0],plan.well[2]),plan.well[1]),close:18},
     {label:()=>world.state.dropped>.02&&world.state.dropped<.98?'Sand drops through':'Sand carrier',at:()=>{const p=at.carrier();return [p[0],p[1]+1.05,p[2]]},views:['pump'],look:()=>at.carrier(),close:8,when:()=>world.state.along<.09},
-    {text:'Sand pit',at:along(-1.5,pit.top-.75),views:['pump'],look:[0,(pit.top+pit.bottom)/2,0],close:9},
-    {text:'Seawater in',at:along(1.75,pit.top+.7),views:['pump'],look:along(1.6,pit.top+.2),close:8},
-    {text:'Pump',at:along(-.35,floor+1.75),views:['pump'],look:along(.4,floor+1),close:7},
+    {text:'Sand pit',at:along(-1.5,pit.top-.75),views:['pump'],look:[0,(pit.top+pit.bottom)/2+.4,0],close:9,size:1.7,from:'side'},
+    {text:'Seawater in',at:along(3.6,pit.top+1.6),views:['pump'],look:along(2.9,pit.top+.35),close:8},
+    {text:'Pump',at:along(-.35,floor+1.75),views:['pump'],look:along(-.1,floor+1),close:7,size:.7,from:'side'},
     {text:'Sand and water out',at:along(2.35,floor+3.4),views:['pump'],look:along(1.9,floor+2.4),close:8},
-    {text:'Spare pump',at:along(1.3,floor+1.7,1.2*away),views:['pump'],close:7}
+    {text:'Spare pump',at:along(1.3,floor+1.7,1.2*away),views:['pump'],look:along(1.35,floor+1.1,1.12*away),close:7,size:.7,from:'side'}
    ]})
   viewer.show(world,{look:'site'})
  }

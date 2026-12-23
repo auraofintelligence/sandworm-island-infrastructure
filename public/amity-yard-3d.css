@@ -9,6 +9,9 @@
 .y3Views{position:absolute;top:9px;left:9px;right:9px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 .y3Pins{position:absolute;inset:0;pointer-events:none}
 .y3Pins>*{position:absolute;top:0;left:0;padding:4px 9px;border-radius:8px;background:#041e29e0;color:#fff;font:700 12px/1.25 system-ui;white-space:nowrap}
+.y3Pins>.y3Lines{inset:0;width:100%;height:100%;padding:0;border-radius:0;background:none;overflow:hidden}
+.y3Lines path{fill:#fff;stroke:#fff;stroke-width:1.5}
+.y3Lines .y3Edge{fill:#041e29;stroke:#041e29;stroke-width:4.5;opacity:.6}
 .yard3d .y3Pins button{min-height:28px;padding:4px 9px;border:2px solid var(--line);border-radius:8px;background:#041e29ee;color:#fff;font-size:12.5px;pointer-events:auto}
 .yard3d .y3Pins .y3Look{min-height:26px;padding:4px 9px;border:1px solid #ffffff33;background:#041e29e0;font-size:12px;cursor:zoom-in}
 .yard3d .y3Pins button[aria-pressed=true]{background:var(--line);color:#061a22}

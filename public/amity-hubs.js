@@ -9,7 +9,7 @@ export const hubNotes={
  reserve:'Reserve South is public land in the sports and recreation reserve. Government, council, Quandamooka rights holders and the community would all have a say. From here, the straight tunnel to Amity Point would pass about 17 m under the cricket field and the club sheds.',
  both:'Solid lines start at 82 Claytons Road, owned by the Anglican Diocese. Dashed lines start at Reserve South, which is public land. The yards could compete or work together.'
 }
-export const caution='These lines are early guesswork, drawn to start a conversation. No owner, council or agency has agreed to any of it. Local knowledge should change it.'
+export const caution='Every station here is guesswork, drawn to get people talking. No owner, council or agency has agreed to any of it. Move the lines, shift the stations and show us a better way.'
 export const hubsFor=choice=>choice==='both'?hubs:[Object.hasOwn(yardNames,choice)?choice:'claytons']
 export const hubStudies=(T,choice='both',tie='separate')=>hubsFor(choice).map(yard=>amityStudy(T,yard,tie))
 export const dashed=yard=>yard==='reserve'

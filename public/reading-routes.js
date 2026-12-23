@@ -1,21 +1,22 @@
 // The first page gives the reason for each route. Full-screen studies are
-// available alongside the reading sequence without interrupting it.
+// available alongside the reading sequence without interrupting it. The last
+// name on each route is the island journey stop its home page card opens.
 export const routes = [
  ['ferry','Getting to the ferry','From the bus stop to the boat at Gumpi.','gumpi-hall',
   'gumpi gumpi-access gumpi-terminal mobility gumpi-costs gumpi-evidence','gumpi-stations','ferry'],
  ['build','Building the Dunwich loop','Follow one machine from launch to recovery.','workshop',
-  'wet-sand sensorium lateral materials','tunnel-studio mallon-yard tbm-section cutterheads tbm-control','stages'],
+  'wet-sand sensorium lateral materials','tunnel-studio mallon-yard tbm-section cutterheads tbm-control','dive'],
  ['bay','Serving the Bay Islands','Trace a pipe from the street to a home and compare costs.','smbi-qsat',
-  'smbi economics','smbi-builder smbi-services smbi-subway','mains'],
+  'smbi economics','smbi-builder smbi-services smbi-subway','bay'],
  ['sand','Using sand locally','Follow the sand through washing, testing and local reuse.','island-oysters',
-  'spoil aquaculture solar-paving','flinders-plant','wash'],
+  'spoil aquaculture solar-paving','flinders-plant','sand'],
  ['energy','Keeping services running','Store electricity and plan for an interruption.','station-bank',
-  'resilience','gravity-battery gravity-hoist smbi-shafts','gravity'],
+  'resilience','gravity-battery gravity-hoist smbi-shafts','power'],
  ['community','Designing together','Take a local idea through training, ownership and funding.','gumpi-consultation',
-  'pathway workforce gumpi-industry ownership business','brisbane-2032 spaceport','growth']
-].map(([id,title,reason,image,story,tools,scene])=>({
+  'pathway workforce gumpi-industry ownership business','brisbane-2032 spaceport','fund']
+].map(([id,title,reason,image,story,tools,stop])=>({
  id,title,reason,image:'images/'+image+(image==='smbi-qsat'?'.jpg':'.webp'),
- story:story.split(' '),tools:tools.split(' '),scene
+ story:story.split(' '),tools:tools.split(' '),stop
 }))
 
 // Each scene has one successor. The last scene returns to its route on the map.

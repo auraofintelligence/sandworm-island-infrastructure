@@ -5,6 +5,7 @@
  {"id":"wall-stacks","name":"Wall segments: racks, carrier and built rings","file":"public/lining-stacks.js","make":"segmentRacks, segmentCarrier, ringWall","skill":"tunnels-and-pods"},
  {"id":"segment-plant","name":"Segment casting plant","file":"public/segment-plant.js","make":"castingPlant, castingRate","skill":"yards-3d"},
  {"id":"scene-controls","name":"Turn, slide, zoom and fly-to controls","file":"public/scene-controls.js","make":"sceneControls, zoomAbout, pickPoint","skill":"scene-controls"},
+ {"id":"scene-labels","name":"Labels that sit beside their part","file":"public/scene-labels.js","make":"sceneLabels, seatLabels","skill":"scene-controls"},
  {"id":"cutterhead","name":"Cutterhead","file":"public/cutterhead-model.js","make":"buildHead","skill":"yards-3d"},
  {"id":"wash-plant","name":"Wash plant and bucket elevator","file":"public/mallon-wash-plant.js","make":"createWashPlant, createSandLift","skill":"yards-3d"},
  {"id":"tipper","name":"Tipper, loadout and silos","file":"public/mallon-loadout.js","make":"createLoadout, createSilos","skill":"yards-3d"},

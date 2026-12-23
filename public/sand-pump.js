@@ -12,9 +12,11 @@ export const pumpSites=['toompany','point']
 // Council's 2024 northern reach study: sand lost on outgoing tides each year.
 export const lostEachYear=75000,retreat=4
 const level=-14,road=level-.784,shaft={x:0,z:0,inner:2.3,outer:2.5}
-// The pipe comes out on the upper beach, in line with the 82 Claytons Road
-// tunnel, so the next high tide and the waves can reach the sand.
-const outlets={toompany:[-10.6,-32.3],point:[55.4,-97.3]}
+// The pipe comes out on the upper beach, so the next high tide and the waves
+// can reach the sand. At Toompany it carries on in line with the 82 Claytons
+// Road tunnel. At Amity Point it turns west to the sheltered side, where Luke
+// drew it. The front of the point faces the surf, so sand would not stay there.
+const outlets={toompany:[-10.6,-32.3],point:[-189,-23]}
 
 // --- Moving sand in water --------------------------------------------------------
 // 0.2 mm sand, 15% solids, pumped just fast enough that it does not settle.
@@ -33,9 +35,9 @@ export function pumpPlan(key,yard='claytons'){
  const volume=PI*(pit.top-pit.bottom)/3*(pit.wide**2+pit.wide*pit.narrow+pit.narrow**2)
  const run=slurry({length:length+(ground-throat),lift:beach+.6-(pit.top-1)})
  // Seawater comes from slotted pipes buried under the wet sand.
- const c=cos(angle),s=sin(angle),out=length+(key==='point'?16:7),well=[c*out,-3.6,s*out]
+ const c=cos(angle),s=sin(angle),out=length+(key==='point'?14:7),well=[c*out,-3.6,s*out]
  const skip={length:3.2,width:1.06,height:.74},load=skip.length*skip.width*skip.height*.82
- return {site,key,yard,shaft,tunnel,level,road,ground,floor,pit,throat,volume,skip,load,
+ return {site,key,yard,turns:key==='point',shaft,tunnel,level,road,ground,floor,pit,throat,volume,skip,load,
   outlet:{x,z,y:beach+.45,length,angle},beach,well,run,setback:setback(key),shore:shoreAt(key,x,z).d,
   hours:lostEachYear/365/run.sand,loads:run.sand/load,perCubic:run.power*1.35/run.sand}
 }

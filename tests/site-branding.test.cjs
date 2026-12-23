@@ -51,3 +51,13 @@ test('Published licence and download reproduce the entire Sandworm licence', () 
     assert.ok(html.includes('href="'+target+'"') && read(target).length>0,target);
   }
 });
+
+test('Every footer and the licence link to Luke’s own site', () => {
+  for (const file of pages) {
+    const html = read(file).toString(), foot = html.match(/<footer[^]*<\/footer>/)?.[0], links = s => s.split('href="https://strangebuttrue.xyz"').length-1;
+    // The Mallon yard uses its footer for buttons, so the link sits by the licence.
+    if (foot) assert.equal(links(foot.includes('<button')?html:foot),1,file);
+  }
+  const terms = read('licence.html').toString().match(/<article>([\s\S]+?)<\/article>/)[1];
+  assert.ok(terms.includes('href="https://strangebuttrue.xyz"') && read('LICENCE.md').includes('https://strangebuttrue.xyz'));
+});
