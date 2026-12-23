@@ -11,28 +11,28 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
   - tours-and-simulations 1 → 2: One shared player for every scene with a story, and slow first moves.
 - [ ] **Mallon North yard**
   - Put the launch deck on a lift. Three lines meet here.
-  - launch-lift 0 → 2: Ring building as the last step, elevator clear of every tunnel, rails laid behind the shield.
+  - launch-lift 0 → 3: Whole sand route on show, elevator in a pre-drilled hole, crane that stands still, wedge cutaway.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
-  - yards-3d 0 → 2: Working machine, segments cast and moved on site, never whole rings.
+  - yards-3d 0 → 3: Real streets, site gate, neighbours and a sand-out view.
 - [ ] **Mallon South yard**
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
-  - yards-3d 0 → 2: Working machine, segments cast and moved on site, never whole rings.
+  - yards-3d 0 → 3: Real streets, site gate, neighbours and a sand-out view.
 - [ ] **Flinders HQ yard**
   - Flat plan only. Build it with the 3D yard scene.
-  - launch-lift 0 → 2: Ring building as the last step, elevator clear of every tunnel, rails laid behind the shield.
+  - launch-lift 0 → 3: Whole sand route on show, elevator in a pre-drilled hole, crane that stands still, wedge cutaway.
   - scene-controls 0 → 1: Zoom to the pointer, fly to a spot, slide, reset and keyboard, shared by every scene.
   - sites-and-coast 0 → 1: Site and coast evidence, split from the old single skill.
-  - yards-3d 0 → 2: Working machine, segments cast and moved on site, never whole rings.
+  - yards-3d 0 → 3: Real streets, site gate, neighbours and a sand-out view.
 - [ ] **Industry Court yard**
   - Flat plan only. Build it with the 3D yard scene.
   - scene-controls 0 → 1: Zoom to the pointer, fly to a spot, slide, reset and keyboard, shared by every scene.
   - sites-and-coast 0 → 1: Site and coast evidence, split from the old single skill.
-  - yards-3d 0 → 2: Working machine, segments cast and moved on site, never whole rings.
+  - yards-3d 0 → 3: Real streets, site gate, neighbours and a sand-out view.
 - [ ] **Bus depot yard**
   - Flat plan only. Build it with the 3D yard scene.
   - scene-controls 0 → 1: Zoom to the pointer, fly to a spot, slide, reset and keyboard, shared by every scene.
   - sites-and-coast 0 → 1: Site and coast evidence, split from the old single skill.
-  - yards-3d 0 → 2: Working machine, segments cast and moved on site, never whole rings.
+  - yards-3d 0 → 3: Real streets, site gate, neighbours and a sand-out view.
 
 ## Stations
 
@@ -103,21 +103,21 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
 | Skill | Version | Use it when |
 | --- | --- | --- |
 | [add-or-change-a-part](.agents/skills/add-or-change-a-part/SKILL.md) | 1 | What to do when you make a better part, design or process. Use when adding a machine, replacing an older version, or learning something the next yard, station or animation should have. |
-| [coast-works](.agents/skills/coast-works/SKILL.md) | 1 | Build a small station on the shore. Use for a reef terminal, sand pump, ferry lift, outlet or any other work beside a beach or boat ramp. |
+| [coast-works](.agents/skills/coast-works/SKILL.md) | 2 | Build a small station on the shore. Use for a reef terminal, sand pump, ferry lift, outlet or any other work beside a beach or boat ramp. |
 | [island-maps](.agents/skills/island-maps/SKILL.md) | 1 | Draw routes, yards or stations on any island map. Use for the home map, journey map, Tunnel Studio, command centre and coverage maps. |
-| [launch-lift](.agents/skills/launch-lift/SKILL.md) | 2 | Launch several tunnels from one yard. Use for any yard with two or more tunnels, turntables, launch shafts or the future self-sinking deck. |
+| [launch-lift](.agents/skills/launch-lift/SKILL.md) | 3 | Launch several tunnels from one yard. Use for any yard with two or more tunnels, turntables, launch shafts or the future self-sinking deck. |
 | [scene-controls](.agents/skills/scene-controls/SKILL.md) | 1 | Let people move around a 3D scene. Use for any canvas a visitor can turn, zoom or slide, and for any new viewer. |
 | [sites-and-coast](.agents/skills/sites-and-coast/SKILL.md) | 1 | Check the land and the coast before designing on them. Use for lots, access, ground heights, waterways, neighbours, pump sites, sand movement and evidence. |
 | [stations-3d](.agents/skills/stations-3d/SKILL.md) | 1 | Build or change a station. Use for platforms, boarding, pods at a platform, station roofs and station names. |
 | [tours-and-simulations](.agents/skills/tours-and-simulations/SKILL.md) | 2 | Make or change a guided tour, animation or simulation. Use for anything that plays, scrubs or moves. |
 | [tunnels-and-pods](.agents/skills/tunnels-and-pods/SKILL.md) | 2 | Choose a tunnel size, track or pod. Use for bores, wall pods, large pods, freight, containers and passenger vehicles. |
-| [yards-3d](.agents/skills/yards-3d/SKILL.md) | 2 | Build or change a construction yard. Use for any yard, plant layout or yard animation. Every yard is a real 3D scene, never only a drawing. |
+| [yards-3d](.agents/skills/yards-3d/SKILL.md) | 3 | Build or change a construction yard. Use for any yard, plant layout or yard animation. Every yard is a real 3D scene, never only a drawing. |
 
 ## Parts
 
 | Part | File | Make it with |
 | --- | --- | --- |
-| Turning launch lift | `public/launch-lift.js` | `createLift` |
+| Turning launch lift with the whole sand route | `public/launch-lift.js` | `createLift` |
 | Working tunnel machine, rails and carrier slab | `public/live-tbm.js` | `liveTBM, trackWay` |
 | Parked tunnel machine, for exhibits only | `public/garden-machine.js` | `parkedTBM` |
 | Wall segments: racks, carrier and built rings | `public/lining-stacks.js` | `segmentRacks, segmentCarrier, ringWall` |
@@ -129,6 +129,7 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
 | People at work | `public/mallon-crew.js` | `createWorker` |
 | Gum trees and garden beds | `public/station-trees.js` | `garden` |
 | Reef block | `public/reef-cast.js` | `makeCast` |
+| Club, field, sheds and car park beside a yard | `public/amity-neighbours.js` | `neighbourPlan, createNeighbours` |
 | Surveyed ground at Amity | `public/amity-relief.js` | `groundAt` |
 | 3D yard scene | `public/amity-yard-3d.js` | `createYard` |
 | 3D yard viewer | `public/amity-yard-view.js` | `yardViewer` |
