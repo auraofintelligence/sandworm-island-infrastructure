@@ -123,11 +123,8 @@
     const accepts=text=>words.every(word=>text.includes(word));
     // Keep individual lines and stops out of the unfiltered menu. A line
     // named Main Beach comes before other lines that also stop there.
-    matches.replaceChildren(label);
-    const direct=shortcuts(query);
-    for(const [href,name] of direct)add(matches,localLink(href),name);
-    matches.hidden=!direct.length;
-    let total=direct.length;
+    let total=0;
+    const shown=new Set();
     for(const group of dialog.querySelectorAll('nav > div')){
       if(group===matches)continue;
       if(!query && group!==here){group.hidden=true;continue}
@@ -137,11 +134,18 @@
         const key=href.startsWith('#')?file+href:href;
         const name=[group.querySelector('h3').textContent,a.textContent,href,keywords[key]].join(' ');
         a.hidden=!accepts(normalise(name));
-        if(!a.hidden) count++;
+        if(!a.hidden){count++;shown.add(href)}
       }
       group.hidden=!count;
       total+=count;
     }
+    // A "Go directly to" result is left out when a menu group already shows
+    // the same destination, so each destination appears once in the search.
+    matches.replaceChildren(label);
+    const direct=shortcuts(query).filter(([href])=>!shown.has(localLink(href)));
+    for(const [href,name] of direct)add(matches,localLink(href),name);
+    matches.hidden=!direct.length;
+    total+=direct.length;
     dialog.querySelector('[role=status]').hidden=!!total;
   }
   // Supplement the static chapter links with any new destinations.

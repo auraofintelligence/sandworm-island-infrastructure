@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-23T12:24:56.829Z",
+  "generatedAt": "2026-12-23T13:16:33.311Z",
   "pages": {
     "gumpi": {
       "updated": "2026-12-23T12:24:56.829Z",
@@ -3766,8 +3766,8 @@
       ]
     },
     "site-map": {
-      "updated": "2026-12-20T16:48:59.305Z",
-      "digest": "648ab1585f4b44f7144d29b81b0b9e47d802d0d8ce5d49954e5b0dc1cbee0916",
+      "updated": "2026-12-23T13:16:33.311Z",
+      "digest": "56c55f0f8c4904d89fb8fea4e12aabae221cb278630c128bca6e1ab3abb2e388",
       "files": [
         "site-map.html",
         "digger-cast.js",
@@ -4376,8 +4376,8 @@
       ]
     },
     "command-centre": {
-      "updated": "2026-12-23T12:24:56.829Z",
-      "digest": "b18a0d30980ea468d7c823764ba797a516165d5006d859e9d9e94c9e44695554",
+      "updated": "2026-12-23T13:16:33.311Z",
+      "digest": "5138097130d2b8145f8caab2c152b3fa4d7902de58e928931f41449ffcb7af13",
       "files": [
         "command-centre.html",
         "command-centre.css",
@@ -4887,8 +4887,8 @@
       ]
     },
     "updates": {
-      "updated": "2026-12-23T11:34:48.432Z",
-      "digest": "338b5dbb9b960eb4887f607eb16899206e00bfeaa641da9d5e3ddb50e8088954",
+      "updated": "2026-12-23T13:16:33.311Z",
+      "digest": "8f86b448fe7d363390d9c06adfbcf987b896e28e77d7bc3062e9d1e8e7cb89a9",
       "files": [
         "updates.html",
         "images/amity-erosion-1986.jpg",
@@ -4933,8 +4933,8 @@
       ]
     },
     "page-register": {
-      "updated": "2026-12-23T11:34:48.432Z",
-      "digest": "334a7a5251801185c323046a501e1a1408eabdb1bea1ae6b6689a49b946636f2",
+      "updated": "2026-12-23T13:16:33.311Z",
+      "digest": "5a36f7c0fa3e0adf43e08a23d15afe5c66ffce0a8bdebe956e53171f80262ea3",
       "files": [
         "page-register.html",
         "images/amity-erosion-1986.jpg",
@@ -5904,7 +5904,7 @@
     "images/diggers/sandy-loop.webp": "81572c0a7f28f9cb9237cc57b8a3cb3e37943405d6d1e974a6911d77f537dad4",
     "images/diggers/sandy.webp": "1fedb4d5c3474de474b0a3b16b1c87f9c3fef91867783758a95948f80fa72c15",
     "sandy-welcome.js": "0e1ff2a780f6f9dc58ea7005ff04c3ce3f1270c0b8b1064749dab45b0d7de69f",
-    "site-map.html": "ff03ec1edbc7674eebd9e5a11bc919aad1dc556988b802349321340025b0f160",
+    "site-map.html": "90827845f39d23f0137ad738da3d46120aeaa7b4d5e22aa8ff1843c711108e96",
     "digger-cast.js": "a612e8008ccd42261b4a687fd39fb7848e19f26d4d6857e7605210173b1eada4",
     "diggers.css": "b6e3ab2697d5c6df2538bde17d8d44784c0525536d895d7297730ae5198fb12b",
     "diggers.js": "3ca513bdc0a79a651198551f92fd32dea2d24718287e44cfda69953507f8172f",
@@ -5952,7 +5952,7 @@
     "journey-catalogue.js": "30ac0d553c9d713a2cfc8710cdb8b398ecf8345d9290486a47bee89b15f9a231",
     "journey.css": "fa8b4bfa114d7863685f6a770d62cad5965936a94a29a90d1503403cd6c8d0fd",
     "journey.js": "a3858454db0444e954881a00a28d94f67a1998801470682747a4e1cfedb6f040",
-    "page-directory.js": "c8224274d778c43a1552f85641ee706dd19b3402179df0afa0ee6b80bebf9406",
+    "page-directory.js": "4a5c7072db7f0a6b0eac19ed2e3563030d96ed8af3c189d87cb5025c8c876bf5",
     "reading-routes.js": "c675de8bae98d4c2c8a02680a557193ee9d0a4a3f2e9c6b8bc806ba443088a64",
     "updates.html": "2b341ee1223416b1ab144fe088723bd1f694a4d9b29e7082ebe70d7b882cd5e9",
     "register-alerts.js": "0bdfded07e023ddc1e78146d4c88fb71ffdebc5b54771de3b576a65cb37ffdda",
@@ -5973,6 +5973,20 @@
     "three-LICENSE.txt": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d"
   },
   "history": [
+    {
+      "at": "2026-12-23T13:16:33.311Z",
+      "pages": [
+        "command-centre",
+        "page-register",
+        "site-map",
+        "updates"
+      ],
+      "files": [
+        "page-directory.js",
+        "site-map.html"
+      ],
+      "message": "Link the Amity yard, launch turntable and coastal flow views from the site map and search"
+    },
     {
       "at": "2026-12-23T12:24:56.829Z",
       "pages": [
