@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-23T19:28:34.035Z",
+  "generatedAt": "2026-12-23T20:07:26.384Z",
   "pages": {
     "gumpi": {
       "updated": "2026-12-23T19:28:34.035Z",
@@ -674,8 +674,8 @@
       ]
     },
     "tunnel-studio": {
-      "updated": "2026-12-23T19:28:34.035Z",
-      "digest": "dd00977c7c4f4d3dc1a5bf15454d80091d2ae003789c1c726b60d42156636d6a",
+      "updated": "2026-12-23T20:07:26.384Z",
+      "digest": "eb54e0849580e7a9f69c863c8da5a79bf67296fd2a66fe375cb54219e054da5e",
       "files": [
         "tunnel-studio.html",
         "amity-atlas.js",
@@ -5748,13 +5748,13 @@
     "gumpi-evidence.html": "2a1169b77d8275f044972481948ede5a154fc2dd767f4ac7e88c724179a1f8c6",
     "gumpi-register.csv": "0e52e4874f59e421efc1d320cadf2dc1418b922dd37328cdbdc8b8584723ba83",
     "gumpi-register.js": "cf4c13516afc1fe590577cb2f0eb13c1964bd8b30e2fd880c6e357c1d7dd3ee9",
-    "tunnel-studio.html": "5a0f1d680c232485c5ddbb674c05a885206d70ea0144d85041deec1e902075ed",
+    "tunnel-studio.html": "44c987ee3fffa3929255a38ae7b1c1db9d8103ccfc7b3c6de0327733479a9942",
     "amity-atlas.js": "7ff831cd48d79cabf1575ee7d5d4c19455308c3b5e813023177ae353c6b7c0fd",
     "amity-bypass.js": "d2e971b36b8bed4ca63c2a0677818b98b6f284ce87059980e19d763a9159a873",
     "amity-coast.js": "c39dcfcd1e82588f4a757ad96c727d93272d364c5664758188bd2e592f1d1b3e",
     "amity-hubs.js": "c83cc7e0d158b8e0519655d8365c55576c76957c896d87f3ab32cc9abb5aa524",
     "amity-layout.js": "877ce331575921610dfed868e34509fc073dfd9eeec229770dd7f904caf88dd2",
-    "amity-line.css": "e364908aaa178447b1c60b4f1e43ee07426faee8de56f5de80844a27d72fd4f5",
+    "amity-line.css": "7f5ea16958729e76bcb1846ac9e188457d1d27643a61f33fe87d03a877ea3bdc",
     "amity-map.js": "e5f611848edc69e94976c228e36008e920a21c3333cd449b72adad021fa6836a",
     "amity-network.js": "194e4bcae2b61d335e1766119e35e7e0491f9b95f28e85c7d74112f61355bdbf",
     "amity-panel.js": "eb07977e3888ebcd28d0bf8bfdae31d247180214584fa674de20d947a0fbd5d9",
@@ -6177,6 +6177,17 @@
     "three-LICENSE.txt": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d"
   },
   "history": [
+    {
+      "at": "2026-12-23T20:07:26.384Z",
+      "pages": [
+        "tunnel-studio"
+      ],
+      "files": [
+        "amity-line.css",
+        "tunnel-studio.html"
+      ],
+      "message": "Quick links from the Amity build to the business plan, and tunnel lengths no longer cut off"
+    },
     {
       "at": "2026-12-23T19:28:34.035Z",
       "pages": [
@@ -7773,20 +7784,6 @@
         "yard-terrain.json"
       ],
       "message": "Compare island launch sites and follow sand through washing, storage and dispatch"
-    },
-    {
-      "at": "2026-12-16T03:03:34.135Z",
-      "pages": [
-        "business",
-        "gumpi-evidence",
-        "licence"
-      ],
-      "files": [
-        "LICENCE.md",
-        "gumpi-register.csv",
-        "tbm-rfq.csv"
-      ],
-      "message": "Keep licence and data download checks consistent between Windows and Cloudflare."
     }
   ]
 }
