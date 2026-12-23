@@ -1,6 +1,7 @@
 import {atlas} from './amity-atlas.js'
 import {amityStudy,armLabels,yardNames} from './amity-network.js'
 import {hubNotes,caution} from './amity-hubs.js'
+import {castingRate} from './segment-plant.js'
 import {layouts,sportsLegend,clubSize} from './amity-layout.js'
 import {planYard,firstDrives} from './amity-yard.js'
 import {launcher,degrees,indexes} from './yard-launcher.js'
@@ -149,6 +150,8 @@ export function attachAmity(T,online,yard,tie){
     $('acCheck').toggleAttribute('data-blocked',!!issues.length)
     set('acFitNote','Changing the first dig redesigns the plant. Turning the launcher above only changes its aim.')
     const {access,evidence,reliefSource}=site
+    const {rings,metres:day,sets,cure}=castingRate(2,layout.banks)
+    const castingText='Wall segments would be cast here from washed sand. '+sets+' sets of moulds curing for '+cure+' hours could make about '+rings+' rings a day, enough for roughly '+Math.round(day)+' m of tunnel. Stacks of three go by trolley to the crane, down the lift, then in to the machine on an electric carrier.'
     const text=(x,n=1)=>Number.isFinite(x)?x.toFixed(n):'unknown'
     const link=(url,title)=>'<a target="_blank" rel="noopener" href="'+url+'">'+title+' ↗</a>'
     $('acAssessment').innerHTML=parts?
@@ -158,7 +161,7 @@ export function attachAmity(T,online,yard,tie){
      '<p>'+access.road+' · '+metres(layout.roadMetres)+' to the turn centre. '+access.note+' Test a '+2*parts.turn.radius+' m turning circle with the actual vehicles.</p>'+
      '<p>'+evidence.water+' The plant stays about '+metres(layout.plantCreek)+' from the mapped creek line. '+(reserve?'Everything sits inside the planning area Luke marked, outlined in green on the Site view. ':'')+'That is a design aim, not an approved setback. Check the '+link('https://www.redland.qld.gov.au/download/downloads/id/3032/fact_sheet_-_waterway_corridors_and_wetlands_overlay.pdf','council waterway and wetland overlay')+' and the vegetation rules before going further.</p>'+
      '<h4>How would the yard run?</h4><p>A lift '+2*parts.table.radius+' m across lowers the machine about '+Math.round(layout.elevation-axis.level)+' m on a turning deck. It points at a station, locks and drives straight in. The same lift then serves the next tunnel. Shaft walls, groundwater and the lift itself all need engineering.</p>'+
-     '<p>A bucket elevator would raise the sand beside the lift, then a fixed '+layout.reach+' m belt would feed '+layout.lines+(reserve?' wash lines':' wash line')+'. Sort it into '+layout.bays+' bays and return water to the washer. Keep whole reef blocks on the surface.</p>'+
+     '<p>'+castingText+'</p><p>A bucket elevator would raise the sand beside the lift, then a fixed '+layout.reach+' m belt would feed '+layout.lines+(reserve?' wash lines':' wash line')+'. Sort it into '+layout.bays+' bays and return water to the washer. Keep whole reef blocks on the surface.</p>'+
      '<p class="acFine">We test both sides of the bed and two belt lengths. Clear layouts with a shorter belt come first, then those with less height variation. The tunnel starts at '+axis.level+' m relative to mean sea level. Survey the ground datum, water table, road turns and clearances. The lifting system and rotation still need engineering tests. No site approval is assumed.</p>'+
      '<p class="acFine">'+link(reliefSource.url,'Geoscience Australia · 5 m terrain')+' · '+link(reliefSource.licence,'CC BY 4.0')+' · '+link(evidence.url,evidence.source)+' · '+link(evidence.report,'Creek study')+' · © State of Queensland cadastre</p>':
      '<p>Choose an attached tunnel with a measurable first metre.</p>'

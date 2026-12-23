@@ -127,6 +127,13 @@ export function drawYard(ctx,w,h,state,restore,queue,status){
    ctx.fillStyle='#709099';ctx.fillRect(-l/2,0,l,b/2)
    for(let u=-l/2+1;u<l/2;u+=2){ctx.fillStyle='#36546788';ctx.fillRect(u,-b/2,.25,b)}
   })
+  pad(parts.lane,'#8f948c',(l,b)=>{
+   ctx.strokeStyle='#ffcf69';ctx.lineWidth=.2;ctx.strokeRect(-l/2+.4,-b/2,l-.8,b)
+  })
+  pad(parts.cast,'#5d717a',(l,b)=>{
+   for(let u=-l/2+1.6;u<l/2-2;u+=2.8)for(let v=-b/2+7;v<b/2-1.5;v+=1.5){ctx.fillStyle=(Math.round(u+v)%3)?'#1f5f92':'#b4432c';ctx.fillRect(u,v,2.3,1.1)}
+   ctx.fillStyle='#f4eedc';for(const v of [-b/2+2.6])for(const u of [-3,1.2]){ctx.beginPath();ctx.arc(u,v,1.7,0,7);ctx.fill()}
+  })
   for(const link of plan.links)line(link.ring,ink,1,[],link.id==='water'?'#76ddff':gold)
   pad(bins,'#af7c46',(l,b)=>{
    for(let i=0;i<plan.bays;i++){
@@ -203,7 +210,8 @@ export function drawYard(ctx,w,h,state,restore,queue,status){
    tag(rack.centre,'Reef blocks',-41,-23)
    if(!shaded){
     tag(wash.centre,plan.lines===2?'Twin wash':'Wash plant',-55,20,cyan)
-    tag(assembly.centre,'Assembly',assembly.centre[0]<0?-53:54,-7)
+    tag(parts.cast.centre,'Segment casting',0,30)
+    tag(assembly.centre,'Wall segments',assembly.centre[0]<0?-53:54,-7)
     tag(bins.centre,'Sand bays',-9,28,gold)
     tag(water.centre,'Water return',55,18,'#97e4ff')
    }else tag(q,'Ground range · '+plan.ground.range?.toFixed(1)+' m',0,-18)

@@ -7,12 +7,12 @@
 // Lengths are in metres once multiplied by r, the outside radius of the wall.
 import {comparison,pattern} from './mallon-production.js'
 import {unloadOrder} from './mallon-stacks.js'
-import {tail} from './section-cycle.js'
+import {tail,dock} from './section-cycle.js'
 import {linerKit} from './mallon-liners.js'
 import {createEV,roadTop} from './section-ev.js'
 
 const {PI,sin,cos,floor,max,min}=Math
-export {roadTop}
+export {roadTop,dock}
 const full=comparison(),ringWidth=2*full.width/full.outer,inner=full.inner/full.outer
 const arcs=pattern({...full,linerTrial:true}),apart=ringWidth/2+.014
 // Loading order, bottom of the front stack first. Two stacks of three.

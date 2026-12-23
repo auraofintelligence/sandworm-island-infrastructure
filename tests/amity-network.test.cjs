@@ -35,7 +35,7 @@ for(const yard of ['claytons','reserve']){
    assert.ok(line.points.every(p=>p.depth===14))
    near(route.length,trace(T,line).length)
   }
-  assert.deepEqual(routes.map(r=>Math.round(r.length)),yard==='claytons'?[743,1719,1194,606]:[414,2149,1288,52])
+  assert.deepEqual(routes.map(r=>Math.round(r.length)),yard==='claytons'?[743,1719,1194,606]:[405,2151,1285,49])
   near(metres,routes.reduce((n,r)=>n+r.length,0))
   const baseline=islandMap()
   assert.equal(baseline.lines.length,9)

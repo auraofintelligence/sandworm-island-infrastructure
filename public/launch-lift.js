@@ -16,10 +16,10 @@ export function liftSize(bore=2){
 }
 // One replay, 0 to 1. The deck never turns or lowers while the machine moves.
 export const steps=[
- ['Assemble','The crew assembles the machine on the deck at ground level.',0,.1],
- ['Lower','The whole deck goes down inside the lined shaft.',.1,.42],
- ['Aim','The deck turns to the chosen station and locks.',.42,.58],
- ['Launch','The machine drives in and builds the wall behind it, six segments to a ring. Carriers bring two stacks of three.',.58,1]
+ ['Assemble','The crew assembles the machine on the deck at ground level.',0,.06],
+ ['Lower','The whole deck goes down inside the lined shaft.',.06,.26],
+ ['Aim','The deck turns to the chosen station and locks.',.26,.36],
+ ['Launch','The machine builds the wall behind it, six segments to a ring. The crane lowers two stacks of three to each carrier.',.36,1]
 ]
 export function liftPose(t){
  const part=i=>clamp((t-steps[i][2])/(steps[i][3]-steps[i][2]))

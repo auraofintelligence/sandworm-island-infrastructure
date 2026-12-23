@@ -4,8 +4,9 @@ import {createYard} from './amity-yard-3d.js'
 import {steps,liftPose} from './launch-lift.js'
 import {direction,turn} from './yard-launcher.js'
 
-const views={yard:'Whole yard',cut:'Cutaway',lift:'The lift',top:'From above'}
-export const seconds=18
+const views={yard:'Whole yard',cast:'Segments',lift:'The lift',cut:'Cutaway',tunnel:'In the tunnel',top:'From above'}
+const opened=['cut','tunnel']
+export const seconds=34
 export function yardViewer(T,host,{names={},onPick=()=>{},online=true}={}){
  host.classList.add('yard3d')
  host.innerHTML='<canvas tabindex="0" role="img" aria-label="3D model of the possible yard. Drag to turn, scroll or pinch to zoom, arrow keys to orbit."></canvas><div class="y3Pins"></div>'+
@@ -38,11 +39,17 @@ export function yardViewer(T,host,{names={},onPick=()=>{},online=true}={}){
   if(!yard)return
   const {origin:[x,,z],angle,side}=yard,d=drive(),{room}=free(),aspect=(canvas.clientWidth||1)/(canvas.clientHeight||1),tall=Math.max(.86/room,1.35/aspect)
   const [wx,wz]=yard.works.wash
-  if(view==='yard'){centre.set(x+(wx-x)*.3,-4,z+(wz-z)*.3);yaw=angle+side*1.25;pitch=.8;range=132*tall}
+  if(view==='yard'){const [cx,cz]=yard.works.cast;centre.set(x+(wx-x)*.3+(cx-x)*.36,-4,z+(wz-z)*.3+(cz-z)*.36);yaw=angle+side*1.9;pitch=.78;range=150*tall}
   else if(view==='cut'){centre.set(x+Math.cos(d.angle)*11,-7,z+Math.sin(d.angle)*11);yaw=d.angle+Math.PI/2;pitch=.15;range=80*tall}
+  else if(view==='tunnel'){yaw=d.angle+Math.PI/2+.12;pitch=.1;range=17*tall;follow()}
+  else if(view==='cast'){const [cx,cz]=yard.works.cast,[lx,lz]=yard.works.lane;centre.set((cx*.55+lx*.45),1,(cz*.55+lz*.45));yaw=angle+(yard.plan.flip>0?Math.PI+side*.5:-side*.5);pitch=.62;range=66*tall}
   else if(view==='lift'){centre.set(x,-1.5,z);yaw=angle+side*.95;pitch=.72;range=46*tall}
   else{centre.set(x+(wx-x)*.4,0,z+(wz-z)*.4);yaw=Math.PI/2;pitch=1.53;range=165*tall}
   dirty=true
+ }
+ // Stay with the back of the machine, where the wall is built.
+ function follow(){
+  const d=drive(),at=yard.face-6.5;centre.set(yard.origin[0]+Math.cos(d.angle)*at,-yard.depth+.3,yard.origin[2]+Math.sin(d.angle)*at)
  }
  function choose(next){
   view=next
@@ -55,7 +62,8 @@ export function yardViewer(T,host,{names={},onPick=()=>{},online=true}={}){
   // The deck parks towards the plant and turns to its station at the bottom.
   const start=direction(from),delta=turn(from,d.bearing)*Math.PI/180
   aim=part>=1?d.angle:start+delta*part
-  yard.set({key:d.key,down,out,angle:aim,time:clock,cut:view==='cut'})
+  yard.set({key:d.key,down,out,angle:aim,time:clock,cut:opened.includes(view)})
+  if(view==='tunnel')follow()
   const [name,text]=steps[step],future=yard.lift.sinking&&step===1
   const line=(step+1)+' · '+name+'. '+(future?'The deck cuts its own shaft and builds the wall as it sinks.':text.replace('the chosen station',names[d.key]||'the chosen station'))
   if(caption.textContent!==line)caption.textContent=line
@@ -106,24 +114,24 @@ export function yardViewer(T,host,{names={},onPick=()=>{},online=true}={}){
   if(!yard||next===key)return
   from=yard.plan.axis.bearing;key=next;t=0;playing=false;label()
   for(const p of pins)if(p.key)p.b.setAttribute('aria-pressed',p.key===key)
-  if(view==='cut')preset()
+  if(opened.includes(view))preset()
   pose();kick();onPick(next)
  }
  play.onclick=()=>{
   if(!yard)return
   playing=!playing
   if(playing&&t>=1)t=0
-  if(playing&&view!=='cut'&&view!=='lift')choose('cut')
+  if(playing&&!opened.includes(view)&&view!=='lift'&&view!=='cast')choose('cut')
   label();kick()
  }
  slider.oninput=()=>{playing=false;t=slider.valueAsNumber;clock=t*seconds;label();pose();kick()}
  sink.onclick=()=>{
   const on=!yard.lift.sinking;yard.lift.setSinking(on);sink.setAttribute('aria-pressed',on)
-  if(on){t=.26;if(view!=='cut')choose('cut')}
+  if(on){t=.17;if(view!=='cut')choose('cut')}
   playing=false;label();pose();kick()
  }
  for(const b of host.querySelectorAll('[data-y3]'))b.onclick=()=>choose(b.dataset.y3)
- const orbit=(dx,dy,scale=1)=>{yaw+=dx;pitch=Math.max(view==='cut'?-.05:.06,Math.min(1.54,pitch+dy));range=Math.max(14,Math.min(330,range*scale));dirty=true;kick()}
+ const orbit=(dx,dy,scale=1)=>{yaw+=dx;pitch=Math.max(opened.includes(view)?-.05:.06,Math.min(1.54,pitch+dy));range=Math.max(5,Math.min(330,range*scale));dirty=true;kick()}
  const touches=new Map()
  canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);touches.set(e.pointerId,[e.clientX,e.clientY]);pinch=null}
  canvas.onpointermove=e=>{
@@ -179,7 +187,8 @@ export function yardViewer(T,host,{names={},onPick=()=>{},online=true}={}){
   pin('Turning lift',[x,11.5,z],{views:['yard']})
   pin('Wash plant',[yard.works.wash[0],9,yard.works.wash[1]],{views:['yard','top']})
   pin('Sand bays',[yard.works.bins[0],6.5,yard.works.bins[1]],{views:['yard','top']})
-  pin('Wall segments',[yard.works.bench[0],3,yard.works.bench[1]],{views:['yard','top','lift']})
+  pin('Wall segments',[yard.works.bench[0],3,yard.works.bench[1]],{views:['yard','top','lift','cast']})
+  pin('Segment casting',[yard.works.cast[0],9,yard.works.cast[1]],{views:['yard','top','cast']})
   pin('Reef blocks',[yard.works.rack[0],3.4,yard.works.rack[1]],{views:['yard','top']})
   if(online)new T.TextureLoader().load(yard.photo,map=>{
    if(!yard)return

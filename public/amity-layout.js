@@ -1,7 +1,7 @@
 // Fixed references in Studio. The actual launch follows the selected trace.
 export const layouts={
  claytons:{centre:[153.4447505310742,-27.402950639740936]}, // Lot 23 centroid
- reserve:{centre:[153.439268,-27.40424]}
+ reserve:{centre:[153.439167,-27.404195]}
 }
 // Reserve South as Luke marked it on 24 December 2026, traced from his drawing
 // over the aerial photo. Keep every pad, truck path and later use inside

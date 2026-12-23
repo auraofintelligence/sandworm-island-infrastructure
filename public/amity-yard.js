@@ -13,10 +13,10 @@ export const firstDrives=['point','toompany','reef']
 // tandem TBM from the machine garden is 12.6 radii long, so a 2 m bore needs a
 // 14 m bed centred on the lift. Wash plants keep the Mallon footprint, 22 x 14 m.
 const sites={
- claytons:{lot:'23SL3665',pit:14,width:4,wash:[22,14],creek:75,belt:6,turn:[16,-31],radius:10,gate:[16,-46],via:[],
-  rack:[-8,-33],rackSize:[12,10],bays:2,lines:1},
- reserve:{lot:'2SP251715',pit:14,width:4,wash:[22,29],creek:100,belt:9,turn:[20,-20],radius:15,gate:[112,-4],via:[],
-  rack:[-10,-35],rackSize:[20,14],bays:4,lines:2}
+ claytons:{lot:'23SL3665',pit:14,width:4,wash:[22,14],creek:75,belt:6,turn:[58,-18],radius:10,gate:[14.2,-46.5],via:[],
+  rack:[58,2],rackSize:[12,10],bays:2,lines:1,banks:1},
+ reserve:{lot:'2SP251715',pit:14,width:4,wash:[22,29],creek:100,belt:9,turn:[40,-15],radius:11,gate:[122,1],via:[],
+  rack:[17,-15],rackSize:[15,10],bays:4,lines:2,banks:1}
 }
 export function assessSite(yard){
  const spec=sites[yard],centre=layouts[yard].centre,origin=local(centre)
@@ -28,9 +28,13 @@ export function assessSite(yard){
  return {yard,spec,origin,lot,area:marked,...context,lotArea:lot?area(lot):0,reliefSource,
   lotStats:lot?groundStats(yard,lot):null}
 }
-function proposal(site,axis,side,reach){
+// Wall segments are cast, stacked and moved on site, the way Mallon does it.
+// The casting block is 21 m deep. One mould bank is 21 m wide, two are 35 m.
+// A trolley lane leads to the segment yard, where the lift's crane can reach.
+export const casting={buffer:[19,10],lane:[4.2,11],depth:21,width:{1:21,2:35}}
+function proposal(site,axis,side,reach,flip=1){
  const {spec,access}=site
- const {pit,width,wash,rack,rackSize,turn,radius,gate,via,lines,bays}=spec
+ const {pit,width,wash,rack,rackSize,turn,radius,gate,via,lines,bays,banks}=spec
  const {origin,angle}=axis
  const at=(along,across=0)=>offset(origin,angle,along,across)
  const block=(id,along,across,len,wide)=>rectangle(id,at(along,across),angle,len,wide)
@@ -44,7 +48,9 @@ function proposal(site,axis,side,reach){
   wash:block('wash',centre,0,washLength,washWidth),
   bins:block('bins',centre,side*(washWidth/2+7),bays*5,10),
   water:block('water',centre,-side*(washWidth/2+6),14,8),
-  assembly:block('assembly',0,side*(sweep+6),pit,8),
+  assembly:block('assembly',0,side*(sweep+7),...casting.buffer),
+  lane:block('lane',0,side*(sweep+17.5),...casting.lane),
+  cast:block('cast',banks===2?0:flip*7,side*(sweep+33.5),casting.width[banks],casting.depth),
   rack:rectangle('rack',rack,0,...rackSize),
   turn:{id:'turn',centre:turn,radius,ring:circle(turn,radius+3)}
  }
@@ -63,7 +69,7 @@ function proposal(site,axis,side,reach){
   const [a,b]=paths[k]
   return rectangle(k,offset(a,Math.atan2(b[1]-a[1],b[0]-a[0]),1),angle+Math.PI/2,2,1.2)
  })
- return {axis,parts,links,paths,lines,bays,lane,road,side}
+ return {axis,parts,links,paths,lines,bays,banks,lane,road,side,flip}
 }
 
 // This audit is also used by mutation tests. Reconstruct the heading from the
@@ -75,7 +81,7 @@ export function auditLayout(site,route,plan){
    ![site.roads,site.water,site.sensitive].every(list=>list?.length&&list.every(f=>f.path?.length&&f.path.every(point)))||
    !plan.lane?.every(point)||plan.lane.length<3||plan.road?.length!==2*(plan.lane.length-1)||plan.links?.length!==2||
    !['returns','lift','belt','sorted','water'].every(k=>plan.paths?.[k]?.length===2&&plan.paths[k].every(point))||
-   !['pit','table','belt','wash','bins','assembly','water','rack','turn'].every(k=>point(plan.parts?.[k]?.centre))||
+   !['pit','table','belt','wash','bins','assembly','lane','cast','water','rack','turn'].every(k=>point(plan.parts?.[k]?.centre))||
    ![...Object.values(plan.parts),...plan.road,...plan.links].every(p=>p?.ring?.length>=3&&p.ring.every(point)))return ['missing-geometry']
  const {lot,spec,roads,water,sensitive,access}=site
  const {parts,paths,lane,road,links}=plan
@@ -89,7 +95,7 @@ export function auditLayout(site,route,plan){
  const back=box=>offset(box.centre,box.angle,-box.length/2)
  const {pit,table,belt,wash,bins,assembly,turn,rack}=parts
  check(near(plan.axis.origin,axis.origin)&&plan.axis.angle===axis.angle&&plan.axis.bearing===axis.bearing&&plan.axis.level===axis.level,'axis')
- const canonical=proposal(site,axis,plan.side,belt.length)
+ const canonical=proposal(site,axis,plan.side,belt.length,plan.flip)
  const sameOutline=(a,b)=>a.ring.length===b.ring.length&&b.ring.every((p,i)=>near(a.ring[i],p))
  for(const [i,r] of [...road,...links].entries()){
   const expected=[...canonical.road,...canonical.links][i]
@@ -118,7 +124,7 @@ export function auditLayout(site,route,plan){
  check(near(lane.at(-2),spec.gate)&&fits(lot,lane.slice(1),3,false)&&
   lane.length===spec.via.length+3&&spec.via.every((p,i)=>near(p,lane[i+1])),'gate')
  check(turn.radius>=spec.radius&&gap(turn.ring,rack.ring)<6,'loading')
- check(gap(table.ring,assembly.ring)<=3,'assembly')
+ check(gap(table.ring,assembly.ring)<=3&&gap(assembly.ring,parts.lane.ring)<.01&&gap(parts.lane.ring,parts.cast.ring)<.01,'assembly')
  for(let i=1;i<lane.length;i++){
   check(near(back(road[2*i-2]),lane[i-1])&&near(front(road[2*i-2]),lane[i])&&near(road[2*i-1].ring[0],circle(lane[i],3,16)[0]),'road-shape')
  }
@@ -126,7 +132,7 @@ export function auditLayout(site,route,plan){
  for(const [i,pad] of pads.entries()){
   check(fits(lot,pad.ring,1),'parcel')
   for(const other of pads.slice(i+1)){
-   if(pad===belt&&other===wash||pad===pit&&other===table||pad===table&&other===belt)continue
+   if(pad===belt&&other===wash||pad===pit&&other===table||pad===table&&other===belt||pad===assembly&&other===parts.lane||pad===parts.lane&&other===parts.cast)continue
    check(gap(pad.ring,other.ring)>.5,'equipment')
   }
   if(pad!==turn)check(road.every(r=>gap(pad.ring,r.ring)>.5),'truck-clearance')
@@ -165,8 +171,8 @@ export function planYard(study,arm,site=assessSite(study.yard)){
  const alternatives=[]
  // Compare both hands of the plant at two surface transfer lengths. Prefer
  // valid plans, then shortest transfer, then less variation in ground height.
- for(const reach of [site.spec.belt,site.spec.belt+4])for(const side of [1,-1]){
-  const plan=proposal(site,axis,side,reach)
+ for(const reach of [site.spec.belt,site.spec.belt+4])for(const side of [1,-1])for(const flip of site.spec.banks===2?[1]:[1,-1]){
+  const plan=proposal(site,axis,side,reach,flip)
   const issues=auditLayout(site,route,plan)
   const footprint=[...Object.values(plan.parts),...plan.links,...plan.road]
   const creek=Math.min(...site.water.flatMap(o=>footprint.map(p=>gap(p.ring,o.path,true,false))))

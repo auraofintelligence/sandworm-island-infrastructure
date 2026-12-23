@@ -4,7 +4,10 @@ import {stackPitch} from './mallon-stacks.js';
 import {spine} from './mallon-layout.js';
 import {progress,work,ledger,binVolume} from './mallon-production.js';
 // Temporary equipment only. All dimensions are trial metres on a removable deck.
-export function equipment(T,root,workshop=false,geom,d,p,bay){
+// "casting" keeps the mixer, moulds, gantry, roller beds and trolley lane for a
+// yard that already washes its sand elsewhere. "mirror" says the caller has
+// flipped the plant along Z, so signs still read the right way round.
+export function equipment(T,root,workshop=false,geom,d,p,bay,{casting=false,mirror=false}={}){
  const PI=Math.PI;
  const mat=(color,metalness=.12)=>new T.MeshStandardMaterial({color,metalness,roughness:.62});
  const chalk=mat(0xf4eedc),steel=mat(0x24404c,.36),black=mat(0x152328),mint=mat(0x00a798),
@@ -32,6 +35,7 @@ export function equipment(T,root,workshop=false,geom,d,p,bay){
    const g=new T.Group();g.position.set(x,y,z);root.add(g);return g
  }
  function sign(title,x,y,z,w,h,flat=false){
+   if(typeof document==='undefined')return;
    const c=document.createElement('canvas');c.width=768;c.height=128;
    const p=c.getContext('2d');p.fillStyle='#102934';p.fillRect(0,0,768,128);
    p.fillStyle='#ffbd4c';p.fillRect(0,0,13,128);p.fillStyle='#fffbea';
@@ -39,6 +43,7 @@ export function equipment(T,root,workshop=false,geom,d,p,bay){
    const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;
    const o=add(root,new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map}),x,y,z);
    o.castShadow=false;if(flat)o.rotation.x=-PI/2;
+   if(mirror)o.scale[flat?'y':'x']=-1;
  }
  if(workshop){
    // Prototype components on independent pads. No output is inferred from the display.
@@ -68,7 +73,7 @@ export function equipment(T,root,workshop=false,geom,d,p,bay){
    }
    return
  }
- const {beds,width,centre}=spine(d.bays);
+ const {beds,width:fullWidth}=spine(d.bays),width=casting?fullWidth-1:fullWidth,centre=width/2-8,single=casting&&d.bays===1;
  const bays=batchCount(p),spacing=saddlePitch(p),layers=stackPitch(p),order=loadOrder(p);
  const rackEnd=berthOffset(p,bays-1)+Math.max(.49,p.chord/2)+.018;
  // Leave the entire moving envelope clear of moulds and bridge posts,
@@ -78,10 +83,17 @@ export function equipment(T,root,workshop=false,geom,d,p,bay){
  const runway=16.1+extra;
  const slate=mat(0x465862),aqua=mat(0x3ebce8),reject=mat(0x754431),wet=mat(0x936237);
  // One transfer shaft, one separator and a single stream of prepared sand.
+ // A lone mould bank needs only its own side of the slab and gantry.
+ const inner=single?3.2:runway;
+ if(casting){
+   const near=single?3.4:17.4,depth=17.4+near,mid=(near-17.4)/2,length=width-21;
+   block(steel,13+length/2,-.24,mid,length,.38,depth);block(deck,13+length/2,-.045,mid,length-.18,.09,depth-.2)
+ }else{
  block(steel,centre,-.24,0,width,.38,44);
  block(deck,centre,-.045,0,width-.18,.09,43.8);
+ }
  const serviceRoad=mat(0x686c6b,.02),joint=mat(0x454a49,.02);
- for(const side of [-1,1]){
+ if(!casting)for(const side of [-1,1]){
    const z=side*19.2;
    block(serviceRoad,centre,.017,z,width,.034,5.2);
    for(let x=-3;x<width-8;x+=5)block(joint,x,.035,z,.024,.002,5.2);
@@ -117,15 +129,23 @@ export function equipment(T,root,workshop=false,geom,d,p,bay){
  block(orange,-7.76,3.96,0,.22,.32,3.56);
  const ring=add(root,new T.TorusGeometry(1.69,.092,8,36,PI),orange,2.34,2.46,0);
  ring.rotation.y=PI/2;
- sign('EV DISPATCH    ←',0,.07,4.55,8.5,1.44,true);
+ if(!casting)sign('EV DISPATCH    ←',0,.07,4.55,8.5,1.44,true);
  sign('LINING    ←',15,.07,2.28,7,1.29,true);
+ // The return belts, screen, water tanks and waste bays belong to a yard that
+ // washes its own sand here. Later code animates these, so keep empty stand-ins.
+ let spoil,slats=[],spoilTurn,reeves=[],lower,piles=[];
+ const zinc=mat(0x8f9ea1);
+ if(casting){
+   lower=group(0,0,0);spoil=group(0,0,0);spoilTurn=group(0,0,0);
+   for(const g of [lower,spoil,spoilTurn])g.visible=false
+ }else{
  belt(0,-3,9,-3,1.22,1.48,orange);
  belt(9,-3,9,-7,1.22,1.48,orange);
- const spoil=block(wet,5.6,1.34,-3,6.6,.22,1.1);
- const slats=Array.from({length:8},()=>block(sand,0,1.46,-3,.13,.04,1));
+ spoil=block(wet,5.6,1.34,-3,6.6,.22,1.1);
+ slats=Array.from({length:8},()=>block(sand,0,1.46,-3,.13,.04,1));
  // Vertical return-belt cassette sits beside the collar. The loaded strand
  // continues to the screen. Only clean return belt runs through the take-up.
- const zinc=mat(0x8f9ea1),reeves=[],lower=group(0,0,0),wheel=mat(0x263137);
+ lower=group(0,0,0);const wheel=mat(0x263137);
  for(const x of [.85,5.65])for(const z of [-5.06,-1.97]){
    block(chalk,x,5.65,z,.19,11.3,.19);
    block(steel,x,.2,z,.45,.4,.45)
@@ -156,7 +176,7 @@ export function equipment(T,root,workshop=false,geom,d,p,bay){
    block(orange,3.25,11.75,z,4.85,.059,.059)
  }
  sign('RETURN   /   01',3.25,9.74,-1.84,4.68,.73);
- const spoilTurn=block(wet,9,1.36,-4.5,1.1,.19,3);
+ spoilTurn=block(wet,9,1.36,-4.5,1.1,.19,3);
  // Screen and dewatering unit. The pipe carries separated water to the two tanks.
  for(const x of [6.5,11.5])for(const z of [-11,-6])block(steel,x,2.15,z,.3,4.3,.3);
  block(steel,9,1.58,-8.5,5.7,.56,5.7);
@@ -181,9 +201,10 @@ export function equipment(T,root,workshop=false,geom,d,p,bay){
    block(chalk,x,1.16,6,.18+4.98,2.3,.2);
    sign(label,x,.07,15.2,4.82,.93,true);
  }
- const piles=[6.9,12.4].map((x,i)=>{
+ piles=[6.9,12.4].map((x,i)=>{
     const o=add(root,cube,i?sand:reject,x,.5,10.1);o.scale.set(4.77,1.8,7.8);return o
  });
+ }
  // Recovered feed moves a few metres from the screen to one mixer.
  belt(11.6,-9,17.5,-9,3.6,1.32,mint);
  for(let i=0;i<2;i++){
@@ -206,10 +227,10 @@ export function equipment(T,root,workshop=false,geom,d,p,bay){
  rod(mint,[18,1,-6],[20,1,-6],.18);
  rod(mint,[20,1,-6],[20,.18,-6.3],.17);
  // The cross-feed runs beneath the concrete apron.
- rod(mint,[20,-.24,-6.3],[20,-.24,6.3],.12);
- for(const z of [-6.3,6.3])rod(mint,[20,-.24,z],[20,.18,z],.12);
+ if(!single)rod(mint,[20,-.24,-6.3],[20,-.24,6.3],.12);
+ for(const z of single?[-6.3]:[-6.3,6.3])rod(mint,[20,-.24,z],[20,.18,z],.12);
  rod(mint,[20,.18,-6.3],[end,.18,-6.3],.14);
- rod(mint,[20,.18,6.3],[end,.18,6.3],.14);
+ if(!single)rod(mint,[20,.18,6.3],[end,.18,6.3],.14);
  const pitch=p.mouldPitch,run=p.rows;
  const io=(bay,i)=>{
    const [x,z]=beds[bay];
@@ -258,9 +279,11 @@ export function equipment(T,root,workshop=false,geom,d,p,bay){
    return row
  });
  // Weathered concrete slab joints, edge lines, and a braced return truss.
+ if(!casting){
  for(let x=-7;x<width-8;x+=5)block(zinc,x,.004,0,.026,.008,33);
  for(let z=-15;z<=15;z+=5)block(zinc,centre,.004,z,width,.008,.028);
- for(const x of [6.9,12.4])for(const side of [-.57,.57]){
+ }
+ if(!casting)for(const x of [6.9,12.4])for(const side of [-.57,.57]){
    const u=x+side;
    rod(steel,[u,4.22,-7],[u,4.22,9],.061);
    for(let i=0;i<16;i++)rod(zinc,[u,i%2?4.22:5,i-7],[u,i%2?5:4.22,i-6],.05)
@@ -275,13 +298,13 @@ export function equipment(T,root,workshop=false,geom,d,p,bay){
    for(let i=0;i<12;i++)rod(orange,[x+1.6*Math.cos(i*PI/6),9.44,-13+1.6*Math.sin(i*PI/6)],[x+1.6*Math.cos(i*PI/6),10.22,-13+1.6*Math.sin(i*PI/6)],.031)
  }
  const railLength=end-20;
- for(const z of [-runway,runway]){
+ for(const z of [-runway,inner]){
    for(let x=21;x<=end;x+=5)block(steel,x,2.9,z,.25,5.8,.25);
    block(steel,20+railLength/2,5.75,z,railLength,.4,.35);
    block(orange,20+railLength/2,6,z,railLength,.1,.33)
  }
  const bridge=group(27,6.24,0);
- for(const x of [-.47,.47])block(orange,x,0,0,.28,.52,runway*2+.8,bridge);
+ for(const x of [-.47,.47])block(orange,x,0,(inner-runway)/2,.28,.52,runway+inner+.8,bridge);
  const hoist=block(steel,0,.32,0,1.49,.54,1.28,bridge);
  const cables=[-.21,.21].map(x=>drum(black,x,0,0,.038,1,bridge));
  // The shaft turns the head only once the concrete is above its mould.
@@ -472,7 +495,7 @@ export function equipment(T,root,workshop=false,geom,d,p,bay){
    slats.forEach((o,i)=>{o.visible=spoil.visible;o.position.x=2.5+((i*.8+work(t,d)*60*d.outSpeed)%6.4)});
    const a=ledger(s);
    for(const [i,stock] of [a.reject,a.surplus].entries()){
-     const o=piles[i];o.visible=stock>1e-7&&d.bulk>0;
+     const o=piles[i];if(!o)continue;o.visible=stock>1e-7&&d.bulk>0;
      // Show only the fraction held in this bunker. Overflow is an unallocated requirement.
      if(o.visible){o.scale.y=1.8*Math.min(1,stock/(d.bulk*binVolume));o.position.y=.5+o.scale.y/2}
    }
@@ -480,18 +503,21 @@ export function equipment(T,root,workshop=false,geom,d,p,bay){
  // Optional replay override after tick(s). The first saddle is the origin.
  // All distances are plant-local metres. Positive yaw steers -X toward +Z.
  // Supply signed rolling distance from entry to keep wheels still on a lift.
- tick.dispatch=(x=entry,z=0,yaw=0,yOffset=0,travelled=entry-x,curvature=0)=>{
+ tick.dispatch=(x=entry,z=0,yaw=0,yOffset=0,travelled=entry-x,curvature=0,loaded=true)=>{
    if(!ready)return false;
    if(!cart.visible)fill(stock[0],p.pieces,p.pieces);
    cart.visible=true;
    cart.position.set(x,yOffset,z);cart.rotation.y=yaw;
    roll(travelled-entry,curvature);
    stock[0].trays.forEach((g,i)=>{
-     g.visible=true;g.rotation.y=yaw;
+     g.visible=loaded;g.rotation.y=yaw;
      g.position.set(i*spacing,palletBottom,0).applyQuaternion(cart.quaternion).add(cart.position)
    });
    return true
  };
+ tick.deck=palletBottom;tick.saddle=spacing;
+ // Segments change finish as they cure, so hand every finish to the caller.
+ tick.finishes=[cured,wetCast,green];
  return tick
 }
 // Batch fixed geometry before replicating bays. Animated parts stay independent.

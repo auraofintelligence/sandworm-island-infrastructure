@@ -3,7 +3,7 @@ import {local} from './tunnel-plan.js'
 // Each yard's plan origin. The sampled grid below never moves with it.
 export const reliefOrigins={
  claytons:[153.4447505310742,-27.402950639740936],
- reserve:[153.439268,-27.40424]
+ reserve:[153.439167,-27.404195]
 }
 
 // Run python scripts/fetch-amity-relief.py to replace only this block.

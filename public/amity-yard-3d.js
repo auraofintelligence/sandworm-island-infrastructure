@@ -14,7 +14,8 @@ import {garden} from './station-trees.js'
 import {canopy} from './amity-trees.js'
 import {indexes} from './yard-launcher.js'
 import {createLift,liftSize,kit,ease,clamp} from './launch-lift.js'
-import {segmentRacks,segmentCarrier,ringWall,ringsBuilt,roadTop} from './lining-stacks.js'
+import {castingPlant,laneEnd} from './segment-plant.js'
+import {segmentRacks,segmentCarrier,ringWall,ringsBuilt,ringMetres,roadTop,dock} from './lining-stacks.js'
 
 const {PI,cos,sin,min,max,abs,hypot,ceil}=Math
 // Diorama edges and the matching aerial photo, west, south, east, north.
@@ -155,7 +156,9 @@ export function createYard(T,plan,routes,{detail=1,trees=typeof document!=='unde
  const bored=new T.Group();bored.name='Open tunnel';bored.position.set(ox,-depth,oz);bored.visible=false;scene.add(bored)
  const furthest=min(38,Math.max(...drives.map(d=>d.length))-20)
  const wall3d=ringWall(T,furthest+size.length/2-size.shaft,{r,clip}),carrier=segmentCarrier(T,{r})
- wall3d.group.position.x=size.shaft;bored.add(wall3d.group,carrier.group)
+ // Carriers roll on a slab laid behind the machine.
+ const slabway=new T.Mesh(new T.BoxGeometry(1,.07*r,.92*r),mat(0x9b9a92));slabway.name='Carrier road';slabway.receiveShadow=true
+ wall3d.group.position.x=size.shaft;bored.add(wall3d.group,carrier.group,slabway)
  // --- Surface plant -----------------------------------------------------------
  const metal=mat(0xffffff,{roughness:.55,metalness:.2})
  const adopt=(group,shadow=true)=>{
@@ -221,29 +224,45 @@ export function createYard(T,plan,routes,{detail=1,trees=typeof document!=='unde
  }
  const wet=across(wetOver),edgeZ=across(-side*parts.wash.width/2)
  for(const x of [-1,.2])steel.rod(0x2f7fb0,[washMid+x,1.1,wet],[washMid+x,1.1,edgeZ],.16)
- // Wall segments wait on racks in stacks of three, two stacks to a ring. The
- // ring itself is only ever built inside the machine.
- const bench=side*(parts.table.radius+6)
+ // Segments are cast on site, stacked in threes and rolled out on a trolley.
+ // The crane swaps them to the tunnel carrier. A ring is only ever built
+ // inside the machine.
+ const metres=routes.reduce((n,q)=>n+q.length,0),bench=side*(parts.table.radius+7)
  pad(0,bench,parts.assembly.length,parts.assembly.width)
+ const factory=castingPlant(T,{bore,metres,banks:plan.banks,mirror:plan.banks===1&&plan.flip!==side})
+ const laneStart=parts.table.radius+2,floorY=.17
+ factory.group.position.set(0,floorY,across(side*(laneStart-laneEnd)));factory.group.rotation.y=side*PI/2
+ frame.add(adopt(factory.group,false));for(const m of factory.finishes)m.clippingPlanes=clip
+ // Graded sand rides from the bays to the mixer's feed belt.
+ flows.push(conveyor([washMid-parts.bins.length/2,1.3,across(binOver+side*5.7)],[-9*plan.flip,3.8,across(side*(laneStart-laneEnd+11.2))]))
+ // Spare stacks either side of the lane, within reach of the crane.
  const stacks=[]
- for(let row=0;row<2;row++)for(let i=0;i<8;i++)stacks.push({x:-5.9+i*1.12,z:across(bench+side*(1+row*1.9))})
- const racks=segmentRacks(T,stacks,{r,clip,base:.12});frame.add(racks)
- // The next carrier is loaded beside them.
- const waiting=segmentCarrier(T,{r,id:2,clip});waiting.group.position.set(4.6,.12-roadTop*r,across(bench+side*1.9));frame.add(waiting.group)
- // The gantry spans the lift and rolls to the bench on its own rails.
- const span=parts.table.radius+1.6,gantry=new T.Group();gantry.name='Gantry crane'
- const crane=kit(T,gantry,metal)
+ for(const s of [-1,1])for(let row=0;row<2;row++)for(let i=0;i<4;i++)stacks.push({x:s*(4.1+i*1.2),z:across(bench+side*(row*2-1)*1.25)})
+ frame.add(segmentRacks(T,stacks,{r,clip,base:.12}))
+ // The crane's legs stand behind its hook, so it can reach the middle of the
+ // lift without touching the bucket elevator.
+ const span=parts.table.radius+1.6,gantry=new T.Group(),reach3=across(side);gantry.name='Gantry crane'
+ const crane=kit(T,gantry,metal),legs=[2,7.4].map(v=>v*reach3)
  for(const s of [-1,1]){
-  for(const w of [-1,1])crane.rod(yellow,[s*span,.5,w*2.4],[s*(span-.4),9.4,w*.7],.24)
-  crane.box(dark,s*span,.4,0,.5,.6,5.6);crane.box(yellow,s*span,4.6,0,.24,.24,3.4)
-  for(const w of [-2.2,2.2])crane.tube(silver,s*span,.3,w,.3,.36,[0,0,PI/2])
+  for(const z of legs){crane.rod(yellow,[s*span,.5,z],[s*(span-.4),9.4,z],.24);crane.tube(silver,s*span,.3,z,.3,.36,[0,0,PI/2])}
+  crane.box(dark,s*span,.4,(legs[0]+legs[1])/2,.5,.6,6.2);crane.box(yellow,s*span,4.8,(legs[0]+legs[1])/2,.24,.24,5.2)
+  crane.rod(yellow,[s*(span-.2),4.8,legs[0]],[s*(span-.4),9.3,legs[1]],.12)
+  crane.box(yellow,s*(span-.4),9.6,reach3*3.2,.5,.7,8.8)
  }
- for(const w of [-.7,.7]){crane.box(yellow,0,9.6,w,2*span+1,.75,.34)}
- crane.box(teal,1.5,10.3,0,1.8,.8,2);crane.box(teal,-3.2,10.3,0,1.8,.8,2)
- for(const x of [1.5,-3.2]){crane.rod(dark,[x,10,0],[x,6.2,0],.05);crane.box(yellow,x,6,0,.5,.6,.5)}
- crane.finish();frame.add(gantry)
- for(const s of [-1,1])steel.box(silver,s*span,.12,across(bench/2+side*1.4),.16,.12,abs(bench)+parts.assembly.width/2+6)
- gantry.position.z=across(bench)
+ for(const w of [-.8,.8])crane.box(yellow,0,9.95,w,2*span-.6,.75,.34)
+ crane.box(yellow,0,9.95,legs[1],2*span-.6,.5,.3)
+ crane.box(teal,0,10.6,0,1.9,.8,2.2);crane.finish();frame.add(gantry)
+ for(const s of [-1,1])steel.box(silver,s*span,.12,across(side*(parts.table.radius+3.5)),.16,.12,26)
+ // Hook, ropes and the pair of stacks they carry.
+ const hook=new T.Group(),cargo=segmentCarrier(T,{r,clip:[]}),ropes=new T.Group();hook.name='Crane hook'
+ cargo.group.remove(cargo.group.children[0]);cargo.group.name='Stacks on the crane';hook.add(cargo.group)
+ const beam=kit(T,hook,metal),apex=.62*r
+ beam.box(yellow,0,apex+.2,0,1.7*r,.16,.3);beam.box(dark,0,apex+.42,0,.5,.3,.36)
+ for(const u of [-1,1])for(const w of [-1,1])beam.rod(silver,[u*.75*r,apex+.2,0],[u*.6*r,-.52*r,w*.42*r],.025)
+ beam.finish()
+ for(const u of [-.3,.3]){const m=new T.Mesh(new T.CylinderGeometry(.035,.035,1,6),metal);m.position.set(u,0,0);ropes.add(m)}
+ ropes.name='Crane ropes';gantry.add(hook,ropes)
+ const pickAt=across(side*(laneStart-laneEnd+factory.pickup[0])),pickY=floorY+factory.pickup[1]+.555*r,yaw0=side*PI/2
  // Reef blocks cast on site, staged for collection.
  const rack=parts.rack,prototype=makeCast(T);prototype.updateMatrixWorld(true)
  const [rw,rh]=[rack.length,rack.width],nx=Math.floor(rw/4.6),nz=Math.floor(rh/4.6),poses=[],po=new T.Object3D()
@@ -258,7 +277,7 @@ export function createYard(T,plan,routes,{detail=1,trees=typeof document!=='unde
  const {truck}=createLoadout(T,{length:9,lightweight:true}),[tx,tz]=parts.turn.centre,approach=Math.atan2(lane.at(-2)[1]-tz,lane.at(-2)[0]-tx)
  truck.position.set(tx+cos(approach)*2,.12,tz+sin(approach)*2);truck.rotation.y=-approach;plant.add(adopt(truck))
  const at=(along,over)=>[ox+cos(angle)*along-sin(angle)*over,oz+sin(angle)*along+cos(angle)*over]
- const people=[[-4,bench-side*2.6,0xff8127],[2.5,bench-side*3,0x218f85],[-parts.table.radius-2.2,-3.4,0xff8127]].map(([a,b,c],i)=>{
+ const people=[[-2.8,bench-side*3.4,0xff8127],[2.6,bench+side*2.4,0x218f85],[-parts.table.radius-2.2,-3.4,0xff8127]].map(([a,b,c],i)=>{
   const w=createWorker(T,c,i),[x,z]=at(a,b);w.root.position.set(x,.13,z);w.root.rotation.y=Math.atan2(ox-x,oz-z);w.pose({brief:i%2?.8:.2});plant.add(adopt(w.root));return w
  })
  // Existing buildings, kept clear of the works.
@@ -363,21 +382,33 @@ export function createYard(T,plan,routes,{detail=1,trees=typeof document!=='unde
   uncut.scale.set(2*size.shaft,max(.1,solid),1);uncut.position.set(0,lift.floor+solid/2,.03*facing)
   bored.visible=section.visible;bored.rotation.y=-d.angle
   const face=out*travel+size.length/2,rear=face-size.length
-  wall3d.show(ringsBuilt(face,size.shaft,r))
-  // In with two stacks, a stop at the machine, then back empty.
-  const beat=(time*.17)%1,from=-size.deck+2.4,to=rear-1.2*r,inward=beat<.42,stop=beat<.55
-  carrier.group.visible=out*travel>size.length&&to>size.shaft
-  carrier.load.visible=beat<.5
-  carrier.group.position.x=from+(to-from)*(inward?ease(beat/.42):stop?1:1-ease((beat-.55)/.42))
+  api.face=face
+  const lined=wall3d.show(ringsBuilt(face,size.shaft,r))*ringMetres(r)
+  slabway.visible=lined>0;slabway.scale.x=max(.01,lined);slabway.position.set(size.shaft+lined/2,(roadTop-.035)*r,0)
+  // One round trip. Stacks go trolley, crane, carrier, machine. Everything is
+  // read from how far the machine has driven, so scrubbing back replays it.
+  const first=(size.length+.6)/travel,active=down===1&&out>first,beat=active?((out-first)*3.05)%1:0
+  const part=(p,q)=>ease(clamp((beat-p)/(q-p))),held=active&&beat>=.12&&beat<.56
+  const dig=part(0,.1)*(1-part(.12,.22)),low=part(.36,.54)*(1-part(.58,.72)),away=part(.22,.36)*(1-part(.72,.92))
+  carrier.group.visible=active;carrier.load.visible=active&&beat>=.56&&beat<.8
+  carrier.group.position.x=(face-dock*r)*part(.58,.78)*(1-part(.82,1))
+  const parked=ease(clamp(down*6)),z=active?pickAt*(1-away):pickAt*parked
+  gantry.position.z=z
+  const rest=6.4,deckY=-depth,y=active?rest+(pickY-rest)*dig+(deckY-rest)*low:rest
+  hook.position.y=y;hook.rotation.y=active?yaw0+(PI-(d.angle-angle)-yaw0)*away:yaw0
+  cargo.group.visible=held
+  for(const m of ropes.children){const top=9.9,end=y+apex+.5;m.scale.y=max(.1,top-end);m.position.y=(top+end)/2}
+  // The trolley goes back for two more stacks while the crane is busy.
+  factory.update(time,{trolley:active?24*part(.24,.5)*(1-part(.56,.98)):0,loaded:active?beat<.12||beat>=.53:true})
   for(const q of drives){
    for(const m of q.marks)m.material.emissiveIntensity=q===d?.85:.3
   }
   for(const f of updates)f(time)
   carry(time)
-  gantry.position.z=across(bench*ease(clamp(down*6)))
  }
+ const api={face:size.length/2}
  set()
  const [ex,ez]=at(-(size.shaft+2),0)
- return {scene,elevator:[ex,7.5,ez],at,height,ground:skin,photo:photo[0],set,lift,drives,depth,origin:[ox,0,oz],angle,side,
-  works:{wash:at(-washMid,0),bins:at(-washMid,binOver),rack:rack.centre,bench:at(0,bench)},counts:{near:near.length,far:rest.length},plan}
+ return Object.assign(api,{scene,elevator:[ex,7.5,ez],at,height,ground:skin,photo:photo[0],set,lift,drives,depth,origin:[ox,0,oz],angle,side,
+  works:{wash:at(-washMid,0),bins:at(-washMid,binOver),rack:rack.centre,bench:at(0,bench),cast:at(plan.banks===2?0:plan.flip*7,side*(parts.table.radius+33.5)),lane:at(0,side*(parts.table.radius+17))},counts:{near:near.length,far:rest.length},plan})
 }

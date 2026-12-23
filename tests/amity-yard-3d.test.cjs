@@ -102,6 +102,36 @@ test('Wall segments wait in stacks of three and only become rings behind the mac
  // The newest ring always sits behind the shield, never beside the cutter.
  for(const nose of [15,22.4,40])assert.ok(8+ringsBuilt(nose,8,1)*ringMetres(1)<=nose-2.8)
 })
+test('Each yard casts its own segments and moves them by trolley, crane and carrier',()=>{
+ for(const [yard,{plan,yard3d}] of Object.entries(made)){
+  const find=n=>yard3d.scene.getObjectByName(n),at=n=>{const o=find(n);o.updateWorldMatrix(true,true);return new T.Box3().setFromObject(o).getCenter(new T.Vector3())}
+  for(const n of ['Segment casting plant','Tunnel trolley','Crane hook','Segment carrier','Carrier road'])assert.ok(find(n),yard+' '+n)
+  const c=at('Factory EV apron');assert.ok(contains(plan.site.lot,[c.x,c.z]))
+  // One pair of stacks is followed from the trolley to the machine.
+  const crane=find('Stacks on the crane'),carrier=find('Segment carrier'),cargo=find('Two stacks of three'),seen=[],where={}
+  const first=(yard3d.lift.size.length+.6)/38
+  for(let i=0;i<=200;i++){
+   const out=first+1e-4+i/200*.327
+   yard3d.set({key:'point',down:1,cut:true,out,time:i/20})
+   const load=[...yard3d.scene.children].find(o=>o.name==='Open tunnel').getObjectByName('Two stacks of three')
+   const state=crane.visible?'crane':load.visible?'carrier':'other'
+   if(seen.at(-1)!==state){seen.push(state);where[state+seen.length]=state==='crane'?at('Stacks on the crane'):state==='carrier'?at('Two stacks of three'):null}
+   assert.ok(!(crane.visible&&load.visible),'the same stacks cannot be in two places')
+  }
+  assert.deepEqual(seen.filter(s=>s!=='other').slice(0,2),['crane','carrier'],yard+' '+seen)
+  yard3d.set()
+ }
+})
+test('The crane can reach the middle of the lift without its legs touching the bucket elevator',()=>{
+ for(const [yard,{yard3d}] of Object.entries(made)){
+  yard3d.set()
+  const gantry=yard3d.scene.getObjectByName('Gantry crane'),tower=box(yard3d.scene.getObjectByName('Sand bucket elevator')).expandByScalar(-.05)
+  gantry.updateWorldMatrix(true,true);assert.ok(Math.abs(gantry.position.z)<.01)
+  const m=new T.Matrix4(),v=new T.Vector3();let nearest=9
+  gantry.traverse(o=>{if(!o.isInstancedMesh)return;for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);for(let k=0;k<=8;k++)for(const e of [-.5,.5]){v.set(0,k/8-.5,e).applyMatrix4(m).applyMatrix4(o.matrixWorld);if(v.y<8)nearest=Math.min(nearest,tower.distanceToPoint(v))}}})
+  assert.ok(nearest>.1,yard+' leg is '+nearest.toFixed(2)+' m from the elevator')
+ }
+})
 test('The future deck cuts its own shaft and the wall grows behind it',()=>{
  const {lift}=made.claytons.yard3d
  lift.setSinking(true)
