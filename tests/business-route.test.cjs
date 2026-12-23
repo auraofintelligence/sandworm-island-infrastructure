@@ -15,8 +15,8 @@ test('The Dunwich business trial counts the starting loop and its lining order o
  assert.equal(loop.name,'Dunwich');
  assert.equal(loop.loop,true);
  assert.equal(Math.round(length),3379);
- assert.equal(one.p.rings,3696);
- assert.equal(one.p.rings*one.p.pieces,22176)
+ assert.equal(one.p.rings,2218);
+ assert.equal(one.p.rings*one.p.pieces,13308)
 });
 
 test('The 80% use target includes lining sand and applies to the original dry mass',()=>{
@@ -34,7 +34,7 @@ test('Two drives share the 60 t/h return, while one drive at 120 t/h finishes so
  assert.equal(yard.wetRate,60);
  const pair=supply(yard,2,installMinutes);
  const faster=supply({...yard,wetRate:120},1,installMinutes);
- for(const [run,days] of [[one,93],[pair,93],[faster,67]]){
+ for(const [run,days] of [[one,93],[pair,93],[faster,70]]){
    assert.equal(run.days,days);
    assert.ok(run.at(days-1).installed<one.p.rings);
    assert.equal(run.at(days).installed,one.p.rings);

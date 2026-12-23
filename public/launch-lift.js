@@ -3,6 +3,7 @@
 // The deck lowers the assembled machine, turns to a station and locks. The
 // machine drives straight into the wall, so no curved dive is needed.
 import {parkedTBM} from './garden-machine.js'
+import {roadTop} from './lining-stacks.js'
 
 const {PI,cos,sin,max,min}=Math
 // Model lengths of the tandem machine, in cutter radii.
@@ -18,7 +19,7 @@ export const steps=[
  ['Assemble','The crew assembles the machine on the deck at ground level.',0,.1],
  ['Lower','The whole deck goes down inside the lined shaft.',.1,.42],
  ['Aim','The deck turns to the chosen station and locks.',.42,.58],
- ['Launch','The machine drives straight in. The deck returns for the next tunnel.',.58,1]
+ ['Launch','The machine drives in and builds the wall behind it, six segments to a ring. Carriers bring two stacks of three.',.58,1]
 ]
 export function liftPose(t){
  const part=i=>clamp((t-steps[i][2])/(steps[i][3]-steps[i][2]))
@@ -148,6 +149,13 @@ export function createLift(T,{bore=2,depth=17,drives=[],feed=0,clip=[]}={}){
  const holder=new T.Group();holder.rotation.y=PI;holder.add(tbm);machine.add(holder)
  machine.traverse(o=>{if(o.isMesh)o.castShadow=true})
  const head=tbm.getObjectByName('Cutterhead · rollerCross')
+ // Track panels go down once the machine has left, so carriers can roll from
+ // the deck straight into the tunnel.
+ const bed=new T.Group();bed.name='Carrier track';turning.add(bed)
+ const panels=kit(T,bed,metal),lane=(machineRadii.axis+roadTop)*r
+ panels.box(steel,.4,lane/2,0,2*deck-1.6,lane,.95*r)
+ for(const s of [-1,1])panels.box(yellow,.4,lane+.012,s*.44*r,2*deck-1.6,.024,.05*r)
+ panels.finish();bed.visible=false
  // Later idea: the deck carries its own cutter and builds the shaft on the way.
  const sink=kit(T,cutter,metal)
  sink.tube(steel,0,-1.5,0,shaft-.12,.9);sink.tube(orange,0,-1.02,0,shaft-.1,.12);sink.tube(dark,0,-2.1,0,shaft-.3,.4)
@@ -162,6 +170,7 @@ export function createLift(T,{bore=2,depth=17,drives=[],feed=0,clip=[]}={}){
   platform.position.y=down*bottom
   turning.rotation.y=-angle
   machine.position.x=out*reach
+  bed.visible=out*reach>size.length
   if(head)head.rotation.z=out>0&&out<1?out*reach*1.6:0
   cutter.rotation.y=sinking&&down>0&&down<1?down*18:0
   for(const d of drives)d.hole.visible=d.key!==active

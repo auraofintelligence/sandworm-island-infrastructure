@@ -52,8 +52,8 @@ test('The selected pilot supplies plant settings, the drawing supplies the ring 
 test('Every metre needs a complete installed ring and two drives share the wet belt',()=>{
  const one=supply(d,1,12),pair=supply(d,2,12);
  near(one.end,pair.end);
- assert.equal(pair.p.rings,3696);
- assert.equal(pair.p.rings*pair.p.pieces,22176);
+ assert.equal(pair.p.rings,2218);
+ assert.equal(pair.p.rings*pair.p.pieces,13308);
  assert.equal(pair.at(0).installed,0);
  assert.ok(pair.at(1).counts.every(n=>n>0));
  assert.ok(pair.end>=pair.p.wet*plan.length/d.wetRate*60);

@@ -1,8 +1,9 @@
-import {comparison,pattern} from './mallon-production.js';
+import {comparison,earlierRing,pattern} from './mallon-production.js';
 
 // One complete liner order per carrier. Use the same six arcs and nominal
 // section as the yard trial. All 3D positions are in outer lining radii.
-const trial=comparison();
+// Still the 3 ft ring. The shield, rams and carrier are sized around it.
+const trial={...comparison(),width:earlierRing};
 export const radiusMetres=trial.outer/2;
 export const ringWidth=2*trial.width/trial.outer,inner=trial.inner/trial.outer;
 export const portal=8.15,tail=2.84,ringOffset=tail+ringWidth/2,dock=4.865;

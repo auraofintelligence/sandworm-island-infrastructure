@@ -75,7 +75,7 @@ test('Dunwich business copy matches the 4.5 m model and preserves the legacy com
  for(const run of [one,supply(d,2,12),supply({...d,wetRate:120},1,12)]){
   assert.ok(html.includes((run.end/1440).toFixed(2)+' days'))
  }
- assert.match(html,/92\.52 days/)
+ assert.match(html,/92\.53 days/)
  const dry=one.p.dry*length
  assert.equal(Math.round(dry),85992)
  assert.equal(Math.round(.8*dry-one.p.volume*one.p.rings),59362)

@@ -7,10 +7,10 @@ const {yardSettings}=require('../public/mallon-preview.js')
 const trial={...yardInputs(3379.285867,{diameter:4.5,density:1.6,yield:90}),washRate:120}
 test('Continuous production, two sites and a separate cutter limit change the comparison',()=>{
  for(const [patch,expected] of [
-  [{},[75.01,75.01,37.69]],
-  [{cutRate:1},[141.17,75.03,70.77]],
-  [{cutRate:1,wetRate:120},[141.17,70.79,70.77]],
-  [{cutRate:1,pauseToFit:true},[171.97,86.19,86.17]]
+  [{},[75.03,75.03,37.7]],
+  [{cutRate:1},[141.18,75.06,70.78]],
+  [{cutRate:1,wetRate:120},[141.18,70.81,70.78]],
+  [{cutRate:1,pauseToFit:true},[159.67,80.06,80.02]]
  ]){
   const d={...trial,...patch},one=supply(d,1,12),two=supply(d,2,12)
   assert.deepEqual(driveComparison(one,two).map(r=>+r.days.toFixed(2)),expected)

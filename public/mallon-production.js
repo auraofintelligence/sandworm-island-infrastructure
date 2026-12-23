@@ -4,16 +4,21 @@ import {stackPitch} from './mallon-stacks.js';
 import {handlingDistance,loadingMinutes,batchCount,saddlePitch,entry} from './mallon-loading.js';
 import {spine} from './mallon-layout.js';
 
+// Ring length along the tunnel. Prufrock now pushes five feet and then builds a
+// ring. Six 3,750 lb pieces, as published in August 2026, weigh about 10.2 t.
+// That matches this wall at 5 ft. The earlier Bastrop display showed 3 ft.
+// https://a16z.com/the-boring-company-the-future-underground/
+export const ringLength=1.524,earlierRing=.9144;
 // Two distinct comparisons from the supplied tour, 7:06 and 8:36.
 // The section and the displayed piece differ by an inch of radial thickness.
 // Hold the 12 ft clear diameter constant, never infer the cutter OD from the lining.
 export const comparison=(wallInches=9)=>({
- inner:3.6576,outer:3.6576+2*.0254*wallInches,width:.9144,pieces:6
+ inner:3.6576,outer:3.6576+2*.0254*wallInches,width:ringLength,pieces:6
 });
 // Shared pilot assumptions for the 3D yard and the loop supply study.
 export function linerOrder(base,width){
  const d={...defaultDig,...trialLining,hours:24,workDays:7,machines:1,pick:2,spacing:0,
-   bays:1,...base,...comparison(),...([.9144,1.524,2].includes(width)?{width}:{}),
+   bays:1,...base,...comparison(),...([earlierRing,ringLength,2].includes(width)?{width}:{}),
    linerTrial:true,finishMin:10,reserve:6,enableAt:0,source:'Illustrative liner trial · uncalibrated'};
  if(d.diameter<d.outer)return null;
  for(const [key,value] of Object.entries({water:25,inSpeed:1,outSpeed:1.5,wetRate:60,sandDose:1,bulk:1.5}))d[key]??=value;

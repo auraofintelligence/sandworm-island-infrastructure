@@ -85,7 +85,7 @@ test('Separate section and piece comparisons conserve spoil and the clear openin
  near(regular.thickness,.2286);near(section.thickness,.254);
  near(regular.dry,thin.dry);near(section.dry,regular.dry);
  near(regular.volume*regular.rings,trial.metres*Math.PI*(2.0574**2-1.8288**2));
- assert.equal(regular.rings,3638);
+ assert.equal(regular.rings,2183);
  assert.equal(regular.parts.reduce((v,o)=>v+o.degrees,0),360);
  assert.equal(regular.parts.filter(o=>o.type==='A').length,2);
  assert.ok(regular.volume>thin.volume&&section.volume>regular.volume);
@@ -124,12 +124,12 @@ test('Blocked dispatch fills all berths and stops. A short final order can still
  const s=createRun({...pilot,inSpeed:0});advance(s,Infinity);
  assert.equal(s.shipped,0);assert.equal(ledger(s).stock,s.plan.slots*6);
  assert.throws(()=>design({...pilot,reserve:16}));
- const tiny=createRun({...pilot,metres:4.7});advance(tiny,Infinity);assert.equal(tiny.done,6)
+ const tiny=createRun({...pilot,metres:4.7});advance(tiny,Infinity);assert.equal(tiny.done,4)
 });
-test('The full pilot installs 21,828 pieces and returns its final wet load',()=>{
+test('The full pilot installs 13,098 pieces and returns its final wet load',()=>{
  const s=createRun(pilot);advance(s,Infinity);
  const a=ledger(s);
- assert.equal(s.done,3638);assert.equal(a.installed,21828);assert.equal(a.inTransit,0);
+ assert.equal(s.done,2183);assert.equal(a.installed,13098);assert.equal(a.inTransit,0);
  near(a.recovered,s.reuse+a.surplus);near(a.received,s.plan.wet*pilot.metres);
  // Three pieces travel from each roller berth. Only the front stack
  // travels the extra saddle pitch as the empty rear bay indexes in.

@@ -60,7 +60,7 @@ for(const [yard,{study,plan,yard3d}] of Object.entries(made)){
    const c=box(p).getCenter(new T.Vector3())
    assert.ok(contains(plan.parts.wash.ring,[c.x,c.z])&&contains(plan.site.lot,[c.x,c.z]),'wash plant off its pad')
   }
-  for(const name of ['Turning deck','Tunnel machine','Shaft wall','Sand bucket elevator','Gantry crane','Mallon tipper','Reef blocks','Lining rings','Surveyed ground','Cleared ground','Wallum Creek','Haul road'])
+  for(const name of ['Turning deck','Tunnel machine','Shaft wall','Sand bucket elevator','Gantry crane','Mallon tipper','Reef blocks','Wall segment racks','Segment carrier','Surveyed ground','Cleared ground','Wallum Creek','Haul road'])
    assert.ok(yard3d.scene.getObjectByName(name),name+' is missing')
   const lift=box(yard3d.scene.getObjectByName('Sand bucket elevator'))
   assert.ok(lift.min.y<yard3d.lift.bottom&&lift.max.y>5,'the elevator must join the tunnel level to the wash feed')
@@ -83,6 +83,25 @@ for(const [yard,{study,plan,yard3d}] of Object.entries(made)){
   yard3d.set({cut:false});assert.equal(yard3d.scene.getObjectByName('Cutaway').visible,false)
  })
 }
+test('Wall segments wait in stacks of three and only become rings behind the machine',()=>{
+ const {perRing,perStack,ringsBuilt,ringMetres,segmentRacks}=require('../public/lining-stacks.js')
+ assert.deepEqual([perRing,perStack],[6,3])
+ const count=g=>{let n=0;g.traverse(o=>{if(o.name==='Wall segments')n+=o.count});return n}
+ assert.equal(count(segmentRacks(T,[{x:0,z:0},{x:2,z:0}])),6)
+ for(const {yard3d} of Object.values(made)){
+  assert.equal(count(yard3d.scene)%6,0,'whole sets only')
+  // Nothing in the yard may look like a finished ring standing on the ground.
+  yard3d.scene.traverse(o=>assert.ok(!/lining rings/i.test(o.name),o.name))
+  const wall=yard3d.scene.getObjectByName('Tunnel wall'),open=yard3d.scene.getObjectByName('Open tunnel')
+  const shown=()=>wall.children.reduce((n,m)=>n+m.count*(m.visible?1:0),0)
+  yard3d.set({down:1,cut:true,out:0});assert.equal(shown(),0)
+  yard3d.set({down:1,cut:true,out:.5});const half=shown()
+  yard3d.set({down:1,cut:true,out:1});assert.ok(half>0&&shown()>half&&half%6===0&&open.visible)
+  yard3d.set({cut:false});assert.equal(open.visible,false)
+ }
+ // The newest ring always sits behind the shield, never beside the cutter.
+ for(const nose of [15,22.4,40])assert.ok(8+ringsBuilt(nose,8,1)*ringMetres(1)<=nose-2.8)
+})
 test('The future deck cuts its own shaft and the wall grows behind it',()=>{
  const {lift}=made.claytons.yard3d
  lift.setSinking(true)

@@ -14,6 +14,7 @@ import {garden} from './station-trees.js'
 import {canopy} from './amity-trees.js'
 import {indexes} from './yard-launcher.js'
 import {createLift,liftSize,kit,ease,clamp} from './launch-lift.js'
+import {segmentRacks,segmentCarrier,ringWall,ringsBuilt,roadTop} from './lining-stacks.js'
 
 const {PI,cos,sin,min,max,abs,hypot,ceil}=Math
 // Diorama edges and the matching aerial photo, west, south, east, north.
@@ -140,18 +141,9 @@ export function createYard(T,plan,routes,{detail=1,trees=typeof document!=='unde
   const long=d.route.length;let n=20;while(n<Math.min(150,long-2)){const x=ox+cos(d.angle)*(n+2),z=oz+sin(d.angle)*(n+2);if(x<x0||x>x1||z<z0||z>z1)break;n+=2}
   return n
  }
- const r=bore/2,lining=new T.CylinderGeometry(r*1.13,r*1.13,1,28,1,true);lining.rotateZ(PI/2)
+ const r=bore/2
  for(const d of drives){
   d.length=run(d)
-  const tube=new T.Group(),long=d.length-size.shaft,n=ceil(long/1.5)
-  tube.name='Tunnel · '+d.key
-  const rings=new T.InstancedMesh(lining,mat(0xffffff,{side:T.DoubleSide,roughness:.8}),n),o=new T.Object3D(),c=new T.Color(),tone=new T.Color(d.colour)
-  for(let i=0;i<n;i++){
-   o.position.set(size.shaft+(i+.5)*long/n,-depth,0);o.scale.set(long/n-.04,1,1);o.updateMatrix();rings.setMatrixAt(i,o.matrix)
-   rings.setColorAt(i,c.set(i%2?0xb9c2be:0xa7b2ae).lerp(tone,i%6===0?.75:.12))
-  }
-  rings.frustumCulled=false;tube.add(rings)
-  tube.position.set(ox,0,oz);tube.rotation.y=-d.angle;scene.add(tube);d.tube=tube
   // The tunnel's path marked on the ground, for people reading from above.
   const dash=[]
   for(let s=size.collar+1.5;s<d.length;s+=6)dash.push([[ox+cos(d.angle)*s,oz+sin(d.angle)*s],[ox+cos(d.angle)*min(d.length,s+3.6),oz+sin(d.angle)*min(d.length,s+3.6)]])
@@ -159,6 +151,11 @@ export function createYard(T,plan,routes,{detail=1,trees=typeof document!=='unde
   const s=min(d.length-7,44),x=ox+cos(d.angle)*s,z=oz+sin(d.angle)*s
   d.end=[x,height(x,z)+3,z]
  }
+ // One wall and one carrier serve whichever tunnel is cut open.
+ const bored=new T.Group();bored.name='Open tunnel';bored.position.set(ox,-depth,oz);bored.visible=false;scene.add(bored)
+ const furthest=min(38,Math.max(...drives.map(d=>d.length))-20)
+ const wall3d=ringWall(T,furthest+size.length/2-size.shaft,{r,clip}),carrier=segmentCarrier(T,{r})
+ wall3d.group.position.x=size.shaft;bored.add(wall3d.group,carrier.group)
  // --- Surface plant -----------------------------------------------------------
  const metal=mat(0xffffff,{roughness:.55,metalness:.2})
  const adopt=(group,shadow=true)=>{
@@ -224,14 +221,15 @@ export function createYard(T,plan,routes,{detail=1,trees=typeof document!=='unde
  }
  const wet=across(wetOver),edgeZ=across(-side*parts.wash.width/2)
  for(const x of [-1,.2])steel.rod(0x2f7fb0,[washMid+x,1.1,wet],[washMid+x,1.1,edgeZ],.16)
- // Assembly bench: lining rings and the next machine sections, under a gantry.
+ // Wall segments wait on racks in stacks of three, two stacks to a ring. The
+ // ring itself is only ever built inside the machine.
  const bench=side*(parts.table.radius+6)
  pad(0,bench,parts.assembly.length,parts.assembly.width)
- const hoop=new T.TorusGeometry(r*1.06,.13,8,30),hoops=new T.InstancedMesh(hoop,mat(0xffffff,{roughness:.8}),18),ho=new T.Object3D(),hc=new T.Color()
- for(let i=0;i<18;i++){
-  ho.position.set(-5.4+(i%6)*.42+Math.floor(i/6)*3.1,r*1.2+.12,across(bench+side*1.6));ho.rotation.set(0,PI/2,0);ho.updateMatrix();hoops.setMatrixAt(i,ho.matrix);hoops.setColorAt(i,hc.set(i%6?0xb4bdb8:0x74d4c0))
- }
- hoops.castShadow=true;hoops.frustumCulled=false;hoops.name='Lining rings';frame.add(hoops)
+ const stacks=[]
+ for(let row=0;row<2;row++)for(let i=0;i<8;i++)stacks.push({x:-5.9+i*1.12,z:across(bench+side*(1+row*1.9))})
+ const racks=segmentRacks(T,stacks,{r,clip,base:.12});frame.add(racks)
+ // The next carrier is loaded beside them.
+ const waiting=segmentCarrier(T,{r,id:2,clip});waiting.group.position.set(4.6,.12-roadTop*r,across(bench+side*1.9));frame.add(waiting.group)
  // The gantry spans the lift and rolls to the bench on its own rails.
  const span=parts.table.radius+1.6,gantry=new T.Group();gantry.name='Gantry crane'
  const crane=kit(T,gantry,metal)
@@ -363,8 +361,15 @@ export function createYard(T,plan,routes,{detail=1,trees=typeof document!=='unde
   const under=down*lift.bottom-2.5,solid=under-lift.floor
   uncut.visible=section.visible&&lift.sinking&&solid>.1
   uncut.scale.set(2*size.shaft,max(.1,solid),1);uncut.position.set(0,lift.floor+solid/2,.03*facing)
+  bored.visible=section.visible;bored.rotation.y=-d.angle
+  const face=out*travel+size.length/2,rear=face-size.length
+  wall3d.show(ringsBuilt(face,size.shaft,r))
+  // In with two stacks, a stop at the machine, then back empty.
+  const beat=(time*.17)%1,from=-size.deck+2.4,to=rear-1.2*r,inward=beat<.42,stop=beat<.55
+  carrier.group.visible=out*travel>size.length&&to>size.shaft
+  carrier.load.visible=beat<.5
+  carrier.group.position.x=from+(to-from)*(inward?ease(beat/.42):stop?1:1-ease((beat-.55)/.42))
   for(const q of drives){
-   q.tube.visible=!cut||q===d
    for(const m of q.marks)m.material.emissiveIntensity=q===d?.85:.3
   }
   for(const f of updates)f(time)

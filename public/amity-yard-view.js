@@ -179,6 +179,7 @@ export function yardViewer(T,host,{names={},onPick=()=>{},online=true}={}){
   pin('Turning lift',[x,11.5,z],{views:['yard']})
   pin('Wash plant',[yard.works.wash[0],9,yard.works.wash[1]],{views:['yard','top']})
   pin('Sand bays',[yard.works.bins[0],6.5,yard.works.bins[1]],{views:['yard','top']})
+  pin('Wall segments',[yard.works.bench[0],3,yard.works.bench[1]],{views:['yard','top','lift']})
   pin('Reef blocks',[yard.works.rack[0],3.4,yard.works.rack[1]],{views:['yard','top']})
   if(online)new T.TextureLoader().load(yard.photo,map=>{
    if(!yard)return

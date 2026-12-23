@@ -55,9 +55,10 @@ test('steady-state limits match the full Mallon order and bound its actual sched
 });
 
 test('installation is per machine and cannot throttle the independent yard rating',()=>{
- const plant={wetRate:240,washRate:240,bays:12,batchRate:30};
+ // Longer rings mean fewer lifts, so moulds now hold up the yard before the hoist.
+ const plant={wetRate:240,washRate:240,bays:18,batchRate:30};
  const normal=borerCapacity(plant);
- assert.equal(normal.bottleneck,'Hoist');
+ assert.equal(normal.bottleneck,'Moulds & curing');
  assert.equal(normal.usefulPerYard,2);
  const single=borerCapacity({...plant,machines:1,install:30});
  const pair=borerCapacity({...plant,install:30});
@@ -72,8 +73,8 @@ test('installation is per machine and cannot throttle the independent yard ratin
 test('cut mass and annulus use diameter squared, wet mass includes added water exactly once',()=>{
  for(const diameter of [1,1.5,3,4.2672,4.5]){
    const b=borerCapacity({metres:128008.13,diameter,machines:32,drives:32,yards:32});
-   assert.ok(b.rings>100000);
-   assert.equal(b.rings,Math.ceil(b.metres/.9144));
+   assert.ok(b.rings>80000);
+   assert.equal(b.rings,Math.ceil(b.metres/1.524));
    assert.equal(b.pieces,b.rings*6);
    close(b.rings*b.width,b.metres);
    close(b.dryTonnes,Math.PI*(diameter/2)**2*b.metres*1.6);

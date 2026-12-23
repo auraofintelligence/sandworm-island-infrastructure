@@ -23,7 +23,7 @@ import {materialBalance} from './mallon-materials.js';
 import {allocateSand,gravityStorage} from './mallon-allocation.js';
 import {apron,workshopSite,workshop,gauge} from './mallon-workshop.js';
 import {linerKit,inspect} from './mallon-liners.js';
-import {comparison,cassette,progress,stockPoint,linerOrder} from './mallon-production.js';
+import {comparison,earlierRing,cassette,progress,stockPoint,linerOrder} from './mallon-production.js';
 import {handlingDistance,loadingPose,saddlePitch} from './mallon-loading.js';
 import {equipment,face} from './mallon-equipment.js';
 import {at,rear,entryPlan,buildEntry,trolley,deliveryLead,deliveryPose,dockCentre} from './mallon-entry.js';
@@ -903,7 +903,7 @@ function preview(){
    const mean=arr=>arr.reduce((n,v)=>n+v,0)/arr.length;
    
    const r=streams(d,p);
-   const reference=Math.ceil(d.metres/.9144),diff=reference-p.rings;
+   const reference=Math.ceil(d.metres/earlierRing),diff=reference-p.rings;
    $('pitchStats').textContent=[
      p.width.toFixed(4)+' m per ring · '+nfmt(p.rings)+' rings',
      nfmt(p.rings*p.pieces)+' pieces · '+nfmt(p.volume)+' m³ per ring',
