@@ -1,6 +1,7 @@
 const test=require('node:test')
 const assert=require('node:assert/strict')
 const {inflateSync}=require('node:zlib')
+const {refreshDraft}=require('../public/mallon-route.js')
 const {straddieStart}=require('../public/straddie-start.js')
 const {concept,encode,decode,lineCount,maxLines,maxHandles}=require('../public/tunnel-concept.js')
 const {shareHash,readHash}=require('../public/tunnel-links.js')
@@ -42,7 +43,8 @@ test('Five Amity arms share one slot and keep station edits, levels and the acti
  const store={getItem:key=>[islandKey,'sandworm.snapshot.'+local].includes(key)?JSON.stringify(project):null}
  for(const copy of [concept(project),islandDraft(store),await readHash('local='+local,store),
    await readHash('route='+encode(project)),await readHash(await shareHash(project))]){
-   assert.deepEqual(copy,project)
+   // Studio moves an untouched Dunwich approach to the present concept on opening.
+   assert.deepEqual(copy,copy.lines[0].points.some(p=>p.name==='Mallon Street North')?refreshDraft(project):project)
  }
 })
 

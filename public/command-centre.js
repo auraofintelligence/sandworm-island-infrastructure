@@ -1,7 +1,7 @@
 import {display,makeSearch} from './journey.js?v=paths1';
 import {islandDraft} from './island-draft.js?v=3';
 import {validate,key as mainsKey} from './smbi-network.js';
-import {straddieStart} from './straddie-start.js?v=13';
+import {islandMap} from './mallon-route.js?v=lot2';
 import {trace,local,projection} from './tunnel-plan.js';
 import {amityStudy} from './amity-network.js';
 import {satelliteLayer} from './tunnel-ground.js';
@@ -87,7 +87,7 @@ const map=$('map'),canvas=map.querySelector('canvas'),ctx=canvas.getContext('2d'
 let working,utility;
 try{working=islandDraft(localStorage)}catch{}
 try{utility=validate(JSON.parse(localStorage.getItem(mainsKey)))}catch{}
-const routes=(working||straddieStart()).lines.map(l=>({...l,...trace(window.THREE,l)}));
+const routes=(working||islandMap()).lines.map(l=>({...l,...trace(window.THREE,l)}));
 const amityLines=amityStudy(window.THREE).routes;
 const layer=satelliteLayer(draw,()=>{}),bay=new Image();
 bay.onload=draw;
@@ -138,7 +138,7 @@ function draw(){
    $('tag').textContent=(lines.reduce((s,l)=>s+l.length,0)/1000).toFixed(2)+' km · '+(localLoop?'Two-way loop':lines.length+' lines');
    if(localLoop){
      if(!lines.length){$('tag').textContent='No Dunwich loop in this draft';return}
-     const sites={'One Mile':'one','Junner Street':'junner','Mallon Street Park & Ride':'north'};
+     const sites={'One Mile':'one','Junner Street':'junner','Mallon Street Park & Ride':'north','Mallon Street North':'north'};
      lines[0].points.forEach(({name,lon,lat})=>{if(name)pin(...local([lon,lat]),name.replace(' Park & Ride',''),Object.hasOwn(sites,name)?station+sites[name]:trial,!['One Mile','Junner Street','Sandy Screen'].includes(name))})
    }else{
      pin(amityLines[0].path[0].x,amityLines[0].path[0].z,'NEW · Amity erosion control','tunnel-studio.html?view=amity',false);

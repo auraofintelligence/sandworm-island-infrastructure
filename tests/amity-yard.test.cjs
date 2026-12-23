@@ -157,3 +157,18 @@ const defects={
 for(const [defect,edit] of Object.entries(defects))test('Audit rejects '+defect,()=>{
  assert.ok(mutate(edit).length,defect+' passed without a warning')
 })
+
+test('Every turntable position points at its own station from both yards',()=>{
+ const {indexes}=require('../public/yard-launcher.js')
+ for(const yard of ['claytons','reserve']){
+  const study=amityStudy(T,yard),stops=indexes(planYard(study,'point'),study.routes)
+  assert.equal(stops.length,4,yard)
+  for(const {bearing,route} of stops){
+   const a=route.sample(0),b=route.path.at(-1)
+   const aim=(Math.atan2(b.x-a.x,a.z-b.z)*180/Math.PI+360)%360
+   assert.ok(Math.abs(((bearing-aim+540)%360)-180)<.1,yard+' '+route.amity+' '+bearing+' vs '+aim)
+  }
+ }
+ const [a,b]=['claytons','reserve'].map(y=>planYard(amityStudy(T,y),'point').axis.bearing)
+ assert.ok(Math.abs(a-b)>5,'The reserve must not reuse the Claytons heading')
+})

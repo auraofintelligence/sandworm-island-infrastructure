@@ -1,7 +1,7 @@
 import {mallonAxis,mallonSouthAxis} from './station-axis.js?v=4';
 import {northSite,centralSite,southSite,studyCentre,launchCut} from './mallon-layout.js?v=lot2';
 import {local,lonLat} from './tunnel-plan.js';
-import {gumpiLoop,islandLabels} from './straddie-start.js?v=13';
+import {gumpiLoop,islandLabels,straddieStart} from './straddie-start.js?v=13';
 
 const northName='Mallon Street North',southName='Mallon Street South';
 export const northOnly=choice=>['central','north','shared-north'].includes(choice);
@@ -215,4 +215,23 @@ export function mallonReserve(T,route,south=false){
  return [turn,turn+Math.PI].map(angle=>({
    x:x-27.5*Math.cos(angle),z:z+27.5*Math.sin(angle),angle,w:55,d:12
  }))
+}
+
+// The public island map. Centred Mallon North is the present concept. V11 in
+// straddie-start.js stays as the archived reference for the yard comparisons.
+export function islandMap(){
+ const base=straddieStart(),map=mallonStudy(null,base,'central');
+ return {...map,active:base.active,dig:base.dig}
+}
+// Move a saved draft to the present concept only while all three Dunwich
+// approaches still match V11. An edited line stays exactly as saved.
+export function refreshDraft(draft){
+ const base=straddieStart().lines,names=['Dunwich','Bummiera line','Airport line'];
+ const untouched=names.every(name=>{
+   const a=draft.lines.find(l=>l.name===name)?.points,b=base.find(l=>l.name===name).points;
+   return a?.length===b.length&&a.every((p,i)=>p.lon===b[i].lon&&p.lat===b[i].lat&&p.depth===b[i].depth&&p.name===b[i].name)
+ });
+ if(!untouched)return draft;
+ const {lines}=islandMap();
+ return {...draft,lines:draft.lines.map(l=>names.includes(l.name)?{...l,points:lines.find(o=>o.name===l.name).points}:l)}
 }

@@ -1,4 +1,4 @@
-import {straddieStart} from './straddie-start.js?v=13';
+import {islandMap} from './mallon-route.js?v=lot2';
 
 import {trace,local,projection} from './tunnel-plan.js';
 import {amityStudy,armLabels,yardNames} from './amity-network.js';
@@ -40,7 +40,7 @@ function legPath(route,from,to,direction){
 
 export function tourNetwork(T){
  const stations=new Map();
- const routes=straddieStart().lines.map((line,i)=>{
+ const routes=islandMap().lines.map((line,i)=>{
    const {name,colour,loop,points}=line;
    const curve=T&&trace(T,line),markers=[],stops=[];
    points.forEach((p,j)=>{
@@ -85,7 +85,7 @@ export function mapFrame(points,w,h){
 
 export function short(name){
  if(name==='Point Lookout · Gorge Walk')return 'Gorge Walk';
- if(name==='Mallon Street Park & Ride')return 'Mallon St';
+ if(/^Mallon Street(?: North| Park & Ride)$/.test(name))return 'Mallon St';
  if(name==='Junner Street')return 'Junner St';
  const [place,detail]=name.split(' · ');
  return detail&&['Flinders','Main'].includes(place)?detail:place

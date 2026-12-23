@@ -46,7 +46,9 @@ export function amityStudy(T,yard='claytons',tie='separate'){
  const hub=()=>station(layouts[yard].centre,yardNames[yard])
  const arms=[
   arm('reef','#fa4357',[hub(),station(pins.reef,armLabels.reef)]),
-  arm('point','#9088ff',[hub(),station(bend),station(pins.point,armLabels.point)]),
+  // A straight drive to the station. The bend belongs to one option only: a
+  // junction with the Flinders loop.
+  arm('point','#9088ff',[hub(),...(tie==='bend'?[station(bend)]:[]),station(pins.point,armLabels.point)]),
   arm('toompany','#dec294',[hub(),station(pins.toompany,armLabels.toompany)]),
   arm('sports','#46ebc9',[hub(),{...stop}])
  ]

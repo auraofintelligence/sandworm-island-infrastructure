@@ -1,13 +1,13 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {straddieStart}=require('../public/straddie-start.js');
+const {islandMap}=require('../public/mallon-route.js');
 const {tourNetwork}=require('../public/tour-straddie.js');
 const {network}=require('../public/island-dispatch.js');
 const {local,trace}=require('../public/tunnel-plan.js');
 const T=require('../public/three.min.js');
 
-test('The eight route drawings and the extra Adder Rock link match Studio V11',()=>{
- const {routes,stations}=tourNetwork(),{lines}=straddieStart();
+test('The eight route drawings and the extra Adder Rock link match the current Studio map',()=>{
+ const {routes,stations}=tourNetwork(),{lines}=islandMap();
  assert.equal(routes.length,9);
  assert.equal(routes[8].name,'Adder Rock link');
  assert.equal(stations.length,60);
@@ -34,7 +34,7 @@ test('The eight route drawings and the extra Adder Rock link match Studio V11',(
 });
 
 test('The tour retains every Studio bend and each line’s own platform coordinates',()=>{
- const {routes}=tourNetwork(T),{lines}=straddieStart();
+ const {routes}=tourNetwork(T),{lines}=islandMap();
  routes.forEach(({name,path,markers,stops},i)=>{
    const studio=trace(T,lines[i]);
    assert.equal(path.length,studio.path.length,name);
@@ -91,6 +91,6 @@ test('Every suggested trip follows adjacent stops and changes only at a shared s
    })
  }
  const arrivals=trips.map(t=>t.legs.at(-1).stops.at(-1).name);
- assert.deepEqual(arrivals,['One Mile','Mallon Street Park & Ride','Bummiera · Brown Lake Drive','Dunwich Airport',
+ assert.deepEqual(arrivals,['One Mile','Mallon Street North','Bummiera · Brown Lake Drive','Dunwich Airport',
    'Amity Point · Campground','Adder Rock West · Beach Access','Point Lookout · Gorge Walk','Main · Campground'])
 });

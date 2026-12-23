@@ -27,7 +27,7 @@ export const stops=[
   live('One Mile',station+'one&view=local','Follow the path from the One Mile jetty to the proposed station entrance.')],
  ['straddie','Straddie · Eight lines','Where would you ride?',
   'Start with a loop around Dunwich. The larger proposal reaches Amity, Point Lookout and the beaches. Each extension would need its own local case.',
-  'tunnel-studio.html?start=original','straddie-qsat',['mobility','gumpi-stations','pathway'],
+  'tunnel-studio.html?start=straddie','straddie-qsat',['mobility','gumpi-stations','pathway'],
   live('All eight lines','lines','Zoom in on Dunwich or follow Main Beach down the coast. The dashed line is the Adder Rock link.'),
   {...live('Try a trip','places','Pick a destination from Junner Street. Changes between lines are examples, and the stops could move.'),key:'places'}],
  ['bay','Southern Moreton Bay Islands · SMBI','Where does the wastewater go?',

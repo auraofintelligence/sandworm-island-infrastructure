@@ -1,6 +1,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {straddieStart,islandLabels}=require('../public/straddie-start.js');
+const {islandMap}=require('../public/mallon-route.js');
 const {islandDraft,islandKey}=require('../public/island-draft.js');
 const {mapFrame,short,tourNetwork}=require('../public/tour-straddie.js');
 const {stopFor}=require('../public/tour-scenes.js');
@@ -15,9 +16,9 @@ test('The eight named lines and Adder Rock link keep the two Rainbow stops disti
  const {routes,trips}=tourNetwork();
  assert.deepEqual(routes.map(r=>r.name),lineNames);
  assert.deepEqual(routes[2].stops.map(s=>s.name),
-   ['Bummiera · Brown Lake Drive','Illawong Crescent','Rainbow Crescent','Mallon Street Park & Ride']);
+   ['Bummiera · Brown Lake Drive','Illawong Crescent','Rainbow Crescent','Mallon Street North']);
  assert.deepEqual(routes[3].stops.map(s=>s.name),
-   ['Dunwich Airport','Rainbow Crescent South','Mallon Street Park & Ride']);
+   ['Dunwich Airport','Rainbow Crescent South','Mallon Street North']);
  assert.deepEqual(routes[3].stops[1].point,local([153.41362213665766,-27.503381049043817]));
  assert.equal(routes[7].stops[0].name,hotel);
  assert.equal(routes[7].stops.at(-1).name,club);
@@ -47,9 +48,9 @@ test('Transfers share a station name but preserve both original platform positio
  }
 });
 
-test('Opening a V11 draft updates old defaults without rewriting its archive or changing any geometry',()=>{
+test('Opening a V11 draft updates old defaults and moves only the untouched Dunwich approaches to Centred North',()=>{
  // Recreate the old labels in a working copy, independent of local recovery files.
- const expected=straddieStart(),archive=straddieStart();
+ const expected={...straddieStart(),lines:islandMap().lines},archive=straddieStart();
  const old=new Map([['Bummiera line','Mallon north'],['Airport line','Mallon south'],
    ['Lookout Ridge','Lookout inland'],['Four Beaches','Lookout coast'],
    [hotel,'Point Lookout Hotel'],[club,'South Gorge · Surf Club'],['Rainbow Crescent South','Brown Lake Walk']]);

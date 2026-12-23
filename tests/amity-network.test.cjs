@@ -14,6 +14,8 @@ const sketch={
  toompany:[[153.44097190532776,-27.39275155826722]],
  sports:[[153.4388745967123,-27.404551347341645]]
 }
+// Without the Flinders junction the drive goes straight to the station.
+const direct={...sketch,point:sketch.point.slice(1)}
 const pin=p=>[p.lon,p.lat]
 const near=(a,b)=>assert.ok(Math.abs(a-b)<.001,`Expected ${a} within a millimetre of ${b}`)
 const loopOf=lines=>lines.find(l=>l.name==='Flinders loop')
@@ -21,7 +23,7 @@ const armOf=(lines,id)=>lines.find(l=>l.amity===id)
 const gap=(route,p)=>nearest(route.path,(x,z)=>[x,z],...local(pin(p))).distance
 
 for(const yard of ['claytons','reserve']){
- test(yard+' keeps the drawn destinations and bend, replacing only the common yard pin',()=>{
+ test(yard+' keeps the drawn destinations and drives straight to each one',()=>{
   const {project,routes,metres}=amityStudy(T,yard)
   assert.deepEqual(routes.map(r=>r.amity),Object.keys(sketch))
   assert.equal(project.lines[project.active].amity,'point')
@@ -29,11 +31,11 @@ for(const yard of ['claytons','reserve']){
   for(const route of routes){
    const line=armOf(project.lines,route.amity)
    assert.equal(line.loop,false)
-   assert.deepEqual(line.points.map(pin),[layouts[yard].centre,...sketch[line.amity]])
+   assert.deepEqual(line.points.map(pin),[layouts[yard].centre,...direct[line.amity]])
    assert.ok(line.points.every(p=>p.depth===14))
    near(route.length,trace(T,line).length)
   }
-  assert.deepEqual(routes.map(r=>Math.round(r.length)),yard==='claytons'?[743,2041,1194,606]:[471,2552,1330,78])
+  assert.deepEqual(routes.map(r=>Math.round(r.length)),yard==='claytons'?[743,1719,1194,606]:[471,2160,1330,78])
   near(metres,routes.reduce((n,r)=>n+r.length,0))
   const baseline=straddieStart()
   assert.equal(baseline.lines.length,9)
@@ -62,7 +64,9 @@ for(const yard of ['claytons','reserve']){
     near(link.length,gap(branch,flinders))
    }
    assert.ok(link.length>0)
-   near(metres,separate.metres+link.length)
+   const detour=tie==='bend'?branch.length-armOf(separate.routes,'point').length:0
+   assert.ok(tie!=='bend'||detour>0)
+   near(metres,separate.metres+detour+link.length)
   }
  })
 }

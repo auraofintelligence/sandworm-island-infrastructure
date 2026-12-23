@@ -10,7 +10,7 @@ import {readPilot,yardHref,yardInputs,supply,launchOrder} from './loop-supply.js
 import {north,south} from './gumpi-boundaries.js';
 import {mallonBlock} from './mallon-parcel.js';
 import {mallonAxis,mallonSouthAxis} from './station-axis.js?v=4';
-import {alignmentChoice,mallonStudy,moveMallonStop,yardVariant,northOnly} from './mallon-route.js?v=lot2';
+import {alignmentChoice,islandMap,mallonStudy,moveMallonStop,yardVariant,northOnly} from './mallon-route.js?v=lot2';
 import {alignmentName,compareSite} from './mallon-options.js?v=lot2';
 import {trialHref} from './mallon-links.js';
 import {islandKey,islandDraft,initialLine,moretonOptions,onMoretonMap} from './island-draft.js?v=amity1';
@@ -35,7 +35,7 @@ const params=new URLSearchParams(location.search),onlineAerial=params.get('image
 // A return to the source yard is separate from creating a new Studio order.
 const returnYard=params.has('yardView')?trialHref('mallon-yard.html',new URL(location.href)):null;
 let alignment=params.has('alignment')?alignmentChoice(params.get('alignment')):null;
-function startingMap(){const data=straddieStart();data.active=0;data.dig.all=false;return data}
+function startingMap(){const data=islandMap();data.active=0;data.dig.all=false;return data}
 let stored=false,temporary=false,projectData=startingMap(),badLink=false;
 try{const draft=islandDraft(localStorage);if(draft){projectData=draft;stored=true}}catch{}
 try{$('olderDraft').hidden=!loadDraft(localStorage)}catch{}
@@ -74,6 +74,8 @@ if(southYard){
  $('yardLink').textContent=yardName+' · 3D conveyor yard →';
  $('yardHeader').textContent='3D yard · South'
 }
+// The Mallon approach on screen, including one adopted into a saved draft.
+const mapped=()=>alignment||yardVariant(lines.find(l=>l.name==='Dunwich')??plan);
 let {lines,active,title,dig}=projectData,plan=lines[active],traces=[],allPoints=[],mint=plan.colour;
 let selected=plan.points.length?0:-1,tool='move',sat=true,w,h,scale=.4,cx=0,cz=0,yaw=0,pitch=0,exag=1;
 let route,cam,points,run=!matchMedia('(prefers-reduced-motion:reduce)').matches,speed=1,at=0,dir=1,frame,old=0,dirty=true,geometry=true,timer;
@@ -129,7 +131,7 @@ function pointActions(){
 async function designStation(initial=false){
  const data=straddieStations(lines,traces,title,active,selected);
  if(initial===true){
-   const requested=({amity:'Amity Village · Library',hotel:'The Straddie Hotel',one:'One Mile',junner:'Junner Street',mallon:'Mallon Street Park & Ride'})[params.get('stop')];
+   const requested=({amity:'Amity Village · Library',hotel:'The Straddie Hotel',one:'One Mile',junner:'Junner Street',mallon:projectData.lines.flatMap(l=>l.points).find(p=>p.name.startsWith('Mallon'))?.name})[params.get('stop')];
    if(requested){
      data.selected=data.stations.findIndex(s=>s.name===(params.get('stop')==='mallon'&&cut.hub&&cut.index>=0?points[cut.index].name:requested));
      if(data.selected<0)return hint('That stop is missing from this route.')
@@ -1201,7 +1203,7 @@ function prepareCut(){
    const degrees=Math.atan2(after.x-before.x,before.z-after.z)/rad;
    const heading=offset=>((degrees+offset+360)%360).toFixed(1)+'°';
    const headingText=mode==='both'?heading(0)+' / '+heading(180):heading(mode==='reverse'?180:0);
-   $('pilotHeading').textContent=alignmentName[alignment||'original']+' · '+distance(route.length)+' · Launch '+headingText+' true'
+   $('pilotHeading').textContent=alignmentName[mapped()]+' · '+distance(route.length)+' · Launch '+headingText+' true'
  }
  stages.launch=mode;
  for(const choice of $('launchMode').options){
@@ -1209,7 +1211,7 @@ function prepareCut(){
  }
  const inputs=new URLSearchParams({metres:route.length,scope:'line',machines:drives});
  for(const k of ['diameter','density','yield','cutRate','freezeRate','lineRate','haulRate','sortRate'])if(dig[k]!=null)inputs.set(k,dig[k]);
- $('launchLink').href=yardHref(southYard,inputs,mode,alignment||'original');
+ $('launchLink').href=yardHref(southYard,inputs,mode,mapped());
  try{
    if(!dig.diameter)throw Error('Enter a cut diameter.');
    const trial=stages.trial;
@@ -1229,7 +1231,7 @@ function prepareCut(){
      result=supply(data,drives,install,1)
    }
    clock=installationClock(result);
-   $('launchLink').href=yardHref(southYard,launchOrder(result),mode,alignment||'original');
+   $('launchLink').href=yardHref(southYard,launchOrder(result),mode,mapped());
    const bore=result.order.inner;
    $('pilotClearance').textContent=bore===passenger.diameter?'':('Yard lining · '+fmt.format(Math.round(bore*1000))+' mm inside. Passenger station · '+fmt.format(passenger.diameter*1000)+' mm. These examples use different sizes.');
    $('pilotClock').textContent=fmt.format(result.p.rings)+' rings · '+result.start+' ready before launch · '+result.days+' days through lining only. '+(result.order.cutRate?'Assumed '+result.order.cutRate+' metres per hour per cutter. ':'No cutter speed limit. ')+'Recovery unresolved. Lowest capacity · '+clock.limit+'.'+(result.extra?' Extra stock needs space outside the 3D yard.':'')
@@ -1365,7 +1367,7 @@ $('prufrock').onclick=()=>{
 function renderPlant(metres,invalid){
  const f=flow(dig),plant=f.plant;
  const order=digging&&clock&&!dig.all?$('launchLink').hash.slice(1):new URLSearchParams({...dig,metres,scope:dig.all?'network':'line'});
- $('yardLink').href=yardHref(southYard,order,null,alignment||'original');
+ $('yardLink').href=yardHref(southYard,order,null,mapped());
  $('yardHeader').href=returnYard||(digging&&clock?$('launchLink').href:$('yardLink').href);
  if(returnYard)$('yardHeader').textContent='Back to '+yardName;
  const compare=new URL(location.href);
@@ -1373,8 +1375,8 @@ function renderPlant(metres,invalid){
    compare.searchParams.delete('yardView');compare.searchParams.delete('layout');
    if(compare.hash.startsWith('#yard='))compare.hash=''
  }
- compareSite(compare.searchParams,alignment,southYard);
- const alternative=northOnly(alignment)||alignment==='south';
+ compareSite(compare.searchParams,mapped(),southYard);
+ const alternative=northOnly(mapped())||mapped()==='south';
  compare.searchParams.set('service','excavate');
  const drive=$('launchMode').value;
  compare.searchParams.set('drive',!southYard&&drive==='both'?'forward':drive);
@@ -1382,7 +1384,7 @@ function renderPlant(metres,invalid){
  $('compareYard').textContent='Compare Mallon '+(southYard?'North':'South')+(alternative?' only →':' on this map →');
  const choices=new URL('mallon-yard.html',location.href);
  choices.searchParams.set('site',southYard?'south':'north');
- choices.searchParams.set('alignment',alignment||'original');
+ choices.searchParams.set('alignment',mapped());
  choices.searchParams.set('options','1');
  $('compareRoutes').href=choices.href;
  $('plant').hidden=!plant;$('delivery').hidden=!plant?.delivered;
@@ -1689,7 +1691,7 @@ $('amityStudy').addEventListener('close',()=>{old=0;refresh()});
 if(params.get('view')==='amity'||params.get('service')==='yards'&&params.get('yard')==='amity')compareAmity();
 else if(params.get('service')==='yards')yards.open(params.get('yard'),params.get('phase'));
 if(plan.amity&&(amityCopy||shared))frameAmity();
-const stages=attachStages(()=>traces,current,junctions,southYard,()=>alignment);
+const stages=attachStages(()=>traces,current,junctions,southYard,mapped);
 const launch=params.get('drive');
 if(['both','reverse','forward'].includes(launch))switchDrive(launch);
 $('stages').addEventListener('close',()=>{
