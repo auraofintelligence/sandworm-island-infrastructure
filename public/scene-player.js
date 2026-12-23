@@ -6,12 +6,16 @@
 //   scene       a T.Group
 //   set({t,clock,view,cut})   puts everything where it belongs at time t, 0 to 1
 //   view(name,{room,aspect})  → {centre:[x,y,z],yaw,pitch,range}
-//   pins        [{text,at,views,look,close,when,label,tone}] with at a point or a function
-// (a pin with pick() calls that instead of moving in)
-// and may offer: ride(name) → a moving point to stay with, tour [[time,view]],
-// mood(name) → {sky,fog,sun,fill}, sun:{target,size}, sunFor(name) → the same for one
-// view, far and reach for a long scene, photos:[[url,material or materials]], leafy, drawn().
+//   pins        [{text,at,views,look,close,size,from,pick,when,label,tone}] with at a point or a
+//               function. look is the exact thing named, size its radius in metres and
+//               from:'side' suits a tall thing. scene-labels.js finds each label a seat.
+//               A pin with pick() calls that instead of moving in
+// and may offer: avoid(name) → [[point,size]], things no label should cover,
+// ride(name) → a moving point to stay with, tour [[time,view]],
+// mood(name) → {sky,fog,sun,fill}, sun:{target,size}, sunFor(name) → the same for one view,
+// far and reach for a long scene, photos:[[url,material or materials]], leafy, drawn().
 import {sceneControls,seatZoom,hint} from './scene-controls.js'
+import {sceneLabels} from './scene-labels.js'
 
 const {cos,sin,tan,max,min,abs,PI}=Math
 const calm=()=>globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -83,22 +87,19 @@ export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],s
   const at=world.ride?.(view);if(at){if(rode&&!flight){centre.x+=at[0]-rode[0];centre.y+=at[1]-rode[1];centre.z+=at[2]-rode[2]}else if(rode&&flight)flight.to.c.add(new T.Vector3(at[0]-rode[0],at[1]-rode[1],at[2]-rode[2]));rode=at}
   renderer.shadowMap.needsUpdate=true;dirty=true
  }
- const v=new T.Vector3(),spot=p=>typeof p==='function'?p():p
+ const v=new T.Vector3(),spot=p=>typeof p==='function'?p():p,labels=sceneLabels(T,pinBox,camera)
  function place(){
-  const w=canvas.clientWidth,h=canvas.clientHeight,used=[],edge=free(),top=edge.top+3,low=edge.low+30,area=canvas.getBoundingClientRect()
+  const edge=free(),area=canvas.getBoundingClientRect(),blocked=[],seen=[]
   seatZoom(host,edge)
   // Labels never sit behind the zoom buttons or the photo credit.
-  for(const s of ['.sceneZoom','.y3Credit']){const r=q(s)?.getBoundingClientRect();if(r)used.push([r.left-area.left,r.top-area.top,r.right-area.left,r.bottom-area.top])}
+  for(const s of ['.sceneZoom','.y3Credit']){const r=q(s)?.getBoundingClientRect();if(r)blocked.push([r.left-area.left,r.top-area.top,r.right-area.left,r.bottom-area.top])}
   for(const p of pins){
    const at=(!p.views||p.views.includes(view))&&(!p.when||p.when())&&spot(p.at)
    if(!at){p.b.hidden=true;continue}
-   v.set(...at).project(camera);if(p.label){const text=p.label();if(p.b.textContent!==text)p.b.textContent=text}
-   if(v.z>1||abs(v.x)>1.02||abs(v.y)>.98){p.b.hidden=true;continue}
-   p.b.hidden=false
-   const bw=p.b.offsetWidth,bh=p.b.offsetHeight,x=max(5,min(w-bw-5,(v.x+1)*w/2-bw/2)),y=(1-v.y)*h/2-bh-6,box=[x,y,x+bw,y+bh]
-   if(used.some(u=>box[0]<u[2]+3&&box[2]>u[0]-3&&box[1]<u[3]+3&&box[3]>u[1]-3)||y<top||y>h-low){p.b.hidden=true;continue}
-   used.push(box);p.b.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)'
+   if(p.label){const text=p.label();if(p.b.textContent!==text)p.b.textContent=text}
+   const look=p.look&&spot(p.look);seen.push({b:p.b,spot:look||at,seat:look&&at,close:p.close,size:p.size,from:p.from})
   }
+  labels.place(seen,{w:canvas.clientWidth,h:canvas.clientHeight,top:edge.top+3,low:edge.low+6,blocked,avoid:world?.avoid?.(view)||[]})
  }
  function draw(){
   dirty=false
@@ -150,7 +151,7 @@ export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],s
   if(!world)return
   scene.remove(world.scene);const seen=new Set()
   world.scene.traverse(o=>{if(!o.isMesh)return;o.geometry.dispose();for(const m of [].concat(o.material))if(!seen.has(m)){seen.add(m);m.map?.dispose();m.normalMap?.dispose();m.dispose()}if(o.isInstancedMesh)o.dispose()})
-  world=null;pins.length=0;pinBox.replaceChildren()
+  world=null;pins.length=0;labels.clear()
  }
  function show(next,{at=0,look}={}){
   clear();world=next;scene.add(world.scene);t=at;clock=t*seconds;playing=false;step=-1

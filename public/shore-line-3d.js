@@ -172,7 +172,7 @@ export function createShore(T,{gap,pumps,detail=1}={}){
   const n=phone?60:140,beads=new T.InstancedMesh(new T.SphereGeometry(1,8,6),seen(0xfff0c4,1),n);beads.renderOrder=9;beads.frustumCulled=false;group.add(beads);scene.add(group)
   const end=new T.Group(),k=kit(T,end,metal);end.position.set(outlet.x,0,outlet.z);end.rotation.y=-atan2(dz,dx);for(const z of [-.55,.55]){k.box(0xcdbb8f,-1,out-.42,z,1.5,.4,.45);k.box(0xd8c79c,-.9,out-.08,z,.9,.32,.42)}k.tube(orange,.12,out,0,.24,.7,[0,0,PI/2]);k.finish();scene.add(end)
   const spots=curve.getSpacedPoints(200)
-  return {group,wide,pipe,flow(clock,front,size){let i=0;const count=size>.5?26:n;for(let j=0;j<count;j++){const u=((j/count+clock*.055)%1+1)%1;if(u>front)continue;pose.position.copy(spots[floor(u*200)]);pose.rotation.set(0,0,0);pose.scale.setScalar(size);pose.updateMatrix();beads.setMatrixAt(i++,pose.matrix)}beads.count=i;beads.visible=i>0;beads.instanceMatrix.needsUpdate=true},end,out}
+  return {group,wide,pipe,at:u=>curve.getPointAt(u).toArray(),flow(clock,front,size){let i=0;const count=size>.5?26:n;for(let j=0;j<count;j++){const u=((j/count+clock*.055)%1+1)%1;if(u>front)continue;pose.position.copy(spots[floor(u*200)]);pose.rotation.set(0,0,0);pose.scale.setScalar(size);pose.updateMatrix();beads.setMatrixAt(i++,pose.matrix)}beads.count=i;beads.visible=i>0;beads.instanceMatrix.needsUpdate=true},end,out}
  }
  const pipes=live.map(c=>line(c,0xff9b52)),later=next.map(c=>c&&line(c,0xffc79b))
  // --- New sand ----------------------------------------------------------------------------------------

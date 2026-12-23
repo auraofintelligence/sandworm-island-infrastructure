@@ -4,6 +4,7 @@ import {createYard} from './amity-yard-3d.js'
 import {steps,liftPose,buildStep} from './launch-lift.js'
 import {direction,turn} from './yard-launcher.js'
 import {sceneControls,seatZoom,hint} from './scene-controls.js'
+import {sceneLabels} from './scene-labels.js'
 
 const views={yard:'Whole yard',cast:'Segments',lift:'The lift',cut:'Cutaway',sand:'Sand out',tunnel:'In the tunnel',top:'From above'}
 const opened=['cut','sand','tunnel']
@@ -30,7 +31,7 @@ export function yardViewer(T,host,{names={},onPick=()=>{},online=true}={}){
  const fill=new T.DirectionalLight(0xbfe6ff,.8);scene.add(fill,fill.target)
  let yard,signature,view='yard',key,t=0,aim=0,from=0,playing=false,clock=0,dirty=true,frame=0,last=0,seenFace=null
  let yaw=0,pitch=.6,range=90,lean=null
- const centre=new T.Vector3(),pins=[]
+ const centre=new T.Vector3(),pins=[],labels=sceneLabels(T,pinBox,camera)
  // The part of the picture that the buttons and play bar leave free.
  function free(){
   const b=canvas.getBoundingClientRect(),h=b.height||1
@@ -113,24 +114,16 @@ export function yardViewer(T,host,{names={},onPick=()=>{},online=true}={}){
   renderer.shadowMap.needsUpdate=true;dirty=true
  }
  function place(){
-  const w=canvas.clientWidth,h=canvas.clientHeight,used=[],v=new T.Vector3()
-  // Keep labels clear of the buttons above and the play bar below.
-  const edge=free(),top=edge.top+3,low=edge.low+30,area=canvas.getBoundingClientRect();seatZoom(host,edge)
+  // Keep labels clear of the buttons above, the play bar below and the zoom.
+  const edge=free(),area=canvas.getBoundingClientRect(),blocked=[],seen=[],spot=p=>typeof p==='function'?p(drive()):p;seatZoom(host,edge)
   const zoom=host.querySelector('.sceneZoom')?.getBoundingClientRect()
-  // The zoom buttons are always on top, so no label may sit behind them.
-  if(zoom)used.push([zoom.left-area.left,zoom.top-area.top,zoom.right-area.left,zoom.bottom-area.top])
+  if(zoom)blocked.push([zoom.left-area.left,zoom.top-area.top,zoom.right-area.left,zoom.bottom-area.top])
   for(const p of pins){
-   v.set(...(typeof p.at==='function'?p.at(drive()):p.at)).project(camera)
+   if(p.views&&!p.views.includes(view)||p.when&&!p.when()){p.b.hidden=true;continue}
    if(p.label){const text=p.label(drive());if(p.b.textContent!==text)p.b.textContent=text}
-   const hide=v.z>1||p.views&&!p.views.includes(view)||p.when&&!p.when()||Math.abs(v.x)>1.02||Math.abs(v.y)>.98
-   if(hide){p.b.hidden=true;continue}
-   p.b.hidden=false
-   const bw=p.b.offsetWidth,bh=p.b.offsetHeight
-   const x=Math.max(5,Math.min(w-bw-5,(v.x+1)*w/2-bw/2));let y=(1-v.y)*h/2-bh-6
-   const box=[x,y,x+bw,y+bh]
-   if(used.some(u=>box[0]<u[2]+3&&box[2]>u[0]-3&&box[1]<u[3]+3&&box[3]>u[1]-3)||y<top||y>h-low){p.b.hidden=true;continue}
-   used.push(box);p.b.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)'
+   seen.push({b:p.b,spot:spot(p.look||p.at),seat:p.look&&spot(p.at),close:p.close,size:p.size,from:p.from})
   }
+  labels.place(seen,{w:canvas.clientWidth,h:canvas.clientHeight,top:edge.top+3,low:edge.low+6,blocked,avoid:yard.avoid(view)})
  }
  function draw(){
   dirty=false
@@ -195,7 +188,7 @@ export function yardViewer(T,host,{names={},onPick=()=>{},online=true}={}){
   if(!yard)return
   scene.remove(yard.scene)
   yard.scene.traverse(o=>{if(!o.isMesh)return;o.geometry.dispose();for(const m of [].concat(o.material)){m.map?.dispose();m.dispose()}if(o.isInstancedMesh)o.dispose()})
-  yard=null;pins.length=0;pinBox.replaceChildren()
+  yard=null;pins.length=0;labels.clear()
  }
  function pin(text,at,options={}){
   const b=document.createElement('button');b.type='button';b.textContent=text;b.hidden=true
@@ -249,11 +242,11 @@ export function yardViewer(T,host,{names={},onPick=()=>{},online=true}={}){
   pin('Site gate',yard.gate,{views:['yard','top'],look:()=>yard.gate,close:34,tilt:1.15})
   for(const s of yard.places)pin(s.name,s.at,{views:['yard','top'],look:()=>[s.at[0],s.at[1]-3,s.at[2]],close:s.close,tilt:s.tilt})
   pin('Turning lift',[x,11.5,z],{views:['yard'],look:()=>[x,0,z],close:36})
-  pin('Wash plant',[yard.works.wash[0],9,yard.works.wash[1]],{views:['yard','top'],look:()=>spot(yard.works.wash,3),close:36})
-  pin('Sand bays',[yard.works.bins[0],6.5,yard.works.bins[1]],{views:['yard','top'],look:()=>spot(yard.works.bins,1.5),close:28})
-  pin('Wall segments',[yard.works.bench[0],3,yard.works.bench[1]],{views:['yard','top','lift','cast'],look:()=>spot(yard.works.bench,.8),close:22})
-  pin('Segment casting',[yard.works.cast[0],9,yard.works.cast[1]],{views:['yard','top','cast'],look:()=>spot(yard.works.cast,2),close:36})
-  pin('Reef blocks',[yard.works.rack[0],3.4,yard.works.rack[1]],{views:['yard','top'],look:()=>spot(yard.works.rack,1),close:22})
+  pin('Wash plant',[yard.works.wash[0],9,yard.works.wash[1]],{views:['yard','top'],look:()=>spot(yard.works.wash,3),close:36,size:4})
+  pin('Sand bays',[yard.works.bins[0],6.5,yard.works.bins[1]],{views:['yard','top'],look:()=>spot(yard.works.bins,1.5),close:28,size:3.4})
+  pin('Wall segments',[yard.works.bench[0],3,yard.works.bench[1]],{views:['yard','top','lift','cast'],look:()=>spot(yard.works.bench,.8),close:22,size:3})
+  pin('Segment casting',[yard.works.cast[0],9,yard.works.cast[1]],{views:['yard','top','cast'],look:()=>spot(yard.works.cast,2),close:36,size:5})
+  pin('Reef blocks',[yard.works.rack[0],3.4,yard.works.rack[1]],{views:['yard','top'],look:()=>spot(yard.works.rack,1),close:22,size:4.4})
   if(online)new T.TextureLoader().load(yard.photo,map=>{
    if(!yard)return
    map.colorSpace=T.SRGBColorSpace;map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())

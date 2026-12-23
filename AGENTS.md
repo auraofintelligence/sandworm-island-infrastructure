@@ -19,6 +19,7 @@ For every AI that works here, big or small. Luke decides. Read this page, then o
 
 - **3D first.** Yards, stations and machines are 3D scenes. Flat drawings are only references.
 - **Luke's names stay.** Never rename a station, yard or line.
+- **It is a simulation to get people talking.** Every station is imagined and nothing is approved. Lines can bend and stations can move, so show what is possible, then keep changing it.
 - **It is a proposal.** Say what is a guess, who owns the land and how people can have a say.
 - **Design for what works.** Then list the rules that would need a yes or a change, and who decides.
 - **Newest design everywhere.** If you improve a part, change the shared file. If you learn a rule, follow [add-or-change-a-part](.agents/skills/add-or-change-a-part/SKILL.md) so every other place gets a to-do.

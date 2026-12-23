@@ -95,7 +95,9 @@ test('Public log has a dated entry, both yard routes and working local destinati
   assert.ok(links.includes('mallon-yard.html?view=entry'));
   assert.ok(links.includes('mallon-yard.html?site=south&view=loading&step=entry'));
   for (const href of links) {
-    const {pathname,hash} = new URL(href,'https://example.test/updates.html');
+    const {host,pathname,hash} = new URL(href,'https://example.test/updates.html');
+    // Links to other sites, such as Luke's own in the footer, are not local pages.
+    if (host!=='example.test') continue;
     const source = read(pathname.slice(1));
     if (hash && pathname==='/island-tour.html') assert.ok(stopFor(hash),href);
     else if (hash) assert.ok(source.includes('id="'+hash.slice(1)+'"'),href);

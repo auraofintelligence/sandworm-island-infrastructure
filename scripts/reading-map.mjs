@@ -3,21 +3,23 @@ import {readFileSync,readdirSync,writeFileSync} from 'node:fs'
 import {routes,journeys} from '../public/reading-routes.js'
 import {pages} from '../public/page-directory.js'
 import {newBuild,buildDate,buildCard,buildMenu,buildParts} from '../public/new-build.js'
+const luke='https://strangebuttrue.xyz',mine='<a href="'+luke+'" target="_blank" rel="noopener" style="white-space:nowrap">strangebuttrue.xyz ↗</a>'
 const labels=new Map(pages.map(p=>[p.href.split('.')[0],p.title]))
 const sprites=['gumpi','smbi','wet-sand','lateral','aquaculture','spoil','solar-paving','resilience','materials','sensorium','mobility','workforce','economics','pathway','ownership','gumpi-terminal']
 const title=id=>labels.get(id).replaceAll('&','&amp;')
 const link=id=>{
- if(id==='licence')return '<a href="licence.html" rel="license">Licence</a>'
+ if(id==='licence')return '<a href="licence.html" rel="license">Licence</a><a href="'+luke+'" target="_blank" rel="noopener">strangebuttrue.xyz ↗</a>'
  const i=sprites.indexOf(id)
  return '<a href="'+id+'.html">'+(i<0?'':'<span class="isle i'+i+'" aria-hidden="true"></span>')+title(id)+'</a>'
 }
 const alt={ferry:'Proposed ferry hall',build:'Tunnel workshop',bay:'Satellite view of the Bay Islands',sand:'Oyster habitat',energy:'Station energy storage',community:'Community design discussion'}
 const homeSizes={ferry:[1672,941],build:[1716,917],bay:[506,506],sand:[506,506],energy:[1536,1024],community:[1800,1350]}
-const cards=(home=false)=>routes.map(({id,image,title,reason})=>{
+// Home page cards open the island journey. On the site map they jump to a chapter.
+const cards=(home=false)=>routes.map(({id,image,title,reason,stop})=>{
  const src=home&&id==='bay'?'images/smbi-qsat.webp':image
  const [width,height]=homeSizes[id]
  const attributes=home?'width="'+width+'" height="'+height+'"':'loading="lazy"'
- return '<a href="'+(home?'site-map.html':'')+'#'+id+'"><img alt="'+alt[id]+'" src="'+src+'" '+attributes+'><span><strong>'+title+'</strong>'+reason+'</span></a>'
+ return '<a href="'+(home?'island-tour.html#'+stop:'#'+id)+'"><img alt="'+alt[id]+'" src="'+src+'" '+attributes+'><span><strong>'+title+'</strong>'+reason+'</span></a>'
 }).join('\n')
 const shortcuts=[["ferry","tunnel-studio.html?view=moreton","Build a Mulgumpin network"],["build","sources.html#permits","Check rights and permits"],["ferry","mobility.html#peak","Grow the eight island lines"],["ferry","mobility.html#traffic","Test ferries, buses and pods"],["build","tunnel-studio.html?start=straddie&service=stages","Test the Dunwich build"],["build","materials.html#lab","Test a geopolymer mix"],["sand","spoil.html#amity","Explore Amity Point"],["sand","tunnel-studio.html?view=amity&phase=yard","Amity yard"],["sand","tunnel-studio.html?view=amity&phase=yard&inspect=table","Amity launch turntable"],["sand","tunnel-studio.html?view=amity&phase=coast","Amity coastal flows"],...newBuild.parts.map(p=>["sand",p.href,p.name]),["community","business.html#partner","Partner funding"],["community","workforce.html#maker-lab","Print a prototype"],["community","business.html#machine-cost","Estimate fabrication costs"]]
 const chapters=routes.map(({id,title,reason,image,story,tools})=>
@@ -41,7 +43,7 @@ function update(file,fn){
  }
 }
 update('site-map',()=>map)
-update('index',s=>s.replace(/<nav class="mapCards"[^]*?<\/nav>/,'<nav class="mapCards" aria-label="Routes">'+cards(true)+'</nav>').replace(/<a class="newBuild[^]*?<\/a>(?:<nav class="nbParts"[^]*?<\/nav>)?/,buildCard(newBuild,{place:'onHome',lazy:false})+buildParts()))
+update('index',s=>s.replace(/<nav class="mapCards"[^]*?<\/nav>/,'<nav class="mapCards" aria-label="Journeys">'+cards(true)+'</nav>').replace(/<a class="newBuild[^]*?<\/a>(?:<nav class="nbParts"[^]*?<\/nav>)?/,buildCard(newBuild,{place:'onHome',lazy:false})+buildParts()))
 // The menu's own lists carry the same links, so search finds them once.
 const anchor=([href,text])=>'<a href="'+href.replaceAll('&','&amp;')+'">'+text+'</a>'
 const models=newBuild.parts.map(p=>anchor([p.href,p.name])).join(''),money=[['business.html','Business plan'],['business.html#partner','Partner funding']].map(anchor).join('')
@@ -52,6 +54,20 @@ for(const name of readdirSync('public').filter(f=>f.endsWith('.html')))update(na
  if(!s.includes('id="site-menu"'))return s
  if(!s.includes('new-build.css'))s=s.replace('</head>','<link rel="stylesheet" href="new-build.css"></head>')
  return s.replace(/<a class="menuBuild[^]*?<\/a>(?:<div class="menuParts"[^]*?<\/div>)?/,'').replace(/(<dialog id="site-menu"[^]*?<\/form>)/,(_,head)=>head+menu).replace(/<dialog id="site-menu"[^]*?<\/dialog>/,lists).replace(/<noscript><nav class="wrap basic-nav">[^]*?<\/nav>/,lists)
+})
+// Every footer links to Luke's own site. A tool with no footer, or with buttons
+// where the footer would be, carries it beside the licence in its notes. Two
+// tools keep the licence in a tight top bar, so they are left alone.
+const licence=/<a href="licence\.html" rel="license"[^>]*>[^<]*<\/a>/
+for(const name of readdirSync('public').filter(f=>f.endsWith('.html')&&f!=='site-map.html'))update(name.slice(0,-5),s=>{
+ s=s.replaceAll(' · '+mine,'').replaceAll(mine,'')
+ const at=s.lastIndexOf('<footer'),end=at<0?-1:s.indexOf('</footer>',at),foot=s.slice(at,end)
+ // Words in a sentence need a dot between them. A row of links has its own gaps.
+ const inLine=m=>m+' · '+mine,inRow=m=>m+mine
+ if(foot.includes('<button'))return s.replace(licence,inLine)
+ if(end<0)return /<header[^]*?rel="license"[^]*?<\/header>/.test(s.slice(s.indexOf('<body')))?s:s.replace(licence,inLine)
+ const nav=foot.lastIndexOf('</nav>'),alone=foot.split('<a ').length===2
+ return s.slice(0,at)+(licence.test(foot)?foot.replace(licence,alone?inLine:inRow):nav<0?foot+mine:foot.slice(0,nav)+mine+foot.slice(nav))+s.slice(end)
 })
 for(const {story,id,title:heading} of routes)story.forEach((file,i)=>update(file,s=>{
  const next=story[i+1],end='site-map.html#'+id
