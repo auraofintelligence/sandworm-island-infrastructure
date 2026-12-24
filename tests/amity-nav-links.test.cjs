@@ -28,7 +28,8 @@ const partner = 'business.html#partner'
 const menuPages = fs.readdirSync(root).filter(f => f.endsWith('.html') && read(f).includes('id="site-menu"'))
 
 test('The shared Explore Sandworm menu links the Amity views on every page that has it', () => {
-  assert.equal(menuPages.length, 24, 'Pages with the shared menu')
+  // The station ideas page joined on 25 December 2026.
+  assert.equal(menuPages.length, 25, 'Pages with the shared menu')
   for (const file of menuPages) {
     const source = read(file)
     const menu = source.match(/<dialog\b[^>]*id="site-menu"[^>]*>[\s\S]*?<\/dialog>/)[0]

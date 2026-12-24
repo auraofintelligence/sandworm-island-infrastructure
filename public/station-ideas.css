@@ -1,0 +1,13 @@
+/* Station ideas, with a vote on each. */
+.stationIdeas .siLead{font-size:1.15em;font-weight:650}
+.stationIdeas blockquote{margin:10px 0;padding:8px 14px;border-left:4px solid #0f766e;font-style:italic;overflow-wrap:anywhere}
+.siBar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:18px 0}.siBar p{margin:0}
+.siGrid{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px;margin:0;padding:0}
+.siGrid li{display:flex;flex-direction:column;overflow:hidden;border:1px solid #0f3b4433;border-radius:14px;background:#fff;color:#123a42}
+.siGrid img{display:block;width:100%;height:auto}
+.siGrid li>div{display:flex;flex:1;flex-direction:column;padding:12px 14px 14px}
+.siGrid h3{display:flex;align-items:center;gap:9px;margin:0 0 6px;font-size:1.15em;color:#123a42}
+.siGrid h3 span{display:grid;place-items:center;min-width:30px;height:30px;border-radius:99px;background:#0f766e;color:#fff;font-size:.8em}
+.siGrid p{flex:1;margin:0 0 12px}
+.stationIdeas button{min-height:44px;padding:8px 18px;border:2px solid #0f766e;border-radius:99px;background:#fff;color:#0b5a54;font:700 1em/1.2 system-ui;cursor:pointer}
+.stationIdeas button[aria-pressed=true]{background:#0f766e;color:#fff}

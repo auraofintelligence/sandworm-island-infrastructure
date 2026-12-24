@@ -14,6 +14,7 @@ const briefs={
  'gumpi-costs':['Show who pays for each terminal package. Reconcile estimates with evidence and job descriptions.','gumpi-evidence workforce economics'],
  'gumpi-evidence':['Identify the basis of the ferry proposal. Check source dates and the claims that use them.','sources'],
  'tunnel-studio':['Compare lines and stages. Check stop names, connections and distances before updating the public map.','mobility mallon-yard spoil business'],
+ 'station-ideas':['Let people vote on 38 station ideas that Claude designed. Keep the exact prompts on the page.','tunnel-studio'],
  mobility:['Show who could use a passenger route. Check the destinations and assumed transfers.','pathway'],
  smbi:['Connect each island’s needs to service options. Check the household examples and alternatives.','smbi-builder smbi-services smbi-subway economics'],
  'smbi-builder':['Locate utilities. Compare the mapped streets with the individual service sections.','smbi-services smbi-shafts'],
