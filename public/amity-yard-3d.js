@@ -16,8 +16,9 @@ import {indexes} from './yard-launcher.js'
 import {createLift,liftSize,kit,ease,clamp} from './launch-lift.js'
 import {neighbourPlan,createNeighbours} from './amity-neighbours.js'
 import {castingPlant,laneEnd} from './segment-plant.js'
-import {segmentRacks,segmentCarrier,ringWall,dock} from './lining-stacks.js'
+import {segmentRacks,segmentCarrier,ringWall,ringMetres,dock} from './lining-stacks.js'
 import {trackWay,machineRadii} from './live-tbm.js'
+import {bore} from './amity-yard.js'
 import {sandTexture} from './section-sand.js'
 
 const {PI,cos,sin,min,max,abs,hypot,ceil}=Math
@@ -27,7 +28,6 @@ export const blocks={
  // Wide enough to take in the community club, the cricket field and its sheds.
  reserve:{edge:[-104,-205,222,96],photo:['images/amity-reserve-site.jpg',153.436,-27.4075,153.443,-27.4]}
 }
-export const bore=2
 // The hole is a little wider than the wall. Grout fills the gap.
 const rimRadii=machineRadii.wide+.012
 const base=-44,far=1e6
@@ -66,7 +66,7 @@ export function createYard(T,plan,routes,{detail=1,trees=typeof document!=='unde
   return raw*ease(reach([x,z])/9)
  }
  // --- Ground --------------------------------------------------------------
- const [ox,oz]=origin,square=11,step=3
+ const [ox,oz]=origin,square=ceil(liftSize(bore).collar+2),step=3
  const cuts=(a,b,o)=>{
   const list=[a,b,o-square,o+square]
   for(let v=o+square+step;v<b;v+=step)list.push(v)
@@ -282,7 +282,7 @@ export function createYard(T,plan,routes,{detail=1,trees=typeof document!=='unde
  // Segments are cast on site, stacked in threes and rolled out on a trolley.
  // The crane swaps them to the tunnel carrier. A ring is only ever built
  // inside the machine.
- const metres=routes.reduce((n,q)=>n+q.length,0),bench=side*(parts.table.radius+7)
+ const metres=routes.reduce((n,q)=>n+q.length,0),bench=side*(parts.table.radius+8)
  pad(0,bench,parts.assembly.length,parts.assembly.width)
  const factory=castingPlant(T,{bore,metres,banks:plan.banks,mirror:plan.banks===1&&plan.flip!==side})
  const laneStart=parts.table.radius+2,floorY=.17
@@ -292,14 +292,16 @@ export function createYard(T,plan,routes,{detail=1,trees=typeof document!=='unde
  flows.push(conveyor([washMid-parts.bins.length/2,1.3,across(binOver+side*5.7)],[-9*plan.flip,3.8,across(side*(laneStart-laneEnd+11.2))]))
  // Spare stacks either side of the lane, within reach of the crane.
  const stacks=[]
- for(const s of [-1,1])for(let row=0;row<2;row++)for(let i=0;i<4;i++)stacks.push({x:s*(4.1+i*1.2),z:across(bench+side*(row*2-1)*1.25)})
+ const apartBy=ringMetres(r)+.35
+ for(const s of [-1,1])for(let row=0;row<2;row++)for(let i=0;i<4;i++)stacks.push({x:s*(3.9+apartBy*(i+.5)),z:across(bench+side*(row*2-1)*1.75)})
  frame.add(segmentRacks(T,stacks,{r,clip,base:.12}))
  // The crane stands still beside the shaft, over the end of the trolley lane. Only
  // its hook moves, out along the boom and back. Its feet never leave solid ground,
  // so it stays whole in the cutaway and its load never hangs in mid air.
  const solidMetal=new T.MeshStandardMaterial({color:0xffffff,roughness:.55,metalness:.2})
  const gantry=new T.Group(),crane=kit(T,gantry,solidMetal),z=v=>across(side*v);gantry.name='Gantry crane'
- const foot={x:2.8,near:11.5,far:17.3},high=9.5,boom=high+.62
+ // Everything past the shaft's edge moves out with the size of the hole.
+ const rim=parts.table.radius,foot={x:3.1,near:rim+2.6,far:rim+9.6},high=12.5,boom=high+.62,mast=rim+4,tail=rim+11.6,tip=-2.2
  for(const s of [-1,1]){
   for(const v of [foot.near,foot.far]){
    crane.box(dark,s*foot.x,.28,z(v),.8,.36,.9);crane.rod(yellow,[s*foot.x,.4,z(v)],[s*2.25,high,z(v)],.21)
@@ -308,12 +310,12 @@ export function createYard(T,plan,routes,{detail=1,trees=typeof document!=='unde
   }
   crane.box(yellow,s*2.52,4.9,z((foot.near+foot.far)/2),.2,.24,foot.far-foot.near);crane.rod(yellow,[s*2.52,4.9,z(foot.near)],[s*2.25,high,z(foot.far)],.1);crane.rod(yellow,[s*foot.x,.5,z(foot.far)],[s*2.52,4.9,z(foot.near)],.1)
   crane.box(yellow,s*2.25,high,z((foot.near+foot.far)/2),.36,.42,foot.far-foot.near+.4)
-  crane.box(yellow,s*.78,boom,z(9.2),.3,.72,21.4)
+  crane.box(yellow,s*.78,boom,z((tip+tail)/2),.34,.86,tail-tip+.5)
   // Ties from a short mast hold up the long arm of the boom.
-  crane.rod(yellow,[s*2.25,high,z(foot.near)],[s*.4,high+3.5,z(12.4)],.13);crane.rod(silver,[s*.4,high+3.4,z(12.4)],[s*.78,boom+.36,z(2.6)],.05);crane.rod(silver,[s*.4,high+3.4,z(12.4)],[s*.78,boom+.36,z(19)],.05)
+  crane.rod(yellow,[s*2.25,high,z(foot.near)],[s*.4,high+5.4,z(mast)],.16);for(const v of [1.6,rim*.5])crane.rod(silver,[s*.4,high+5.3,z(mast)],[s*.78,boom+.42,z(v)],.06);crane.rod(silver,[s*.4,high+5.3,z(mast)],[s*.78,boom+.42,z(tail-1)],.06)
  }
- for(const v of [foot.near,foot.far])crane.box(yellow,0,high,z(v),4.8,.5,.36);for(const v of [-1.35,4.2,8,19.7])crane.box(yellow,0,boom,z(v),1.8,.4,.3)
- crane.box(yellow,0,high+3.45,z(12.4),1.1,.22,.24);crane.box(0x93a19f,0,boom-.2,z(18.7),1.25,1,1.5);crane.box(0xff5a3c,0,boom+.5,z(-1.35),.3,.26,.3);crane.finish();frame.add(gantry)
+ for(const v of [foot.near,foot.far])crane.box(yellow,0,high,z(v),4.8,.5,.36);for(const v of [tip,rim*.28,rim*.58,rim*.86,tail])crane.box(yellow,0,boom,z(v),1.8,.4,.3)
+ crane.box(yellow,0,high+5.35,z(mast),1.1,.24,.26);crane.box(0x93a19f,0,boom-.4,z(tail-1.1),1.25,1.8,2.2);crane.box(0xff5a3c,0,boom+.56,z(tip),.3,.26,.3);crane.finish();frame.add(gantry)
  // Hook, ropes and the pair of stacks they carry, all under one trolley.
  const runner=new T.Group(),hook=new T.Group(),cargo=segmentCarrier(T,{r,clip:[]}),ropes=new T.Group();hook.name='Crane hook';runner.name='Crane trolley'
  const cart=kit(T,runner,solidMetal);cart.box(teal,0,boom+.72,0,2.1,.46,1.7);cart.box(dark,0,boom+1.05,.1,1.1,.4,.9);for(const s of [-1,1])for(const v of [-.6,.6])cart.tube(silver,s*.78,boom+.46,v,.16,.2,[0,0,PI/2]);cart.finish()
@@ -364,7 +366,7 @@ export function createYard(T,plan,routes,{detail=1,trees=typeof document!=='unde
  // segment lane and the sand elevator always keep something to stand on.
  const section=new T.Group(),returnFace=new T.Group();section.name='Cutaway';returnFace.name='Cutaway return face'
  for(const g of [section,returnFace]){g.visible=false;g.position.set(ox,0,oz);scene.add(g)}
- const held=[[angle+side*PI/2,.34],[angle+PI,.25]],round=a=>((a%(2*PI))+2*PI)%(2*PI)
+ const held=[[angle+side*PI/2,Math.atan2(foot.x+1.2,foot.near)],[angle+PI,Math.atan2(slot.half+.75,slot.from)]],round=a=>((a%(2*PI))+2*PI)%(2*PI)
  function cutOf(d){
   const room=way=>min(PI,...held.map(([a,half],i)=>{
    const away=round((a-d.angle)*way)
@@ -384,8 +386,8 @@ export function createYard(T,plan,routes,{detail=1,trees=typeof document!=='unde
   // Right under the crane there is no clear side. Its piles hold it up there.
   if(best.width<1.6)best={way:-side,width:PI,yaw:d.angle-side*PI/2,piles:true}
   // Sand takes the open way round the ring belt, unless that is nearly a full lap.
-  const chute=d.angle+lift.sand.lean,lap=round((lift.sand.gate-chute)*best.way),ringWay=lap<4.1?best.way:-best.way
-  return {...best,far:d.angle+best.way*best.width,ringWay,ring:lap<4.1?best.yaw:chute+ringWay*(2*PI-lap)/2}
+  const chute=d.angle+lift.sand.lean,lap=round((lift.sand.gate-chute)*best.way),ringWay=lap<5.05?best.way:-best.way
+  return {...best,far:d.angle+best.way*best.width,ringWay,ring:lap<5.05?best.yaw:chute+ringWay*(2*PI-lap)/2}
  }
  // The same sand as the machine cutaway, stretched over the full depth.
  const sand=trees?sandTexture(T):null;if(sand)sand.wrapT=T.MirroredRepeatWrapping
@@ -460,20 +462,20 @@ export function createYard(T,plan,routes,{detail=1,trees=typeof document!=='unde
   const working=build!==null&&build>=.24&&build<=.93
   if(working||build>.93)lift.set({...shown,build:during,active:d.key})
   api.face=face;api.action=lift.at.op?.working?lift.at.op:null
-  const part=(p,q)=>ease(clamp((beat-p)/(q-p))),held=active&&beat>=.12&&beat<.56
+  const part=(p,q)=>ease(clamp((beat-p)/(q-p))),held=active&&beat>=.09&&beat<.56
   const move=(p,q)=>ease(clamp((sent-p)/(q-p)))
-  const dig=part(0,.1)*(1-part(.12,.22)),low=part(.36,.54)*(1-part(.56,.72)),away=part(.22,.36)*(1-part(.72,.94))
+  const dig=part(0,.08)*(1-part(.1,.18)),low=part(.4,.55)*(1-part(.56,.72)),away=part(.17,.42)*(1-part(.72,.94))
   carrier.group.visible=!working;carrier.load.visible=out<.25||sent>=.56&&sent<.8
   // Before the launch it rides down and turns with the deck.
   const ride=(face-dock*r)*(build===null?1-ease((out-.42)/.4):move(.62,.78)*(1-move(.82,1))),swing=(aim??d.angle)-d.angle
   carrier.group.position.set(cos(swing)*ride,lift.bottom*(down-1),sin(swing)*ride);carrier.group.rotation.y=-swing
-  runner.position.z=active?pickAt*(1-away):pickAt*ease(down*1.1)
-  const rest=6.4,deckY=-depth,y=active?rest+(pickY-rest)*dig+(deckY-rest)*low:rest
+  runner.position.z=active?pickAt*(1-away):pickAt*down
+  const rest=7.4,deckY=-depth,y=active?rest+(pickY-rest)*dig+(deckY-rest)*low:rest
   hook.position.y=y;hook.rotation.y=active?yaw0+(PI-(d.angle-angle)-yaw0)*away:yaw0
   cargo.group.visible=held
   for(const m of ropes.children){const top=boom+.5,end=y+apex+.5;m.scale.y=max(.1,top-end);m.position.y=(top+end)/2}
   // The trolley goes back for two more stacks while the crane is busy.
-  factory.update(time,{trolley:active?24*part(.24,.5)*(1-part(.56,.98)):0,loaded:active?beat<.12||beat>=.53:true})
+  factory.update(time,{trolley:active?24*part(.24,.5)*(1-part(.56,.98)):0,loaded:active?beat<.09||beat>=.53:true})
   for(const q of drives){
    for(const m of q.marks)m.material.emissiveIntensity=q===d?.85:.3
   }
@@ -497,8 +499,8 @@ export function createYard(T,plan,routes,{detail=1,trees=typeof document!=='unde
    if(wide.x>2.6&&wide.x<11&&abs(wide.x-wide.z)<.6&&middle.y>.8&&wide.y>.8)tanks.push([middle.toArray(),wide.x*.4])
   }
  })
- const [cx,cz]=at(0,side*14.4),keepClear=[[[cx,5,cz],3],[[cx,high,cz],3],...[2,6,10].map(v=>[[at(0,side*v)[0],boom,at(0,side*v)[1]],1.2]),...tanks]
- return Object.assign(api,{scene,cutOf,feet,places,avoid:view=>view==='tunnel'?[]:view==='cut'||view==='sand'?keepClear.slice(0,5):keepClear,crane:[at(0,side*12.4)[0],high+3.6,at(0,side*12.4)[1]],
+ const [cx,cz]=at(0,side*(foot.near+foot.far)/2),keepClear=[[[cx,5,cz],3],[[cx,high,cz],3],...[.2,.6,1].map(k=>k*rim).map(v=>[[at(0,side*v)[0],boom,at(0,side*v)[1]],1.2]),...tanks]
+ return Object.assign(api,{scene,cutOf,feet,places,avoid:view=>view==='tunnel'?[]:view==='cut'||view==='sand'?keepClear.slice(0,5):keepClear,crane:[at(0,side*mast)[0],high+5.6,at(0,side*mast)[1]],
   // Corners of what stands next door, for framing the picture.
   neighbours:next?[next.club.ring,next.sheds.ring,next.field.ring,next.parking.ring].flat():[],
   elevator:[ex,7.5,ez],

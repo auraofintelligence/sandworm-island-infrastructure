@@ -81,8 +81,9 @@ test('An unsupported branch, missing or collapsed first metre never gets a defau
  for(const sample of [undefined,()=>null,()=>({x:5,z:7,d:14}),i=>({x:i,z:NaN,d:14})]){
   assert.equal(heading({length:12,sample},[5,7]),null)
  }
- const reef=ref.routes.find(t=>t.amity==='reef')
- assert.ok(auditLayout(example.site,reef,example).length,'An old pit must fail on a different heading')
+ // Any drive but the one the plant is lined up with.
+ const other=ref.routes.find(t=>['point','toompany','reef'].includes(t.amity)&&t.amity!==example.feed)
+ assert.ok(auditLayout(example.site,other,example).length,'An old pit must fail on a different heading')
 })
 
 test('A concave boundary can cut a pad or haul lane even if every vertex is inside',()=>{

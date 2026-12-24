@@ -42,7 +42,7 @@ export function yardViewer(T,host,{names={},onPick=()=>{},online=true}={}){
  function preset(){
   if(!yard)return
   lean=null
-  const {origin:[x,,z],angle,side}=yard,d=drive(),{room}=free(),aspect=(canvas.clientWidth||1)/(canvas.clientHeight||1),tall=Math.max(.86/room,1.35/aspect)
+  const {origin:[x,,z],angle,side}=yard,d=drive(),{room}=free(),hole=yard.lift.size.shaft,aspect=(canvas.clientWidth||1)/(canvas.clientHeight||1),tall=Math.max(.86/room,1.35/aspect)
   // Fit a set of places in the free part of the picture.
   const frame=(spots,turn,tip,pad=0)=>{
    yaw=turn;pitch=tip
@@ -66,16 +66,16 @@ export function yardViewer(T,host,{names={},onPick=()=>{},online=true}={}){
   else if(view==='cut'){
    // The crane, the whole shaft and the first stretch of tunnel.
    const {yaw:turn}=yard.cutOf(d),c=Math.cos(d.angle),k=Math.sin(d.angle),top=yard.crane
-   frame([top,[x+c*33,-yard.depth-3,z+k*33],[yard.elevator[0],8,yard.elevator[2]],[yard.sandAt(d).boot[0],-yard.depth-6,yard.sandAt(d).boot[1]],...[0,1,2,3,4,5].flatMap(i=>[-yard.depth-5,1].map(y=>[x+Math.cos(i*Math.PI/3)*9,y,z+Math.sin(i*Math.PI/3)*9]))],turn,.15,.06)
+   frame([top,[x+c*(hole+25),-yard.depth-4,z+k*(hole+25)],[yard.elevator[0],8,yard.elevator[2]],[yard.sandAt(d).boot[0],-yard.depth-6,yard.sandAt(d).boot[1]],...[0,1,2,3,4,5].flatMap(i=>[-yard.depth-6,1].map(y=>[x+Math.cos(i*Math.PI/3)*hole,y,z+Math.sin(i*Math.PI/3)*hole]))],turn,.15,.05)
   }
   else if(view==='sand'){
    // From the chute at the tunnel mouth, around under the deck, up to the wash plant.
    const {yaw:turn}=yard.cutOf(d),s=yard.sandAt(d),up=yard.elevator
-   frame([s.chute,s.ring,...[0,1,2,3,4,5].map(i=>[x+Math.cos(i*Math.PI/3)*9,-yard.depth-4,z+Math.sin(i*Math.PI/3)*9]),flat(s.boot,-yard.depth-6),[up[0],4,up[2]],[x+Math.cos(d.angle)*13,-yard.depth-3,z+Math.sin(d.angle)*13]],turn,.1,.12)
+   frame([s.chute,s.ring,...[0,1,2,3,4,5].map(i=>[x+Math.cos(i*Math.PI/3)*hole,-yard.depth-5,z+Math.sin(i*Math.PI/3)*hole]),flat(s.boot,-yard.depth-7),[up[0],4,up[2]],[x+Math.cos(d.angle)*(hole+6),-yard.depth-4,z+Math.sin(d.angle)*(hole+6)]],turn,.1,.12)
   }
   else if(view==='tunnel'){const wide=aspect>1?12.5:7.8,{way}=yard.cutOf(d);yaw=d.angle+way*(Math.PI/2-.3);pitch=.13;range=Math.max(wide/aspect,4.2/room)*yard.r/.573;follow(true)}
   else if(view==='cast'){const [cx,cz]=yard.works.cast,[lx,lz]=yard.works.lane;centre.set((cx*.55+lx*.45),1,(cz*.55+lz*.45));yaw=angle+(yard.plan.flip>0?Math.PI+side*.5:-side*.5);pitch=.62;range=66*tall}
-  else if(view==='lift'){centre.set(x,-1.5,z);yaw=angle-side*.75;pitch=.98;range=46*tall}
+  else if(view==='lift'){centre.set(x,-1.5,z);yaw=angle-side*.75;pitch=.98;range=(hole*2.9+22)*tall}
   else{
    // North is up, with the whole works, the street entrance and the neighbours.
    const spots=[yard.works.wash,yard.works.bins,yard.works.cast,yard.plan.parts.turn.centre,yard.door,[x,z],...yard.neighbours],[u,v]=[0,1].map(i=>spots.map(p=>p[i])),mid=a=>(Math.min(...a)+Math.max(...a))/2,span=a=>Math.max(...a)-Math.min(...a)

@@ -9,14 +9,17 @@ import {groundStats,groundAt,reliefSource,reliefOrigins} from './amity-relief.js
 export const firstDrives=['point','toompany','reef']
 // Trial dimensions, metres. A turning envelope reserves space for testing a
 // vehicle. Its radius does not certify that any particular truck can turn.
-// The launch deck turns on a lift. Size it from the machine it carries: the
-// working TBM is 13.12 radii long, so a 2 m tunnel needs a 14 m bed centred on
-// the lift. Wash plants keep the Mallon footprint, 22 x 14 m.
+// Amity uses the same 4.5 m machine as the rest of the island. It cuts 4.5 m and
+// leaves a wall 4.34 m across the outside. The launch deck turns on a lift. Size
+// it from the machine it carries: the working TBM is 13.12 wall radii long, so it
+// needs a 30 m bed centred on the lift. Wash plants keep the Mallon footprint,
+// 22 x 14 m.
+export const cut=4.5,bore=4.34
 const sites={
- claytons:{lot:'23SL3665',pit:14,width:4,wash:[22,14],creek:75,belt:6,turn:[58,-18],radius:10,gate:[14.2,-46.5],via:[],
+ claytons:{lot:'23SL3665',pit:30,width:8,wash:[22,14],creek:75,belt:6,turn:[58,-18],radius:10,gate:[14.2,-46.5],via:[],
   rack:[58,2],rackSize:[12,10],bays:2,lines:1,banks:1},
- reserve:{lot:'2SP251715',pit:14,width:4,wash:[22,29],creek:100,belt:9,turn:[40,-15],radius:11,gate:[122,1],via:[],
-  rack:[17,-15],rackSize:[15,10],bays:4,lines:2,banks:1}
+ reserve:{lot:'2SP251715',pit:30,width:8,wash:[22,29],creek:100,belt:9,turn:[52,-11.5],radius:10,gate:[122,1],via:[],
+  rack:[30,-23],rackSize:[12,10],bays:4,lines:2,banks:1}
 }
 export function assessSite(yard){
  const spec=sites[yard],centre=layouts[yard].centre,origin=local(centre)
@@ -31,7 +34,7 @@ export function assessSite(yard){
 // Wall segments are cast, stacked and moved on site, the way Mallon does it.
 // The casting block is 21 m deep. One mould bank is 21 m wide, two are 35 m.
 // A trolley lane leads to the segment yard, where the lift's crane can reach.
-export const casting={buffer:[19,10],lane:[4.2,11],depth:21,width:{1:21,2:35}}
+export const casting={buffer:[23,12],lane:[4.2,9],depth:21,width:{1:21,2:35}}
 function proposal(site,axis,side,reach,flip=1){
  const {spec,access}=site
  const {pit,width,wash,rack,rackSize,turn,radius,gate,via,lines,bays,banks}=spec
@@ -48,8 +51,8 @@ function proposal(site,axis,side,reach,flip=1){
   wash:block('wash',centre,0,washLength,washWidth),
   bins:block('bins',centre,side*(washWidth/2+7),bays*5,10),
   water:block('water',centre,-side*(washWidth/2+6),14,8),
-  assembly:block('assembly',0,side*(sweep+7),...casting.buffer),
-  lane:block('lane',0,side*(sweep+17.5),...casting.lane),
+  assembly:block('assembly',0,side*(sweep+8),...casting.buffer),
+  lane:block('lane',0,side*(sweep+18.5),...casting.lane),
   cast:block('cast',banks===2?0:flip*7,side*(sweep+33.5),casting.width[banks],casting.depth),
   rack:rectangle('rack',rack,0,...rackSize),
   turn:{id:'turn',centre:turn,radius,ring:circle(turn,radius+3)}
@@ -168,17 +171,27 @@ export function planYard(study,arm,site=assessSite(study.yard)){
  const route=study.routes.find(t=>t.amity===arm),first=heading(route,site.origin)
  if(!firstDrives.includes(arm)||!first||!site.lot)return {site,arm,issues:['first-drive'],options:0}
  // Line the plant up with the first drive. The deck can turn to any tunnel, so
- // if that does not fit, keep the plant where another drive already fits it.
+ // if that does not fit, or puts the crane right over a tunnel, keep the plant
+ // where another drive suits it better.
  let plan
  for(const feed of [arm,...firstDrives.filter(k=>k!==arm)]){
   const lined=study.routes.find(t=>t.amity===feed)
   if(!heading(lined,site.origin))continue
   const next=layPlant(study,arm,feed,site,lined)
   next.drive=first
-  if(!plan||!next.issues.length)plan=next
-  if(!plan.issues.length)break
+  const under=craneOver(study.routes,next.axis,next.side,site.origin)
+  if(!plan||!next.issues.length&&(plan.issues.length||!under))plan=next
+  if(!next.issues.length&&!under)break
  }
  return plan
+}
+// The crane stands to one side of the plant line. Is there a tunnel below it?
+export const craneGap=16
+export function craneOver(routes,axis,side,origin){
+ return routes.some(r=>{
+  const a=['point','toompany','reef','sports'].includes(r.amity)&&heading(r,origin)
+  return a&&distance(a.origin,axis.origin)<=.01&&Math.abs(((a.bearing-axis.bearing-side*90)%360+540)%360-180)<craneGap
+ })
 }
 // The bucket elevator stands opposite the drive the plant is lined up with. It
 // goes down to tunnel level, so no other tunnel may start behind it.

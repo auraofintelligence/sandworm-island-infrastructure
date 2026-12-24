@@ -62,7 +62,8 @@ for(const [yard,{study,plan,yard3d}] of Object.entries(made)){
    yard3d.set({key:d.key,down:1,out:1})
    const m=box(yard3d.lift.machine),c=m.getCenter(new T.Vector3()),[ox,,oz]=yard3d.origin
    const x=c.x-ox,z=c.z-oz,along=x*Math.cos(d.angle)+z*Math.sin(d.angle),off=Math.abs(-x*Math.sin(d.angle)+z*Math.cos(d.angle))
-   assert.ok(along>20&&off<.6,d.key+' machine is '+off.toFixed(2)+' m off its tunnel')
+   // The machine is a little lopsided, in proportion to its size.
+   assert.ok(along>20&&off<.6*yard3d.lift.size.r,d.key+' machine is '+off.toFixed(2)+' m off its tunnel')
    assert.ok(Math.abs(c.y+yard3d.depth)<1.2,d.key+' machine is not at tunnel level')
   }
   yard3d.set()
@@ -191,7 +192,7 @@ test('Sand has a way out at every moment, from the machine to the bucket elevato
      assert.ok(r<size.shaft+1.2,name+' sand is outside the shaft')
     }
     // It only climbs on a belt. The roof belt to the elevator is downhill or level.
-    if(face-13>size.shaft+.1)assert.ok(q[1]<=p[1]+.01,name+' sand runs uphill')
+    if(face-13*size.r>size.shaft+.1)assert.ok(q[1]<=p[1]+.01,name+' sand runs uphill')
    }
    const feed=tower.localToWorld(new T.Vector3(.11,3.31,0)).sub(new T.Vector3(...yard3d.origin)),end=path.at(-1)
    assert.ok(Math.hypot(end[0]-feed.x,end[1]-feed.y,end[2]-feed.z)<.45,name+' misses the elevator')
