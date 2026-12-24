@@ -4,6 +4,7 @@ import {validate,key as mainsKey} from './smbi-network.js';
 import {islandMap} from './mallon-route.js';
 import {trace,local,projection} from './tunnel-plan.js';
 import {amityStudy} from './amity-network.js';
+import {drawShore} from './shore-route.js';
 import {newBuild} from './new-build.js';
 import {satelliteLayer} from './tunnel-ground.js';
 import {segments,streets} from './smbi-coverage.js';
@@ -138,6 +139,7 @@ function draw(){
      ctx.beginPath();for(const p of line.path)ctx.lineTo(...view.screen(p.x,p.z));
      ctx.lineWidth=5;ctx.strokeStyle='#05141da0';ctx.stroke();ctx.lineWidth=2.8;ctx.strokeStyle=line.colour;ctx.stroke()
    }
+   if(!localLoop&&!lines.some(l=>l.amity))drawShore(ctx,p=>view.screen(p.x,p.z),{width:2.8,edge:'#05141da0',caps:false,beach:false,reef:false});
    $('tag').textContent=(lines.reduce((s,l)=>s+l.length,0)/1000).toFixed(2)+' km · '+(localLoop?'Two-way loop':lines.length+' lines');
    if(localLoop){
      if(!lines.length){$('tag').textContent='No Dunwich loop in this draft';return}

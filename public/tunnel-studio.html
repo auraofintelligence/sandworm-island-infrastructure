@@ -320,6 +320,7 @@
     <button data-phase-view="yard">Yard</button>
     <button data-phase-view="terminal">Reef terminal</button>
     <button data-phase-view="pumps">Sand pumps</button>
+    <button data-phase-view="shore">Shore line</button>
     <button data-phase-view="casts">Casts</button>
     <button data-phase-view="restore">Restored</button>
     <button data-phase-view="sports">Club?</button>
@@ -342,7 +343,8 @@
     </div>
     <p id="acTie" role="status"></p>
     <div class="between acSum"><b>New material tunnels</b><strong id="acTotal"></strong></div>
-    <div id="acArms" role="group" aria-label="Highlight a branch"></div>
+    <div id="acArms" class="acArms" role="group" aria-label="Highlight a branch"></div>
+    <div class="acArms acExtra"><b>One more option</b><button type="button" id="acShore" data-ac-arm="shore">Shore line with caps<span></span></button></div>
     <p id="acInfo"></p>
     <button type="button" id="acGo" hidden></button>
     <a id="acTrial" target="_blank" rel="noopener">Test this haul distance ↗</a>

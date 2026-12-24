@@ -47,7 +47,7 @@ update('index',s=>s.replace(/<nav class="mapCards"[^]*?<\/nav>/,'<nav class="map
 // The menu's own lists carry the same links, so search finds them once.
 const anchor=([href,text])=>'<a href="'+href.replaceAll('&','&amp;')+'">'+text+'</a>'
 const models=newBuild.parts.map(p=>anchor([p.href,p.name])).join(''),money=[['business.html','Business plan'],['business.html#partner','Partner funding']].map(anchor).join('')
-const lists=s=>s.replace(/(>Amity coastal flows<\/a>)(?:<a href="tunnel-studio\.html\?view=amity&amp;phase=(?:terminal|pumps)">[^<]*<\/a>)*/g,'$1'+models)
+const lists=s=>s.replace(/(>Amity coastal flows<\/a>)(?:<a href="tunnel-studio\.html\?view=amity&amp;phase=(?:shore|terminal|pumps)">[^<]*<\/a>)*/g,'$1'+models)
  .replace(/(<a href="ownership\.html"[^>]*>Local ownership (?:&amp;|&|and) wealth<\/a>)(?:<a href="business\.html(?:#partner)?">[^<]*<\/a>)*/g,'$1'+money)
 const menu='<a class="menuBuild" href="'+newBuild.href+'"><img src="'+newBuild.image+'" loading="lazy" width="'+newBuild.width+'" height="'+newBuild.height+'" alt="'+newBuild.alt+'"><span><small>New build · '+buildDate(newBuild)+'</small><b>'+newBuild.title+' '+newBuild.version+'</b>'+newBuild.text+'</span></a>'+buildMenu()
 for(const name of readdirSync('public').filter(f=>f.endsWith('.html')))update(name.slice(0,-5),s=>{

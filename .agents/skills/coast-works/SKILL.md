@@ -1,8 +1,8 @@
 ---
 name: coast-works
-version: 3
+version: 4
 applies: coast
-proof: coast-ground, shaft-kit, scene-player
+proof: shaft-kit, scene-player
 description: Build a small station on the shore. Use for a reef terminal, sand pump, ferry lift, outlet or any other work beside a beach or boat ramp.
 ---
 
@@ -12,7 +12,7 @@ The beach and the ramp belong to everyone. Almost everything happens below them.
 
 1. Luke's pin is the middle of the scene. Measure everything from it in metres. Keep the station's name. The spot is a guess, so move it when he finds a better one, and tell him.
 2. Send sand to the sheltered side, at the end the waves push it from. Ask which way before drawing a pipe. From above, show the tunnel and the pipe on the ground, so people can see where they go.
-3. Lay the real photo on the real heights with `coastGround`. If the heights are a guess, say so on the page.
+3. Check the date of the photo first. Beaches move. Measure today's shore from a free satellite pass (`docs/shore-measure.md`), draw what has gone, and say both dates on the page. Then lay the photo on the real heights with `coastGround`, or `createShore` for a long stretch. If the heights are a guess, say so on the page.
 4. The tunnel stays underground. Bring loads up a 5 m lift from `shaft-kit.js`. When nobody is working, the lid is shut and the rest folds away.
 5. Check that every load fits. Its corners stay inside the tunnel's clear circle, through every turn.
 6. Share the ramp. Keep the boat, crane and fence clear of it, or say plainly that boats wait. A load never passes over ground people can reach, so close it off with a barrier that meets the water.
@@ -24,9 +24,10 @@ The beach and the ramp belong to everyone. Almost everything happens below them.
 12. Design for what works first. Then list the rules that would need a yes or a change, who decides, and when people can comment.
 13. Show the photo credit. Queensland's yearly aerial photos are for non-commercial use, so ask first before they go in anything sold.
 
-**Copy from:** `public/reef-terminal-3d.js` (loads) and `public/sand-pump-3d.js` (sand). Keep sums in their own file, with no 3D in it, so tests and words share them. **Checks:** `tests/coast-works.test.cjs`.
+**Copy from:** `public/reef-terminal-3d.js` (loads), `public/sand-pump-3d.js` (sand) and `public/shore-line-3d.js` (a long shore). Keep sums in their own file, with no 3D in it, so tests and words share them. **Checks:** `tests/coast-works.test.cjs`, `tests/shore-line.test.cjs`.
 
 ## Changes
+- 4: Check the photo's date, measure today's shore from a satellite and show what has gone.
 - 3: The pipe goes to the sheltered side, and the tunnel and pipe show from above.
 - 2: The sea lies at tide level, with foam at every hull and post.
 - 1: Pin first, photo on real heights, hidden lift, shared ramp, loads behind a barrier, tides, tree line, risks and rules.

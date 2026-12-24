@@ -7,7 +7,7 @@
 //   set({t,clock,view,cut})   puts everything where it belongs at time t, 0 to 1
 //   view(name,{room,aspect})  → {centre:[x,y,z],yaw,pitch,range}
 //   pins        [{text,at,views,look,close,size,from,pick,when,label,tone}] with at a point or a
-//               function. look is the exact thing named, size its radius in metres and
+//               function. title replaces the "Go closer" tip. look is the exact thing named, size its radius in metres and
 //               from:'side' suits a tall thing. scene-labels.js finds each label a seat.
 //               A pin with pick() calls that instead of moving in
 // and may offer: avoid(name) → [[point,size]], things no label should cover,
@@ -67,12 +67,12 @@ export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],s
  function mood(){
   const m=world?.mood?.(view)||{};sky.set(m.sky??0x0b2530);scene.fog.color.set(m.fog?.[0]??0x0b2530);scene.fog.density=m.fog?.[1]??1e-6;fill.intensity=m.fill??1.7;sun.intensity=m.sun??2.6
  }
- function choose(name,{glide=false,keep=false}={}){
+ function choose(name,{glide=false,keep=false,stay=false}={}){
   if(!views[name])return
   view=name;if(!keep)guided=false
   for(const b of host.querySelectorAll('[data-y3]'))b.setAttribute('aria-pressed',b.dataset.y3===view)
   const near=world?.start?.[name];if(near!==undefined&&!playing&&!keep&&(t<near[0]||t>near[1])){t=near[0];clock=t*seconds;label()}
-  mood();preset(glide);pose();kick()
+  mood();if(stay){aim(world?.sunFor?.(view)||world?.sun);dirty=true}else preset(glide);pose();kick()
  }
  function pose(){
   if(!world)return
@@ -153,22 +153,23 @@ export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],s
   world.scene.traverse(o=>{if(!o.isMesh)return;o.geometry.dispose();for(const m of [].concat(o.material))if(!seen.has(m)){seen.add(m);m.map?.dispose();m.normalMap?.dispose();m.dispose()}if(o.isInstancedMesh)o.dispose()})
   world=null;pins.length=0;labels.clear()
  }
- function show(next,{at=0,look}={}){
+ // `stay` keeps the camera where the visitor left it.
+ function show(next,{at=0,look,stay=false}={}){
   clear();world=next;scene.add(world.scene);t=at;clock=t*seconds;playing=false;step=-1
   world.scene.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material))if(m.clippingPlanes?.length)m.clipShadows=true})
   camera.far=world.far||1400;aim(world.sun)
   for(const p of world.pins||[]){
-   const b=document.createElement('button');b.type='button';b.textContent=p.text||'';b.hidden=true;b.className='y3Look';b.title='Go closer';if(p.tone)b.style.borderColor=p.tone
+   const b=document.createElement('button');b.type='button';b.textContent=p.text||'';b.hidden=true;b.className='y3Look';b.title=p.title||'Go closer';if(p.title)b.setAttribute('aria-label',p.title);if(p.tone)b.style.borderColor=p.tone
    b.onclick=()=>{guided=false;if(p.pick)return p.pick();v.set(...spot(p.look||p.at));controls.fly(v.clone(),min(1,(p.close||14)/range))};pinBox.append(b);pins.push({b,...p})
   }
   if(online)for(const [url,skin] of world.photos||[])new T.TextureLoader().load(url,map=>{
    if(world!==next)return map.dispose()
    map.colorSpace=T.SRGBColorSpace;map.anisotropy=min(8,renderer.capabilities.getMaxAnisotropy());for(const s of [].concat(skin)){s.map=map;s.color.set(0xffffff);s.needsUpdate=true}dirty=true;kick()
   })
-  wait.hidden=true;label();choose(look&&views[look]?look:view)
+  wait.hidden=true;label();choose(look&&views[look]?look:view,{stay})
  }
  return {show,choose,busy(text='Building the 3D scene…'){wait.textContent=text;wait.hidden=false},press,stop(){playing=false;label()},refresh(){pose();kick()},
-  get ready(){return !!world},get world(){return world},get drawn(){const {triangles,calls}=renderer.info.render;return {triangles,calls}},
+  get ready(){return !!world},get view(){return view},get world(){return world},get drawn(){const {triangles,calls}=renderer.info.render;return {triangles,calls}},
   // Checks and picture sheets can jump to an exact moment.
   seek(value,name){playing=false;t=value;clock=t*seconds;if(name)choose(name,{keep:true});label();pose();flight=null;draw()},
   dispose(){watch.disconnect();controls.dispose();clear();renderer.dispose();host.replaceChildren()}}

@@ -23,6 +23,10 @@
 .nbParts a:focus-visible{outline:3px solid white;outline-offset:3px}
 .nbParts img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover}
 .nbParts span{display:grid;gap:.1rem;padding:.6rem .8rem .75rem;line-height:1.3}
+.nbParts{container-type:inline-size}
+/* With an odd number of parts, the first one takes the whole row. */
+.nbParts a:first-child:nth-last-child(odd){grid-column:1/-1}
+.nbParts a:first-child:nth-last-child(odd) img{aspect-ratio:21/9;object-position:50% 38%}
 .nbParts strong{font-size:1.12rem}.nbParts small{color:#d3e4e4;font-size:.85rem}
 /* Tablet: a wide feature above the introduction. */
 @media(min-width:600px){
@@ -50,8 +54,12 @@
  .homeTop{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);column-gap:2.6rem;padding-top:1.8rem}
  .homeTop .hero{grid-area:1/1/2/2}
  .homeTop .newBuild{grid-area:1/2/2/3;min-height:540px}
- .homeTop .sandyWelcome{grid-area:2/1/3/2}
- .homeTop .nbParts{grid-area:2/2/3/3;align-self:start}
+ /* Room for all the parts in one row under both columns. */
+ .nbParts{grid-template-columns:repeat(auto-fit,minmax(18rem,1fr))}
+ .nbParts a:first-child:nth-last-child(odd){grid-column:auto}
+ .nbParts a:first-child:nth-last-child(odd) img{aspect-ratio:16/10}
+ .homeTop .nbParts{grid-area:2/1/3/3;margin-top:1.4rem}
+ .homeTop .sandyWelcome{grid-area:3/1/4/3;justify-self:start}
  .homeTop .nbText{padding:1.8rem}.homeTop .nbText strong{font-size:2.8rem}
  .newBuild.onMap,.newBuild.onCentre{min-height:400px}
 }

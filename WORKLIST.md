@@ -20,7 +20,10 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
   - yards-3d 0 → 3: Real streets, site gate, neighbours and a sand-out view.
 - [ ] **Flinders HQ yard**
-  - Flat plan only. Build it with the 3D yard scene.
+  - Luke, 24 December 2026: this is the HQ for everything on the Flinders loop, and it needs everything, not only wash plants, sand and an assembly building. Plan it at full scale first, with a bigger, tighter sand sports complex.
+  - The clearing has no road, so no trucks. Everything and everyone arrives by tunnel.
+  - He is also weighing up the airport and Reserve South as the site. The Main Beach line (54.7 km) is bigger than the Flinders loop (42.2 km) and needs a base too. Both meet the Airport line at Dunwich Airport, which has a road. Compare size, slope, road, creek and lines served before drawing it.
+  - Flat plan only. Build it with the 3D yard scene once the site is settled.
   - launch-lift 0 → 3: Whole sand route on show, elevator in a pre-drilled hole, crane that stands still, wedge cutaway.
   - scene-controls 0 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - sites-and-coast 0 → 1: Site and coast evidence, split from the old single skill.
@@ -54,15 +57,24 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
 - [ ] **Tunnel Studio**
   - scene-controls 0 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
+- [ ] **Travel times and business routes**
+  - island-maps 1 → 2: The green shore line, the beach lost since 2022 and the row of reef show on every Amity map.
 
 ## Animations and 3D scenes
 
 - [ ] **Amity reef loading terminal**
   - Round one spot only. Luke means the old boat ramps, which are not found yet. Get the exact place from him, then move the terminal there.
   - Heights come from a laser map. Survey the gravel, the rocks and the seabed before drawing it any finer.
+  - coast-works 3 → 4: Check the photo's date, measure today's shore from a satellite and show what has gone.
+- [ ] **Amity shore line with caps and pumps**
+  - Measure the shore again from a new satellite pass every few months. docs/shore-measure.md says how.
+  - Luke wants a lot more reef and sand. Model the row of reef with whole blocks once the reef shapes are done.
+  - Find where the lost sand went. Banks off the point are the first place to look.
 - [ ] **Toompany and Amity Point sand pumps**
+  - Both scenes show the beach from 2022. Redraw them on today's shore, the way the shore line does. At Amity Point the lid is now at the edge of the beach, so move it back along its tunnel to where the shore line crosses.
   - Find a steady source of clean sand. Show it on the map.
   - Heights are estimated from the photo. Replace them with a survey.
+  - coast-works 3 → 4: Check the photo's date, measure today's shore from a satellite and show what has gone.
 - [ ] **Tunnel lining factory**
   - scene-controls 1 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
@@ -106,15 +118,14 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
 
 - Journey map
 - Command centre map
-- Travel times and business routes
 
 ## Skills
 
 | Skill | Version | Use it when |
 | --- | --- | --- |
 | [add-or-change-a-part](.agents/skills/add-or-change-a-part/SKILL.md) | 1 | What to do when you make a better part, design or process. Use when adding a machine, replacing an older version, or learning something the next yard, station or animation should have. |
-| [coast-works](.agents/skills/coast-works/SKILL.md) | 3 | Build a small station on the shore. Use for a reef terminal, sand pump, ferry lift, outlet or any other work beside a beach or boat ramp. |
-| [island-maps](.agents/skills/island-maps/SKILL.md) | 1 | Draw routes, yards or stations on any island map. Use for the home map, journey map, Tunnel Studio, command centre and coverage maps. |
+| [coast-works](.agents/skills/coast-works/SKILL.md) | 4 | Build a small station on the shore. Use for a reef terminal, sand pump, ferry lift, outlet or any other work beside a beach or boat ramp. |
+| [island-maps](.agents/skills/island-maps/SKILL.md) | 2 | Draw routes, yards or stations on any island map. Use for the home map, journey map, Tunnel Studio, command centre and coverage maps. |
 | [launch-lift](.agents/skills/launch-lift/SKILL.md) | 3 | Launch several tunnels from one yard. Use for any yard with two or more tunnels, turntables, launch shafts or the future self-sinking deck. |
 | [scene-controls](.agents/skills/scene-controls/SKILL.md) | 2 | Let people move around a 3D scene. Use for any canvas a visitor can turn, zoom or slide, and for any new viewer. |
 | [sites-and-coast](.agents/skills/sites-and-coast/SKILL.md) | 1 | Check the land and the coast before designing on them. Use for lots, access, ground heights, waterways, neighbours, pump sites, sand movement and evidence. |
@@ -155,6 +166,8 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
 | Folding crane that loads by camera | `public/reef-terminal-3d.js` | `foldingCrane` |
 | Electric reef barge with a deck slot | `public/reef-terminal-3d.js` | `reefBarge` |
 | Reef block in twelve pieces | `public/reef-terminal-3d.js` | `blockPieces` |
+| Green shore line, lost beach and reef row for flat maps | `public/shore-route.js` | `drawShore, shoreMarkup` |
+| Long real shore with a tunnel, caps and pumps | `public/shore-line-3d.js` | `createShore` |
 | Underground sand pump | `public/sand-pump-3d.js` | `createPump` |
 | Trees planted where the photo shows them | `public/bush.js` | `plantBush` |
 | Featured build card | `public/new-build.js` | `newBuild, buildCard` |

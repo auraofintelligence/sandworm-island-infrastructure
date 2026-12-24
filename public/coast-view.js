@@ -113,55 +113,66 @@ export async function pumpViewer(T,host,{yard='claytons',online=true,site='toomp
  return Object.assign(viewer,{open(next){from=next;change()},site(key){if(key!==here){here=key;viewer.press('site',key);change()}},get here(){return here}})
 }
 
-// The shore line behind the houses. `gap` is the distance between caps in
-// metres and `pumps` is how many are in use. onCap hears which cap was picked.
-export async function shoreViewer(T,host,{online=true,gap=100,pumps=3,cap=0,onCap=()=>{}}={}){
- const [{createShore},{steps,seconds,lineAt,level,length,beachAt,shoreName}]=await Promise.all([import('./shore-line-3d.js'),import('./shore-line.js')])
+// The shore line behind the houses and the trees. `gap` is the distance between
+// caps in metres and `pumps` is how many are in use. onCap hears which cap was picked.
+export async function shoreViewer(T,host,{online=true,gap=100,pumps=6,cap=0,onCap=()=>{}}={}){
+ const [{createShore},{steps,seconds,lineAt,level,beachAt,shoreName},{goneSpot,reefRow,origin,goneColour,reefColour}]=await Promise.all([import('./shore-line-3d.js'),import('./shore-line.js'),import('./shore-route.js')])
  const small=Math.min(innerWidth,innerHeight)<700
  let world,chosen=cap,want={gap,pumps}
- const viewer=scenePlayer(T,host,{about:'3D idea for a tunnel behind the houses at Amity Point, with covered caps and sand pumps',steps,seconds,online,credit:photoCredit,play:'Play the shore line',
-  views:{line:'Whole line',homes:'Behind the houses',cap:'Open a cap',beach:'Beach',top:'From above'},cuts:['homes','cap']})
+ const viewer=scenePlayer(T,host,{about:'3D idea for a tunnel behind the houses at Amity Point, with covered caps and sand pumps',steps,seconds,online,credit:'Aerial 2022 © State of Queensland · Planet Labs<br>Shore redrawn from Sentinel-2, December 2026',play:'Play the shore line',
+  views:{line:'Whole line',town:'Town side',ocean:'Ocean side',homes:'Cutaway',cap:'Open a cap',top:'From above'},cuts:['homes','cap']})
  const pick=()=>world.plan.caps.find(c=>c.n===chosen)||world.plan.live[Math.floor(world.plan.live.length/2)]
- function open(look='line',at=0){
+ function open(look='line',{at=0,stay=false}={}){
   world=createShore(T,{...want,detail:small?.5:1})
   const {plan,height}=world,{caps,live}=plan;chosen=pick().n
-  const house=lineAt(length*.72),mid=beachAt((live[0].from+live.at(-1).to)/2)
+  // The stretch behind the Old Ballow Street houses, where the cutaway looks in.
+  const house=lineAt(985),gone=[goneSpot.x-origin[0],3,goneSpot.z-origin[1]],reef=reefRow[3][1],all=['line','top','town','ocean']
   const facing=(p,turn=0)=>Math.atan2(p.dx,-p.dz)+turn
   Object.assign(world,{
-   sun:{target:[0,0,-60],size:760},sunFor:name=>name==='cap'?{target:[pick().x,0,pick().z],size:64}:name==='homes'?{target:[house.x-40,0,house.z-60],size:230}:null,leafy:/^(Bush|Trunks|Ground)/,
-   tour:[[0,'homes'],[.24,'line'],[.46,'beach'],[.7,'homes'],[.88,'line']],start:{beach:[.4,1]},
+   sun:{target:[480,0,-10],size:1180},sunFor:name=>name==='cap'?{target:[pick().x,0,pick().z],size:64}:name==='homes'?{target:[house.x,0,house.z-60],size:230}:name==='town'?{target:[60,0,-30],size:640}:name==='ocean'?{target:[1000,0,20],size:640}:null,leafy:/^(Bush|Trunks|Ground)/,
+   tour:[[0,'homes'],[.24,'line'],[.44,'ocean'],[.58,'town'],[.7,'homes'],[.88,'line']],start:{town:[.4,1],ocean:[.4,1]},
    view:(name,{aspect})=>{
     // A tall screen looks along the shore, so the line runs up the picture.
     const tall=aspect<.9,c=pick()
     return {
-     line:tall?{centre:[60,0,-20],yaw:PI*.93,pitch:.62,range:760}:{centre:[-22,0,-74],yaw:PI/2+.05,pitch:.82,range:1400},
-     homes:{centre:[house.x-(tall?20:36),-1,house.z-16],yaw:facing(house,tall?.25:.14),pitch:.42,range:tall?170:196},
+     line:tall?{centre:[420,0,-40],yaw:PI*.9,pitch:.7,range:1500}:{centre:[470,0,-10],yaw:PI/2+.02,pitch:.86,range:2280},
+     town:{centre:[tall?0:40,0,-20],yaw:-PI/2-(tall?.95:.34),pitch:.4,range:tall?760:1120},
+     ocean:{centre:[tall?960:930,0,-20],yaw:-PI/2+(tall?1.1:.66),pitch:.4,range:tall?800:1120},
+     homes:{centre:[house.x-(tall?6:18),-1,house.z-14],yaw:facing(house,tall?.25:.14),pitch:.42,range:tall?170:196},
      cap:{centre:[c.x,-4.6,c.z],yaw:facing(c,.3),pitch:.24,range:50},
-     beach:{centre:[mid.x+(tall?90:60),0,mid.z+20],yaw:-PI/2-(tall?.9:.42),pitch:.44,range:tall?420:640},
-     top:tall?{centre:[0,0,-70],yaw:PI,pitch:1.53,range:1080}:{centre:[4,0,-84],yaw:PI/2,pitch:1.53,range:1330}
+     top:tall?{centre:[450,0,-40],yaw:PI,pitch:1.53,range:1780}:{centre:[520,0,-20],yaw:PI/2,pitch:1.53,range:2120}
     }[name]
    },
    ride:()=>null,mood:()=>null,lowest:name=>name==='homes'||name==='cap'?-.2:.06,
    pins:[
-    {text:'Toompany Erosion Control',at:[-613,12,97],views:['line','top','beach'],tone:'#dec294',look:[-613,3,97],close:120},
-    {text:'Amity Point Erosion Control',at:[610,14,-262],views:['line','top','beach'],tone:'#9088ff',look:[610,3,-262],close:120},
-    ...live.map((c,i)=>({label:()=>'Pump '+(i+1)+' · cap '+c.n,at:[c.x,c.y+12,c.z],look:[c.x,c.y,c.z],size:7,views:['line','top','beach','homes'],tone:'#ff9b52',pick:()=>choose(c.n)})),
-    ...caps.filter(c=>!c.pump).map(c=>({text:'Cap '+c.n,at:[c.x,c.y+10,c.z],look:[c.x,c.y,c.z],size:7,views:['line','top','homes'],tone:'#ffffff',pick:()=>choose(c.n)})),
-    {text:'Tunnel · '+Math.round(height(house.x,house.z)-level)+' m down',at:[house.x-60,level+2.2,house.z+2],views:['homes'],look:[house.x-60,level,house.z],close:24},
-    {text:'Houses stay as they are',at:[322,9,-52],views:['homes','beach'],look:[322,3,-52],close:90},
-    {text:'New sand',at:()=>{const c=live[0],p=beachAt(c.from-(c.from-c.to)*.45);return [p.x,4,p.z]},views:['line','beach','top'],when:()=>world.state.spread>.5&&world.state.step<4,close:120},
-    {text:'Survey drone',at:()=>world.parts.drone.position.toArray(),views:['line','beach','top'],when:()=>world.state.step===4,close:90},
+    {text:'Toompany Erosion Control',at:[-613,12,97],views:all,tone:'#dec294',look:[-613,3,97],close:160},
+    {text:'Amity Point Erosion Control',at:[610,14,-262],views:all,tone:'#9088ff',look:[610,3,-262],close:160},
+    {text:'Beach gone since 2022',at:[gone[0],12,gone[2]],views:all,tone:goneColour,look:gone,close:300},
+    {text:'Row of reef · idea',at:[reef[0],10,reef[1]],views:all,tone:reefColour,look:[reef[0],0,reef[1]],close:300},
+    ...live.map((c,i)=>({label:()=>'Pump '+(i+1),title:'Open cap '+c.n+', where pump '+(i+1)+' is working',at:[c.x,c.y+12,c.z],look:[c.x,c.y,c.z],size:7,views:[...all,'homes'],tone:'#ff9b52',pick:()=>choose(c.n)})),
+    // Shut caps show only their number, so twenty of them still fit.
+    ...caps.filter(c=>!c.pump).map(c=>({text:String(c.n),title:'Open cap '+c.n,at:[c.x,c.y+10,c.z],look:[c.x,c.y,c.z],size:7,views:['line','top','homes'],tone:'#ffffff',pick:()=>choose(c.n)})),
+    {text:'Tunnel · '+Math.round(height(house.x,house.z)-level)+' m down',at:()=>{const p=lineAt(house.s-34);return [p.x,level+2.2,p.z]},look:()=>{const p=lineAt(house.s-34);return [p.x,level,p.z]},views:['homes'],close:24,size:1.4},
+    {text:'Houses stay as they are',at:[322,9,-52],views:['homes','town'],look:[322,3,-52],close:90},
+    {text:'New sand',at:()=>{const c=live[0],p=beachAt(c.from-(c.from-c.to)*.45);return [p.x,4,p.z]},views:['ocean'],when:()=>world.state.spread>.5&&world.state.step<4,close:140},
+    {text:'Survey drone',at:()=>world.parts.drone.position.toArray(),views:all,when:()=>world.state.step===4,close:90},
     {label:()=>{const c=pick();return 'Cap '+c.n+(c.pump?' · pump '+c.pump:' · shut')},at:()=>{const c=pick();return [c.x,c.y+4.2,c.z]},views:['cap'],look:()=>{const c=pick();return [c.x,c.y+.6,c.z]},close:14},
     {text:'The lid stays shut while it pumps',at:()=>{const c=pick();return [c.x-c.dx*1.6,c.y+.6,c.z-c.dz*1.6]},views:['cap'],close:12,size:.5},
-    {text:'Tunnel behind the houses',at:()=>{const c=pick(),p=lineAt(c.s-13);return [p.x,level,p.z]},views:['cap'],close:14,size:1.1},
+    {text:'Tunnel · 2 m across',at:()=>{const c=pick(),p=lineAt(c.s-13);return [p.x,level,p.z]},views:['cap'],close:14,size:1.1},
     {text:'Pump on a carrier',at:()=>{const c=pick(),p=lineAt(c.s);return [p.x,level,p.z]},views:['cap'],size:2.4,from:'side',when:()=>world.parts.pumps.some(m=>Math.hypot(m.position.x-pick().x,m.position.z-pick().z)<3),close:9},
     {text:'Pipe to the beach',at:()=>world.parts.pipes[pick().pump-1]?.at(.42)||[pick().x,pick().y-3,pick().z],views:['cap'],when:()=>!!pick().pump&&world.state.step<3,close:12}
    ]})
-  viewer.show(world,{look,at})
+  viewer.show(world,{look,at,stay})
  }
- function choose(n,look='cap'){chosen=n;onCap(n);if(look)viewer.choose(look,{glide:true})}
+ const goTo=viewer.choose
+ function choose(n,look='cap'){chosen=n;onCap(n);if(look)goTo(look,{glide:true})}
  open()
  return Object.assign(viewer,{choose,get chosen(){return pick()},get plan(){return world.plan},
-  // Rebuild with a different spacing or number of pumps, and keep the view.
-  change(next){want={...want,...next};viewer.stop();viewer.busy();requestAnimationFrame(()=>setTimeout(()=>open('line')))}})
+  // Rebuild with a different spacing or number of pumps. The camera stays put,
+  // except in a cutaway, where the caps may have moved out of the picture.
+  change({cap,...next}){
+   want={...want,...next};if(cap)chosen=cap
+   const now=viewer.view,stay=!['cap','homes'].includes(now);viewer.stop();viewer.busy()
+   requestAnimationFrame(()=>setTimeout(()=>open(stay?now:'line',{stay})))
+  }})
 }

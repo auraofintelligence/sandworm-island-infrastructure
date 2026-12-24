@@ -1,0 +1,88 @@
+// The notes beside the 3D shore line: sliders for the caps and pumps, one cap
+// at a time, and what it would take. The sums come from shore-line.js, so the
+// words follow the sliders. Sources sit beside the claims they support.
+import {capPlan,spacing,pumpLimit,firstPumps,length,lineToHouse,landNames,gone,pace} from './shore-line.js'
+import {reefRow} from './shore-route.js'
+import {reefCast} from './reef-cast.js'
+import {barge} from './reef-terminal.js'
+import {pumpPlan,lostEachYear} from './sand-pump.js'
+
+const {round,max,min,floor,hypot,PI}=Math
+const count=n=>round(n).toLocaleString('en-AU'),tidy=(n,k)=>count(round(n/k)*k),km=m=>(m/1000).toFixed(1)+' km'
+const fact=(label,value)=>'<div>'+label+'<b>'+value+'</b></div>'
+const list=items=>'<ul>'+items.map(i=>'<li>'+i+'</li>').join('')+'</ul>'
+const few=n=>['no caps','one cap','two caps','three caps'][n]||n+' caps'
+const joined=words=>words.length<2?words.join(''):words.slice(0,-1).join(', ')+' and '+words.at(-1)
+
+// --- What it would take --------------------------------------------------------------
+// The beach goes on down under the water, so each square metre put back needs a
+// column of sand from the top of the beach to the seabed. Six to ten metres is a
+// working guess to check with a survey.
+export const depth=[6,10]
+export const hectares=gone.beach.town+gone.beach.ocean
+export const refill=depth.map(d=>hectares*1e4*d)
+// What one tunnel could carry: a load every five minutes, twelve hours a day.
+export const skip=()=>pumpPlan('toompany').load
+export const carried=skip()*12*12
+export const digs=length*PI*1.037**2
+export const reefLength=reefRow.reduce((n,r)=>n+r.slice(1).reduce((m,p,i)=>m+hypot(p[0]-r[i][0],p[1]-r[i][1]),0),0)
+// Three rows of Mallon blocks, five metres from middle to middle.
+export const reefBlocks=round(reefLength/5)*3
+export const first=()=>({gap:spacing.start,pumps:firstPumps,cap:0})
+
+// The notes for one spacing and number of pumps, with one cap picked out.
+export function shoreNotes(plan,cap,{link,sources,rules}){
+ const {caps,live,lowest}=plan,on=key=>caps.filter(c=>c.land===key).length
+ const land=[on('state')&&few(on('state'))+' on state land',on('road')&&few(on('road'))+' on a public road'].filter(Boolean)
+ const tight=floor(min(...caps.map(c=>c.outlet.gap))),near=round(min(...caps.map(c=>c.edge))),far=round(max(...caps.map(c=>c.edge)))
+ const years=refill.map(v=>round(v/carried/365)),worst=max(gone.town.most,gone.ocean.most)
+ return {
+  question:'What if pumps lined the whole shore?',
+  story:'One tunnel runs behind the houses and the trees, from Toompany round Amity Point to the ocean side. Covered caps sit along it. A pump parks under any cap where the beach needs sand, and moves when the beach changes.',
+  facts:fact('Tunnel',count(length)+' m')+fact('Covered caps',caps.length)+fact('Pumps working',live.length)+fact('Beach they feed',km(plan.fed)),
+  cap:'<div class="acData acFour">'+fact('Above the highest tide',cap.above.toFixed(1)+' m')+fact('Behind the trees’ edge',round(cap.edge)+' m')+fact('Nearest house',round(cap.house)+' m')+fact('Pipe to the beach',round(cap.outlet.length)+' m')+'</div>'+
+   '<p>'+(cap.pump?'<b>Pump '+cap.pump+' is here.</b> It feeds about '+tidy(cap.from-cap.to,10)+' m of beach. ':'<b>Shut for now.</b> The lid sits flush with the ground and the pipe stays empty. ')+landNames[cap.land]+'. '+
+   (cap.above<1.1?'This ground is low, so the cap needs a raised rim or a better spot. ':'')+'Since 2022 the trees on this side have gone back about '+pace[cap.side].toFixed(1)+' m a year. At that pace the beach gets here in about '+cap.years+' years if nothing holds it.</p>',
+  more:'<h4>How much has gone?</h4><p>In red: beach that was there in August 2022 and had gone by December 2026. The sand spit off the point went with it.</p>'+
+   '<div class="acData acFour">'+fact('Beach gone','about '+hectares+' hectares')+fact('Trees gone back','up to '+worst+' m')+'</div>'+
+   '<p>On the town side the trees are back '+gone.town.mean+' m on average. On the ocean side they are back '+gone.ocean.mean+' m, and the water is about '+gone.ocean.water+' m closer. Measured from Sentinel-2 satellite pictures, good to about 10 m. '+link(sources.satellite,'Look for yourself')+'</p>'+
+   '<h4>How much sand would it take?</h4><p>Roughly '+(refill[0]/1e6).toFixed(1)+' to '+(refill[1]/1e6).toFixed(1)+' million m³ to put that beach back, if the sand is '+depth[0]+' to '+depth[1]+' m thick from the top of the beach to the seabed. Digging this whole line gives about '+tidy(digs,100)+' m³, once.</p>'+
+   '<p>The pumps are the easy part. A 2 m tunnel could carry about '+tidy(carried,10)+' m³ a day, so it would take '+years[0]+' to '+years[1]+' years. Outgoing tides also take about '+count(lostEachYear)+' m³ a year. It would need bigger tunnels, or sand from the banks offshore. '+link(sources.study,'Council’s 2024 study')+'</p>'+
+   '<h4>What would the reef do?</h4><p>Big waves could break on it before they reach the beach, so new sand might stay longer. The six lengths drawn here add up to '+tidy(reefLength,50)+' m. Three rows of Mallon blocks would be about '+tidy(reefBlocks,10)+' blocks, or '+tidy(reefBlocks/barge.nests,5)+' barge trips. It needs wave tests first, because a reef in the wrong place can starve the next beach.</p>'+
+   '<h4>Why so far back?</h4><p>The caps sit '+near+' to '+far+' m behind today’s trees, so the beach has room to move while the pumps catch up. The tunnel keeps at least '+floor(lineToHouse)+' m from every house we could trace. The pipes stay '+tight+' m or more from any roof.</p>'+
+   '<h4>Why so many caps?</h4><p>Beaches change after every big storm. A survey shows which stretch is thin, then a pump rides along the tunnel to the nearest cap. Nothing new has to be dug.</p>'+
+   '<h4>Whose land is it?</h4><p>On the state’s land map: '+joined(land)+'. None sits on private land.</p>'+
+   '<h4>What could stop it?</h4>'+list([
+    'Cap '+lowest.n+' is the lowest. Its ground is only about '+lowest.above.toFixed(1)+' m above the highest tide on the 2022 laser survey.',
+    'Luke’s Amity Point pin is now at the edge of the beach. That station would have to move back to this line.',
+    'Each cap needs a clearing about 12 m across and a way in for the builders. Some trees would go.',
+    'Digging this close to homes means checking for settling ground, noise and groundwater first.',
+    'Sand that helps one beach can smother the next. Survey both, and check turtle nesting, before pumping.'])+
+   rules(['<b>The land.</b> The state, council and Quandamooka rights holders would each have a say.',
+    '<b>The beach and the reef.</b> Marine park approval, coastal approval and Quandamooka agreement come before any pipe, shaft or block.'])+
+   '<p class="acFine">Luke drew this line by hand. We smoothed it, moved it behind the houses and carried it round the point. The photo is from July to September 2022, so the shore in it was redrawn to match the satellite. Every size and place is a first guess. Nothing here has been engineered or approved.</p>'}
+}
+// Words change as you drag. The 3D scene follows when you let go.
+export function shorePanel(notes,story,{viewer,state,...tools}){
+ notes.innerHTML='<div class="acData acFour" data-facts></div>'+
+  '<div class="acSlide"><div class="between"><label for="acGap">How far apart are the caps?</label><output for="acGap"></output></div><input type="range" id="acGap" min="'+spacing.min+'" max="'+spacing.max+'" step="'+spacing.step+'" value="'+state.gap+'"></div>'+
+  '<div class="acSlide"><div class="between"><label for="acPumps">How many pumps are working?</label><output for="acPumps"></output></div><input type="range" id="acPumps" min="1" max="'+pumpLimit+'" step="1" value="'+state.pumps+'"></div>'+
+  '<div class="acCap" role="group" aria-label="Look at one cap"><div class="between"><button type="button" data-step="-1" aria-label="Next cap towards Toompany">←</button><b aria-live="polite"></b><button type="button" data-step="1" aria-label="Next cap towards the ocean side">→</button></div><div data-cap></div></div><div data-more></div>'
+ const q=s=>notes.querySelector(s),gap=q('#acGap'),pumps=q('#acPumps')
+ function paint(){
+  const plan=capPlan(state.gap,state.pumps),cap=plan.caps.find(c=>c.n===state.cap)||plan.live[floor(plan.live.length/2)];state.cap=cap.n
+  const n=shoreNotes(plan,cap,tools);story(n.question,n.story)
+  q('[data-facts]').innerHTML=n.facts;q('[data-cap]').innerHTML=n.cap;q('[data-more]').innerHTML=n.more
+  q('[for=acGap]+output').textContent=round(plan.step)+' m · '+plan.count+' caps';pumps.max=min(pumpLimit,plan.count);pumps.value=plan.pumps;q('[for=acPumps]+output').textContent=plan.pumps
+  gap.setAttribute('aria-valuetext','about '+round(plan.step)+' metres, '+plan.count+' caps')
+  q('.acCap b').textContent='Cap '+cap.n+(cap.pump?' · Pump '+cap.pump:'')
+  q('[data-step="-1"]').disabled=cap.n===1;q('[data-step="1"]').disabled=cap.n===plan.count
+ }
+ const redraw=()=>viewer()?.change({gap:state.gap,pumps:state.pumps,cap:state.cap})
+ gap.oninput=()=>{state.gap=gap.valueAsNumber;state.cap=0;paint()}
+ pumps.oninput=()=>{state.pumps=pumps.valueAsNumber;paint()}
+ gap.onchange=pumps.onchange=redraw
+ q('.acCap').onclick=e=>{const b=e.target.closest('[data-step]');if(!b)return;state.cap+=Number(b.dataset.step);paint();viewer()?.choose(state.cap)}
+ paint()
+ return {pick(n){if(n!==state.cap){state.cap=n;paint()}}}
+}

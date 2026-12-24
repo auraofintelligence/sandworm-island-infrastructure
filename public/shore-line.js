@@ -1,42 +1,23 @@
-// The shore line: one tunnel behind the houses from Toompany to Amity Point,
-// with covered caps along it. A cap opens only where the beach needs a pump.
-// This file is the plan and the sums. shore-line-3d.js draws it.
-// Metres from `origin`: x east, z south, y above mean sea level.
-// Every size and place is a first guess to test, not a design.
+// The shore line: one tunnel behind the houses and the trees, from Toompany round
+// Amity Point to the ocean side, with covered caps along it. A cap opens only
+// where the beach needs a pump. This file is the plan and the sums.
+// shore-line-3d.js draws it. Metres from `origin`: x east, z south, y above mean
+// sea level. Every size and place is a first guess to test, not a design.
 import {lonLat} from './tunnel-plan.js'
-import {origin,strip,shore,bushLine,roofs,relief,treeData} from './shore-data.js'
+import {strip,shore,bushLine,roofs,relief,treeData} from './shore-data.js'
+import {origin,control,path,length,lineAt,along,measure,shoreColour,shoreName,shoreDepth,gone} from './shore-route.js'
 
-const {PI,hypot,max,min,round,floor,sqrt,exp,abs}=Math
-export {origin,strip,shore,bushLine,roofs}
-export const lineColour='#bdfa45',shoreName='Shore line with caps'
-// Highest tide in metres to AHD, council plan page 43. Recent retreat, council study 2024.
-export const highestTide=1.22,retreat=4,level=-14
+const {hypot,max,min,round,floor,sqrt,exp,abs}=Math
+export {origin,control,path,length,lineAt,strip,shore,bushLine,roofs,shoreName,gone}
+export const lineColour=shoreColour
+// Highest tide in metres to AHD, council plan page 43.
+export const highestTide=1.22,level=-shoreDepth
+// Metres a year the trees have gone back since August 2022, on each side of the point.
+export const pace={town:round(gone.town.mean/4.33*10)/10,ocean:round(gone.ocean.mean/4.33*10)/10}
 const clamp=(x,a=0,b=1)=>max(a,min(b,x))
 
 // --- The line ---------------------------------------------------------------------
-// Luke drew it freehand on 24 December 2026. This is the same line as one smooth
-// curve. The eastern half moved inland, because the drawing crossed some houses.
-// To shift it, change these control points. The tests check houses and bends.
-export const control=[[-613.4,96.9],[-421,111.2],[-229.7,87.3],[-46.2,35.2],[163.3,7.4],[483.4,5.6],[610.5,-262.4]]
-const degree=3,knots=(()=>{const n=control.length-degree;return [...Array(degree).fill(0),...Array.from({length:n+1},(_,i)=>i/n),...Array(degree).fill(1)]})()
-function spline(u){
- let k=degree;while(k<control.length-1&&u>=knots[k+1])k++
- const d=Array.from({length:degree+1},(_,j)=>control[j+k-degree].slice())
- for(let r=1;r<=degree;r++)for(let j=degree;j>=r;j--){
-  const i=j+k-degree,a=(u-knots[i])/(knots[i+degree-r+1]-knots[i]||1);d[j]=d[j].map((v,q)=>(1-a)*d[j-1][q]+a*v)
- }
- return d[degree]
-}
-const measure=points=>{let s=0;return points.map((p,i)=>({x:p[0],z:p[1],s:i?s+=hypot(p[0]-points[i-1][0],p[1]-points[i-1][1]):0}))}
-export const path=measure(Array.from({length:541},(_,i)=>spline(i/540)))
-export const length=path.at(-1).s
-function along(list,s){
- const last=list.length-1;let a=0,b=last;s=clamp(s,0,list[last].s)
- while(b-a>1){const m=(a+b)>>1;if(list[m].s<=s)a=m;else b=m}
- const p=list[a],q=list[b],t=(s-p.s)/(q.s-p.s||1),l=hypot(q.x-p.x,q.z-p.z)||1
- return {x:p.x+(q.x-p.x)*t,z:p.z+(q.z-p.z)*t,s,dx:(q.x-p.x)/l,dz:(q.z-p.z)/l}
-}
-export const lineAt=s=>along(path,s)
+// The curve itself is in shore-route.js, so flat maps can draw it too.
 // Tightest bend, from three points at a time.
 export const tightest=(()=>{
  let r=Infinity
@@ -61,9 +42,8 @@ function within(ring,x,z){
  for(let i=0,j=ring.length-1;i<ring.length;j=i++){const [a,b]=ring[i],[c,d]=ring[j];if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)yes=!yes}
  return yes
 }
-const south=strip.north+strip.height,east=strip.west+strip.width
-const landRing=[[strip.west,south+400],...shore,[east+400,strip.north],[east+400,south+400]]
-const bushRing=[[strip.west+37,south+400],...bushLine,[east+400,bushLine.at(-1)[1]],[east+400,south+400]]
+const south=strip.north+strip.height
+const ring=line=>[[line[0][0],south+400],...line,[line.at(-1)[0],south+400]],landRing=ring(shore),bushRing=ring(bushLine)
 export const isLand=(x,z)=>within(landRing,x,z)
 export const inBush=(x,z)=>within(bushRing,x,z)
 const bytes=text=>Uint8Array.from(atob(text),c=>c.charCodeAt(0)),heights=bytes(relief.data)
@@ -72,7 +52,7 @@ function survey(x,z){
  return (h(0,0)*(1-f)+h(1,0)*f)*(1-g)+(h(0,1)*(1-f)+h(1,1)*f)*g
 }
 // The laser survey is from 2022 and the beach has moved since, so the beach
-// follows today's photo and the survey takes over behind the tree line.
+// follows today's shore and the survey takes over behind today's tree line.
 export function ground(x,z){
  const {d}=nearestOn(shore,x,z)
  if(!isLand(x,z))return -.1-5*(1-exp(-d/45))
@@ -94,8 +74,14 @@ export function houseGap(x,z,most=999){
 }
 export const lineToHouse=min(...path.filter((_,i)=>i%4===0).map(p=>houseGap(p.x,p.z)))
 
+// Whose land is above the line, in metres along it. Queensland land parcels, read
+// 24 December 2026. The map shows boundaries. It does not prove who owns what.
+const parcels=[[140,'road'],[970,'state'],[1022,'road'],[1358,'state'],[1368,'road'],[Infinity,'state']]
+export const landAt=s=>parcels.find(([end])=>s<end)[1]
+export const landNames={state:'State land',road:'Public road'}
+
 // --- Caps ----------------------------------------------------------------------------
-export const spacing={min:60,max:300,step:20,start:100},pumpLimit=6
+export const spacing={min:60,max:300,step:20,start:100},pumpLimit=12,firstPumps=6
 // The outlet sits on the upper beach. Its pipe keeps clear of every house.
 const beachLine=measure(shore),wet=beachLine.at(-1).s
 function outletFor(x,z){
@@ -120,12 +106,14 @@ function settle(s,slide){
  }
  return best
 }
+// The line turns the corner about here, so caps past it feed the ocean side.
+export const pointAt=1270
 const cache=new Map()
-export function capPlan(gap=spacing.start,pumps=3){
+export function capPlan(gap=spacing.start,pumps=firstPumps){
  const count=max(1,round(length/gap)-1),step=length/(count+1);pumps=clamp(round(pumps),1,min(pumpLimit,count))
  if(!cache.has(count))cache.set(count,Array.from({length:count},(_,i)=>{
-  const p=settle(step*(i+1),min(18,step*.18)),bush=nearestOn(bushLine,p.x,p.z)
-  return {n:i+1,...p,edge:bush.d,years:round(bush.d/retreat),above:p.y-highestTide,outlet:outletFor(p.x,p.z)}
+  const p=settle(step*(i+1),min(18,step*.18)),bush=nearestOn(bushLine,p.x,p.z),side=p.s<pointAt?'town':'ocean'
+  return {n:i+1,...p,land:landAt(p.s),edge:bush.d,side,years:round(bush.d/pace[side]),above:p.y-highestTide,outlet:outletFor(p.x,p.z)}
  }))
  const caps=cache.get(count).map(c=>({...c,pump:0,from:0,to:0}))
  // Waves push sand west along this shore, so each pump sits at the eastern end
@@ -148,9 +136,9 @@ export function feed(cap,gap=6){
 // --- The replay ------------------------------------------------------------------------
 export const seconds=64
 export const steps=[
- ['Haul','Sand carriers run along the tunnel behind the houses. Most caps stay shut and covered.',0,.24],
+ ['Haul','Sand carriers run along the tunnel, behind the houses and the trees. Most caps stay shut and covered.',0,.24],
  ['Pump','The tide turns. The caps in use send sand and seawater to their own bit of beach.',.24,.44],
- ['Spread','Waves push the new sand west, so each pump feeds the beach on its western side.',.44,.7],
+ ['Spread','Waves carry the new sand along the shore towards Toompany, so each pump feeds the beach beyond it.',.44,.7],
  ['Move','The beach changes. A pump rides along the tunnel to the next cap and starts again.',.7,.88],
  ['Check','A drone surveys the whole shore. The survey says which cap to open next.',.88,1]
 ]

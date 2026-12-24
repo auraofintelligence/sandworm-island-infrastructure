@@ -66,12 +66,14 @@
 #acNotes #acTie{font-size:13px;min-height:2.9em}
 .acSum{border-top:1px solid var(--border);padding:10px 0 7px}
 .acSum strong,#acArea{color:var(--mint);font-variant-numeric:tabular-nums;font-size:17px}
-#acArms{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
-#acArms button{display:flex;align-items:center;gap:9px;background:#102e38;color:white;min-height:34px;padding-inline:10px;white-space:normal;text-align:left;line-height:1.2}
-#acArms button::before{content:"";flex:none;width:18px;height:5px;background:var(--arm);border-radius:6px}
-#acArms span{margin-left:auto;flex:none;color:var(--dim);font-variant-numeric:tabular-nums}
-#acArms button[aria-pressed=true],#acArms button:hover{border-color:var(--arm);background:#1b414d}
-#acArms button[aria-pressed=true] span{color:white}
+.acArms{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.acArms button{display:flex;align-items:center;gap:9px;background:#102e38;color:white;min-height:34px;padding-inline:10px;white-space:normal;text-align:left;line-height:1.2}
+.acArms button::before{content:"";flex:none;width:18px;height:5px;background:var(--arm);border-radius:6px}
+.acArms span{margin-left:auto;flex:none;color:var(--dim);font-variant-numeric:tabular-nums}
+.acArms button[aria-pressed=true],.acArms button:hover{border-color:var(--arm);background:#1b414d}
+.acArms button[aria-pressed=true] span{color:white}
+.acExtra{margin-top:12px}
+.acExtra b{font-size:14px}
 #acLegend{padding-left:23px;margin:14px 0}
 #acLegend li{padding:4px 0 4px 4px}
 #acLegend li::marker{color:#ffcf76;font-weight:700}
@@ -174,4 +176,19 @@
 .acNews small{color:#ffcf60;font-weight:750;letter-spacing:.05em;text-transform:uppercase;font-size:11px}
 .acNews h4:first-of-type{margin-top:4px}
 #acNotes .acNews p{margin:5px 0 0}
-@container(max-width:640px){.acViews{overflow-x:auto;scrollbar-width:none}.acViews button{flex:none;white-space:nowrap;padding-inline:10px}}
+/* Nine tabs. Tighten them first, then let the row slide sideways on a phone. */
+@container(max-width:760px){.acViews{gap:3px;padding-inline:7px}.acViews button{padding-inline:7px;font-size:13px}}
+@container(max-width:640px){.acViews{overflow-x:auto;scrollbar-width:none}.acViews button{flex:none;white-space:nowrap}}
+@container(max-width:560px){.acViews button{padding-inline:10px}}
+
+/* The shore line's sliders and the card for one cap. */
+.acSlide{margin-top:14px}
+.acSlide output,.acSlide+.acSlide output{font-weight:750;color:var(--mint);font-variant-numeric:tabular-nums}
+.acSlide input{width:100%;min-height:30px;accent-color:#bdfa45}
+.acCap{margin-top:14px;padding:10px 12px 4px;border:1px solid #bdfa4566;border-radius:12px;background:#bdfa450d}
+.acCap .between{align-items:center}
+.acCap .between b{font-size:15px}
+.acCap button{min-width:44px;min-height:36px}
+#acWorks .acCap .acData{margin-top:8px}
+#acShore[aria-pressed=true]{background:#1b414d;color:white}
+#acNotes .acHub .acLink{display:block;margin-top:8px}

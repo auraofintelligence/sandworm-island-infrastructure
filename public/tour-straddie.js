@@ -3,6 +3,7 @@ import {islandMap} from './mallon-route.js';
 import {trace,local,projection} from './tunnel-plan.js';
 import {armLabels,yardNames} from './amity-network.js';
 import {hubStudies,hubsFor,hubButtons,hubNotes,caution,dashed} from './amity-hubs.js';
+import {shoreMarkup,shorePath,shoreName,goneSpot} from './shore-route.js';
 import {newBuild} from './new-build.js';
 import {basemap} from './tunnel-ground.js';
 
@@ -107,7 +108,7 @@ function mapLabels(ctx,screen,w,h,items,overview){
  let markup='';
  for(const [i,{label}] of items.entries()){
    const [x,y]=positions[i],half=ctx.measureText(label).width/2+3;
-   for(const [dx,dy] of [[0,-17],[0,19],[-half-8,0],[half+8,0],[-half,-18],[half,-18],[-half,19],[half,19]]){
+   for(const [dx,dy] of [[0,-17],[0,19],[-half-8,0],[half+8,0],[-half,-18],[half,-18],[-half,19],[half,19],[half+10,-9],[-half-10,-9],[half+10,9],[-half-10,9]]){
      const u=x+dx,v=y+dy;
      if(u-half<4||u+half>w-4||v<49||v>h-40)continue;
      if(boxes.some(([a,b,s])=>Math.abs(a-u)<half+s+4&&Math.abs(v-b)<21))continue;
@@ -128,10 +129,10 @@ function amityLayer(ctx,screen,w,h,studies,open){
    const points=a.path.map(p=>project(screen,p).map(x=>x.toFixed(2)).join(',')).join(' ');
    return `<g style="--ts-ink:${a.colour}"><polyline class="ts-edge" points="${points}"/><polyline class="ts-line"${dashed(study.yard)?' stroke-dasharray="8 7"':''} points="${points}"/></g>`
  })).join('');
- const yard=project(screen,arms[0].path[0]);
+ const yard=project(screen,arms[0].path[0]),shore=shoreMarkup(p=>project(screen,p),{caps:open});
  if(!open){
    const [x,y]=yard,wide=186,left=Math.max(6,Math.min(w-wide-6,x-wide/2)),top=Math.max(34,y-46);
-   return `<g class="ts-build" data-amity><title>${newBuild.title} ${newBuild.version}</title>${lines}
+   return `<g class="ts-build" data-amity><title>${newBuild.title} ${newBuild.version}</title>${lines}${shore}
      <circle class="ts-pulse" cx="${x}" cy="${y}" r="13"/><circle cx="${x}" cy="${y}" r="5"/>
      <rect x="${left}" y="${top}" width="${wide}" height="26" rx="13"/><text x="${left+wide/2}" y="${top+17.5}">NEW · Amity erosion control</text></g>`
  }
@@ -139,7 +140,7 @@ function amityLayer(ctx,screen,w,h,studies,open){
  const dots=ends.map(p=>{const [x,y]=project(screen,p);return `<circle class="ts-stop ts-change" cx="${x}" cy="${y}" r="5"/>`}).join('');
  const starts=studies.map(s=>({...s.routes[0].path[0],label:yardNames[s.yard]}));
  const hubs=starts.map(p=>{const [x,y]=project(screen,p);return `<circle cx="${x}" cy="${y}" r="7"/>`}).join('');
- return `<g class="ts-build">${lines}${dots}${hubs}</g>`+mapLabels(ctx,screen,w,h,[...starts,...ends],false)
+ return `<g class="ts-build">${lines}${shore}${dots}${hubs}</g>`+mapLabels(ctx,screen,w,h,[...starts,...ends,{...shorePath[52],label:shoreName},{...goneSpot,label:'Beach gone since 2022'}],false)
 }
 
 function overlay(ctx,frame,w,h,routes,selection,places,landmarks,arms){
@@ -228,7 +229,7 @@ export function straddie(host,mode,signal){
    if(!w||h<120)return;
    const dpr=Math.min(devicePixelRatio||1,2),chosen=active==='amity'?'amity':options[active];
    canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);
-   frame=mapFrame(!chosen?coast:chosen==='amity'?studies.flatMap(s=>s.routes).flatMap(a=>a.path):places?chosen.legs.flatMap(leg=>leg.path):chosen.path,w,h);
+   frame=mapFrame(!chosen?coast:chosen==='amity'?[...studies.flatMap(s=>s.routes).flatMap(a=>a.path),...shorePath]:places?chosen.legs.flatMap(leg=>leg.path):chosen.path,w,h);
    // Feather only the outer sea where the local QSat mosaic ends.
    const left=frame.view.screen(...local([153.32,-27.32]))[0],right=frame.view.screen(...local([153.62,-27.82]))[0];
    const fade=Math.min(55,frame.scale*4100);

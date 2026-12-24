@@ -17,6 +17,7 @@ import {islandKey,islandDraft,initialLine,moretonOptions,onMoretonMap} from './i
 import {amityName,amityStudy,armLabels,armTitle,yardNames,tieNames,moveAmityPoint} from './amity-network.js';
 import {layouts} from './amity-layout.js';
 import {hubStudies,hubsFor,hubButtons,hubNotes,caution,dashed} from './amity-hubs.js';
+import {drawShore,shorePath,mapPumps,shoreName,shoreColour,pumpColour,goneSpot,goneColour} from './shore-route.js';
 import {straddieStart,gumpiLoop,islandLabels} from './straddie-start.js';
 import {attachJunctions} from './junctions.js';
 import {attachStages} from './island-stages.js';
@@ -1102,9 +1103,22 @@ function amityOverlay(){
    ctx.lineWidth=3.2;ctx.strokeStyle=colour;ctx.stroke()
  }
  ctx.setLineDash([]);
+ // The shore line is an option beside both yards. Its caps, the row of reef and
+ // the beach lost since 2022 show once you are close enough to read them.
+ const spot=p=>cam.screen(p.x,p.z,p.d);
+ drawShore(ctx,spot,{edge:dark,caps:near,beach:near,reef:near});
  const hub=study=>{const {x,z,d}=study.routes[0].path[0];return cam.screen(x,z,d)};
- function plate(name,[u,v],colour,dy){
-   const wide=ctx.measureText(name).width+18,left=clamp(u-wide/2,6,w-wide-6),top=v+dy;
+ // A plate keeps its first place unless another one is already there. Extra
+ // plates, such as pump numbers, give way when nothing is free.
+ const used=[];
+ function plate(name,[u,v],colour,dy,extra=false){
+   const wide=ctx.measureText(name).width+18,clash=(l,t)=>used.some(([a,b,c])=>l<a+c+3&&a<l+wide+3&&t<b+29&&b<t+29);
+   let left=clamp(u-wide/2,6,w-wide-6),top=v+dy;
+   if(extra){
+     const free=[[left,top],[left,v-38],[left,v+12],[clamp(u+12,6,w-wide-6),v-13],[clamp(u-wide-12,6,w-wide-6),v-13]].find(([l,t])=>!clash(l,t));
+     if(!free)return;[left,top]=free
+   }
+   used.push([left,top,wide]);
    ctx.beginPath();ctx.roundRect(left,top,wide,26,7);ctx.fillStyle=dark;ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle=colour;ctx.stroke();
    ctx.fillStyle='#fff';ctx.fillText(name,left+wide/2,top+13.5)
  }
@@ -1118,6 +1132,8 @@ function amityOverlay(){
    }
    const reserve=visible.find(s=>s.yard==='reserve');
    if(reserve){const p=hub(reserve);dot(ctx,...p,7,'#fff',dark);plate(yardNames.reserve,p,'#fff',14)}
+   const inside=([u,v])=>u>0&&v>0&&u<w&&v<h;
+   for(const [name,p,colour,dy] of [[shoreName,shorePath[52],shoreColour,12],['Beach gone since 2022',goneSpot,goneColour,-30],...(scale>.2?mapPumps.map(c=>['Pump '+c.pump,c,pumpColour,12]):[])]){const q=spot(p);if(inside(q))plate(name,q,colour,dy,true)}
  }
  ctx.restore();
  const lead=visible[0],[x,y]=hub(lead);
@@ -1708,7 +1724,7 @@ $('showAmity').onclick=$('amityPin').onclick=$('yardAmity').onclick=compareAmity
 // Like the other places in this row, Amity moves the map. The pin opens the build.
 $('viewAmity').onclick=()=>{
  showMoreton(false);
- const pts=amityReference.flatMap(s=>s.routes).flatMap(r=>r.path),xs=pts.map(p=>p.x),zs=pts.map(p=>p.z);
+ const pts=[...amityReference.flatMap(s=>s.routes).flatMap(r=>r.path),...shorePath],xs=pts.map(p=>p.x),zs=pts.map(p=>p.z);
  const l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...zs),b=Math.max(...zs);
  // Leave room below for the yard choice, so it never covers Reserve South.
  const foot=(b-t)*.34;

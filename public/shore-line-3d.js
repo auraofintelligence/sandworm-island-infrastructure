@@ -1,8 +1,10 @@
-// The shore line in 3D: 1.35 km of real shore, cut open along the tunnel.
-// Plan, sums and timing live in shore-line.js. Metres from its origin, y above
-// mean sea level. The photo, heights, houses and tree positions are real. The
-// tunnel, caps, pipes and new sand are the idea.
+// The shore line in 3D: 2.5 km of real shore, cut open along the tunnel. Plan,
+// sums and timing live in shore-line.js. Metres from its origin, y above mean sea
+// level. The photo, heights and houses are from 2022. The shore is today's, so
+// the photo was redrawn along it. The tunnel, caps, pipes, reef and new sand are
+// the idea.
 import {strip,roofs,trees,path,length,lineAt,ground,isLand,capPlan,feed,beachAt,level,steps,seconds,shorePose,lineColour} from './shore-line.js'
+import {waterThen,waterNow,goneColour,reefRow,reefColour} from './shore-route.js'
 import {createShaft,longCarrier,bed,kit,ease,clamp} from './shaft-kit.js'
 import {sandTexture} from './section-sand.js'
 import {plantBush} from './bush.js'
@@ -50,9 +52,9 @@ export function createShore(T,{gap,pumps,detail=1}={}){
  const skin=cutting(new T.MeshStandardMaterial({color:0xa9a98e,roughness:1})),ripples=page&&(()=>{
   const n=256,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),d=g.createImageData(n,n),wave=Array.from({length:18},(_,i)=>{const a=(vary(i,1)-.5)*1.9+.7,f=4+vary(i,2)*15;return [round(cos(a)*f),round(sin(a)*f),1/f**.55,vary(i,3)*6.28]})
   for(let y=0;y<n;y++)for(let x=0;x<n;x++){let u=0,w=0;for(const [p,q,h,o] of wave){const k=cos((x*p+y*q)*2*PI/n+o)*h;u+=k*p/14;w+=k*q/14}const i=(y*n+x)*4;d.data[i]=128+u*30;d.data[i+1]=128+w*30;d.data[i+2]=246;d.data[i+3]=255}
-  g.putImageData(d,0,0);const map=new T.CanvasTexture(c);map.wrapS=map.wrapT=T.RepeatWrapping;map.repeat.set(26,9);map.anisotropy=8;return map
+  g.putImageData(d,0,0);const map=new T.CanvasTexture(c);map.wrapS=map.wrapT=T.RepeatWrapping;map.repeat.set(strip.width/55,strip.height/55);map.anisotropy=8;return map
  })()
- const water=cutting(new T.MeshStandardMaterial({color:0x4d8f86,roughness:.36,metalness:.02}));if(ripples){water.normalMap=ripples;water.normalScale=new T.Vector2(.3,.3)}
+ const water=cutting(new T.MeshStandardMaterial({color:0x4d8f86,roughness:.5,metalness:.02}));if(ripples){water.normalMap=ripples;water.normalScale=new T.Vector2(.26,.26)}
  const surface=new T.Mesh(sheet,[skin,water]);surface.receiveShadow=true;surface.name='Ground and sea';scene.add(surface)
  // Sides of the block: sand under the land, water at the seaward edge.
  {
@@ -63,7 +65,7 @@ export function createShore(T,{gap,pumps,detail=1}={}){
   const m=new T.Mesh(g,cutting(new T.MeshStandardMaterial({vertexColors:true,roughness:1,side:T.DoubleSide})));m.name='Sides of the block';scene.add(m)
  }
  // --- Trees. The photo falls straight down onto each crown, so colours are real -----------
- const crown=new T.IcosahedronGeometry(1,phone?1:2),cp=crown.attributes.position
+ const crown=new T.IcosahedronGeometry(1,1),cp=crown.attributes.position
  {
   // Lumps, then one smooth normal where corners meet. Darker underneath.
   const tint=[],sum=new Map(),keys=[]
@@ -196,6 +198,15 @@ export function createShore(T,{gap,pumps,detail=1}={}){
    pose.position.set(x,2.6,z);pose.rotation.set(0,-atan2(z1-z0,x1-x0),0);pose.scale.setScalar(size*max(.001,fade));pose.updateMatrix();for(const m of arrows)m.setMatrixAt(i,pose.matrix);i++}})
   for(const m of arrows)m.instanceMatrix.needsUpdate=true
  }
+ // --- What has gone since 2022, and a row of reef ---------------------------------------
+ const marks=new T.Group();marks.name='Then and now';scene.add(marks)
+ {
+  const ring=[...waterThen,...waterNow.slice().reverse()].map(([x,z])=>new T.Vector2(x,-z)),area=new T.Mesh(new T.ShapeGeometry(new T.Shape(ring)).rotateX(-PI/2),new T.MeshBasicMaterial({color:goneColour,transparent:true,opacity:.34,depthWrite:false,side:T.DoubleSide}));area.position.y=2.4;area.renderOrder=3;area.name='Beach gone since 2022';marks.add(area)
+  const old=new T.CatmullRomCurve3(waterThen.map(([x,z])=>new T.Vector3(x,2.6,z)),false,'centripetal'),edge=new T.Mesh(new T.TubeGeometry(old,260,1.5,5),seen(goneColour,.95));edge.renderOrder=6;marks.add(edge)
+  // Dots stand for groups of blocks. A real block is 3.7 m wide.
+  const spots=reefRow.flatMap(r=>{const c=new T.CatmullRomCurve3(r.map(([x,z])=>new T.Vector3(x,-1,z)));return c.getSpacedPoints(11)}),blocks=new T.InstancedMesh(new T.SphereGeometry(1,10,7),seen(reefColour,.95),spots.length)
+  spots.forEach((v,i)=>{pose.position.copy(v);pose.rotation.set(0,0,0);pose.scale.set(4.6,2.4,4.6);pose.updateMatrix();blocks.setMatrixAt(i,pose.matrix)});blocks.renderOrder=6;blocks.frustumCulled=false;blocks.name='Row of reef';marks.add(blocks)
+ }
  // --- The survey drone ----------------------------------------------------------------------------------
  const drone=new T.Group(),dk=kit(T,drone,metal);drone.name='Survey drone';dk.box(dark,0,0,0,.7,.2,.42);dk.box(orange,.2,.13,0,.24,.06,.3);for(const a of [-1,1])for(const b of [-1,1]){dk.rod(silver,[0,.02,0],[a*.62,.1,b*.62],.035);dk.tube(0xdfe9e8,a*.62,.17,b*.62,.36,.02)}dk.finish()
  const beam=new T.Mesh(new T.ConeGeometry(1,1,28,1,true).translate(0,-.5,0),new T.MeshBasicMaterial({color:0x78ffed,transparent:true,opacity:.26,side:T.DoubleSide,depthWrite:false}));beam.renderOrder=6;drone.add(beam);scene.add(drone)
@@ -203,22 +214,22 @@ export function createShore(T,{gap,pumps,detail=1}={}){
  // --- Poses ------------------------------------------------------------------------------------------------
  const ride=(car,s)=>{const p=lineAt(clamp(s,0,length));car.position.set(p.x,level,p.z);car.rotation.y=-atan2(p.dz,p.dx);return p}
  let cutNow=null
- const api={scene,plan,photos:[],state:null,steps,seconds,far:4200,reach:1500,parts:{surface,woods,homes,section,ghost,shafts,pipes,later,bars,drone,trains,pumps:pumps3},next,height,
+ const api={scene,plan,photos:[],state:null,steps,seconds,far:7000,reach:2700,parts:{marks,surface,woods,homes,section,ghost,shafts,pipes,later,bars,drone,trains,pumps:pumps3},next,height,
   set({t=0,clock=0,cut=false,view='line'}={}){
    const s=shorePose(t);api.state=s
    if(cut!==cutNow){cutNow=cut;if(cut&&!soil.map&&page){soil.map=sandTexture(T);soil.map.wrapS=T.RepeatWrapping;soil.needsUpdate=true}
-    open.value=cut?1:0;section.visible=cut;ghost.visible=!cut;woods[0].visible=woods[1].visible=homes[1].visible=!cut;gums.visible=cut
+    open.value=cut?1:0;section.visible=cut;ghost.visible=marks.visible=!cut;woods[0].visible=woods[1].visible=homes[1].visible=!cut;gums.visible=cut
     for(const k of shafts)k.plane.constant=cut?-(k.plane.normal.x*k.cap.x+k.plane.normal.z*k.cap.z):far
     for(const m of rings)m.visible=!cut
     for(const p of [...pipes,...later])if(p){p.wide.visible=!cut;p.pipe.visible=cut}
     for(const g of [...pumps3,...trains.flat().map(q=>q.car)])g.visible=cut}
-   for(const [thin,wide] of threads){thin.visible=view==='beach';wide.visible=!thin.visible}
+   const close=view==='town'||view==='ocean';for(const [thin,wide] of threads){thin.visible=close;wide.visible=!close}
    if(ripples)ripples.offset.set(clock*.0011,clock*.0007)
    // Two trains, one entering as the other leaves.
    trains.forEach((cars,i)=>{const u=((clock*.022+.283+i*.5)%1+1)%1,head=length*(1.02-1.06*u);cars.forEach(({car,heap},j)=>{const at=head+j*4.1;car.visible=cut&&at>1&&at<length-1;if(car.visible)ride(car,at);heap.visible=u<.62});dots[i].position.set(...(p=>[p.x,level,p.z])(lineAt(clamp(head,0,length))));dots[i].visible=head>0&&head<length})
    const moved=s.step===3?s.move:s.step>3?1:0
    pumps3.forEach((car,i)=>{const a=live[i].s,b=next[i]?.s??a;ride(car,mix(a,b,moved))})
-   const away=s.step>=3,dot=cut?.15:view==='beach'?.85:1.75
+   const away=s.step>=3,dot=cut?.15:close?.85:1.75
    pipes.forEach((p,i)=>{const run=!away&&s.pumping?s.flow:0;p.flow(clock,run,dot);p.group.visible=!away;p.end.visible=!away;bars[i].set(s.spread)})
    later.forEach(p=>{if(!p)return;p.group.visible=p.end.visible=away&&s.move>.9;p.flow(clock,s.pumping&&away?s.again:0,dot)})
    drift(clock,s.step>=4?0:clamp((s.spread-.03)*1.4),cut?3.2:7.5)

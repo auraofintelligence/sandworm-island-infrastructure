@@ -21,7 +21,7 @@ export const routes = [
 
 // Each scene has one successor. The last scene returns to its route on the map.
 const walks=[
- ['sand','Amity erosion control','amity-coast amity-routes amity-yard amity-turntable amity-terminal amity-pumps amity-casts amity-restored'],
+ ['sand','Amity erosion control','amity-coast amity-routes amity-yard amity-turntable amity-shore amity-terminal amity-pumps amity-casts amity-restored'],
  ['ferry','At the ferry','ferry panoramas hall junner one-mile parking mallon-north mallon-south loop boarding'],
  ['ferry','A trip across town','studio station-design pods junctions flow water'],
  ['build','One circuit','stages yard entry shed launch face lining cameras belt recovery'],

@@ -1,5 +1,5 @@
 'use strict'
-// The Amity views, with the reef terminal and sand pumps, must be reachable from every
+// The Amity views, with the shore line, reef terminal and sand pumps, must be reachable from every
 // directory of site destinations: the shared Explore Sandworm menu (and its
 // no-JavaScript list), the site map and the search-link directory that feeds
 // the menu's "Go directly to" results and the command centre search.
@@ -18,6 +18,7 @@ const amityViews = [
   ['Amity yard', 'tunnel-studio.html?view=amity&phase=yard'],
   ['Amity launch turntable', 'tunnel-studio.html?view=amity&phase=yard&inspect=table'],
   ['Amity coastal flows', 'tunnel-studio.html?view=amity&phase=coast'],
+  ['Amity shore line', 'tunnel-studio.html?view=amity&phase=shore'],
   ['Amity reef terminal', 'tunnel-studio.html?view=amity&phase=terminal'],
   ['Amity sand pumps', 'tunnel-studio.html?view=amity&phase=pumps']
 ]
@@ -56,12 +57,12 @@ test('The site map lists the Amity views under Using sand locally', () => {
 test('The search-link directory offers the Amity views', () => {
   const listed = searchLinks.map(([href]) => href)
   for (const [label, href] of amityViews) assert.ok(listed.includes(href), 'searchLinks is missing ' + label)
-  for (const [query, href] of [['amity yard', amityViews[0][1]], ['amity turntable', amityViews[1][1]], ['amity coastal', amityViews[2][1]], ['reef barge', amityViews[3][1]], ['toompany', amityViews[4][1]], ['egypt', partner], ['partner funding', partner]]) {
+  for (const [query, href] of [['amity yard', amityViews[0][1]], ['amity turntable', amityViews[1][1]], ['amity coastal', amityViews[2][1]], ['green line', amityViews[3][1]], ['reef barge', amityViews[4][1]], ['toompany', amityViews[5][1]], ['egypt', partner], ['partner funding', partner]]) {
     assert.ok(articleShortcuts(query).some(([h]) => h === href), 'Menu search "' + query + '" does not offer ' + href)
   }
 })
 
-test('The command centre and the sand page lead to the reef terminal and sand pumps', () => {
+test('The command centre and the sand page lead to the shore line, reef terminal and sand pumps', () => {
   const centre = read('command-centre.js')
   assert.match(centre, /newBuild\.parts\.map/)
   assert.ok(centre.includes(partner))

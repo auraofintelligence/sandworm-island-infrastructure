@@ -27,6 +27,8 @@
  {"id":"folding-crane","name":"Folding crane that loads by camera","file":"public/reef-terminal-3d.js","make":"foldingCrane","skill":"coast-works"},
  {"id":"reef-barge","name":"Electric reef barge with a deck slot","file":"public/reef-terminal-3d.js","make":"reefBarge","skill":"coast-works"},
  {"id":"block-pieces","name":"Reef block in twelve pieces","file":"public/reef-terminal-3d.js","make":"blockPieces","skill":"coast-works"},
+ {"id":"shore-route","name":"Green shore line, lost beach and reef row for flat maps","file":"public/shore-route.js","make":"drawShore, shoreMarkup","skill":"island-maps"},
+ {"id":"shore-line","name":"Long real shore with a tunnel, caps and pumps","file":"public/shore-line-3d.js","make":"createShore","skill":"coast-works"},
  {"id":"sand-pump","name":"Underground sand pump","file":"public/sand-pump-3d.js","make":"createPump","skill":"coast-works"},
  {"id":"bush","name":"Trees planted where the photo shows them","file":"public/bush.js","make":"plantBush","skill":"yards-3d"},
  {"id":"new-build","name":"Featured build card","file":"public/new-build.js","make":"newBuild, buildCard","skill":"tours-and-simulations"}

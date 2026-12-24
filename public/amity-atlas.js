@@ -4,6 +4,7 @@ import {parcels} from './amity-map.js'
 import {layouts,clubSize,clubPlace,reservePlan,drawSports} from './amity-layout.js'
 import {drawYard} from './amity-yard-map.js'
 import {armLabels,yardNames} from './amity-network.js'
+import {drawShore,shorePath,mapPumps,shoreName,shoreColour,pumpColour,goneColour,goneSpot,reefColour,reefSpot} from './shore-route.js'
 
 export function atlas(canvas,online,status){
  const ctx=canvas.getContext('2d')
@@ -31,7 +32,7 @@ export function atlas(canvas,online,status){
   }
   let [x,z]=local(centre),scale=Math.min((w-42)/width,(h-68)/height)
   if(phase==='routes'){
-   const points=[...routes,...(other?.routes??[])].flatMap(t=>t.path)
+   const points=[...[...routes,...(other?.routes??[])].flatMap(t=>t.path),...shorePath]
    const xs=points.map(p=>p.x),zs=points.map(p=>p.z)
    x=(Math.min(...xs)+Math.max(...xs))/2;z=(Math.min(...zs)+Math.max(...zs))/2
    scale=Math.min((w-76)/(Math.max(...xs)-Math.min(...xs)),(h-94)/(Math.max(...zs)-Math.min(...zs)))
@@ -52,7 +53,9 @@ export function atlas(canvas,online,status){
    ctx.beginPath();ctx.arc(a,b,radius,0,2*Math.PI)
    ctx.strokeStyle='#07212b';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle=colour;ctx.fill()
   }
-  const used=[]
+  const size=[500,200,100,50,20,10,5,2,1].find(n=>n*scale<=74)||1
+  // Labels keep off the scale bar.
+  const used=[[8,h-38,size*scale+14]]
   function tag([a,b],text,colour,align=0,below=false){
    const fs=wide?13:11
    ctx.font='bold '+fs+'px system-ui'
@@ -88,6 +91,8 @@ export function atlas(canvas,online,status){
     const size=t.amity===chosen?7:4
     line(t.path,'#021923d0',size+3);line(t.path,t.colour,size)
    }
+   // An extra option beside the arms, so it is never part of their total.
+   drawShore(ctx,at,{width:chosen==='shore'?7:4,edge:'#021923'})
    for(const t of routes){
     const end=at(t.anchors.at(-1))
     if(t.amity==='transfer'){
@@ -100,6 +105,10 @@ export function atlas(canvas,online,status){
    }
    dot(origin,gold,6)
    tag(origin,yardNames[yard],gold,1,false)
+   tag(at(shorePath[52]),shoreName,shoreColour,0,true)
+   tag(at(goneSpot),'Beach gone since 2022',goneColour,.35)
+   tag(at(reefSpot),'Reef · idea',reefColour,.6)
+   for(const c of mapPumps)tag(at(c),'Pump '+c.pump,pumpColour,0,true)
    if(other){
     const second=at(other.routes[0].anchors[0])
     dot(second,'#fff',6)
@@ -114,7 +123,6 @@ export function atlas(canvas,online,status){
    drawSports(ctx,...at(xz(clubPlace.centre)),scale)
    dot(sports,'#46ebc9',6);tag(sports,'Proposed stop','#46ebc9',0,true)
   }
-  const size=[500,200,100,50,20,10,5,2,1].find(n=>n*scale<=74)||1
   ctx.fillStyle='#031823d9';ctx.fillRect(8,h-36,size*scale+14,29)
   ctx.fillStyle='#fff';ctx.fillRect(15,h-14,size*scale,2)
   ctx.font='bold 11px system-ui';ctx.textBaseline='alphabetic';ctx.textAlign='center'

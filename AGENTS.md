@@ -34,3 +34,5 @@ For every AI that works here, big or small. Luke decides. Read this page, then o
 - Wall pods are for small bores. 4.5 m tunnels carry containers and large passenger pods.
 - Coast stations stay underground. A small lift brings loads up, and a lid shuts over it so the beach and the ramp stay public.
 - At Amity, 82 Claytons Road (Anglican Diocese) and Reserve South (public land) are both options. Neither is the base. Reserve South stays inside the area Luke marked, well away from the creek.
+- The green shore line runs from Toompany round Amity Point to the ocean side, with caps and pumps. Luke wants a lot of reef, a lot of sand and more pumps there, not fewer. The beach has moved since the 2022 photo, so use the shore in `public/shore-route.js`.
+- Flinders HQ runs everything on the Flinders loop. The clearing has no road, so no trucks: everything arrives by tunnel. The Main Beach line is longer and needs a base too. Both lines meet at Dunwich Airport, which has a road, so it is being compared with Reserve South and the clearing.

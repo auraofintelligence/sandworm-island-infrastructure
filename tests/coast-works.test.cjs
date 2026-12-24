@@ -124,7 +124,9 @@ test('The notes carry the numbers, the risks, the owners and the rules to change
  for(const yard of ['claytons','reserve']){
   const a=terminalNotes(yard),b=pumpNotes(T,'toompany',yard),c=pumpNotes(T,'point',yard)
   assert.match(a.html,/twelve pieces/);assert.match(a.html,/Boats wait while it loads/);assert.match(a.html,/Quandamooka agreement/)
-  for(const n of [b,c]){assert.match(n.html,/75,000 m³/);assert.match(n.html,/years unless the pump holds the line/);assert.match(n.html,/did not recommend adding sand/)}
+  // The photo is from 2022 and the beach has moved since. Counting years from the
+  // photo's tree line gave a false answer, so the page says where the trees are now.
+  for(const n of [b,c]){assert.match(n.html,/75,000 m³/);assert.match(n.html,/The beach has moved/);assert.match(n.html,/data-go-shore/);assert.match(n.html,/did not recommend adding sand/)}
   for(const n of [a,b,c]){assert.match(n.html,/Which rules would need a yes/);assert.match(n.html,/5 February 2027/);assert.doesNotMatch(n.html,/undefined|NaN/)}
  }
  const page=fs.readFileSync(path.join(root,'tunnel-studio.html'),'utf8')

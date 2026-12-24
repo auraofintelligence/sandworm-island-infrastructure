@@ -8,13 +8,17 @@ import {launcher,degrees,indexes} from './yard-launcher.js'
 import {local} from './tunnel-plan.js'
 import {reefCast,attachCast} from './reef-cast.js'
 import {attachCoastWorks} from './coast-panel.js'
+import {shoreName,shoreColour,length as shoreLength} from './shore-route.js'
 
+// Tabs that open a 3D coast scene from coast-panel.js.
+const coastTabs=['terminal','pumps','shore']
 const metres=n=>Math.round(n).toLocaleString('en-AU')+' m'
 const size=reefCast.diameter.toFixed(2)+' m'
 const notes={
  reef:'A small lift beside the boat ramp could bring reef blocks up in twelve pieces and load them onto a barge. A finished block is '+size+' wide, so it cannot pass whole through a 2 m tunnel.',
  toompany:'A pump could bring sand up from the tunnel and send it to the beach beside the rock wall. Check local sand size and whether the next beach would lose sand.',
  point:'A pump could feed the beach that carries sand west towards town. Compare surveys before and after storms to see where the sand went.',
+ shore:'One tunnel behind the houses, from Toompany round Amity Point to the ocean side. Covered caps sit along it, and a pump parks under any cap where the beach needs sand. Red marks beach that has gone since August 2022. The blue dots are a row of reef, drawn as an idea.',
  sports:'What if the reserve had its own stop? The line reaches the proposed Sandy Sports site. A club and a passenger connection would each need their own approval.',
  transfer:'What if materials could change lines here? Check vertical clearance, loading space and how to keep passenger operations separate.'
 }
@@ -42,31 +46,31 @@ export function attachAmity(T,online,yard,tie){
  }
  let pumpSite=null
  const works=attachCoastWorks(T,{box:$('acWorks3d'),notes:$('acWorks'),story,online,site:params.get('site')||'toompany',berth:params.get('berth')||'point',
-  onCoast(key){mode=key;phase='coast';render();coastPick(key)}})
+  onCoast(key){mode=key;phase='coast';render();coastPick(key)},onShore(){phase='shore';render()}})
  const coastPick=key=>$('acBypass').querySelector('[data-drift="'+key+'"]')?.click()
  const compare=()=>both&&phase==='routes'?amityStudy(T,yard==='claytons'?'reserve':'claytons',tie):null
  function editLink(){
-  $('acEdit').href='tunnel-studio.html?'+new URLSearchParams({view:'amity-line',yard,tie,arm:chosen})
+  $('acEdit').href='tunnel-studio.html?'+new URLSearchParams({view:'amity-line',yard,tie,arm:chosen==='shore'?first:chosen})
  }
  function highlight(key){
   chosen=key
   if(firstDrives.includes(key))first=key
   press('ac-arm',key)
-  const {length}=study.routes.find(t=>t.amity===key)
+  const shore=key==='shore',{length}=shore?{length:shoreLength}:study.routes.find(t=>t.amity===key)
   set('acInfo',notes[key])
   const trial=$('acTrial')
-  trial.hidden=key==='sports'||key==='transfer'
+  trial.hidden=shore||key==='sports'||key==='transfer'
   trial.href='spoil.html?'+new URLSearchParams({arm:key,metres:Math.round(length),yard})+'#amity-haul'
   trial.textContent='Test hauling sand over '+metres(length)+' ↗'
   map(study,phase,key,undefined,compare())
-  const go=$('acGo'),tab=key==='reef'?'terminal':key==='toompany'||key==='point'?'pumps':''
-  go.hidden=!tab;go.textContent=key==='reef'?'See the reef terminal in 3D →':'See this sand pump in 3D →'
+  const go=$('acGo'),tab=key==='reef'?'terminal':key==='toompany'||key==='point'?'pumps':shore?'shore':''
+  go.hidden=!tab;go.textContent=shore?'See the shore line in 3D →':key==='reef'?'See the reef terminal in 3D →':'See this sand pump in 3D →'
   go.onclick=()=>{if(tab==='pumps')pumpSite=key;phase=tab;render()}
   editLink()
  }
  function routes(){
   const other=compare()
-  story(other?'Which yard could serve the coast?':'What if '+yardNames[yard]+' served three coastal sites?','Two sand pump sites, a reef block landing and a stop at Sandy Sports Amity. Every station connects to either yard. Compare one, the other or both.')
+  story(other?'Which yard could serve the coast?':'What if '+yardNames[yard]+' served three coastal sites?','Two sand pump sites, a reef block landing and a stop at Sandy Sports Amity. Every station connects to either yard. Compare one, the other or both. The green line is one more option: pumps all along the shore. Red marks beach that has gone since August 2022.')
   set('acHubNote',hubNotes[other?'both':yard]+' '+caution)
   press('tie',tie)
   const transfer=study.routes.find(t=>t.amity==='transfer')
@@ -80,6 +84,7 @@ export function attachAmity(T,online,yard,tie){
    b.onclick=()=>highlight(t.amity)
    return b
   }))
+  $('acShore').onclick=()=>highlight('shore')
   highlight(chosen)
  }
  const machine=launcher(state=>map(study,phase,chosen,state))
@@ -227,8 +232,10 @@ export function attachAmity(T,online,yard,tie){
   if(study?.yard!==yard||study.tie!==tie)study=amityStudy(T,yard,tie)
   if(chosen==='transfer'&&tie==='separate')chosen='point'
   press('yard',compare()?'both':yard);press('phase-view',phase)
+  // On a narrow screen the tabs scroll sideways, so keep the open one in view.
+  dialog.querySelector('.acViews [aria-pressed=true]')?.scrollIntoView({block:'nearest',inline:'nearest'})
   dialog.querySelector('[data-phase-view="sports"]').hidden=yard!=='reserve'
-  const isCast=phase==='casts',isDrift=phase==='coast',isRoutes=phase==='routes',isWorks=phase==='terminal'||phase==='pumps'
+  const isCast=phase==='casts',isDrift=phase==='coast',isRoutes=phase==='routes',isWorks=coastTabs.includes(phase)
   $('acCasts').hidden=$('acShapes').hidden=!isCast
   $('amityAtlas').hidden=dialog.querySelector('.acCredit').hidden=isCast||isDrift||isWorks
   $('acWorks').hidden=$('acWorks3d').hidden=!isWorks
@@ -237,6 +244,7 @@ export function attachAmity(T,online,yard,tie){
   $('acRoutes').hidden=!isRoutes;$('acPlan').hidden=isRoutes||isCast||isDrift||isWorks
   set('acStatus',isDrift?'Coastal evidence':isWorks?'Idea to test':isCast?'Model study':phase==='sports'?'Club · Unapproved':'What if? · Unapproved')
   $('amityAtlas').setAttribute('aria-label',({routes:'One proposed line with three coastal branches and a link to Sandy Sports',yard:'Proposed yard with numbered equipment and circulation',sports:'Possible club layout with a proposed stop',restore:'Outline of the former yard'})[phase]||'Amity')
+  const shore=$('acShore');shore.style.setProperty('--arm',shoreColour);shore.firstChild.textContent=shoreName;shore.lastChild.textContent=metres(shoreLength)
   editLink()
   if(isRoutes)routes()
   else if(isCast)casts()
