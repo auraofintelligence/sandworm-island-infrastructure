@@ -3,10 +3,11 @@
 // mean sea level. Outlines were traced by eye from the photo, so treat every
 // edge as good to a couple of metres. The seabed is a guess: only the 20 m
 // channel depth comes from the council's 2019 plan. Survey before any design.
+// The boat ramp is the exception: its ground, seabed and rocks are surveyed.
 import {pins,armLabels} from './amity-network.js'
 import {layouts} from './amity-layout.js'
 import {local} from './tunnel-plan.js'
-import {groundAt,reliefOrigins} from './amity-relief.js'
+import {survey,underRamp,mapped} from './ramp-site.js'
 
 const {hypot,max,min,exp,atan2,PI,cos,sin}=Math
 // Tides at Amity in metres to AHD, council plan page 43.
@@ -20,6 +21,8 @@ const photo=(file,x,z,width)=>({file:folder+file+'.jpg',x,z,width,height:width*a
 // falls away. `bush` is the live tree line. `water` is the sea at the photo's edge.
 export const coastSites={
  reef:{
+  // Laser survey heights from ramp-site.js. `fine` is the part drawn every metre.
+  survey,sink:underRamp,quiet:mapped,fine:[-37,-18,9,34,1],
   water:0x212e2e,near:photo('reef-near',-10,2,121.2121),far:photo('reef-far',-20,2,303.0303),
   shore:[
    ['rock',[[-9,-123],[-8,-100],[-7.5,-80],[-7,-60],[-6.5,-45],[-7,-30],[-6,-20],[-7,-14],[-14,-12.5],[-19,-14.5],[-26,-14],[-24.5,-8],[-31,-2.5],[-28.5,2],[-31,6],[-35,9],[-36,15],[-33,17.5],[-25,18.6],[-22,18.3]]],
@@ -30,8 +33,7 @@ export const coastSites={
   ],
   land:[[132,127],[132,-123]],
   drop:[[-22,-130],[-24,-80],[-27,-50],[-30,-20],[-36,-6],[-38.5,8],[-37.5,20],[-38,45],[-42,60],[-50,90],[-52,130]],
-  roofs:[[[9,-112],[26,-109],[20,-90],[6,-95]],[[78,-117],[90,-117],[92,-107],[102,-104],[100,-97],[94,-98],[92,-90],[83,-93],[83,-99],[76,-101]],[[104,-49],[120,-43],[117,-34],[101,-40]],[[98,-20],[111,-18],[108,-3],[96,-6]]],
-  relief:'reserve',bare:[[-42,-21],[1,-21],[1,22],[-42,22]]
+  roofs:[[[9,-112],[26,-109],[20,-90],[6,-95]],[[78,-117],[90,-117],[92,-107],[102,-104],[100,-97],[94,-98],[92,-90],[83,-93],[83,-99],[76,-101]],[[104,-49],[120,-43],[117,-34],[101,-40]],[[98,-20],[111,-18],[108,-3],[96,-6]]]
  },
  toompany:{
   water:0x232b2b,near:photo('toompany-near',-34,8,151.5152),far:photo('toompany-far',-60,0,339.3939),
@@ -57,7 +59,7 @@ export const coastSites={
   land:[[-382,250],[123,250]],
   drop:[[160,-190],[80,-215],[-40,-225],[-150,-215],[-240,-150],[-255,-95],[-262,-40],[-272,0],[-288,34],[-320,60],[-395,92],[-450,112]],
   bush:[[123,-14],[100,-24],[82,-20],[64,-22],[44,-30],[22,-30],[3,-39],[-16,-44],[-34,-41],[-50,-32],[-67,-29],[-80,-20],[-96,-12],[-108,2],[-122,12],[-140,22],[-152,33.4],[-170.5,48.4],[-190.5,68.4],[-210.5,81.4],[-230.5,93.4],[-250.5,106.4],[-270.5,118.4],[-285.5,128.4],[-300.5,142.4],[-325.5,145.4],[-350.5,148.4],[-370.5,153.4],[-382,155]],
-  floor:1.75,bare:[[-172,27],[-152,-6],[-131,-36],[-143,-60],[-122,-90],[-95,-98],[-58,-97],[-74,-60],[-94,-35],[-113,-8],[-134,13]],
+  floor:1.75,
   roofs:[[[-129,75.4],[-112,76.4],[-112.5,94.4],[-121,94.4],[-122.5,89.4],[-129,88.9]],[[-99.5,62.4],[-88.5,64.4],[-91,78.9],[-103,77.4]],[[-103,78.9],[-92.5,80.4],[-93,92.4],[-104,89.9]],[[-192.5,83.4],[-181.5,84.4],[-181.5,92.4],[-190.5,92.4]],[[-275.5,147.9],[-259.5,149.4],[-260.5,171.9],[-274,169.9]],[[-291.5,156.4],[-277.5,157.4],[-278,170.4],[-292.5,169.4]],[[-320.5,153.9],[-307,150.9],[-304.5,162.4],[-319.5,164.9]],[[-365.5,146.4],[-361.5,142.9],[-349.5,156.9],[-354,161.9],[-360.5,153.4]]],
   // Waves and the incoming tide carry sand down this side, towards the houses.
   drift:[[-194,-23],[-199,-8],[-204,6],[-211,24],[-218,42],[-228,58],[-243,72],[-262,85],[-285,96],[-310,106],[-335,114],[-356,122]]
@@ -94,40 +96,29 @@ function outline(key){
  lines.set(key,made);return made
 }
 export const shoreLine=key=>outline(key).shore
-export const isLand=(key,x,z)=>within(outline(key).ring,x,z)
+// A surveyed site uses its survey for every height. The traced lines only say what
+// kind of edge it is.
+export const isLand=(key,x,z)=>coastSites[key].survey?coastSites[key].survey(x,z)>.05:within(outline(key).ring,x,z)
 function edgeAt(key,x,z){
  let best={d:Infinity}
  for(const [kind,path] of coastSites[key].shore){const q=nearestOn(path,x,z);if(q.d<best.d)best={...q,kind}}
  return best
 }
 export const shoreAt=edgeAt
-const reliefShift=local(pins.reef).map((v,i)=>v-local(reliefOrigins.reserve)[i])
-function lidar(x,z){
- const s=5,u=(x+reliefShift[0])/s-.5,v=(z+reliefShift[1])/s-.5,i=Math.floor(u),j=Math.floor(v),f=u-i,g=v-j
- const h=[[0,0],[1,0],[0,1],[1,1]].map(([a,b])=>groundAt('reserve',(i+a+.5)*s,(j+b+.5)*s)),known=h.filter(n=>n!==null&&n>.4)
- if(!known.length)return null
- const mean=known.reduce((a,b)=>a+b)/known.length,[a,b,c,d]=h.map(n=>n===null||n<.4?mean:n)
- return (a*(1-f)+b*f)*(1-g)+(c*(1-f)+d*f)*g
-}
-const steps={rock:.75,wall:3,ramp:.13,beach:.085}
 export function seabed(key,x,z){
+ if(coastSites[key].survey)return min(coastSites[key].survey(x,z),-.05)
  const shore=edgeAt(key,x,z),drop=nearestOn(coastSites[key].drop,x,z),surf=key==='point',deep=surf?3.4:5
  if(within(outline(key).ledge,x,z))return -.12-(deep-.12)*(shore.d/(shore.d+drop.d||1))**.85
  return -deep-(channelDepth-deep)*(1-exp(-drop.d/(surf?70:20)))
 }
 export const inBush=(key,x,z)=>!!outline(key).bush&&within(outline(key).bush,x,z)
 export function groundHeight(key,x,z){
+ if(coastSites[key].survey)return coastSites[key].survey(x,z)
  if(!isLand(key,x,z))return seabed(key,x,z)
- const {d,kind}=edgeAt(key,x,z),site=coastSites[key],rise=steps[kind]
- if(site.relief){
-  // The laser survey thins out over the rock groyne, so keep it low and level.
-  const point=within(site.bare,x,z),h=min(lidar(x,z)??(point?1.3:kind==='rock'?3.2:2.2),point?1.75:9)
-  return min(h,.05+d*(kind==='beach'?.12:rise))
- }
  // An open beach, a worn step at the tree line, then the forest floor.
- const {floor}=site,beach=floor-.95,roll=.12*sin(x*.21)*cos(z*.17)
+ const {d,kind}=edgeAt(key,x,z),site=coastSites[key],{floor}=site,beach=floor-.95,roll=.12*sin(x*.21)*cos(z*.17)
  if(inBush(key,x,z))return beach+(floor-beach)*min(1,nearestOn(site.bush,x,z).d/1.7)+roll
- return kind==='rock'?min(floor,.05+d*rise):.05+(beach-.05)*(1-exp(-d/13))+roll*min(1,d/20)
+ return kind==='rock'?min(floor,.05+d*.75):.05+(beach-.05)*(1-exp(-d/13))+roll*min(1,d/20)
 }
 // Straight tunnel heading, in plan radians, as it arrives at a station.
 export function arrival(key,yard='claytons',end=[0,0]){

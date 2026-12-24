@@ -5,6 +5,8 @@
 // `stops` adds a row of moments to jump to: [{at,text}]. The scene moves there.
 // `toggles` adds switches beside Names, Key and Full screen: {key,text,on(),set(on)}.
 // scene-tools.js draws those and lays everything out on a phone.
+// `wake(view)` runs before the story plays or a view opens, for a scene that can also
+// stand still, like a place as it is today.
 //
 // A scene ("world") offers:
 //   scene       a T.Group
@@ -17,7 +19,9 @@
 //               views that show it on a phone, where only a few names fit
 // and may offer: key() → rows for the legend, as scene-tools.js describes,
 // avoid(name) → [[point,size]], things no label should cover,
+// caption(step) → words that replace the whole line under the scene,
 // ride(name) → a moving point to stay with, tour [[time,view]],
+// poster, the moment to stand still on until someone plays, so the scene opens on its best picture,
 // mood(name) → {sky,fog,sun,fill}, sun:{target,size,from}, sunFor(name) → the same for one view,
 // near, far and reach for a long scene, flat (true while a map is showing, so a drag slides it),
 // tick(dt) → true while it still has something to finish, dispose(), photos:[[url,material or materials]], leafy, drawn().
@@ -27,7 +31,7 @@ import {sceneTools} from './scene-tools.js'
 
 const {cos,sin,tan,max,min,abs,PI}=Math
 const calm=()=>globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],seconds=70,play:playText='Play',choices=[],stops=[],toggles=[],online=true,onStep=()=>{},credit=''}={}){
+export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],seconds=70,play:playText='Play',choices=[],stops=[],toggles=[],online=true,onStep=()=>{},wake=()=>{},credit=''}={}){
  host.classList.add('yard3d')
  const button=(attr,key,text)=>'<button type="button" '+attr+'="'+key+'">'+text+'</button>'
  host.innerHTML='<canvas tabindex="0" role="img" aria-label="'+about+'. '+hint().replaceAll(' ·',',')+'. Arrow keys turn, plus and minus zoom."></canvas><div class="y3Pins"></div>'+
@@ -47,7 +51,7 @@ export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],s
  scene.background=sky;scene.fog=new T.FogExp2(0x0b2530,1e-6)
  const fill=new T.HemisphereLight(0xe9f4ff,0x8b8267,1.7),sun=new T.DirectionalLight(0xfff0d2,2.6),soft=new T.DirectionalLight(0xbfe6ff,.7)
  sun.castShadow=true;sun.shadow.mapSize.set(small?1536:2048,small?1536:2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.1;scene.add(fill,sun,sun.target,soft,soft.target)
- let world=null,view=Object.keys(views)[0],t=0,clock=0,playing=false,guided=false,dirty=true,frame=0,last=0,step=-1,rode=null,flight=null,travel=null,stop=null,moved=false
+ let world=null,view=Object.keys(views)[0],t=0,clock=0,playing=false,guided=false,dirty=true,frame=0,last=0,step=-1,rode=null,flight=null,travel=null,stop=null,moved=false,fresh=true
  let yaw=0,pitch=.6,range=90
  const centre=new T.Vector3(),pins=[],{free}=tools
  const goal=name=>{const aspect=(canvas.clientWidth||1)/(canvas.clientHeight||1);return world.view(name,{...free(),aspect})}
@@ -79,14 +83,14 @@ export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],s
   view=name;if(!keep)guided=false
   for(const b of host.querySelectorAll('[data-y3]'))b.setAttribute('aria-pressed',b.dataset.y3===view)
   tools.view(view)
-  const near=world?.start?.[name];if(near!==undefined&&!playing&&!keep&&(t<near[0]||t>near[1])){t=near[0];clock=t*seconds;label()}
+  const near=world?.start?.[name];if(near!==undefined&&!playing&&!keep&&(t<near[0]||t>near[1])){fresh=false;t=near[0];clock=t*seconds;label()}
   mood();if(stay){aim(world?.sunFor?.(view)||world?.sun);dirty=true}else preset(glide);pose();kick()
  }
  function pose(){
   if(!world)return
-  world.set({t,clock,view,cut:cuts.includes(view)})
+  world.set({t:fresh&&world.poster||t,clock,view,cut:cuts.includes(view)})
   const now=max(0,steps.findIndex(s=>t<s[3]||s[3]===1)),[name,text]=steps[now]
-  const line=(stops.length?name+' · ':(now+1)+' · '+name+'. ')+(world.says?.(now)||text)
+  const line=world.caption?.(now)||(stops.length?name+' · ':(now+1)+' · '+name+'. ')+(world.says?.(now)||text)
   if(caption.textContent!==line)caption.textContent=line
   slider.value=t;slider.setAttribute('aria-valuetext',name)
   if(stops.length){mark();tools.year(String(world.state?.year??name))}
@@ -107,7 +111,7 @@ export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],s
  }
  // Move through time to a moment, rather than jump there.
  function go(to){
-  playing=false;label();if(calm()||abs(to-t)<1e-6){t=to;clock=t*seconds;pose();kick();return}
+  playing=fresh=false;label();if(calm()||abs(to-t)<1e-6){t=to;clock=t*seconds;pose();kick();return}
   travel={from:t,to,k:0,long:min(3.2,.9+abs(to-t)*4)};kick()
  }
  if(row)row.onclick=e=>{const b=e.target.closest('[data-stop]');if(b&&world)go(stops[b.dataset.stop].at)}
@@ -156,11 +160,12 @@ export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],s
  function label(){play.textContent=playing?'Pause':t>=1?'Play again':t>0?'Continue':playText;play.dataset.on=playing}
  play.onclick=()=>{
   if(!world)return
-  playing=!playing;travel=null
+  if(!playing)wake()
+  playing=!playing;fresh=false;travel=null
   if(playing){guided=true;stop=null;if(t>=1)t=0;step=-1}
   label();kick()
  }
- slider.oninput=()=>{playing=false;travel=null;t=slider.valueAsNumber;clock=t*seconds;label();pose();kick()}
+ slider.oninput=()=>{wake();playing=fresh=false;travel=null;t=slider.valueAsNumber;clock=t*seconds;label();pose();kick()}
  // With fixed moments, letting go settles on the nearest one and an arrow key
  // moves to the next.
  const near=()=>stops.reduce((a,p,i)=>abs(p.at-t)<abs(stops[a].at-t)?i:a,0)
@@ -168,7 +173,7 @@ export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],s
   slider.onpointerup=()=>setTimeout(()=>go(stops[near()].at))
   slider.onkeydown=e=>{const by={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(!by)return;e.preventDefault();go(stops[max(0,min(stops.length-1,near()+by))].at)}
  }
- for(const b of host.querySelectorAll('[data-y3]'))b.onclick=()=>choose(b.dataset.y3,{glide:true})
+ for(const b of host.querySelectorAll('[data-y3]'))b.onclick=()=>{wake(b.dataset.y3);choose(b.dataset.y3,{glide:true})}
  const press=(key,value)=>{for(const b of host.querySelectorAll('[data-choice="'+key+'"] button'))b.setAttribute('aria-pressed',b.dataset.value===value)}
  for(const c of choices){press(c.key,c.value);q('[data-choice="'+c.key+'"]').onclick=e=>{const b=e.target.closest('button');if(!b)return;press(c.key,b.dataset.value);c.pick(b.dataset.value);if(world){pose();if(c.look)choose(c.look,{glide:true});kick()}}}
  const controls=sceneControls(T,canvas,{camera,centre,root:()=>world?.scene,active:()=>!!world,skip:m=>world?.leafy?.test(m.name),buttons:host,
@@ -196,7 +201,7 @@ export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],s
  }
  // `stay` keeps the camera where the visitor left it.
  function show(next,{at=0,look,stay=false}={}){
-  clear();world=next;scene.add(world.scene);t=at;clock=t*seconds;playing=false;step=-1
+  clear();world=next;scene.add(world.scene);t=at;clock=t*seconds;playing=false;fresh=!at;step=-1
   world.scene.traverse(o=>{if(o.isMesh)for(const m of [].concat(o.material))if(m.clippingPlanes?.length)m.clipShadows=true})
   camera.far=world.far||1400;aim(world.sun)
   for(const p of world.pins||[]){
@@ -221,7 +226,7 @@ export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],s
   // True once the visitor has moved the camera away from the chosen view.
   get moved(){return moved},get camera(){return {centre:centre.toArray(),yaw,pitch,range}},get view(){return view},get world(){return world},get drawn(){const {triangles,calls}=renderer.info.render;return {triangles,calls}},
   // Checks and picture sheets can jump to an exact moment.
-  seek(value,name){playing=false;travel=null;t=value;clock=t*seconds;if(name)choose(name,{keep:true});label();pose();flight=null;draw()},
+  seek(value,name){playing=fresh=false;travel=null;t=value;clock=t*seconds;if(name)choose(name,{keep:true});label();pose();flight=null;draw()},
   tools,
   dispose(){watch.disconnect();tools.dispose();controls.dispose();clear();renderer.dispose();host.replaceChildren()}}
 }

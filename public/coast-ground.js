@@ -20,8 +20,8 @@ export function coastGround(T,key,{shaft,level,hole=3.2,round=2.5,flat=5,detail=
  const cutting={clippingPlanes:clip,clipIntersection:wedge<=PI,clipShadows:true}
  const mat=(color,more={})=>new T.MeshStandardMaterial({color,roughness:.95,...cutting,...more})
  const height=(x,z)=>{
-  const h=groundHeight(key,x,z),d=max(abs(x-shaft.x),abs(z-shaft.z))
-  if(d>flat+3||h<level-2.2)return h
+  const h=groundHeight(key,x,z)-(site.sink?.(x,z)||0),d=max(abs(x-shaft.x),abs(z-shaft.z))
+  if(d>flat+3||h<level-(site.survey?9:2.2))return h
   const t=min(1,max(0,(d-flat)/3)),e=t*t*(3-2*t);return level*(1-e)+h*e
  }
  // --- Land and seabed, one sheet close in and one further out ---------------
@@ -49,7 +49,10 @@ export function coastGround(T,key,{shaft,level,hole=3.2,round=2.5,flat=5,detail=
  const inset=3,we=wide.west+wide.width,ws=wide.north+wide.height,coarse=detail<1?9:6.5
  // The close photo stops where the wide one does, so nothing hangs in the air.
  const step=detail<1?2.6:1.7,nw=max(near.west,wide.west),nn=max(near.north,wide.north),e=min(near.west+near.width,we),s=min(near.north+near.height,ws)
- sheet(lines(nw,e,step,[shaft.x-hole,shaft.x+hole]),lines(nn,s,step,[shaft.z-hole,shaft.z+hole]),near,skins[0],
+ // `fine` is a part of the ground that needs closer lines: [west, north, east, south, metres].
+ const extra=(a,b)=>{if(!site.fine||detail<1)return [];const k=site.fine[4],out=[];for(let v=site.fine[a];v<=site.fine[b];v+=k)out.push(v);return out}
+ const spaced=(a,b,fixed,more)=>[...new Set([...lines(a,b,step,fixed).filter(v=>fixed.includes(v)||v===a||v===b||!more.length||v<more[0]-.6||v>more.at(-1)+.6),...more.filter(v=>v>a&&v<b&&fixed.every(f=>abs(f-v)>.25))])].sort((p,q)=>p-q)
+ sheet(spaced(nw,e,[shaft.x-hole,shaft.x+hole],extra(0,2)),spaced(nn,s,[shaft.z-hole,shaft.z+hole],extra(1,3)),near,skins[0],
   (x,z)=>abs(x-shaft.x)<hole&&abs(z-shaft.z)<hole).name='Close ground'
  // A shared border counts as inside, so the two sheets never fight there.
  const inner=(x,z,m)=>(x>nw+m||nw===wide.west)&&(x<e-m||e===we)&&(z>nn+m||nn===wide.north)&&(z<s-m||s===ws)
@@ -61,6 +64,8 @@ export function coastGround(T,key,{shaft,level,hole=3.2,round=2.5,flat=5,detail=
  const pg=new T.ShapeGeometry(plate,40),pu=pg.attributes.uv,pp=pg.attributes.position
  for(let i=0;i<pu.count;i++)pu.setXY(i,...uvIn(near,shaft.x+pp.getX(i),shaft.z-pp.getY(i)))
  const apron=new T.Mesh(pg,skins[0]);apron.rotation.x=-PI/2;apron.position.set(shaft.x,level,shaft.z);apron.receiveShadow=true;group.add(apron)
+ const cover=new T.Mesh(new T.PlaneGeometry(2*hole+.5,2*hole+.5).rotateX(-PI/2),skins[0]);cover.name='Cover for today';cover.position.set(shaft.x,level+.006,shaft.z);cover.receiveShadow=true;cover.visible=false;group.add(cover)
+ {const p=cover.geometry.attributes.position,u=cover.geometry.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,...uvIn(near,shaft.x+p.getX(i),shaft.z+p.getZ(i)))}
  // --- Water -------------------------------------------------------------------
  // The surface is the photo itself, flat at the level of the tide. It clears in
  // the shallows, and turns solid and pale when you look along it.
@@ -216,7 +221,7 @@ export function coastGround(T,key,{shaft,level,hole=3.2,round=2.5,flat=5,detail=
   const m=new T.Mesh(g,[w===near?skins[0]:skins[1],mat(0xe6e5dc)]);m.rotation.x=-PI/2;m.position.y=low;m.castShadow=m.receiveShadow=true;m.name='House';group.add(m)
  }
  setTide(0)
- return {inBlock,group,site,clip,cutting,mat,height,facing,wedge,afloat,foam,setTide,openCut,closeCut,section,
+ return {inBlock,group,cover,site,clip,cutting,mat,height,facing,wedge,afloat,foam,setTide,openCut,closeCut,section,
   ripple:t=>{if(ripples)ripples.offset.set(t*.006,t*.004)},
   get tide(){return tide},
   photos:[[near.file,[skins[0],seaSkins[0]]],[wide.file,[skins[1],seaSkins[1]]]]}

@@ -1,5 +1,6 @@
 // Bush for 3D sites. Pass tree positions read from an aerial photo and a
-// ground height. The nearest trees are full gums. The rest are the same gum
+// ground height. A third number on a position makes that tree bigger or smaller.
+// The nearest trees are full gums. The rest are the same gum
 // with fewer, larger leaf clusters, so a phone can still draw hundreds.
 import {garden} from './station-trees.js'
 
@@ -12,7 +13,7 @@ export function plantBush(T,woods,spots,{near:reach,height,clip=[],detail=1,full
  const dress=m=>{m.clippingPlanes=clip;return m}
  function plantRow(geometry,material,list,scale,shadow=true){
   const m=new T.InstancedMesh(geometry,material,list.length),o=new T.Object3D()
-  list.forEach((q,i)=>{o.position.set(q[0],height(...q),q[1]);o.rotation.y=vary(q,1)*6.28;o.scale.setScalar(scale(q)*size);o.updateMatrix();m.setMatrixAt(i,o.matrix)})
+  list.forEach((q,i)=>{o.position.set(q[0],height(...q),q[1]);o.rotation.y=vary(q,1)*6.28;o.scale.setScalar(scale(q)*size*(q[2]||1));o.updateMatrix();m.setMatrixAt(i,o.matrix)})
   m.castShadow=shadow;m.receiveShadow=true;m.frustumCulled=false;woods.add(m);return m
  }
  // Far trees borrow the near trees' leaf colours, so no ring shows between them.

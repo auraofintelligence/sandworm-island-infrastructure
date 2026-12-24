@@ -34,10 +34,11 @@ For every AI that works here, big or small. Luke decides. Read this page, then o
 - Every yard uses the working tunnel machine. Every 3D scene uses the shared controls.
 - Wall pods are for small bores. 4.5 m tunnels carry containers and large passenger pods.
 - Coast stations stay underground. A small lift brings loads up, and a lid shuts over it so the beach and the ramp stay public. Sand drops through the road into a funnel with pumps below it. No pump sits in the tunnel.
+- At the Amity boat ramp, the reef barge lands and moors on the old ramp between the rocks. The public ramp stays open. `docs/amity-ramp.md` says what was measured there.
 - At Amity, 82 Claytons Road (Anglican Diocese) and Reserve South (public land) are both options. Neither is the base. Reserve South stays inside the area Luke marked, well away from the creek.
 - The green shore line runs from Toompany round Amity Point to the ocean side, with caps and pumps. Luke wants a lot of reef, a lot of sand and more pumps there, not fewer. The beach has moved since the 2022 photo, so use the shore in `public/shore-route.js`.
 - Flinders HQ runs everything on the Flinders loop. The clearing has no road, so no trucks: everything arrives by tunnel. The Main Beach line is longer and needs a base too. Both lines meet at Dunwich Airport. The clearing and the airport share the best flat ground on the island, so check `docs/island-heights.md` before drawing the HQ.
 - Amity through time shows the original maps and the 3D on one slider. Guesses are marked, and unknown spots say "about here". Skill: `old-maps`.
-- Before adding anything to a real place, model it as it stands today. The concrete plant and the bus depot are done. Skill: `site-today`.
+- Before adding anything to a real place, model it as it stands today. The concrete plant, the bus depot and the Amity boat ramp are done. Skill: `site-today`.
 - The 4.5 m machine digs every tunnel, Amity included. The 2 m trial there was an early guess, and the sand from the bigger bore is worth having.
 - There is no reason to limit how many lines people draw. The number in `public/tunnel-concept.js` only stops a broken file.

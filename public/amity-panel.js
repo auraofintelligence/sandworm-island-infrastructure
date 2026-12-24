@@ -16,7 +16,7 @@ const coastTabs=['history','terminal','pumps','shore']
 const metres=n=>Math.round(n).toLocaleString('en-AU')+' m'
 const size=reefCast.diameter.toFixed(2)+' m'
 const notes={
- reef:'A small lift beside the boat ramp could bring whole reef blocks up and load them onto a barge.',
+ reef:'A small lift beside the boat ramp could bring whole reef blocks up. A barge would land on the old ramp and load itself.',
  toompany:'A pump could bring sand up from the tunnel and send it to the beach beside the rock wall. Check local sand size and whether the next beach would lose sand.',
  point:'A pump could feed the beach that carries sand west towards town. Compare surveys before and after storms to see where the sand went.',
  shore:'One tunnel behind the houses, from Toompany round Amity Point to the ocean side. Pumps sit along it, each under a covered lid with a funnel below the road, ready where the beach needs sand. Red marks beach that has gone since August 2022. The blue dots are a row of reef, drawn as an idea.',
@@ -46,7 +46,7 @@ export function attachAmity(T,online,yard,tie){
   set('acQuestion',question);set('acStory',body);$('acStory').hidden=!body
  }
  let pumpSite=null
- const works=attachCoastWorks(T,{box:$('acWorks3d'),notes:$('acWorks'),story,online,site:params.get('site')||'toompany',berth:params.get('berth')||'point',
+ const works=attachCoastWorks(T,{box:$('acWorks3d'),notes:$('acWorks'),story,online,site:params.get('site')||'toompany',ramp:params.get('ramp'),
   onCoast(key){mode=key;phase='coast';render();coastPick(key)},onShore(){phase='shore';render()}})
  const coastPick=key=>$('acBypass').querySelector('[data-drift="'+key+'"]')?.click()
  let sand,lengths=[]

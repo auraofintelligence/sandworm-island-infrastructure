@@ -17,7 +17,7 @@ export const stops=[
  ['amity-works','Amity Point · New build','What if the works stayed underground?',
   'Three small stations could reach the coast from one yard inland. Open each one, press play and ask what would have to change before any of it could go ahead.',
   'tunnel-studio.html?view=amity&phase=terminal','amity-reef-terminal',['tunnel-studio','spoil','sources'],
-  {...live('Reef terminal','amity-terminal','A lift brings whole reef blocks up beside the boat ramp. A crane stands them on a barge, then the lid shuts. Press play to load four.'),key:'terminal',link:['Open the reef terminal study','tunnel-studio.html?view=amity&phase=terminal']},
+  {...live('Reef terminal','amity-terminal','Choose Today to see the real boat ramp. Then press play. A lift brings whole reef blocks up, and a barge lands on the old ramp and loads itself.'),key:'terminal',link:['Open the reef terminal study','tunnel-studio.html?view=amity&phase=terminal']},
   {...live('Sand pumps','amity-pumps','Sand comes through the tunnel, mixes with seawater and is pumped to the beach on the incoming tide. Compare Toompany with Amity Point.'),key:'pumps',link:['Open the sand pump study','tunnel-studio.html?view=amity&phase=pumps']},
   {...live('3D yard','amity-yard','What if a turning lift could launch every tunnel from one yard? Compare 82 Claytons Road with Reserve South. Neither has been agreed.'),key:'yard',link:['Open the full yard study','tunnel-studio.html?view=amity&phase=yard']}],
  ['ferry','Gumpi · Junner Street','A ferry hall by the bay',

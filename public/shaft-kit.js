@@ -92,8 +92,9 @@ export function flatCarrier(T,id=1){
  for(const x of [-1.45,-.5,.5,1.45])k.box(0x26343d,x,bed-.004,0,.2,.02,w-.3)
  k.finish();group.add(cargo);return {group,cargo}
 }
-// The lift: a round deck on two masts. Its road lines up with the tunnel.
-export function createHoist(T,{inner=3.1,top=2,road=-15.7,across=PI/2,cutting={}}={}){
+// The lift: a round deck on two masts. Its road lines up with the tunnel. With
+// `turns`, the middle of the deck is a turntable, so a carrier can leave another way.
+export function createHoist(T,{inner=3.1,top=2,road=-15.7,across=PI/2,cutting={},turns=false}={}){
  const group=new T.Group(),deck=new T.Group();group.name='Lift';deck.name='Lift deck';group.add(deck);group.rotation.y=-(across-PI/2)
  const fixed=kit(T,group,new T.MeshStandardMaterial({roughness:.6,metalness:.3,...cutting})),long=top-road
  for(const s of [-1,1]){
@@ -104,10 +105,13 @@ export function createHoist(T,{inner=3.1,top=2,road=-15.7,across=PI/2,cutting={}
  const k=kit(T,deck,new T.MeshStandardMaterial({roughness:.6,metalness:.25})),R=inner-.12
  k.tube(0x4d6773,0,-.07,0,R-.18,.12);k.tube(dark,0,-.22,0,R-.3,.2)
  for(let i=0;i<4;i++)k.box(steel,0,-.44,0,2*R-.7,.26,.2,[0,i*PI/4,0])
- for(const z of [-.32,.32])k.box(0xa6a49c,0,.005,z*r,2*R-.5,.03,.24*r)
+ const table=new T.Group(),p=turns?kit(T,table,new T.MeshStandardMaterial({roughness:.6,metalness:.25})):k,reach=turns?2.42:R-.25;table.name='Turntable';deck.add(table)
+ if(turns){p.tube(0x6b8591,0,0,0,reach,.03);for(let i=0;i<40;i++){const a=i*PI/20;p.box(i%2?0xe8eee9:dark,cos(a)*(reach-.06),.018,sin(a)*(reach-.06),.1,.012,.38,[0,-a,0])}}
+ for(const z of [-.32,.32])p.box(0xa6a49c,0,turns?.012:.005,z*r,2*reach-(turns?.24:0),.03,.24*r)
+ if(turns)p.finish()
  for(const s of [-1,1]){k.box(teal,0,.15,s*(R-.24),.62,.75,.2);k.box(yellow,0,.55,s*(R-.24),.66,.08,.24);k.tube(silver,.0,.2,s*(R-.12),.1,.5,[0,0,PI/2])}
  for(let i=0;i<48;i++){const a=i*PI/24;if(abs(sin(a))>.45)k.box(i%2?yellow:dark,cos(a)*(R-.24),.0,sin(a)*(R-.24),.2,.03,.36,[0,-a,0])}
  k.finish()
- return {group,deck,set:u=>{deck.position.y=road+(top-road)*u;return deck.position.y},long}
+ return {group,deck,table,set:u=>{deck.position.y=road+(top-road)*u;return deck.position.y},long}
 }
 export {kit,ease,clamp,max}

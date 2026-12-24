@@ -50,7 +50,7 @@ export const scenes=[
    'Follow the green line round Amity Point. Move the pumps and see how much beach has gone since 2022.',
    ['amity-terminal','amity-pumps','amity-coast'],'amity-shore-line.webp'),
  scene(amity,'amity-terminal','Reef terminal and barge','3D',coast+'&phase=terminal',
-   'Watch a lift, a crane and an electric barge load whole reef blocks beside the Amity boat ramp.',
+   'See the real Amity boat ramp, then watch a barge land on the old one and load whole reef blocks.',
    ['amity-pumps','amity-casts','reuse'],'amity-reef-terminal.webp'),
  scene(amity,'amity-pumps','Sand pumps at the coast','3D',coast+'&phase=pumps',
    'See sand come through a tunnel, mix with seawater and pump out to the beach on the incoming tide.',

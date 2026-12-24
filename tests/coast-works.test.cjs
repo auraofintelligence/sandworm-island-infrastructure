@@ -25,7 +25,7 @@ test('Every station keeps Luke’s pin and name, and the lift stays close to it'
   for(const w of ['near','far'])assert.ok(fs.existsSync(path.join(root,sites.coastSites[key][w].file)))
  }
  assert.ok(reef.terminalPlan().fromPin<=10.01)
- // People stand on dry ground, outside the barrier.
+ // People stand on dry ground, outside the fence that rises while it works.
  for(const w of createTerminal(T,{detail:.5}).parts.people){const {x,z}=w.root.position;assert.ok(sites.isLand('reef',x,z)&&!sites.within(reef.closedArea,x,z),'person at '+[x,z])}
  for(const key of pump.pumpSites)for(const w of createPump(T,key,{detail:.5}).parts.crew){const {x,z}=w.root.position;assert.ok(sites.isLand(key,x,z),key+' person at '+[x,z])}
  for(const key of pump.pumpSites)assert.deepEqual([pump.pumpPlan(key).shaft.x,pump.pumpPlan(key).shaft.z],[0,0])
@@ -48,61 +48,103 @@ test('Whole blocks ride standing up, clear the 4.5 m tunnel wall and keep the Ma
  const {tonnes}=reef.reefBlock();assert.ok(tonnes>6&&tonnes<7);assert.ok(reef.reefBlock(max).tonnes<8)
 })
 
-test('The barge floats clear of the rocks and the ramp, or fits between the guide piles',()=>{
- const plan=reef.terminalPlan(),{point,ramp}=reef.berths
- assert.ok(plan.draft>.4&&plan.draft<1.1)
- for(const [x,z] of reef.bargeRing(point)){
-  assert.ok(!sites.isLand('reef',x,z));assert.ok(sites.shoreAt('reef',x,z).d>1.8)
-  assert.ok(sites.seabed('reef',x,z)<-plan.draft-1.5)
-  assert.ok(reef.lanePiles.flat().every(([a,b])=>hypot(x-a,z-b)>12))
+// Luke asked for the real place on 24 December 2026, with the barge landing on the old
+// ramp. The shore crane and both of its berths went, so these rules replaced theirs.
+const {survey,oldRamp,publicRamp,lanePiles,rocks,besideRamp}=require('../public/ramp-site.js')
+const tidesItWorks=[-1.02,-.72,-.4,0,.3,.5,.76]
+test('The barge lands on the old ramp at every ordinary tide without touching the bottom',()=>{
+ const plan=reef.terminalPlan(),{length:l,beam,rake,flap,chamfer,nose}=reef.barge,air=.1
+ assert.equal(sites.tides.high,.76);assert.ok(plan.draft>.4&&plan.draft<.75)
+ for(const tide of tidesItWorks){
+  const bow=plan.moored(tide)-l/2;let rubble=0
+  // The bottom is flat, then rises over the last few metres to the bow.
+  for(let r=bow;r<bow+l;r+=.5)for(let o=-beam/2;o<=beam/2;o+=.5){
+   if(Math.abs(o)>reef.mix(nose/2,beam/2,Math.min(1,(r-bow)/chamfer))+.01)continue
+   const k=Math.min(1,(r-bow)/rake),bottom=tide+.15-(.15+plan.draft)*k-air,over=survey(...oldRamp.at(r,o))-bottom
+   if(over>0){rubble+=over/4;assert.ok(over<.3&&o<=-3,'ground in the way at tide '+tide+', '+r.toFixed(1)+' m out, '+o)}
+  }
+  // At high tide, a few barrows of rubble along the south edge would have to go.
+  assert.ok(rubble<.4,'only a little rubble to move')
+  // Both pairs of posts stay beside the hull, whatever the tide.
+  for(const r of reef.posts.at)assert.ok(r>bow+reef.barge.chamfer-.05&&r<bow+l,'post beside the hull at tide '+tide)
+  // The flap's foot rests on the slab, above the water.
+  const foot=bow-flap*Math.cos(reef.flapAngle(plan,bow,tide+reef.barge.depth-plan.draft));assert.ok(plan.slab(foot)>tide+.15&&foot>reef.landing.start+3)
  }
- const at=([x,z])=>{const dx=x-ramp.x,dz=z-ramp.z,c=Math.cos(ramp.turn),s=Math.sin(ramp.turn);return [dx*c+dz*s,-dx*s+dz*c]}
- for(const pile of reef.lanePiles.flat()){const [s,across]=at(pile);if(Math.abs(s)<reef.barge.length/2)assert.ok(Math.abs(across)>reef.barge.beam/2+.17+.1,'pile '+pile)}
- // A finished block passes through the slot with room to spare.
- const {diameter}=require('../public/reef-cast.js').reefCast
- assert.ok(diameter<reef.barge.slot-.5&&diameter<reef.barge.opening-.5)
- // Even the biggest load stays off the sand, and the blocks never touch.
- assert.ok(reef.terminalPlan('claytons',reef.blockSizes.max).draft<1);assert.ok(reef.blockSizes.max<reef.barge.pitch-.4)
+ assert.ok(reef.posts.side-reef.posts.radius-beam/2>.2);assert.ok(plan.edge(sites.tides.lowest)<reef.landing.end,'concrete reaches past the lowest tide')
+ // Only the listed rocks are in the way.
+ const stay=besideRamp.filter(q=>!reef.inTheWay.includes(q)&&q.r>17&&q.r<60);assert.ok(reef.inTheWay.length<=8)
+ for(const q of stay)assert.ok(Math.abs(q.o)-q.size/2>beam/2+.3,'rock at '+q.r.toFixed(1))
+ // The new concrete keeps the old slope and sits on the old ground.
+ for(let r=6;r<=30;r+=2){const up=plan.slab(r)-survey(...oldRamp.at(r));assert.ok(up>.1&&up<.9,'slab '+up.toFixed(2)+' m up at '+r)}
+ // A finished block passes through the slot, and blocks never touch on deck.
+ const {diameter}=require('../public/reef-cast.js').reefCast;assert.ok(diameter<reef.barge.slot-.5&&diameter<reef.barge.opening-.5)
+ assert.ok(reef.terminalPlan('claytons',reef.blockSizes.max).draft<.8);assert.ok(reef.blockSizes.max<reef.barge.pitch-.4)
 })
 
-test('The crane reaches every nest and keeps every load behind the barrier or over the water',()=>{
- const plan=reef.terminalPlan()
- for(const far of Object.values(plan.reach))assert.ok(far<reef.craneLimit-.8)
- const world=createTerminal(T,{detail:.5}),bed=[[-9,18],[26,13],[28,24],[-7,31]],ends=[reef.barrier[0],reef.barrier.at(-1)]
- for(const [x,z] of ends)assert.ok(sites.shoreAt('reef',x,z).d<1.6,'the barrier meets the water')
- for(const berth of ['point','ramp']){
-  world.setBerth(berth);let last=null
-  for(let i=0;i<=6000;i++){
-   const t=i/6000;world.set({t,clock:0});const tip=world.at.tip()
-   if(last)assert.ok(hypot(...tip.map((q,d)=>q-last[d]))<1.9,berth+' crane jumps at '+t);last=tip
-   const seen=world.state.carry;if(seen&&seen.u>.16&&seen.u<.94){const p=world.at.block();assert.ok(hypot(p[0]-tip[0],p[2]-tip[2])<.12,berth+' load hangs from the hook at '+t)}
-   const c=world.state.carry
-   if(c&&c.u>.151&&c.u<.949){
-    const p=world.at.block(),top=Math.max(0,sites.groundHeight('reef',p[0],p[2]))
-    assert.ok(p[1]>top+.2,'load above the ground')
-    if(berth==='point')assert.ok(!sites.within(bed,p[0],p[2]),'load over the ramp at '+t)
-    // The whole block, not just its middle. Water counts, open ground does not.
-    for(let a=0;a<8;a++){const x=p[0]+1.7*Math.cos(a*PI/4),z=p[2]+1.7*Math.sin(a*PI/4);assert.ok(sites.within(reef.closedArea,x,z)||!sites.isLand('reef',x,z)||sites.shoreAt('reef',x,z).d<.5,berth+' load outside the barrier at '+t)}
+test('The public ramp stays open: nothing new stands in it or in the water off it',()=>{
+ const plan=reef.terminalPlan();assert.ok(plan.apart>12,'barge '+plan.apart+' m away')
+ const clear=([x,z],text)=>{const [s,o]=publicRamp.locate(x,z);assert.ok(s<-1||Math.abs(o)>publicRamp.width/2+.1,text+' at '+[s,o].map(v=>v.toFixed(1)))}
+ for(const q of reef.barrier)clear(q,'fence');for(const r of reef.posts.at)for(const s of [-1,1])clear(oldRamp.at(r,s*reef.posts.side),'post')
+ for(let r=0;r<=70;r+=2)for(const o of [-3.5,3.5])clear(oldRamp.at(r,o),'way in')
+ const {offset,width,from}=reef.pontoon;assert.ok(-offset-width/2>publicRamp.width/2+.1&&from>20)
+ // The pontoon stands off the beach side, where the water is deep enough at mean tide.
+ for(let s=from+3;s<reef.pontoon.to;s+=3)assert.ok(survey(...publicRamp.at(s,offset))<-.4)
+})
+
+test('The carrier keeps its wheels on the road, and no load jumps, tips or swings over people',()=>{
+ for(const yard of ['claytons','reserve']){
+  const world=createTerminal(T,{yard,detail:.5}),{carrier,boat,hoist}=world.parts,plan=world.plan;let last=null
+  // A turning load clears the lift's masts and brackets.
+  assert.ok(2.74*Math.cos(plan.turn/2)-.5>reef.blockSizes.max/2,yard+' load clears the masts');assert.ok(Math.abs(plan.turn)<PI/2)
+  for(let i=0;i<=9000;i++){
+   const t=i/9000;world.set({t,clock:0});const s=world.state,p=world.at.block();if(!p){last=null;continue}
+   if(last&&s.gone<.02&&s.load===last.load&&s.held===last.held)assert.ok(hypot(...p.map((q,d)=>q-last.p[d]))<.42,'jump at '+t);last={p,load:s.load,held:s.held}
+   if(s.drive>.02&&s.drive<.98){
+    // Both axles sit on the slab, the flap or the deck.
+    const g=carrier.group;g.updateMatrixWorld(true)
+    for(const x of [-1.24,1.24]){const w=g.localToWorld(v.set(x,-1.701,0)),[r]=oldRamp.locate(w.x,w.z),road=reef.roadHeight(plan,Math.max(0,r),world.bow);assert.ok(Math.abs(w.y-road)<.09,'wheels '+(w.y-road).toFixed(2)+' m off the road at '+t)}
+    assert.ok(Math.abs(g.rotation.z)<.2,'tips too far');assert.ok(world.bow,'the flap is down')
    }
+   if(p[1]>plan.ground){const out=!sites.within(reef.closedArea,p[0],p[2]);assert.ok(!out,'load outside the fence at '+t)}
+   if(s.held!==null){const q=boat.group.worldToLocal(v.set(...p));assert.ok(Math.abs(q.z)<.02,'held over the middle of the deck');for(let n=0;n<s.done;n++)assert.ok(q.x>boat.nests[n]+3,'never over a standing block')}
   }
  }
 })
 
-test('Every block rides up, stands on the barge and the first one ends on the seabed',()=>{
- const world=createTerminal(T,{detail:.5}),{blocks,boat,carrier}=world.parts,block=blocks[0].group,box=()=>new T.Box3().setFromObject(block,true)
+test('Every block stands on the barge and the first one ends on the seabed',()=>{
+ const world=createTerminal(T,{detail:.5}),{blocks,boat,carrier}=world.parts,block=blocks[0].group,box=()=>new T.Box3().setFromObject(block,true),[land,lift,load,leave,place]=reef.steps
  // Up the lift with its carrier, then on the deck with the other three.
- world.set({t:.11});assert.equal(world.state.load,0);assert.ok(hypot(block.position.x-carrier.group.position.x,block.position.z-carrier.group.position.z)<.01)
- world.set({t:.735});for(const {group:g} of blocks){assert.ok(g.visible);assert.ok(new T.Box3().setFromObject(g,true).min.y>boat.group.position.y+boat.deck-.05)}
- world.set({t:.5});assert.ok(box().min.y>boat.group.position.y+boat.deck-.05)
+ world.set({t:lift[2]+.06});assert.equal(world.state.load,0);assert.ok(hypot(block.position.x-carrier.group.position.x,block.position.z-carrier.group.position.z)<.01)
+ world.set({t:leave[2]+.001});assert.equal(world.state.done,4);for(const {group:g} of blocks){assert.ok(g.visible);const low=new T.Box3().setFromObject(g,true).min.y-boat.group.position.y-boat.deck;assert.ok(low>.1&&low<.4,'on its stand')}
  world.set({t:1});const end=box();assert.ok(Math.abs(end.min.y-world.drop[1])<.4,'rests on the bed')
  for(let i=0;i<=60;i++){
-  world.set({t:.87+.13*i/60});const b=box(),deck=world.parts.boat.group.position.y+world.parts.boat.deck
+  world.set({t:place[2]+(1-place[2])*i/60});const b=box(),deck=boat.group.position.y+boat.deck
   if(b.min.y>deck+.15||b.max.y<deck-3)continue
-  const local=world.parts.boat.group.worldToLocal(b.getCenter(new T.Vector3()))
-  assert.ok(Math.abs(local.x-(-reef.barge.length/2+reef.barge.slot/2))<.35,'over the slot')
+  const local=boat.group.worldToLocal(b.getCenter(new T.Vector3()))
+  assert.ok(Math.abs(local.x-reef.barge.well)<.35,'over the slot')
+ }
+ // The claws reach under the top ring, close there and open wide enough to pass it.
+ for(const size of [reef.blockSizes.min,reef.blockSizes.start,reef.blockSizes.max]){
+  const b=reef.reefBlock(size),{rings,tube}=require('../public/reef-cast.js').reefCast,ring=rings[1][1]*(1+tube)*b.k,s=size/reef.blockSizes.start
+  assert.ok(.7*s<ring-.03&&1.0*s>ring+.05,size+' m ring fits the claws')
  }
  // The size slider changes every block at once, and nothing sinks or floats.
  world.set({t:1});world.setBlock(reef.blockSizes.min);const small=box();assert.ok(small.max.x-small.min.x<reef.blockSizes.min+.05);assert.ok(Math.abs(small.min.y-world.drop[1])<.4)
+})
+
+test('Today shows the real place with nothing added, and heights come from the survey',()=>{
+ const world=createTerminal(T,{detail:.5,mode:'today'}),{idea,today}=world.parts,{x,z}=reef.terminalPlan().shaft
+ assert.equal(idea.visible,false);assert.equal(world.ground.cover.visible,true)
+ // The ground is whole where the lift would go.
+ world.scene.updateMatrixWorld(true)
+ const down=new T.Raycaster(new T.Vector3(x,60,z),new T.Vector3(0,-1,0)),hit=down.intersectObject(world.ground.cover)[0];assert.ok(Math.abs(hit.point.y-survey(x,z))<.12)
+ // Old parts leave with the upgrade and come back for today.
+ const old=today.group.getObjectByName('Goes in the upgrade');assert.equal(old.visible,true);world.setMode('upgrade');assert.equal(old.visible,false);assert.equal(world.ground.cover.visible,false);assert.equal(idea.visible,true);world.setMode('today');assert.equal(old.visible,true)
+ // Checked by hand against the state survey: the gravel, the old ramp and the channel.
+ for(const [spot,least,most] of [[[-6,8],1.3,1.6],[oldRamp.at(20),-.4,0],[oldRamp.at(44),-9,-5],[publicRamp.at(10),1.55,1.8]]){const h=survey(...spot);assert.ok(h>least&&h<most,spot+' is '+h)}
+ for(let s=1;s<38;s+=3)assert.ok(Math.abs(publicRamp.height(s)-survey(...publicRamp.at(s)))<.1,'public ramp '+s+' m down')
+ assert.ok(rocks.length>250);for(const [a,b] of rocks){const [s,o]=publicRamp.locate(a,b);assert.ok(s<0||s>publicRamp.length||Math.abs(o)>publicRamp.width/2-.4,'no rock on the ramp')}
+ for(const q of lanePiles.flat())assert.ok(survey(...q)<.6);assert.equal(sites.groundHeight('reef',12,20),survey(12,20))
 })
 
 test('The pumps keep sand moving, reach the beach and state the tree line honestly',()=>{
@@ -169,7 +211,7 @@ test('Every scene opens and closes its cutaway from either yard, with a real hol
 test('The notes carry the numbers, the risks, the owners and the rules to change',()=>{
  for(const yard of ['claytons','reserve']){
   const a=terminalNotes(yard),b=pumpNotes(T,'toompany',yard),c=pumpNotes(T,'point',yard)
-  assert.match(a.html,/cast in one piece and rides standing up/);assert.match(a.html,/id="acBlock"/);assert.doesNotMatch(a.html,/twelve/);assert.match(a.html,/Boats wait while it loads/);assert.match(a.html,/Quandamooka agreement/)
+  assert.match(a.html,/cast in one piece and rides standing up/);assert.match(a.html,/id="acBlock"/);assert.doesNotMatch(a.html,/twelve/);assert.match(a.html,/The public ramp stays open/);assert.match(a.html,/No crane on the point/);assert.match(a.html,/laser survey/);assert.match(a.html,/Quandamooka agreement/)
   // The photo is from 2022 and the beach has moved since. Counting years from the
   // photo's tree line gave a false answer, so the page says where the trees are now.
   for(const n of [b,c]){assert.match(n.html,/75,000 m³/);assert.match(n.html,/The beach has moved/);assert.match(n.html,/data-go-shore/);assert.match(n.html,/did not recommend adding sand/)}

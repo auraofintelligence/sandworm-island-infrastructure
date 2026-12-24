@@ -75,18 +75,19 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
   - Ask people in Amity where the race track, the pilot station and the old houses stood.
   - Look for charts from before 1886.
 - [ ] **Amity reef loading terminal**
-  - Round one spot only. Luke means the old boat ramps, which are not found yet. Get the exact place from him, then move the terminal there.
-  - Heights come from a laser map. Survey the gravel, the rocks and the seabed before drawing it any finer.
-  - coast-works 3 → 6: One name and one number for each pump, and guide lines that fade out up close so the real pipe shows.
+  - Get ground-level photos of the old ramp. The bollards, the rope and the flat blocks were only seen from above.
+  - The deeper seabed comes from older soundings. A fresh depth survey comes before any post or barge.
+  - Put the other reef shapes on the barge once they are modelled.
 - [ ] **Amity shore line with caps and pumps**
   - Measure the shore again from a new satellite pass every few months. docs/shore-measure.md says how.
   - Luke wants a lot more reef and sand. Model the row of reef with whole blocks once the reef shapes are done.
   - Find where the lost sand went. Banks off the point are the first place to look.
+  - coast-works 6 → 7: The real place first, from a survey, behind a Today button. A barge that lands on what is there and loads itself.
 - [ ] **Toompany and Amity Point sand pumps**
   - Both scenes show the beach from 2022. Redraw them on today's shore, the way the shore line does. At Amity Point the lid is now at the edge of the beach, so move it back along its tunnel to where the shore line crosses.
   - Find a steady source of clean sand. Show it on the map.
   - Heights are estimated from the photo. Replace them with a survey.
-  - coast-works 3 → 6: One name and one number for each pump, and guide lines that fade out up close so the real pipe shows.
+  - coast-works 3 → 7: The real place first, from a survey, behind a Today button. A barge that lands on what is there and loads itself.
 - [ ] **Tunnel lining factory**
   - scene-controls 1 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
@@ -137,7 +138,7 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
 | --- | --- | --- |
 | [add-or-change-a-part](.agents/skills/add-or-change-a-part/SKILL.md) | 1 | What to do when you make a better part, design or process. Use when adding a machine, replacing an older version, or learning something the next yard, station or animation should have. |
 | [clear-picture](.agents/skills/clear-picture/SKILL.md) | 1 | Keep menus off the picture. Use for every map and 3D scene, above all on a phone, and whenever you add names, colours or buttons. |
-| [coast-works](.agents/skills/coast-works/SKILL.md) | 6 | Build a small station on the shore. Use for a reef terminal, sand pump, ferry lift, outlet or any other work beside a beach or boat ramp. |
+| [coast-works](.agents/skills/coast-works/SKILL.md) | 7 | Build a small station on the shore. Use for a reef terminal, sand pump, ferry lift, outlet or any other work beside a beach or boat ramp. |
 | [island-maps](.agents/skills/island-maps/SKILL.md) | 2 | Draw routes, yards or stations on any island map. Use for the home map, journey map, Tunnel Studio, command centre and coverage maps. |
 | [launch-lift](.agents/skills/launch-lift/SKILL.md) | 3 | Launch several tunnels from one yard. Use for any yard with two or more tunnels, turntables, launch shafts or the future self-sinking deck. |
 | [old-maps](.agents/skills/old-maps/SKILL.md) | 1 | Line up old maps, surveys and photos of a place and show them beside a 3D version on one time slider. Use to add a year to Amity through time, or to make the same thing for another place. |
@@ -181,8 +182,10 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
 | Amity shore sites: pins, photos, heights, tides and tree line | `public/coast-sites.js` | `coastSites, groundHeight, seabed, tides, setback` |
 | Shore with photo, sea, rocks and cutaway | `public/coast-ground.js` | `coastGround` |
 | Hidden lift, sealed lid, 4.5 m tunnel and flat carrier | `public/shaft-kit.js` | `createShaft, createHoist, tunnelRun, flatCarrier` |
-| Folding crane that loads by camera | `public/reef-terminal-3d.js` | `foldingCrane` |
-| Electric reef barge with a deck slot | `public/reef-terminal-3d.js` | `reefBarge` |
+| Electric reef barge that lands, loads itself and has a deck slot | `public/reef-barge.js` | `reefBarge, liftingFrame, strut` |
+| The real Amity boat ramp: heights, rocks, posts and the old ramp, in numbers | `public/ramp-site.js` | `survey, publicRamp, oldRamp` |
+| The Amity boat ramp in 3D as it is today, and any sloping slab | `public/ramp-today.js` | `rampToday, rampSurface` |
+| New concrete, mooring posts, rising fence and floating pontoon | `public/ramp-upgrade.js` | `rampUpgrade` |
 | One whole reef block, any size that fits | `public/reef-terminal-3d.js` | `wholeBlock` |
 | One tunnel size for every Amity scene | `public/amity-size.js` | `cut` |
 | Sand dug, cast and left for the beach, for any tunnel size | `public/sand-budget.js` | `budget, perMetre` |

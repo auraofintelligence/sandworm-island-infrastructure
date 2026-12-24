@@ -2,7 +2,7 @@
 // from coast-view.js. The words here use the same plans, so a changed size
 // changes the sentence too. Sources sit beside the claims they support.
 import {amityStudy,armLabels} from './amity-network.js'
-import {terminalPlan,reefBlock,blockSizes,airAround,barge,berths} from './reef-terminal.js'
+import {terminalPlan,reefBlock,blockSizes,airAround,barge,landing,inTheWay} from './reef-terminal.js'
 import {pumpPlan,lostEachYear,pumpModel} from './sand-pump.js'
 import {coastSites,tides} from './coast-sites.js'
 import {reefCast} from './reef-cast.js'
@@ -20,6 +20,8 @@ export const sources={
  plan:'https://www.redland.qld.gov.au/files/assets/public/v/1/roads-and-marine/marine-facilities-permits-and-licences/amity-point-semp/amity-point-semp-central-reach/documents/shorleine-erosion-management-plan.pdf',
  crane:'https://www.offshore-mag.com/equipment-engineering/article/14300929/optilft-joins-palfinger-aker-bps-remotely-controlled-offshore-crane-initiative',
  vessel:'https://www.amsa.gov.au/vessels-operators/domestic-commercial-vessels/autonomous-vessels-australia',
+ ramp:'https://publications.qld.gov.au/dataset/redland-city-council-l-plans/resource/e80c5046-d357-4d24-992c-63d56cd54dfd',
+ heights:'https://spatial-img.information.qld.gov.au/arcgis/rest/services/Elevation/DEM_TimeSeries_AllUsers/ImageServer/info/iteminfo',
  study:'https://www.redland.qld.gov.au/files/assets/public/v/2/roads-and-marine/marine-facilities-permits-and-licences/amity-point-semp/amity-point-semp-northern-reach/northern-reach-amity-point-coastal-processes-assessment.pdf',
  tidal:'https://www.qld.gov.au/environment/coasts-waterways/plans/development/tidal-works',
  satellite:'https://browser.dataspace.copernicus.eu/?zoom=15&lat=-27.3905&lng=153.4535&themeId=DEFAULT-THEME&datasetId=S2_L2A_CDAS&fromTime=2026-12-15T00%3A00%3A00.000Z&toTime=2026-12-15T23%3A59%3A59.999Z&layerId=1_TRUE_COLOR',
@@ -28,32 +30,37 @@ export const sources={
 const open=link(sources.review,'Comment by 5 February 2027')
 // Luke's order: find what works, then list the rules it would need changed.
 const rules=items=>'<h4>Which rules would need a yes?</h4><p>Design for what works first. Then ask for the changes it needs.</p>'+list([...items,'<b>Tidal works rules.</b> Queensland is reviewing them now. '+open])
-// What one size of reef block means for the tunnel, the crane and the barge.
-export function blockFacts(size,yard='claytons'){
- const {tonnes,height}=reefBlock(size),air=airAround(size),p=terminalPlan(yard,size)
+// What one size of reef block means for the tunnel, the gantry and the barge.
+export function blockFacts(size){
+ const {tonnes,height}=reefBlock(size),air=airAround(size)
  return {facts:fact('One block',tonnes.toFixed(1)+' tonnes')+fact('Height',height.toFixed(1)+' m')+fact('Room to the tunnel wall',round(air*100)+' cm')+fact('A barge load',round(barge.nests*tonnes)+' tonnes'),
-  text:'Each block is cast in one piece and rides standing up. '+(size>=blockSizes.max-.01?'This is the biggest that fits.':blockSizes.max.toFixed(1)+' m is the biggest that fits.')+' The crane would hold '+tonnes.toFixed(1)+' tonnes at '+round(p.reach.point)+' m, off the point. The Mallon block is '+reefCast.diameter.toFixed(1)+' m across, so this is a smaller copy of it.'}
+  text:'Each block is cast in one piece and rides standing up. '+(size>=blockSizes.max-.01?'This is the biggest that fits.':blockSizes.max.toFixed(1)+' m is the biggest that fits.')+' The barge’s gantry would lift '+tonnes.toFixed(1)+' tonnes at a time. The Mallon block is '+reefCast.diameter.toFixed(1)+' m across, so this is a smaller copy of it.'}
 }
+const words=['no','one','two','three','four','five','six','seven','eight','nine','ten']
 export function terminalNotes(yard,size=blockSizes.start){
- const p=terminalPlan(yard,size),lid=2*(p.shaft.outer+.42),block=blockFacts(size,yard)
+ const p=terminalPlan(yard,size),block=blockFacts(size),rocks=words[inTheWay.length]
  return {
-  question:'Could one small lift load reef blocks here?',
-  story:'The tunnel stays underground. A lift brings whole reef blocks up beside the boat ramp. A crane stands them on a barge, then the lid shuts and the point is public again.',
-  html:'<div class="acData acFour">'+fact('Space on the gravel',round(lid*lid+3.8**2)+' m²')+fact('Lift',round(p.travel)+' m')+fact('Barge',barge.length+' × '+barge.beam+' m')+fact('Blocks a trip',barge.nests)+'</div>'+
-   '<h4>How would it share the ramp?</h4>'+list([
-    '<b>Off the point.</b> The barge never touches the ramp, so boats keep launching. The current is stronger and the crane reaches '+round(p.reach.point)+' m.',
-    '<b>At the ramp.</b> The water is calmer and the crane reaches '+round(p.reach.ramp)+' m. Boats wait while it loads. The guide piles leave about 8 m for a '+barge.beam+' m barge.',
-    '<b>Both ways.</b> A fence closes the end of the point while the crane works, so nobody walks under a load. It comes down when the barge leaves.'])+
+  question:'Could the old boat ramp load a reef barge?',
+  story:'A hidden lift brings whole reef blocks up from the tunnel. A barge lands on the old ramp and loads itself. The public ramp never closes.',
+  html:'<div class="acData acFour">'+fact('Lift',round(p.travel)+' m')+fact('Barge',barge.length+' × '+barge.beam+' m')+fact('Blocks a trip',barge.nests)+fact('New concrete',round(p.concrete)+' m²')+'</div>'+
+   '<h4>What is there today?</h4><p>A public ramp, and an older one that runs off the point between the rocks. The state owns the ramp and Redland City Council looks after it. '+link(sources.ramp,'State plan')+' Choose <b>Today</b> under the scene to see it with nothing added.</p>'+
+   '<h4>How would they share it?</h4>'+list([
+    '<b>The public ramp stays open.</b> The barge lands on the old one, about '+round(p.apart)+' m from the public ramp’s posts.',
+    '<b>Same spot, same slope.</b> New concrete goes over the old ramp, falling 1 in '+(1/landing.fall).toFixed(1)+'. About '+rocks+' rocks and a little rubble would move.',
+    '<b>No crane on the point.</b> The barge brings its own gantry. Posts hold it while it slides up and down the slope with the tide.',
+    '<b>Open again after.</b> A fence rises from the ground while it works. When the barge leaves, the fence drops and the lid shuts.',
+    '<b>Something for boaties.</b> A floating pontoon beside the public ramp would make it easier to launch alone.'])+
    '<h4>How big could a reef block be?</h4><div class="acSlide"><div class="between"><label for="acBlock">Size across the base</label><output for="acBlock">'+size.toFixed(1)+' m</output></div><input type="range" id="acBlock" min="'+blockSizes.min+'" max="'+blockSizes.max+'" step="'+blockSizes.step+'" value="'+size+'"></div>'+
    '<div class="acData acFour" data-block-facts>'+block.facts+'</div><p data-block-says>'+block.text+'</p>'+
    '<h4>What could stop it?</h4>'+list([
-    'The gravel is only about '+(p.ground-tides.highest).toFixed(1)+' m above the highest tide on the laser map. The lid would have to seal like a ship’s hatch.',
+    'The gravel is only about '+(p.ground-tides.highest).toFixed(1)+' m above the highest tide on the laser survey. The lid would have to seal like a ship’s hatch.',
     'The bank can slump. Council’s plan says slides start about 10 m down. This shaft goes about '+round(p.travel)+' m down, and it is about '+round(p.shorewards)+' m from the water. Drill and test the ground first. '+link(sources.plan+'#page=12','Council plan'),
-    'Cranes that unload boats without a driver are still being proven on Norwegian oil platforms. '+link(sources.crane,'Crane trial')])+
-   rules(['<b>The ramp.</b> The state owns it and Redland City Council runs it. Loading times would need their agreement.',
+    'A king tide or a big swell would mean waiting. The posts hold the barge from the lowest tide to an ordinary high one.',
+    'Lifting without a driver on a moving deck is new. Cranes that unload boats on their own are still being proven on Norwegian oil platforms. '+link(sources.crane,'Crane trial')])+
+   rules(['<b>The ramp.</b> New concrete, posts and a pontoon would need a yes from the state and the council.',
     '<b>The barge.</b> A crewless vessel needs its own approval from the maritime safety authority. '+link(sources.vessel,'AMSA'),
     '<b>The reef site.</b> Marine park approval, seabed surveys and Quandamooka agreement come before any block goes in.'])+
-   '<p class="acFine">This is round one. The lift is drawn '+round(p.fromPin)+' m from Luke’s pin, clear of the trees. It may move to the old boat ramps once Luke marks them. Sizes are first guesses. Nothing here has been engineered or approved.</p>'}
+   '<p class="acFine">The ground comes from the state’s 2022 laser survey. '+link(sources.heights,'State heights')+' That map fills deeper water with older soundings, so the seabed needs a fresh survey. Rocks, posts and slabs were traced from the 2022 aerial photo. Sizes of new things are first guesses. Nothing here has been engineered or approved.</p>'}
 }
 export function pumpNotes(T,key,yard){
  const p=pumpPlan(key,yard),{run}=p,left=budget(bores.start,amityStudy(T,yard).metres).left,point=key==='point'
@@ -80,7 +87,7 @@ export function pumpNotes(T,key,yard){
     '<b>The beach.</b> Marine park approval, coastal approval and Quandamooka agreement come before any pipe or shaft.'])+
    '<p class="acFine">Pump sums assume 0.2 mm sand, a '+round(run.pipe*1000)+' mm pipe and 15% sand by volume. Tide and drift arrows are a sketch. Heights are estimated from the photo.</p>'}
 }
-export function attachCoastWorks(T,{box,notes,story,online,site='toompany',berth='point',onCoast=()=>{},onShore=()=>{}}){
+export function attachCoastWorks(T,{box,notes,story,online,site='toompany',ramp='upgrade',onCoast=()=>{},onShore=()=>{}}){
  let viewer,kind,from,panel,shore,past,block=blockSizes.start,loading=0,here=Object.hasOwn(coastSites,site)&&site!=='reef'?site:'toompany'
  async function words(){
   panel=null;notes.onclick=null
@@ -99,7 +106,7 @@ export function attachCoastWorks(T,{box,notes,story,online,site='toompany',berth
  // Words change as you drag. The 3D scene follows.
  notes.addEventListener('input',e=>{
   if(e.target.id!=='acBlock')return
-  block=e.target.valueAsNumber;const n=blockFacts(block,from);notes.querySelector('[for=acBlock]+output').textContent=block.toFixed(1)+' m'
+  block=e.target.valueAsNumber;const n=blockFacts(block);notes.querySelector('[for=acBlock]+output').textContent=block.toFixed(1)+' m'
   notes.querySelector('[data-block-facts]').innerHTML=n.facts;notes.querySelector('[data-block-says]').textContent=n.text;viewer?.setBlock?.(block)
  })
  // On a phone the window is one long page, so a button in the words goes back up to
@@ -123,7 +130,7 @@ export function attachCoastWorks(T,{box,notes,story,online,site='toompany',berth
      viewer=made;return
     }
     const {terminalViewer,pumpViewer,shoreViewer}=await import('./coast-view.js');await ready;if(mine!==loading)return
-    const made=next==='terminal'?await terminalViewer(T,box,{yard,online,berth:Object.hasOwn(berths,berth)?berth:'point',size:block}):next==='shore'?await shoreViewer(T,box,{online,...shore,onCap:n=>panel?.pick(n)}):await pumpViewer(T,box,{yard,online,site:here,onSite:key=>{here=key;words()}})
+    const made=next==='terminal'?await terminalViewer(T,box,{yard,online,mode:ramp==='today'?ramp:'upgrade',size:block,onMode:next=>{ramp=next}}):next==='shore'?await shoreViewer(T,box,{online,...shore,onCap:n=>panel?.pick(n)}):await pumpViewer(T,box,{yard,online,site:here,onSite:key=>{here=key;words()}})
     if(mine!==loading){made.dispose();return}
     viewer=made
    }catch(error){console.error(error);if(mine!==loading)return
