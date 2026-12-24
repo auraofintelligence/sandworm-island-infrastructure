@@ -40,4 +40,6 @@
  .tourYard .y3Row{flex-wrap:nowrap}
  .tourYard .y3Row .y3Time{order:0;flex:1}
 }
+/* The caption and buttons need room on a phone, so the model gets a taller box. */
+@media(max-width:850px){#stage:has(.tourWorks){min-height:clamp(430px,112vw,600px)}#stage:has(.historyView){min-height:clamp(470px,124vw,640px)}}
 @media(max-width:640px){.tourWorks .y3Bar{padding:7px 10px}.tourWorks .y3Step{font-size:12.5px;margin-bottom:5px}}

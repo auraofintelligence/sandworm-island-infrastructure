@@ -3,14 +3,15 @@
 // all read this record, so one edit moves every placement together.
 export const newBuild={
  title:'Amity Erosion Control',version:'V0.1',date:'2026-12-23',
- href:'tunnel-studio.html?view=amity',stop:'amity',scene:'amity-coast',
+ href:'tunnel-studio.html?view=amity',stop:'amity',scene:'amity-history',
  image:'images/amity-erosion-control.webp',width:1200,height:900,
  alt:'Satellite view of Amity Point with storm waves in mint and possible sand movement along the beach in gold',
- text:'See how far the beach has moved since 2022. Run pumps along the shore, load a reef barge and compare yard sites in 3D.',
+ text:'See how far the sea has come since 1886. Run pumps along the shore, load a reef barge and compare yard sites in 3D.',
  note:'Independent concept · Not approved works',credit:'Sentinel-2 2025 · EOxCloudless',
  // Quick ways into the parts people ask about most. `name` is the menu label
  // and `find` holds extra words for the search box.
  parts:[
+  {title:'Through time',name:'Amity through time',find:'old maps history 1886 1936 1953 1980 lost streets lots race track horse racecourse pilot station jetty Swing Basin aerial photos timeline erosion Welsby 3D',text:'Old maps and photos since 1886, and the streets that went under',href:'tunnel-studio.html?view=amity&phase=history',image:'images/amity-through-time.webp',alt:'Amity Point today in 3D, with the lots of the first town survey drawn in pink where the sea now is'},
   {title:'Shore line',name:'Amity shore line',find:'green line caps pumps Toompany Amity Point ocean side Flinders Beach erosion satellite beach gone reef sand 3D',text:'Pumps along 2 km of shore, and how much beach has gone since 2022',href:'tunnel-studio.html?view=amity&phase=shore',image:'images/amity-shore-line.webp',alt:'3D idea for a green tunnel line behind the trees with pumps along the beach, and the beach lost since 2022 in red'},
   {title:'Reef terminal',name:'Amity reef terminal',find:'reef loading station barge crane lift boat ramp module blocks Amity 3D',text:'Lift, crane and barge',href:'tunnel-studio.html?view=amity&phase=terminal',image:'images/amity-reef-terminal.webp',alt:'3D idea for a crane loading reef blocks onto a barge beside the Amity boat ramp'},
   {title:'Sand pumps',name:'Amity sand pumps',find:'Toompany Amity Point pump slurry beach nourishment outlet pipe tide erosion 3D',text:'From the tunnel to the beach',href:'tunnel-studio.html?view=amity&phase=pumps',image:'images/amity-sand-pump.webp',alt:'3D cutaway of a sand pump under the trees with pipes running to the beach'}],

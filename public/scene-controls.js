@@ -31,12 +31,13 @@ export function pickPoint(T,camera,root,centre,x,y,skip=()=>false){
 // options: camera, centre, root(), scale(k) → the factor really applied,
 // turn(dx,dy) in pixels, unit() → scene length of one pixel at the centre,
 // changed(), home(), and optionally start(), active(), skip(mesh), keys: false,
+// pans() → true while the scene is a flat map, so a plain drag slides it,
 // buttons (a host element) and read(), which copies the scene's state into `centre`.
 // A scene that works out its own middle each frame passes that as `base` instead
 // of `centre`, adds `controls.offset` to it, and calls controls.reset() for a new view.
 // `page: true` suits a small model in a long page: the page still scrolls.
 export function sceneControls(T,canvas,options){
- const {camera,base,root,scale,turn,unit,home,start=()=>{},active=()=>true,skip,buttons,keys=true,page=false}=options
+ const {camera,base,root,scale,turn,unit,home,start=()=>{},active=()=>true,pans=()=>false,skip,buttons,keys=true,page=false}=options
  const offset=new T.Vector3(),centre=options.centre||new T.Vector3()
  const read=()=>{if(base)centre.copy(base).add(offset);else options.read?.()}
  const changed=()=>{if(base)offset.copy(centre).sub(base);options.changed()}
@@ -88,7 +89,7 @@ export function sceneControls(T,canvas,options){
    return
   }
   old.x=e.clientX;old.y=e.clientY;moved+=abs(dx)+abs(dy)
-  if(sliding)slide(dx,dy);else turn(dx,dy)
+  if(sliding||pans())slide(dx,dy);else turn(dx,dy)
  })
  const lift=e=>{
   if(!points.delete(e.pointerId))return
@@ -112,7 +113,7 @@ export function sceneControls(T,canvas,options){
  if(keys)on('keydown',e=>{
   if(!active()||e.altKey||e.ctrlKey||e.metaKey)return
   const step={ArrowLeft:[1,0],ArrowRight:[-1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[e.key]
-  if(step){touch();if(e.shiftKey)slide(step[0]*40,step[1]*40);else turn(step[0]*14,step[1]*-12)}
+  if(step){touch();if(e.shiftKey||pans())slide(step[0]*40,step[1]*40);else turn(step[0]*14,step[1]*-12)}
   else if(e.key==='+'||e.key==='='){touch();zoom(.8)}
   else if(e.key==='-'){touch();zoom(1.25)}
   else if(e.key==='Home'){touch();home()}

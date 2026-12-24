@@ -10,7 +10,7 @@ For every AI that works here, big or small. Luke decides. Read this page, then o
 2. Open [WORKLIST.md](WORKLIST.md). Take one line, or the job Luke gave you.
 3. Read the matching skill in [.agents/skills](.agents/skills). They are short on purpose.
 4. Use the parts in [system/parts.json](system/parts.json). Do not draw a new version of something that exists.
-5. Make the change. Look at it at phone and desktop size, then once at 2400 px wide. Small previews hide gaps, floating parts and people standing on water.
+5. Make the change. Look at it at phone and desktop size, then once at 2400 px wide and once at 1080 × 1920. Luke’s own monitor stands on its end. Small previews hide gaps, floating parts and people standing on water.
 6. Run `npm test`.
 7. For a new page or view, add it to the menu, search, site map and command centre, then click through each one. Tests do not show what is hidden behind a search box.
 8. Run `node scripts/page-history.mjs --message "What changed"`, `node scripts/worklist.mjs`, then `npm run check`.
@@ -36,5 +36,6 @@ For every AI that works here, big or small. Luke decides. Read this page, then o
 - At Amity, 82 Claytons Road (Anglican Diocese) and Reserve South (public land) are both options. Neither is the base. Reserve South stays inside the area Luke marked, well away from the creek.
 - The green shore line runs from Toompany round Amity Point to the ocean side, with caps and pumps. Luke wants a lot of reef, a lot of sand and more pumps there, not fewer. The beach has moved since the 2022 photo, so use the shore in `public/shore-route.js`.
 - Flinders HQ runs everything on the Flinders loop. The clearing has no road, so no trucks: everything arrives by tunnel. The Main Beach line is longer and needs a base too. Both lines meet at Dunwich Airport. The clearing and the airport share the best flat ground on the island, so check `docs/island-heights.md` before drawing the HQ.
+- Amity through time shows the original maps and the 3D on one slider. Guesses are marked, and unknown spots say "about here". Skill: `old-maps`.
 - The 4.5 m machine digs every tunnel, Amity included. The 2 m trial there was an early guess, and the sand from the bigger bore is worth having.
 - There is no reason to limit how many lines people draw. The number in `public/tunnel-concept.js` only stops a broken file.

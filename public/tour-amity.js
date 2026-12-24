@@ -34,12 +34,12 @@ export async function tourYard(host,signal){
  signal.addEventListener('abort',()=>viewer.dispose(),{once:true})
 }
 
-// The reef terminal, the sand pumps and the shore line, in the same viewer as the full study.
+// The old maps, the reef terminal, the sand pumps and the shore line, in the same viewer as the full study.
 export async function tourWorks(host,kind,signal){
  const [{terminalViewer,pumpViewer,shoreViewer}]=await Promise.all([import('./coast-view.js'),import('./three.min.js')])
  if(signal.aborted)return
  const box=document.createElement('div');box.className='tourWorks';host.replaceChildren(box)
- const viewer=await ({pumps:pumpViewer,shore:shoreViewer}[kind]||terminalViewer)(window.THREE,box)
+ const viewer=await (kind==='history'?(await import('./history-view.js')).historyViewer:{pumps:pumpViewer,shore:shoreViewer}[kind]||terminalViewer)(window.THREE,box)
  if(signal.aborted)viewer.dispose()
  else signal.addEventListener('abort',()=>viewer.dispose(),{once:true})
 }

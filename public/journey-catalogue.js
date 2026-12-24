@@ -5,7 +5,7 @@
 const animatedModels=new Set([
  'one-mile','junner','mallon-south','mallon-north','boarding','station-design','bay-station',
  'trolley','growth','factory','office','handover','batch','moulds','stacks','loading','ride-north','ride-south',
- 'portal','shed','launch','face','lining','amity-yard','amity-turntable','amity-shore','amity-terminal','amity-pumps',
+ 'portal','shed','launch','face','lining','amity-history','amity-yard','amity-turntable','amity-shore','amity-terminal','amity-pumps',
  'cutaway','cameras','recovery','hoist','gravity','tower','cranes','shafts','branch-pods'
 ])
 export function sceneTypes({kind,id}){
@@ -31,6 +31,9 @@ function scene(group,id,title,kind,href,description,next,image){
 
 const coast='tunnel-studio.html?view=amity'
 export const scenes=[
+ scene(amity,'amity-history','Amity through time','3D',coast+'&phase=history',
+   'Slide from the 1886 town plan to this summer. Flip between the old maps and 3D to see what went under.',
+   ['amity-shore','amity-coast','amity-routes'],'amity-through-time.webp'),
  scene(amity,'amity-coast','Where the sand goes','Map',coast+'&phase=coast',
    'Follow possible sand movement from the Tweed to Moreton, then compare tides and storm waves at Amity.',
    ['amity-routes','amity-casts','ferry'],'amity-erosion-control.webp'),
@@ -61,7 +64,7 @@ export const scenes=[
 
  scene(ferry,'ferry','Gumpi ferry terminal upgrade','Study','gumpi.html',
    'Start at Junner Street and see how keeping One Mile changes the proposal for Dunwich.',
-   ['amity-coast','panoramas','growth'],'gumpi-junner-site.webp'),
+   ['amity-history','panoramas','growth'],'gumpi-junner-site.webp'),
  scene(ferry,'panoramas','Walk the foreshore','360°','gumpi.html?scene=berth#view',
    'Look around five field photographs, from the ferry berth to the cliff below Bayly Street.',
    ['hall','junner','loop']),

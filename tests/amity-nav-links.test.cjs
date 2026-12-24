@@ -1,5 +1,5 @@
 'use strict'
-// The Amity views, with the shore line, reef terminal and sand pumps, must be reachable from every
+// The Amity views, with the old maps, shore line, reef terminal and sand pumps, must be reachable from every
 // directory of site destinations: the shared Explore Sandworm menu (and its
 // no-JavaScript list), the site map and the search-link directory that feeds
 // the menu's "Go directly to" results and the command centre search.
@@ -15,6 +15,7 @@ const decode = href => href.replaceAll('&amp;', '&')
 const hrefs = html => [...html.matchAll(/<a\b[^>]*\shref="([^"]+)"/g)].map(m => decode(m[1]))
 
 const amityViews = [
+  ['Amity through time', 'tunnel-studio.html?view=amity&phase=history'],
   ['Amity yard', 'tunnel-studio.html?view=amity&phase=yard'],
   ['Amity launch turntable', 'tunnel-studio.html?view=amity&phase=yard&inspect=table'],
   ['Amity coastal flows', 'tunnel-studio.html?view=amity&phase=coast'],
@@ -57,7 +58,7 @@ test('The site map lists the Amity views under Using sand locally', () => {
 test('The search-link directory offers the Amity views', () => {
   const listed = searchLinks.map(([href]) => href)
   for (const [label, href] of amityViews) assert.ok(listed.includes(href), 'searchLinks is missing ' + label)
-  for (const [query, href] of [['amity yard', amityViews[0][1]], ['amity turntable', amityViews[1][1]], ['amity coastal', amityViews[2][1]], ['green line', amityViews[3][1]], ['reef barge', amityViews[4][1]], ['toompany', amityViews[5][1]], ['egypt', partner], ['partner funding', partner]]) {
+  for (const [query, href] of [['old maps', amityViews[0][1]], ['race track', amityViews[0][1]], ['amity yard', amityViews[1][1]], ['amity turntable', amityViews[2][1]], ['amity coastal', amityViews[3][1]], ['green line', amityViews[4][1]], ['reef barge', amityViews[5][1]], ['toompany', amityViews[6][1]], ['egypt', partner], ['partner funding', partner]]) {
     assert.ok(articleShortcuts(query).some(([h]) => h === href), 'Menu search "' + query + '" does not offer ' + href)
   }
 })

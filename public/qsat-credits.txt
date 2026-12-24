@@ -11,6 +11,14 @@ images/amity-erosion-control.webp is a crop of the Amity extract with Sandworm a
 
 The Spit and Tweed close-ups use the Latest State Program layer credited below. Dates vary across each image. The aerial extracts are geographic WGS 84. Coverage and pixel dimensions are in images/amity-coast/frames.json. The arrows and markers are separate interpretations by Sandworm. They indicate directions and sites, not measured quantities or surveyed pipelines.
 
+Amity through time
+
+images/amity-history/plan-1953.webp is the Town of Amity plan, Parish of Stradbroke, County of Stanley, Queensland State Archives item ITM1380968, copied from page 9 of Redland City Council's 2024 northern reach coastal processes assessment.
+images/amity-history/map-1980.webp is the Town of Amity map, 1:2,500, March 1980. © State of Queensland (Department of Resources) 2024, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Joined from close-ups of the scan and reduced in size. https://apps.information.qld.gov.au/data/v2/HistoricalMaps/StaticMap/cadastral/cad-map-town-amity-1980/original
+images/amity-history/photo-1994 to photo-2022.webp are extracts from the Queensland Imagery Aerial Ortho Time Series (All Users), saved on 24 December 2026, for non-commercial use under CC BY-NC (https://creativecommons.org/licenses/by-nc/4.0/). Includes material © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development), 2026. https://spatial-img.information.qld.gov.au/arcgis/rest/services/TimeSeries/AerialOrtho_AllUsers/ImageServer/info/iteminfo The state's statement about warranty and liability, printed further down, applies to these too.
+images/amity-history/satellite-2026.webp contains modified Copernicus Sentinel data 2026 (Sentinel-2, 15 December 2026 UTC).
+The shorelines, lots, roofs and trees were traced from these by Sandworm. Ground heights: Queensland LiDAR Data, Redland 2022 Project. Lot lines used for matching: Queensland Spatial Cadastre, © State of Queensland 2026, CC BY 4.0. images/amity-through-time.webp is a picture of the 3D scene and carries the same non-commercial terms. docs/amity-history.md in the source explains the steps.
+
 Queensland imagery, Latest State Program (all users)
 
 The Amity yard maps use two WGS 84 aerial extracts from this service. Claytons covers 153.4425–153.4470° E, 27.4009–27.4049° S. The reserve covers 153.4360–153.4430° E, 27.4000–27.4075° S. Capture dates vary. Parcel lines from the Queensland Spatial Cadastre, © State of Queensland 2026, CC BY 4.0. Roads, creek and context © OpenStreetMap contributors (https://www.openstreetmap.org/copyright). Ground heights derived from © Commonwealth of Australia (Geoscience Australia), CC BY 4.0 (https://services.ga.gov.au/gis/rest/services/DEM_LiDAR_5m_2025/MapServer).

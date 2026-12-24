@@ -66,6 +66,11 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
 
 ## Animations and 3D scenes
 
+- [ ] **Amity through time**
+  - Add aerial photos from the 1930s to the 1980s from QImagery, once Luke has accepted its terms.
+  - Confirm the licence of the 1953 plan with Queensland State Archives.
+  - Ask people in Amity where the race track, the pilot station and the old houses stood.
+  - Look for charts from before 1886.
 - [ ] **Amity reef loading terminal**
   - Round one spot only. Luke means the old boat ramps, which are not found yet. Get the exact place from him, then move the terminal there.
   - Heights come from a laser map. Survey the gravel, the rocks and the seabed before drawing it any finer.
@@ -131,6 +136,7 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
 | [coast-works](.agents/skills/coast-works/SKILL.md) | 5 | Build a small station on the shore. Use for a reef terminal, sand pump, ferry lift, outlet or any other work beside a beach or boat ramp. |
 | [island-maps](.agents/skills/island-maps/SKILL.md) | 2 | Draw routes, yards or stations on any island map. Use for the home map, journey map, Tunnel Studio, command centre and coverage maps. |
 | [launch-lift](.agents/skills/launch-lift/SKILL.md) | 3 | Launch several tunnels from one yard. Use for any yard with two or more tunnels, turntables, launch shafts or the future self-sinking deck. |
+| [old-maps](.agents/skills/old-maps/SKILL.md) | 1 | Line up old maps, surveys and photos of a place and show them beside a 3D version on one time slider. Use to add a year to Amity through time, or to make the same thing for another place. |
 | [scene-controls](.agents/skills/scene-controls/SKILL.md) | 2 | Let people move around a 3D scene. Use for any canvas a visitor can turn, zoom or slide, and for any new viewer. |
 | [sites-and-coast](.agents/skills/sites-and-coast/SKILL.md) | 2 | Check the land and the coast before designing on them. Use for lots, access, ground heights, waterways, neighbours, pump sites, sand movement and evidence. |
 | [stations-3d](.agents/skills/stations-3d/SKILL.md) | 1 | Build or change a station. Use for platforms, boarding, pods at a platform, station roofs and station names. |
@@ -176,6 +182,8 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
 | Tunnel size slider with its sand sums | `public/bore-control.js` | `boreControl` |
 | Green shore line, lost beach and reef row for flat maps | `public/shore-route.js` | `drawShore, shoreMarkup` |
 | Long real shore with a tunnel, caps and pumps | `public/shore-line-3d.js` | `createShore` |
+| Every Amity shoreline since 1886, the first lots and what has gone | `public/amity-history.js` | `fieldOf, shoreOf, historyPose` |
+| One place through time, original maps and 3D | `public/history-3d.js` | `createHistory` |
 | Funnel under the road with two slurry pumps, and the carrier that fills it | `public/pump-room.js` | `createPumpRoom, sandCarrier, risePath` |
 | One sand pump station with its beach | `public/sand-pump-3d.js` | `createPump` |
 | Trees planted where the photo shows them | `public/bush.js` | `plantBush` |

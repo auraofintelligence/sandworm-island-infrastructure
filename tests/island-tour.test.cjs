@@ -59,7 +59,7 @@ test('Each stop offers distinct choices, readable hints and a local fallback ill
     assert.match(stop.id,/^[a-z][a-z0-9-]*$/)
     assert.notEqual(stop.id,'end')
 
-    assert.ok(stop.views.length>=2&&stop.views.length<=({products:11,brisbane:6,export:4}[stop.id]||3),stop.id)
+    assert.ok(stop.views.length>=2&&stop.views.length<=({amity:4,products:11,brisbane:6,export:4}[stop.id]||3),stop.id)
     assert.equal(new Set(stop.views.map(v=>v.label)).size,stop.views.length,stop.id)
     assert.equal(new Set(stop.views.map(v=>v.action||v.image)).size,stop.views.length,stop.id)
     for(const text of [stop.title,stop.line,stop.place])assert.ok(text.trim(),stop.id)
@@ -71,7 +71,7 @@ test('Each stop offers distinct choices, readable hints and a local fallback ill
       else if(!view.action.includes('.html?'))live.add(view.action)
     }
   }
-  assert.deepEqual(live,new Set(['amity-storm','amity-ebb','amity-yard','amity-terminal','amity-pumps','amity-shore','berth',...models,'shafts','network','lines','places','services','passengers','lot','equity','costs','future','inspect','lining','outlets','residue','markets','city','pods','layouts','scale']))
+  assert.deepEqual(live,new Set(['amity-history','amity-storm','amity-ebb','amity-yard','amity-terminal','amity-pumps','amity-shore','berth',...models,'shafts','network','lines','places','services','passengers','lot','equity','costs','future','inspect','lining','outlets','residue','markets','city','pods','layouts','scale']))
   for(const [action,image] of Object.entries(photos)){
     assert.ok(tour.includes('value="'+action+'"'))
     assert.ok(html('gumpi-360.js').includes(image+'.webp'))

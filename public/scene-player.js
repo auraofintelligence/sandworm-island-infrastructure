@@ -2,6 +2,8 @@
 // steps and a scene, and it adds the camera, labels, play bar and controls.
 // Pictures are drawn only when something moves, so an idle phone stays cool.
 //
+// `stops` adds a row of moments to jump to: [{at,text}]. The scene moves there.
+//
 // A scene ("world") offers:
 //   scene       a T.Group
 //   set({t,clock,view,cut})   puts everything where it belongs at time t, 0 to 1
@@ -13,19 +15,21 @@
 // and may offer: avoid(name) → [[point,size]], things no label should cover,
 // ride(name) → a moving point to stay with, tour [[time,view]],
 // mood(name) → {sky,fog,sun,fill}, sun:{target,size}, sunFor(name) → the same for one view,
-// far and reach for a long scene, photos:[[url,material or materials]], leafy, drawn().
+// near, far and reach for a long scene, flat (true while a map is showing, so a drag slides it),
+// tick(dt) → true while it still has something to finish, dispose(), photos:[[url,material or materials]], leafy, drawn().
 import {sceneControls,seatZoom,hint} from './scene-controls.js'
 import {sceneLabels} from './scene-labels.js'
 
 const {cos,sin,tan,max,min,abs,PI}=Math
 const calm=()=>globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],seconds=70,play:playText='Play',choices=[],online=true,onStep=()=>{},credit=''}={}){
+export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],seconds=70,play:playText='Play',choices=[],stops=[],online=true,onStep=()=>{},credit=''}={}){
  host.classList.add('yard3d')
  const button=(attr,key,text)=>'<button type="button" '+attr+'="'+key+'">'+text+'</button>'
  host.innerHTML='<canvas tabindex="0" role="img" aria-label="'+about+'. '+hint().replaceAll(' ·',',')+'. Arrow keys turn, plus and minus zoom."></canvas><div class="y3Pins"></div>'+
   '<div class="y3Views" role="group" aria-label="Choose a 3D view">'+Object.entries(views).map(([k,v])=>button('data-y3',k,v)).join('')+'</div>'+
   '<div class="y3Bar"><p class="y3Step" aria-live="polite"></p><div class="y3Row"><button type="button" class="y3Play"></button><input class="y3Time" type="range" min="0" max="1" step=".001" value="0" aria-label="Steps">'+
-  choices.map(c=>'<div class="y3Choice" role="group" aria-label="'+c.label+'" data-choice="'+c.key+'">'+Object.entries(c.options).map(([k,v])=>button('data-value',k,v)).join('')+'</div>').join('')+'</div></div>'+
+  choices.map(c=>'<div class="y3Choice" role="group" aria-label="'+c.label+'" data-choice="'+c.key+'">'+Object.entries(c.options).map(([k,v])=>button('data-value',k,v)).join('')+'</div>').join('')+'</div>'+
+  (stops.length?'<div class="y3Stops" role="group" aria-label="Jump to">'+stops.map((p,i)=>'<button type="button" data-stop="'+i+'"'+(p.title?' title="'+p.title+'"':'')+'>'+p.text+'</button>').join('')+'</div>':'')+'</div>'+
   (credit?'<p class="y3Credit">'+credit+'</p>':'')+'<p class="y3Wait" role="status">Building the 3D scene…</p>'
  const q=s=>host.querySelector(s),canvas=q('canvas'),pinBox=q('.y3Pins'),play=q('.y3Play'),slider=q('.y3Time'),caption=q('.y3Step'),wait=q('.y3Wait')
  const renderer=new T.WebGLRenderer({canvas,antialias:true}),small=min(innerWidth,innerHeight)<700
@@ -37,7 +41,7 @@ export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],s
  scene.background=sky;scene.fog=new T.FogExp2(0x0b2530,1e-6)
  const fill=new T.HemisphereLight(0xe9f4ff,0x8b8267,1.7),sun=new T.DirectionalLight(0xfff0d2,2.6),soft=new T.DirectionalLight(0xbfe6ff,.7)
  sun.castShadow=true;sun.shadow.mapSize.set(small?1536:2048,small?1536:2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.1;scene.add(fill,sun,sun.target,soft,soft.target)
- let world=null,view=Object.keys(views)[0],t=0,clock=0,playing=false,guided=false,dirty=true,frame=0,last=0,step=-1,rode=null,flight=null,stop=null
+ let world=null,view=Object.keys(views)[0],t=0,clock=0,playing=false,guided=false,dirty=true,frame=0,last=0,step=-1,rode=null,flight=null,travel=null,stop=null,moved=false
  let yaw=0,pitch=.6,range=90
  const centre=new T.Vector3(),pins=[]
  function free(){
@@ -50,6 +54,7 @@ export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],s
  const fit=p=>p.range*(p.fixed?1:max(.86/free().room,1.35/((canvas.clientWidth||1)/(canvas.clientHeight||1))))
  function preset(glide=false){
   if(!world)return
+  moved=false
   aim(world.sunFor?.(view)||world.sun)
   const p=goal(view),to={c:new T.Vector3(...p.centre),yaw:p.yaw,pitch:p.pitch,range:fit(p)};rode=null
   if(glide&&!calm()){
@@ -78,15 +83,30 @@ export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],s
   if(!world)return
   world.set({t,clock,view,cut:cuts.includes(view)})
   const now=max(0,steps.findIndex(s=>t<s[3]||s[3]===1)),[name,text]=steps[now]
-  const line=(now+1)+' · '+name+'. '+(world.says?.(now)||text)
+  const line=(stops.length?name+' · ':(now+1)+' · '+name+'. ')+(world.says?.(now)||text)
   if(caption.textContent!==line)caption.textContent=line
   slider.value=t;slider.setAttribute('aria-valuetext',name)
+  if(stops.length)mark()
   if(now!==step){step=now;onStep(now)}
   const due=playing&&guided&&world.tour?.filter(k=>t>=k[0]).at(-1)?.[1]
   if(due&&due!==stop){stop=due;if(due!==view){choose(due,{glide:true,keep:true});return}}
   const at=world.ride?.(view);if(at){if(rode&&!flight){centre.x+=at[0]-rode[0];centre.y+=at[1]-rode[1];centre.z+=at[2]-rode[2]}else if(rode&&flight)flight.to.c.add(new T.Vector3(at[0]-rode[0],at[1]-rode[1],at[2]-rode[2]));rode=at}
   renderer.shadowMap.needsUpdate=true;dirty=true
  }
+ // The chosen stop stays in view in its own row, and never scrolls the page.
+ const row=q('.y3Stops')
+ let marked=-1
+ function mark(){
+  const near=stops.reduce((a,p,i)=>abs(p.at-t)<abs(stops[a].at-t)?i:a,0);if(near===marked)return
+  marked=near;for(const [i,b] of [...row.children].entries())b.setAttribute('aria-pressed',i===near)
+  const b=row.children[near];row.scrollTo?.({left:b.offsetLeft-(row.clientWidth-b.offsetWidth)/2,behavior:calm()?'auto':'smooth'})
+ }
+ // Move through time to a moment, rather than jump there.
+ function go(to){
+  playing=false;label();if(calm()||abs(to-t)<1e-6){t=to;clock=t*seconds;pose();kick();return}
+  travel={from:t,to,k:0,long:min(3.2,.9+abs(to-t)*4)};kick()
+ }
+ if(row)row.onclick=e=>{const b=e.target.closest('[data-stop]');if(b&&world)go(stops[b.dataset.stop].at)}
  const v=new T.Vector3(),spot=p=>typeof p==='function'?p():p,labels=sceneLabels(T,pinBox,camera)
  function place(){
   const edge=free(),area=canvas.getBoundingClientRect(),blocked=[],seen=[]
@@ -105,13 +125,13 @@ export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],s
   dirty=false
   const c=cos(pitch),{top,low}=free(),w=canvas.clientWidth,h=canvas.clientHeight
   camera.position.set(centre.x+cos(yaw)*c*range,centre.y+sin(pitch)*range,centre.z+sin(yaw)*c*range)
-  camera.near=max(.05,min(1,range*.02));camera.setViewOffset(w,h,0,(low-top)/2,w,h);camera.lookAt(centre);camera.updateMatrixWorld();renderer.render(scene,camera);place()
+  camera.near=max(.05,min(world?.near||1,range*.02));camera.setViewOffset(w,h,0,(low-top)/2,w,h);camera.lookAt(centre);camera.updateMatrixWorld();renderer.render(scene,camera);place()
  }
  function tick(now){
   frame=0
   if(!host.isConnected||!canvas.clientWidth){playing=false;label();return}
   // Thirty pictures a second is plenty on a phone.
-  if((playing||flight)&&small&&now-last<30){frame=requestAnimationFrame(tick);return}
+  if((playing||flight||travel)&&small&&now-last<30){frame=requestAnimationFrame(tick);return}
   const dt=min(.1,(now-last)/1000||0);last=now
   if(playing){t=min(1,t+dt/seconds);clock+=dt;if(t>=1){playing=false;label()}pose()}
   if(flight){
@@ -119,25 +139,33 @@ export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],s
    centre.lerpVectors(from.c,to.c,e);yaw=from.yaw+(to.yaw-from.yaw)*e;pitch=from.pitch+(to.pitch-from.pitch)*e;range=from.range*(to.range/from.range)**e
    if(flight.k===1)flight=null;dirty=true
   }
+  if(travel){
+   travel.k=min(1,travel.k+dt/travel.long);const e=travel.k**2*(3-2*travel.k);t=travel.from+(travel.to-travel.from)*e;clock+=dt
+   if(travel.k===1){t=travel.to;clock=t*seconds;travel=null;label()}pose()
+  }
+  // A scene can have its own change to finish, like one picture fading into another.
+  const busy=world?.tick?.(dt);if(busy)dirty=true
   if(dirty)draw()
-  if(playing||flight)frame=requestAnimationFrame(tick)
+  if(playing||flight||travel||busy)frame=requestAnimationFrame(tick)
  }
  function kick(){if(!frame){last=performance.now();frame=requestAnimationFrame(tick)}}
  function label(){play.textContent=playing?'Pause':t>=1?'Play again':t>0?'Continue':playText}
  play.onclick=()=>{
   if(!world)return
-  playing=!playing
+  playing=!playing;travel=null
   if(playing){guided=true;stop=null;if(t>=1)t=0;step=-1}
   label();kick()
  }
- slider.oninput=()=>{playing=false;t=slider.valueAsNumber;clock=t*seconds;label();pose();kick()}
+ slider.oninput=()=>{playing=false;travel=null;t=slider.valueAsNumber;clock=t*seconds;label();pose();kick()}
  for(const b of host.querySelectorAll('[data-y3]'))b.onclick=()=>choose(b.dataset.y3,{glide:true})
  const press=(key,value)=>{for(const b of host.querySelectorAll('[data-choice="'+key+'"] button'))b.setAttribute('aria-pressed',b.dataset.value===value)}
  for(const c of choices){press(c.key,c.value);q('[data-choice="'+c.key+'"]').onclick=e=>{const b=e.target.closest('button');if(!b)return;press(c.key,b.dataset.value);c.pick(b.dataset.value);if(world){pose();if(c.look)choose(c.look,{glide:true});kick()}}}
  const controls=sceneControls(T,canvas,{camera,centre,root:()=>world?.scene,active:()=>!!world,skip:m=>world?.leafy?.test(m.name),buttons:host,
   // The first touch takes the camera from the guided tour.
-  start:()=>{guided=false;flight=null},
+  start:()=>{guided=false;flight=null;moved=true},
   scale:k=>{const next=max(1.1,min(world?.reach||460,range*k)),done=next/range;range=next;return done},
+  // A flat map moves under your finger. Anything else turns.
+  pans:()=>!!world?.flat,
   turn:(dx,dy)=>{yaw+=dx*.007;pitch=max(world?.lowest?.(view)??(cuts.includes(view)?-.35:.04),min(1.54,pitch+dy*.006));dirty=true;kick()},
   unit:()=>2*range*tan(camera.fov*PI/360)/(canvas.clientHeight||1),
   changed:()=>{dirty=true;kick()},home:()=>{preset(true);kick()}})
@@ -151,6 +179,7 @@ export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],s
   if(!world)return
   scene.remove(world.scene);const seen=new Set()
   world.scene.traverse(o=>{if(!o.isMesh)return;o.geometry.dispose();for(const m of [].concat(o.material))if(!seen.has(m)){seen.add(m);m.map?.dispose();m.normalMap?.dispose();m.dispose()}if(o.isInstancedMesh)o.dispose()})
+  world.dispose?.()
   world=null;pins.length=0;labels.clear()
  }
  // `stay` keeps the camera where the visitor left it.
@@ -168,9 +197,18 @@ export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],s
   })
   wait.hidden=true;label();choose(look&&views[look]?look:view,{stay})
  }
- return {show,choose,busy(text='Building the 3D scene…'){wait.textContent=text;wait.hidden=false},press,stop(){playing=false;label()},refresh(){pose();kick()},
-  get ready(){return !!world},get view(){return view},get world(){return world},get drawn(){const {triangles,calls}=renderer.info.render;return {triangles,calls}},
+ // Turn or tilt from wherever the visitor is now.
+ function glideTo(to){
+  const goal={c:to.centre?new T.Vector3(...to.centre):centre.clone(),yaw:to.yaw??yaw,pitch:to.pitch??pitch,range:to.range??range};rode=null
+  while(goal.yaw-yaw>PI)goal.yaw-=2*PI;while(goal.yaw-yaw<-PI)goal.yaw+=2*PI
+  if(calm()){centre.copy(goal.c);({yaw,pitch,range}=goal)}else flight={from:{c:centre.clone(),yaw,pitch,range},to:goal,k:0}
+  dirty=true;kick()
+ }
+ return {show,choose,go,glideTo,busy(text='Building the 3D scene…'){wait.textContent=text;wait.hidden=false},press,stop(){playing=false;label()},refresh(){pose();kick()},
+  get ready(){return !!world},get time(){return t},
+  // True once the visitor has moved the camera away from the chosen view.
+  get moved(){return moved},get camera(){return {centre:centre.toArray(),yaw,pitch,range}},get view(){return view},get world(){return world},get drawn(){const {triangles,calls}=renderer.info.render;return {triangles,calls}},
   // Checks and picture sheets can jump to an exact moment.
-  seek(value,name){playing=false;t=value;clock=t*seconds;if(name)choose(name,{keep:true});label();pose();flight=null;draw()},
+  seek(value,name){playing=false;travel=null;t=value;clock=t*seconds;if(name)choose(name,{keep:true});label();pose();flight=null;draw()},
   dispose(){watch.disconnect();controls.dispose();clear();renderer.dispose();host.replaceChildren()}}
 }

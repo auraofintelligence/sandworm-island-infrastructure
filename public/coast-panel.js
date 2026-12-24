@@ -1,4 +1,4 @@
-// The Reef terminal, Sand pumps and Shore line tabs of the Amity study. The 3D scenes come
+// The Through time, Reef terminal, Sand pumps and Shore line tabs of the Amity study. The 3D scenes come
 // from coast-view.js. The words here use the same plans, so a changed size
 // changes the sentence too. Sources sit beside the claims they support.
 import {amityStudy,armLabels} from './amity-network.js'
@@ -81,9 +81,13 @@ export function pumpNotes(T,key,yard){
    '<p class="acFine">Pump sums assume 0.2 mm sand, a '+round(run.pipe*1000)+' mm pipe and 15% sand by volume. Tide and drift arrows are a sketch. Heights are estimated from the photo.</p>'}
 }
 export function attachCoastWorks(T,{box,notes,story,online,site='toompany',berth='point',onCoast=()=>{},onShore=()=>{}}){
- let viewer,kind,from,panel,shore,block=blockSizes.start,loading=0,here=Object.hasOwn(coastSites,site)&&site!=='reef'?site:'toompany'
+ let viewer,kind,from,panel,shore,past,block=blockSizes.start,loading=0,here=Object.hasOwn(coastSites,site)&&site!=='reef'?site:'toompany'
  async function words(){
-  panel=null
+  panel=null;notes.onclick=null
+  if(kind==='history'){
+   const made=await import('./history-panel.js');if(kind!=='history')return
+   past??=made.first(new URLSearchParams(location.search));panel=made.historyPanel(notes,story,{viewer:()=>viewer,state:past,link});return
+  }
   if(kind==='shore'){
    // The shore line's survey is a big file, so it loads with its tab.
    const made=await import('./shore-panel.js');if(kind!=='shore')return
@@ -103,18 +107,25 @@ export function attachCoastWorks(T,{box,notes,story,online,site='toompany',berth
   async open(next,yard,pick){
    const swap=pick&&pick!==here;if(swap)here=pick
    const same=viewer&&kind===next,moved=from!==yard;kind=next;from=yard
-   // The shore line is the same from either yard, so its scene stays put.
-   if(same&&kind==='shore')return
+   // The shore line and the old maps are the same from either yard, so they stay put.
+   if(same&&(kind==='shore'||kind==='history'))return
    const ready=words()
    if(same){if(moved)viewer.open(yard);else if(swap)viewer.site?.(here);return}
    viewer?.dispose();viewer=null;const mine=++loading
    box.innerHTML='<p class="y3Wait" role="status">Loading the 3D scene…</p>'
    try{
+    if(next==='history'){
+     const {historyViewer}=await import('./history-view.js');await ready;if(mine!==loading)return
+     const made=await historyViewer(T,box,{online,...past,onStop:s=>panel?.show?.(s),onMode:m=>{past.mode=m}});if(mine!==loading){made.dispose();return}
+     viewer=made;return
+    }
     const {terminalViewer,pumpViewer,shoreViewer}=await import('./coast-view.js');await ready;if(mine!==loading)return
     const made=next==='terminal'?await terminalViewer(T,box,{yard,online,berth:Object.hasOwn(berths,berth)?berth:'point',size:block}):next==='shore'?await shoreViewer(T,box,{online,...shore,onCap:n=>panel?.pick(n)}):await pumpViewer(T,box,{yard,online,site:here,onSite:key=>{here=key;words()}})
     if(mine!==loading){made.dispose();return}
     viewer=made
-   }catch(error){console.error(error);if(mine===loading)box.innerHTML='<p class="y3Wait">This 3D scene needs WebGL. The notes beside it cover the same plan.</p>'}
+   }catch(error){console.error(error);if(mine!==loading)return
+    if(next==='history')box.innerHTML=(await import('./history-panel.js')).flatOriginals()
+    else box.innerHTML='<p class="y3Wait">This 3D scene needs WebGL. The notes beside it cover the same plan.</p>'}
   },
   stop(){viewer?.stop()},get viewer(){return viewer}
  }

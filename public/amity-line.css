@@ -132,6 +132,15 @@
  #acNotes h3{margin-top:8px;font-size:19px}
  .acCredit{font-size:9px}
 }
+/* A big screen gets a bigger window. A tall one, like a monitor turned on its
+   end, puts the map over the notes so both get the full width. */
+@media(min-width:1500px) and (min-height:900px){#amityStudy{width:min(78vw,1840px);height:min(86dvh,1200px)}}
+@media(min-width:741px) and (min-height:1200px) and (max-aspect-ratio:9/10){
+ #amityStudy{width:min(1190px,97vw);height:min(94dvh,1700px)}
+ .acBody{grid-template-columns:100%;grid-template-rows:minmax(0,1.5fr) minmax(0,1fr)}
+ #acNotes{border-left:0;border-top:1px solid var(--border);padding:18px max(20px,calc(50% - 390px))}
+ .hcChart svg{max-width:480px}
+}
 @media(max-height:555px){
  .acHead{padding:5px 12px}
  .acHead small{display:none}
@@ -203,3 +212,16 @@
 #amityStudy .acBore .acFine{font-size:12px}
 .acBore .acFour{margin-top:10px}
 .acFour[data-block-facts]{margin-bottom:8px}
+/* Amity through time */
+.hcChart svg{display:block;width:100%;height:auto;margin:6px 0 2px;font:600 11px system-ui}
+.hcGrid{stroke:#ffffff24;stroke-width:1}.hcAxis{fill:#b9d3d6}.hcNow{fill:#fff;font-size:13px;font-weight:750}
+.hcLine{fill:none;stroke:#ff8f7d;stroke-width:2;stroke-linejoin:round}
+.hcDot{fill:#ff8f7d;stroke:#0b2530;stroke-width:1.5}.hcGuess{fill:#0b2530;stroke:#ff8f7d;stroke-width:2}.hcOn{stroke:#fff;stroke-width:2.5}
+.hcChart [data-year]{cursor:pointer}
+.hcKey{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0 8px;font-size:13.5px;font-variant-numeric:tabular-nums}
+.hcKey span{display:flex;align-items:center;gap:6px}.hcKey i{width:20px;height:4px;border-radius:2px}
+#acWorks .hcPlaces{padding:0;list-style:none}#acWorks .hcPlaces li{margin-top:12px;padding-top:12px;border-top:1px solid #ffffff1f}
+.hcPlaces b{display:block;font-size:15px}.hcPlaces small{font-weight:600;color:#f6e3ae}.hcPlaces .acLink{display:block;margin-top:7px}
+.hcTable{margin:8px 0 0}.hcTable summary{cursor:pointer;font-weight:700;min-height:32px}.hcTable table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}
+.hcTable :is(th,td){padding:5px 6px;border-bottom:1px solid #ffffff1f;text-align:right}.hcTable :is(th,td):first-child{text-align:left}
+.hcFlat{position:absolute;inset:0;overflow:auto;padding:10px;background:#0b2530}.hcFlat figure{margin:0 0 16px}.hcFlat img{display:block;width:100%;height:auto;border-radius:8px}.hcFlat figcaption{padding:6px 2px;color:#d6f3ee;font-size:13px}
