@@ -5,7 +5,8 @@
 // the idea.
 import {strip,roofs,trees,path,length,lineAt,ground,isLand,capPlan,feed,beachAt,level,steps,seconds,shorePose,lineColour} from './shore-line.js'
 import {waterThen,waterNow,goneColour,reefRow,reefColour} from './shore-route.js'
-import {createShaft,flatCarrier,bed,roadDown,r as bore,kit,ease,clamp} from './shaft-kit.js'
+import {createShaft,roadDown,r as bore,kit,ease,clamp} from './shaft-kit.js'
+import {createPumpRoom,sandCarrier,risePath,pipeRadius} from './pump-room.js'
 import {clearRadius as inner} from './amity-size.js'
 import {pumpPlan} from './sand-pump.js'
 import {sandTexture} from './section-sand.js'
@@ -14,7 +15,9 @@ import {plantBush} from './bush.js'
 const {PI,cos,sin,hypot,atan2,sqrt,max,min,abs,floor,round,ceil}=Math
 const steel=0x36505d,dark=0x17262f,yellow=0xffb122,teal=0x12858a,silver=0xc3d0d1,orange=0xf0702c,sandy=0xe9cf98
 const mix=(a,b,t)=>a+(b-a)*t,vary=(a,b)=>{const v=sin(a*12.9898+b*78.233)*43758.5453;return v-floor(v)}
-const base=-26,far=1e6,sump=level-roadDown-1.9,mouth=3.35
+// Every cap has the same room as Toompany: a funnel under the road, two pumps below it.
+const {pit,skip,road,floor:sump}=pumpPlan('toompany'),inside=3.1
+const base=-26,far=1e6,mouth=3.35
 const south=strip.north+strip.height,east=strip.west+strip.width
 
 // The cut follows the line, then runs straight on to the edge of the block.
@@ -149,34 +152,38 @@ export function createShore(T,{gap,pumps,detail=1}={}){
   const lining=createShaft(T,{ground:cap.y,rim:.35,bottom:sump,mouths:[turn,turn+PI].map(angle=>({angle,y:level,r:1.03*bore,colour:cap.pump?orange:0xbdfa45})),hinge:turn,cutting:{clippingPlanes:[plane]}});group.add(lining.group)
   const pad=new T.Mesh(new T.CylinderGeometry(6.2,6.6,.7,40),new T.MeshStandardMaterial({color:0xc9b892,roughness:1,clippingPlanes:[plane]}));pad.position.y=cap.y-.32;pad.receiveShadow=true;group.add(pad)
   const hole=new T.Mesh(new T.CylinderGeometry(3.14,3.14,.75,40),new T.MeshBasicMaterial({color:0x10201f,clippingPlanes:[plane]}));hole.position.y=cap.y-.33;group.add(hole)
-  const deck=new T.Mesh(new T.CylinderGeometry(3.06,3.06,.1,44),new T.MeshStandardMaterial({color:0x56707b,roughness:.6,metalness:.35,clippingPlanes:[plane]}));deck.position.y=level-roadDown-.08;deck.receiveShadow=true;deck.name='Shaft floor';group.add(deck)
   const mark=new T.Mesh(new T.RingGeometry(8.2,10.8,40).rotateX(-PI/2),seen(cap.pump?0xff9b52:0xffffff,.95));mark.position.y=cap.y+1;mark.renderOrder=8;group.add(mark);rings.push(mark)
-  return {cap,group,plane,lining}
+  return {cap,group,plane,lining,turn}
  })
- // A pump on a carrier. It parks under a cap and joins the pipe there.
- function pumpCar(){
-  const {group:car,cargo}=flatCarrier(T,4),k=kit(T,cargo,metal);car.name='Pump on a carrier'
-  k.box(steel,0,bed+.1,0,3.5,.12,1.8);k.tube(teal,-.85,bed+.82,0,.58,.8,[PI/2,0,0]);k.tube(silver,-.85,bed+.82,0,.22,1.05,[PI/2,0,0]);k.tube(orange,.6,bed+.76,0,.42,1.7,[0,0,PI/2]);for(let i=0;i<6;i++)k.tube(dark,-.1+i*.28,bed+.76,0,.44,.07,[0,0,PI/2]);k.rod(silver,[-.4,bed+.8,0],[-.15,bed+.8,0],.1);k.tube(orange,-.85,bed+1.6,0,.2,.6);k.finish();scene.add(car);return car
+ // Pump rooms are only built for the caps a cutaway can see.
+ const rooms=new Map()
+ function roomAt({cap,plane,turn}){
+  if(!rooms.has(cap.n)){const room=createPumpRoom(T,{inner:inside,road,pit,floor:sump,away:-1,cutting:{clippingPlanes:[plane]},sea:atan2(cap.outlet.z-cap.z,cap.outlet.x-cap.x)-turn+.5});room.group.position.set(cap.x,0,cap.z);room.group.rotation.y=-turn;room.cap=cap;scene.add(room.group);rooms.set(cap.n,room)}
+  return rooms.get(cap.n)
  }
- // Sand carriers run in threes. One way, from Amity Point to Toompany.
- const {skip}=pumpPlan('toompany'),trains=[0,1].map(()=>Array.from({length:3},()=>{
-  const {group:car,cargo}=flatCarrier(T,2),k=kit(T,cargo,metal),mid=bed+.05+skip.height/2
-  for(const s of [-1,1]){k.box(teal,0,mid,s*skip.width/2,skip.length,skip.height,.05);k.box(yellow,0,mid+skip.height/2,s*skip.width/2,skip.length+.05,.06,.08);k.box(teal,s*skip.length/2,mid,0,.05,skip.height,skip.width)}
-  k.finish();const heap=new T.Mesh(new T.SphereGeometry(1,18,8,0,2*PI,0,PI/2),new T.MeshStandardMaterial({color:sandy,roughness:1}));heap.scale.set(skip.length/2-.08,.5,skip.width/2-.06);heap.position.y=mid+skip.height*.36;heap.name='Sand';cargo.add(heap);scene.add(car);return {car,heap}
- }))
- const dots=trains.map(()=>{const m=new T.Mesh(new T.SphereGeometry(4.4,14,10),seen(0xfff3cf,1));m.renderOrder=9;ghost.add(m);return m}),pumps3=live.map(()=>pumpCar())
- // Where each pump goes next: the closest closed cap on its western side.
+ // Two carriers take turns. They stop over a funnel in use, drop their sand and
+ // leave towards Toompany. They roll straight over a cap that is shut.
+ const carts=[2,5].map(id=>{const c=sandCarrier(T,skip,id);scene.add(c.group);return c})
+ const dots=[0,1].map(()=>{const m=new T.Mesh(new T.SphereGeometry(4.4,14,10),seen(0xfff3cf,1));m.renderOrder=9;ghost.add(m);return m})
+ // Which cap takes over next: the closest shut one on the western side.
  const next=live.map(c=>caps.filter(k=>!k.pump&&k.s<c.s).sort((a,b)=>b.s-a.s)[0]||caps.filter(k=>!k.pump).sort((a,b)=>abs(a.s-c.s)-abs(b.s-c.s))[0]||null)
  // --- Pipes to the beach -----------------------------------------------------------------------------
  const line=(cap,color)=>{
   const {outlet}=cap,out=max(.55,height(outlet.x,outlet.z)+.35),under=min(cap.y,ground((cap.x+outlet.x)/2,(cap.z+outlet.z)/2))-2.2,dx=(outlet.x-cap.x)/outlet.length,dz=(outlet.z-cap.z)/outlet.length,at=(s,y)=>new T.Vector3(cap.x+dx*s,y,cap.z+dz*s)
-  const curve=new T.CatmullRomCurve3([at(.6,level+.2),at(1.9,level+2.4),at(2,cap.y-5),at(2.6,under-.2),at(5.5,under),at(outlet.length*.5,under-.1),at(outlet.length-7,out-1.7),at(outlet.length-1.5,out-.3),at(outlet.length,out)],false,'centripetal'),group=new T.Group();group.name='Pipe from cap '+cap.n
-  const pipe=new T.Mesh(new T.TubeGeometry(curve,90,.2,8),new T.MeshStandardMaterial({color,roughness:.4,transparent:true,opacity:.55,depthWrite:false}));pipe.renderOrder=5;group.add(pipe)
+  const turn=atan2(cap.dz,cap.dx),rise=risePath({inner:inside,floor:sump,away:-1,bearing:atan2(dz,dx)-turn}).map(([x,y,z])=>new T.Vector3(cap.x+x*cap.dx-z*cap.dz,y,cap.z+x*cap.dz+z*cap.dx))
+  const curve=new T.CatmullRomCurve3([...rise,at(inside-.32,cap.y-5),at(inside+.3,under-.2),at(6.5,under),at(outlet.length*.5,under-.1),at(outlet.length-7,out-1.7),at(outlet.length-1.5,out-.3),at(outlet.length,out)],false,'centripetal'),group=new T.Group();group.name='Pipe from cap '+cap.n
+  const pipe=new T.Mesh(new T.TubeGeometry(curve,160,pipeRadius,8),new T.MeshStandardMaterial({color,roughness:.4,transparent:true,opacity:.55,depthWrite:false}));pipe.renderOrder=5;group.add(pipe)
   const wide=new T.Mesh(new T.TubeGeometry(curve,60,1.15,6),seen(color,.92));wide.renderOrder=7;group.add(wide)
-  const n=phone?60:140,beads=new T.InstancedMesh(new T.SphereGeometry(1,8,6),seen(0xfff0c4,1),n);beads.renderOrder=9;beads.frustumCulled=false;group.add(beads);scene.add(group)
+  const n=phone?60:140,dot=new T.SphereGeometry(1,8,6),beads=new T.InstancedMesh(dot,seen(0xfff0c4,1),n),near=new T.InstancedMesh(dot,new T.MeshBasicMaterial({color:0xfff0c4}),40);beads.renderOrder=9;beads.frustumCulled=near.frustumCulled=false;group.add(beads,near);scene.add(group)
   const end=new T.Group(),k=kit(T,end,metal);end.position.set(outlet.x,0,outlet.z);end.rotation.y=-atan2(dz,dx);for(const z of [-.55,.55]){k.box(0xcdbb8f,-1,out-.42,z,1.5,.4,.45);k.box(0xd8c79c,-.9,out-.08,z,.9,.32,.42)}k.tube(orange,.12,out,0,.24,.7,[0,0,PI/2]);k.finish();scene.add(end)
   const spots=curve.getSpacedPoints(200)
-  return {group,wide,pipe,at:u=>curve.getPointAt(u).toArray(),flow(clock,front,size){let i=0;const count=size>.5?26:n;for(let j=0;j<count;j++){const u=((j/count+clock*.055)%1+1)%1;if(u>front)continue;pose.position.copy(spots[floor(u*200)]);pose.rotation.set(0,0,0);pose.scale.setScalar(size);pose.updateMatrix();beads.setMatrixAt(i++,pose.matrix)}beads.count=i;beads.visible=i>0;beads.instanceMatrix.needsUpdate=true},end,out}
+  return {group,wide,pipe,at:u=>curve.getPointAt(u).toArray(),flow(clock,front,size){
+   // Down at the funnel the dots ride inside the pipe. Past that they show through the ground.
+   let i=0,close=0;const count=size>.5?26:n
+   for(let j=0;j<count;j++){const u=((j/count+clock*.055)%1+1)%1;if(u>front)continue;const spot=spots[floor(u*200)],low=size<.5&&spot.y<level+2.2;if(low&&close>=40)continue
+    pose.position.copy(spot);pose.rotation.set(0,0,0);pose.scale.setScalar(low?pipeRadius*.8:size);pose.updateMatrix();if(low)near.setMatrixAt(close++,pose.matrix);else beads.setMatrixAt(i++,pose.matrix)}
+   beads.count=i;near.count=close;beads.visible=i>0;near.visible=close>0;beads.instanceMatrix.needsUpdate=near.instanceMatrix.needsUpdate=true
+  },end,out}
  }
  const pipes=live.map(c=>line(c,0xff9b52)),later=next.map(c=>c&&line(c,0xffc79b))
  // --- New sand ----------------------------------------------------------------------------------------
@@ -212,28 +219,49 @@ export function createShore(T,{gap,pumps,detail=1}={}){
  // --- The survey drone ----------------------------------------------------------------------------------
  const drone=new T.Group(),dk=kit(T,drone,metal);drone.name='Survey drone';dk.box(dark,0,0,0,.7,.2,.42);dk.box(orange,.2,.13,0,.24,.06,.3);for(const a of [-1,1])for(const b of [-1,1]){dk.rod(silver,[0,.02,0],[a*.62,.1,b*.62],.035);dk.tube(0xdfe9e8,a*.62,.17,b*.62,.36,.02)}dk.finish()
  const beam=new T.Mesh(new T.ConeGeometry(1,1,28,1,true).translate(0,-.5,0),new T.MeshBasicMaterial({color:0x78ffed,transparent:true,opacity:.26,side:T.DoubleSide,depthWrite:false}));beam.renderOrder=6;drone.add(beam);scene.add(drone)
- for(const g of [...pumps3,...trains.flat().map(t=>t.car)])g.traverse(m=>{if(m.isMesh)m.receiveShadow=true})
  // --- Poses ------------------------------------------------------------------------------------------------
  const ride=(car,s)=>{const p=lineAt(clamp(s,0,length));car.position.set(p.x,level,p.z);car.rotation.y=-atan2(p.dz,p.dx);return p}
+ // One cap at a time is the star of a cutaway. The viewer says which in `focus`.
+ const star=()=>api.focus?.()||live[floor(live.length/2)]
+ let shut=null
+ function works(s,clock,view,away){
+  const cap=star(),wide=view==='homes',spot=shafts.find(k=>k.cap.n===cap.n),feeds=!away&&!!cap.pump||away&&s.move>.4&&next.includes(cap)
+  for(const k of shafts){const by=abs(k.cap.s-cap.s)<(wide?150:70);if(by||rooms.has(k.cap.n)){const room=roomAt(k);room.group.visible=by;if(k!==spot){room.setFill(0);room.drop(false);room.spin(0)}}}
+  // Each carrier: in with a load, stop, drop it, and away empty.
+  const P=wide?17:12,L=wide?125:46,room=roomAt(spot),turn=clock/P;let falling=false
+  carts.forEach((c,i)=>{
+   const u=((turn+i*.5)%1+1)%1,stop=feeds?u<.4?L*(1-u/.4)**2:u<.6?0:-L*((u-.6)/.4)**2:L*(1-2*u),at=cap.s+stop,gone=feeds?clamp((u-.43)/.12):0
+   c.group.visible=at>1&&at<length-1;if(c.group.visible)ride(c.group,at)
+   c.set(1-gone,feeds?clamp((u-.41)*24)*(u<.58?1:0):0);falling||=gone>.01&&gone<.99
+  })
+  // The funnel fills on the outgoing tide. Then every load tops it up.
+  const w=((turn*2-.86)%1+1)%1,saw=w<.24?w/.24:(1-w)/.76,level2=s.step===0&&!away?.1+.7*s.haul:.5+.24*saw
+  room.setFill(feeds?level2:cap.pump&&away?.55*(1-clamp(s.move*2.4)):0,s.step===0?0:1);room.drop(falling,clock);room.spin(feeds&&s.pumping?clock*9:0)
+  // A cap that is shut still has its pipe, empty and waiting.
+  if(shut?.n!==cap.n){if(shut)shut.line.group.visible=shut.line.end.visible=false;shut=null
+   if(!cap.pump&&!next.includes(cap)){shut=empties.get(cap.n)||{n:cap.n,line:line(cap,0x9fb4b8)};empties.set(cap.n,shut);shut.line.wide.visible=false;shut.line.flow(0,0,.1)}}
+  if(shut){shut.line.group.visible=shut.line.pipe.visible=shut.line.end.visible=true}
+ }
+ const empties=new Map()
  let cutNow=null
- const api={scene,plan,photos:[],state:null,steps,seconds,far:7000,reach:2700,parts:{marks,surface,woods,homes,section,ghost,shafts,pipes,later,bars,drone,trains,pumps:pumps3},next,height,
+ const api={scene,plan,photos:[],state:null,steps,seconds,far:7000,reach:2700,parts:{marks,surface,woods,homes,section,ghost,shafts,pipes,later,bars,drone,carts,rooms},next,height,focus:null,roomAt,
   set({t=0,clock=0,cut=false,view='line'}={}){
    const s=shorePose(t);api.state=s
+   if(!cut&&shut){shut.line.group.visible=shut.line.end.visible=false;shut=null}
    if(cut!==cutNow){cutNow=cut;if(cut&&!soil.map&&page){soil.map=sandTexture(T);soil.map.wrapS=T.RepeatWrapping;soil.needsUpdate=true}
     open.value=cut?1:0;section.visible=cut;ghost.visible=marks.visible=!cut;woods[0].visible=woods[1].visible=homes[1].visible=!cut;gums.visible=cut
     for(const k of shafts)k.plane.constant=cut?-(k.plane.normal.x*k.cap.x+k.plane.normal.z*k.cap.z):far
     for(const m of rings)m.visible=!cut
     for(const p of [...pipes,...later])if(p){p.wide.visible=!cut;p.pipe.visible=cut}
-    for(const g of [...pumps3,...trains.flat().map(q=>q.car)])g.visible=cut}
+    for(const c of carts)c.group.visible=cut;if(!cut)for(const r of rooms.values())r.group.visible=false}
    const close=view==='town'||view==='ocean';for(const [thin,wide] of threads){thin.visible=close;wide.visible=!close}
    if(ripples)ripples.offset.set(clock*.0011,clock*.0007)
-   // Two trains, one entering as the other leaves.
-   trains.forEach((cars,i)=>{const u=((clock*.022+.283+i*.5)%1+1)%1,head=length*(1.02-1.06*u);cars.forEach(({car,heap},j)=>{const at=head+j*4.1;car.visible=cut&&at>1&&at<length-1;if(car.visible)ride(car,at);heap.visible=u<.62});dots[i].position.set(...(p=>[p.x,level,p.z])(lineAt(clamp(head,0,length))));dots[i].visible=head>0&&head<length})
-   const moved=s.step===3?s.move:s.step>3?1:0
-   pumps3.forEach((car,i)=>{const a=live[i].s,b=next[i]?.s??a;ride(car,mix(a,b,moved))})
-   const away=s.step>=3,dot=cut?.15:close?.85:1.75
-   pipes.forEach((p,i)=>{const run=!away&&s.pumping?s.flow:0;p.flow(clock,run,dot);p.group.visible=!away;p.end.visible=!away;bars[i].set(s.spread)})
-   later.forEach(p=>{if(!p)return;p.group.visible=p.end.visible=away&&s.move>.9;p.flow(clock,s.pumping&&away?s.again:0,dot)})
+   // From above, two dots show carriers on their way through.
+   dots.forEach((dot,i)=>{const u=((clock*.022+.283+i*.5)%1+1)%1,head=length*(1.02-1.06*u),p=lineAt(clamp(head,0,length));dot.position.set(p.x,level,p.z);dot.visible=head>0&&head<length})
+   const away=s.step>=3;if(cut)works(s,clock,view,away)
+   const dot=cut?.15:close?.85:1.75
+   pipes.forEach((p,i)=>{const run=!away&&s.pumping?s.flow:0;p.flow(clock,run,dot);p.group.visible=p.end.visible=cut||!away;bars[i].set(s.spread)})
+   later.forEach(p=>{if(!p)return;p.group.visible=p.end.visible=cut||away&&s.move>.9;p.flow(clock,s.pumping&&away?s.again:0,dot)})
    drift(clock,s.step>=4?0:clamp((s.spread-.03)*1.4),cut?3.2:7.5)
    drone.visible=s.step===4;if(drone.visible){const w=live[0].from+30,q=beachAt(w-(w-30)*s.check);drone.position.set(q.x+q.dz*4,44,q.z-q.dx*4);drone.scale.setScalar(cut?3:7);beam.scale.set(3.4,43/(cut?3:7),3.4)}
   }}

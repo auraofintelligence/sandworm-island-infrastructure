@@ -69,7 +69,7 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
 - [ ] **Amity reef loading terminal**
   - Round one spot only. Luke means the old boat ramps, which are not found yet. Get the exact place from him, then move the terminal there.
   - Heights come from a laser map. Survey the gravel, the rocks and the seabed before drawing it any finer.
-  - coast-works 3 → 5: The 4.5 m tunnel everywhere, whole reef blocks, and a bigger lift.
+  - coast-works 3 → 5: The 4.5 m tunnel, whole reef blocks, a bigger lift, and a funnel with real pumps under every cap.
 - [ ] **Amity shore line with caps and pumps**
   - Measure the shore again from a new satellite pass every few months. docs/shore-measure.md says how.
   - Luke wants a lot more reef and sand. Model the row of reef with whole blocks once the reef shapes are done.
@@ -78,7 +78,7 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
   - Both scenes show the beach from 2022. Redraw them on today's shore, the way the shore line does. At Amity Point the lid is now at the edge of the beach, so move it back along its tunnel to where the shore line crosses.
   - Find a steady source of clean sand. Show it on the map.
   - Heights are estimated from the photo. Replace them with a survey.
-  - coast-works 3 → 5: The 4.5 m tunnel everywhere, whole reef blocks, and a bigger lift.
+  - coast-works 3 → 5: The 4.5 m tunnel, whole reef blocks, a bigger lift, and a funnel with real pumps under every cap.
 - [ ] **Tunnel lining factory**
   - scene-controls 1 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
@@ -176,6 +176,7 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
 | Tunnel size slider with its sand sums | `public/bore-control.js` | `boreControl` |
 | Green shore line, lost beach and reef row for flat maps | `public/shore-route.js` | `drawShore, shoreMarkup` |
 | Long real shore with a tunnel, caps and pumps | `public/shore-line-3d.js` | `createShore` |
-| Underground sand pump | `public/sand-pump-3d.js` | `createPump` |
+| Funnel under the road with two slurry pumps, and the carrier that fills it | `public/pump-room.js` | `createPumpRoom, sandCarrier, risePath` |
+| One sand pump station with its beach | `public/sand-pump-3d.js` | `createPump` |
 | Trees planted where the photo shows them | `public/bush.js` | `plantBush` |
 | Featured build card | `public/new-build.js` | `newBuild, buildCard` |

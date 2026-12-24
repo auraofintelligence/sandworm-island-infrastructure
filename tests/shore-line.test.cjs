@@ -92,15 +92,39 @@ test('The notes hold real numbers and sources at both ends of the sliders',()=>{
 test('The 3D shore holds every cap, pump and pipe, and the story runs from haul to check',async()=>{
  const {createShore}=await import('../public/shore-line-3d.js')
  const world=createShore(T,{gap:200,pumps:4,detail:.5}),{parts,plan}=world
- assert.equal(parts.shafts.length,plan.count);assert.equal(parts.pipes.length,4);assert.equal(parts.pumps.length,4)
+ assert.equal(parts.shafts.length,plan.count);assert.equal(parts.pipes.length,4)
  const drawn=new Set();world.scene.traverse(o=>drawn.add(o.name))
  for(const name of ['Ground and sea','Bush','House','Beach gone since 2022','Row of reef','Tunnel wall','Cut sand'])assert.ok(drawn.has(name),name)
  for(const [t,step] of [[.05,0],[.3,1],[.55,2],[.8,3],[.95,4]]){world.set({t,clock:t*world.seconds,view:'line'});assert.equal(world.state.step,step)}
  world.set({t:.55,clock:35,view:'ocean'});assert.ok(parts.bars.every(b=>b.m.visible));assert.ok(parts.marks.visible)
  world.set({t:.55,clock:35,view:'cap',cut:true});assert.ok(parts.section.visible&&!parts.ghost.visible&&!parts.marks.visible)
- // Lids sit on the ground, and the pumps park in the tunnel below them.
- for(const c of plan.live)assert.ok(Math.abs(world.height(c.x,c.z)-c.y)<.05)
- world.set({t:.3,clock:20,cut:true,view:'cap'});parts.pumps.forEach((m,i)=>assert.ok(Math.hypot(m.position.x-plan.live[i].x,m.position.z-plan.live[i].z)<.5&&m.position.y===line.level))
+ for(const c of plan.live)assert.ok(Math.abs(world.height(c.x,c.z)-c.y)<.05,'lids sit on the ground')
+})
+
+// Luke asked for the funnel instead of a pump on a trolley. A trolley blocks the
+// tunnel, and the carriers would have nowhere to drop their sand.
+test('Every cap has a funnel and pumps under the road, and nothing parks in the tunnel',async()=>{
+ const {createShore}=await import('../public/shore-line-3d.js'),{pumpPlan}=await import('../public/sand-pump.js')
+ const {pit,road,floor}=pumpPlan('toompany'),world=createShore(T,{gap:200,pumps:4,detail:.5}),{parts,plan}=world,cap=plan.live[1],shut=plan.caps.find(c=>!c.pump&&!world.next.includes(c)),names=group=>{const all=new Set();group.traverse(o=>all.add(o.name));return all}
+ let now=cap;world.focus=()=>now
+ // Over ten seconds, carriers stop at a cap in use, drop their sand and move on.
+ const spots=[],levels=[];let fell=0
+ for(let i=0;i<=240;i++){
+  world.set({t:.4,clock:20+i*.05,cut:true,view:'cap'});const room=parts.rooms.get(cap.n),[a,b]=parts.carts.map(c=>c.group.position)
+  assert.ok(Math.hypot(a.x-b.x,a.z-b.z)>4.5,'carriers never touch');fell+=room.grains.visible;levels.push(room.surface);spots.push([a.x,a.z])
+ }
+ assert.ok(fell>20&&fell<200);assert.ok(levels.every(y=>y>pit.bottom&&y<pit.top));assert.ok(Math.max(...levels)-Math.min(...levels)>.3)
+ assert.ok(spots.some(([x,z])=>Math.hypot(x-cap.x,z-cap.z)<.1)&&spots.some(([x,z])=>Math.hypot(x-cap.x,z-cap.z)>20),'nothing parks')
+ for(const name of ['Funnel','Pump','Spare pump','Seawater pipe'])assert.ok(names(parts.rooms.get(cap.n).group).has(name),name)
+ // Both pumps sit below the road.
+ for(const {g} of parts.rooms.get(cap.n).pumps){const box=new T.Box3().setFromObject(g,true);assert.ok(box.max.y<road-1&&box.min.y>floor-.05)}
+ // A shut cap has the same room, but carriers roll over it and its pump rests.
+ now=shut;for(let i=0;i<=240;i++){world.set({t:.4,clock:20+i*.05,cut:true,view:'cap'});assert.ok(!parts.rooms.get(shut.n).grains.visible)}
+ assert.ok(names(parts.rooms.get(shut.n).group).has('Funnel'))
+ // When the beach changes, the next cap takes over.
+ now=world.next[1];let moved=0;for(let i=0;i<=240;i++){world.set({t:.87,clock:20+i*.05,cut:true,view:'cap'});moved+=parts.rooms.get(now.n).grains.visible}
+ assert.ok(moved>20);world.set({t:.4,clock:20,view:'line'});for(const r of parts.rooms.values())assert.equal(r.group.visible,false)
+ assert.doesNotMatch(read('shore-line-3d.js')+read('shore-line.js')+read('shore-panel.js')+read('coast-view.js'),/on a carrier'|rides along the tunnel|parks under/)
 })
 
 test('Every Amity map draws the green line, and no total counts it',()=>{

@@ -18,16 +18,17 @@ The beach and the ramp belong to everyone. Almost everything happens below them.
 6. Share the ramp. Keep the boat, crane and fence clear of it, or say plainly that boats wait. A load never passes over ground people can reach, so close it off with a barrier that meets the water.
 7. Cut the ground open, so people can see the lift, the tunnel and the load. Give `openCut` the wall sizes, so the concrete shows as solid.
 8. The sea is a surface at tide level, with the photo on it. Never drape the photo over the seabed, or boats look like they fly. Put `foam` where hulls and posts meet the water, and look at it from a low angle.
-9. Draw high and low tide. An outlet sits above the highest tide. A pump runs on the incoming tide.
-10. Say how far the lid is from the tree line, and how many years that lasts at the current loss.
-11. Say what could stop it, in plain words, beside the good news.
-12. Design for what works first. Then list the rules that would need a yes or a change, who decides, and when people can comment.
-13. Show the photo credit. Queensland's yearly aerial photos are for non-commercial use, so ask first before they go in anything sold.
+9. Sand drops through the road into a funnel, and pumps wait below it: `pump-room.js`. Nothing parks in the tunnel. Size a machine from a maker's sheet, then test the sums on one that already runs (`docs/sand-pump.md`).
+10. Draw high and low tide. An outlet sits above the highest tide. A pump runs on the incoming tide.
+11. Say how far the lid is from the tree line, and how many years that lasts at the current loss.
+12. Say what could stop it, in plain words, beside the good news.
+13. Design for what works first. Then list the rules that would need a yes or a change, who decides, and when people can comment.
+14. Show the photo credit. Queensland's yearly aerial photos are for non-commercial use, so ask first before they go in anything sold.
 
 **Copy from:** `public/reef-terminal-3d.js` (loads), `public/sand-pump-3d.js` (sand) and `public/shore-line-3d.js` (a long shore). Keep sums in their own file, with no 3D in it, so tests and words share them. **Checks:** `tests/coast-works.test.cjs`, `tests/shore-line.test.cjs`.
 
 ## Changes
-- 5: The 4.5 m tunnel everywhere, whole reef blocks, and a bigger lift.
+- 5: The 4.5 m tunnel, whole reef blocks, a bigger lift, and a funnel with real pumps under every cap.
 - 4: Check the photo's date, measure today's shore from a satellite and show what has gone.
 - 3: The pipe goes to the sheltered side, and the tunnel and pipe show from above.
 - 2: The sea lies at tide level, with foam at every hull and post.

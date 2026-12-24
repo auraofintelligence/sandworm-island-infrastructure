@@ -33,7 +33,8 @@
  {"id":"bore-control","name":"Tunnel size slider with its sand sums","file":"public/bore-control.js","make":"boreControl","skill":"tunnels-and-pods"},
  {"id":"shore-route","name":"Green shore line, lost beach and reef row for flat maps","file":"public/shore-route.js","make":"drawShore, shoreMarkup","skill":"island-maps"},
  {"id":"shore-line","name":"Long real shore with a tunnel, caps and pumps","file":"public/shore-line-3d.js","make":"createShore","skill":"coast-works"},
- {"id":"sand-pump","name":"Underground sand pump","file":"public/sand-pump-3d.js","make":"createPump","skill":"coast-works"},
+ {"id":"pump-room","name":"Funnel under the road with two slurry pumps, and the carrier that fills it","file":"public/pump-room.js","make":"createPumpRoom, sandCarrier, risePath","skill":"coast-works"},
+ {"id":"sand-pump","name":"One sand pump station with its beach","file":"public/sand-pump-3d.js","make":"createPump","skill":"coast-works"},
  {"id":"bush","name":"Trees planted where the photo shows them","file":"public/bush.js","make":"plantBush","skill":"yards-3d"},
  {"id":"new-build","name":"Featured build card","file":"public/new-build.js","make":"newBuild, buildCard","skill":"tours-and-simulations"}
 ]

@@ -19,13 +19,26 @@ const level=-14,road=level-roadDown,shaft={x:0,z:0,inner:3.1,outer:3.35}
 const outlets={toompany:[-10.6,-32.3],point:[-189,-23]}
 
 // --- Moving sand in water --------------------------------------------------------
-// 0.2 mm sand, 15% solids, pumped just fast enough that it does not settle.
-export function slurry({pipe=.2,solids=.15,grain=2.65,length=70,lift=16,efficiency=.62}={}){
- const settle=sqrt(2*9.81*pipe*(grain-1)),speed=settle*1.07,area=PI*pipe*pipe/4,flow=speed*area*3600
- const density=1+solids*(grain-1),bed=flow*solids/.6
- const friction=.017/pipe*speed*speed/19.62*1.3*(length+14),head=lift+friction+.4
- return {pipe,speed,flow,density,sand:bed,head,power:density*9.81*flow/3600*head/efficiency}
+// 0.2 mm sand in seawater, 15% sand by volume. That is about 31% by weight, the
+// same as the Gold Coast bypass on a normal day. Too slow and the sand settles and
+// blocks the pipe, so it runs 15% above Durand's limit. Friction is Durand's too.
+// docs/sand-pump.md checks these sums against the Gold Coast and Tweed pumps.
+export const seawater=1025
+export function slurry({pipe=.2,solids=.15,grain=2650,size=.0002,sink=.023,length=70,lift=16,efficiency=.6,bends=5,friction=.015,speed}={}){
+ const heavier=grain/seawater-1,settle=sqrt(2*9.81*pipe*heavier);speed??=settle*1.15
+ const area=PI*pipe*pipe/4,flow=speed*area*3600,density=seawater*(1-solids)+grain*solids,bed=flow*solids/.6
+ const drag=4/3*9.81*size*heavier/sink**2,rest=speed*speed*sqrt(drag)/(9.81*pipe*heavier),push=speed*speed/19.62
+ // Metres of slurry lost for each metre of pipe.
+ const slope=friction/pipe*push*(1+82*solids*rest**-1.5)*seawater/density,head=lift+slope*length+bends*push
+ return {pipe,speed,settle,flow,density,sand:bed,share:solids*grain/density,lift,head,power:density*9.81*flow/3600*head/efficiency/1000}
 }
+// The pump the scenes draw: one heavy 8/6 slurry pump, 8 inches in and 6 out. The
+// maker's chart puts this flow and head between the 6/4 and the 8/6. The bigger one
+// turns slower, so sand wears it out less. Its weight leaves out the motor.
+export const pumpModel={name:'8/6',long:1.32,tonnes:1.5}
+const motors=[30,37,45,55,75,90,110,132]
+// The next standard motor with at least a quarter more power than the pump needs.
+export const motorFor=power=>motors.find(m=>m>=power*1.25)??max(...motors)
 export function pumpPlan(key,yard='claytons'){
  if(!pumpSites.includes(key))throw Error('No pump at '+key)
  const site=coastSites[key],tunnel=arrival(key,yard),[x,z]=outlets[key],length=hypot(x,z),angle=atan2(z,x)
@@ -40,7 +53,7 @@ export function pumpPlan(key,yard='claytons'){
  const skip={length:3.5,width:1.02*wallRadius,height:.72*wallRadius},load=skip.length*skip.width*skip.height*.82
  return {site,key,yard,turns:key==='point',shaft,tunnel,level,road,ground,floor,pit,throat,volume,skip,load,
   outlet:{x,z,y:beach+.45,length,angle},beach,well,run,setback:setback(key),shore:shoreAt(key,x,z).d,
-  hours:lostEachYear/365/run.sand,loads:run.sand/load,perCubic:run.power*1.35/run.sand}
+  hours:lostEachYear/365/run.sand,loads:run.sand/load,perCubic:run.power*1.1/run.sand,motor:motorFor(run.power)}
 }
 // Box of sand in the tunnel: the corner furthest from the middle must clear.
 export const skipRadius=({skip},bed=bedLevel)=>hypot(skip.width/2,max(-bed,bed+skip.height))
@@ -49,9 +62,9 @@ export {clearRadius}
 // --- The replay --------------------------------------------------------------------
 export const seconds=70
 export const steps=[
- ['Haul','While the tide runs out, electric carriers bring clean sand along the tunnel and drop it through a grid into the pit.',0,.22],
+ ['Haul','While the tide runs out, electric carriers bring clean sand along the tunnel and drop it through the road into a funnel.',0,.22],
  ['Mix','Seawater from pipes buried under the beach turns the sand into a slurry.',.22,.36],
- ['Pump','The tide turns. A pump pushes the slurry up the shaft and along a buried pipe to the beach.',.36,.56],
+ ['Pump','The tide turns. The pump at the foot of the funnel pushes the slurry up the shaft and along a buried pipe to the beach.',.36,.56],
  ['Spread','The incoming tide and the waves pick up the sand and carry it along the shore.',.56,.88],
  ['Check','Survey the beach and seabed. If the sand does not stay where it helps, stop and change the plan.',.88,1]
 ]

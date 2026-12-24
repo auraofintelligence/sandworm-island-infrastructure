@@ -3,7 +3,7 @@
 // changes the sentence too. Sources sit beside the claims they support.
 import {amityStudy,armLabels} from './amity-network.js'
 import {terminalPlan,reefBlock,blockSizes,airAround,barge,berths} from './reef-terminal.js'
-import {pumpPlan,lostEachYear} from './sand-pump.js'
+import {pumpPlan,lostEachYear,pumpModel} from './sand-pump.js'
 import {coastSites,tides} from './coast-sites.js'
 import {reefCast} from './reef-cast.js'
 import {boreControl} from './bore-control.js'
@@ -15,6 +15,8 @@ const fact=(label,value)=>'<div>'+label+'<b>'+value+'</b></div>'
 const list=items=>'<ul>'+items.map(i=>'<li>'+i+'</li>').join('')+'</ul>'
 const count=n=>round(n).toLocaleString('en-AU')
 export const sources={
+ pump:'https://www.global.weir/globalassets/resources/product-pdfs/warman/warman-ah-pumps-brochure.pdf',
+ bypass:'https://www.pumpindustry.com.au/the-nerang-sands-%E2%80%A8bypass-system',
  plan:'https://www.redland.qld.gov.au/files/assets/public/v/1/roads-and-marine/marine-facilities-permits-and-licences/amity-point-semp/amity-point-semp-central-reach/documents/shorleine-erosion-management-plan.pdf',
  crane:'https://www.offshore-mag.com/equipment-engineering/article/14300929/optilft-joins-palfinger-aker-bps-remotely-controlled-offshore-crane-initiative',
  vessel:'https://www.amsa.gov.au/vessels-operators/domestic-commercial-vessels/autonomous-vessels-australia',
@@ -58,18 +60,21 @@ export function pumpNotes(T,key,yard){
  return {
   question:'What if the sand came up from below?',
   story:'Electric carriers bring clean sand through the tunnel. Seawater turns it into slurry, and a pump sends it to the beach as the tide comes in.',
-  html:'<div class="acData acFour">'+fact('Sand moved',round(run.sand)+' m³ an hour')+fact('Pump size',round(run.power)+' kW')+fact('Pipe to the beach',round(p.outlet.length)+' m')+fact('Carrier loads',round(p.loads)+' an hour')+'</div>'+
+  html:'<div class="acData acFour">'+fact('Sand moved',round(run.sand)+' m³ an hour')+fact('Pump motor',p.motor+' kW')+fact('Pipe to the beach',round(p.outlet.length)+' m')+fact('Carrier loads',round(p.loads)+' an hour')+'</div>'+
    // Both beaches have moved since the photo. The distances were measured the same
    // way as the shore line's, from the same satellite pictures.
    '<p class="acHub"><b>The beach has moved.</b> This photo is from 2022. '+(point?'Then the lid was about 30 m behind the trees. By December 2026 the trees had gone back past it, and the pipe’s end would be in the water.':'Then the lid was about 19 m behind the trees. By December 2026 it was about 9 m, and further along the trees had gone back up to 56 m.')+' <button type="button" class="acLink" data-go-shore>See the shore line instead</button></p>'+
    (point?'<h4>Why does the pipe go west?</h4><p>The front of the point faces the surf. The west side is more sheltered, and waves there push sand along the beach towards the houses and Toompany. The pipe runs '+round(p.outlet.length)+' m under the trees and the sand to reach it. '+link(sources.study,'Council’s 2024 study, page 31')+'</p><p>None of this is fixed. The tunnel could bend, and the lid could sit somewhere better.</p>':'')+
    '<h4>How big is the job?</h4><p>A 2024 council study estimated that outgoing tides take about '+count(lostEachYear)+' m³ of sand a year from this shore. One pump this size could move that in about '+p.hours.toFixed(1)+' hours a day, if it had the sand.</p>'+
+   '<h4>How big is the pump?</h4><p>About the size of the slurry pumps mines use: '+pumpModel.long.toFixed(1)+' m long and '+pumpModel.tonnes+' tonnes, plus a '+p.motor+' kW motor. '+link(sources.pump,'Maker’s sizes')+' The mix of sand and seawater weighs '+(run.density/1000).toFixed(2)+' tonnes a cubic metre. The pump would lift '+round(run.flow)+' m³ of it an hour, '+round(run.lift)+' m up and then along the pipe.</p>'+
+   '<p>The Gold Coast bypass works the same way. Sand and water drop into a funnel, and a 710 kW pump at its foot pushes them 1.4 km. '+link(sources.bypass,'See how')+' Our sums give about the right size for that pump too.</p>'+
    '<h4>Where would the sand come from?</h4><p>Digging the Amity tunnels would leave about '+count(round(left/100)*100)+' m³ of clean sand, once. After that the pump needs a steady source of clean, matching sand. Other tunnels on the island could be one. That is the hardest question here.</p><div id="acPumpBore"></div>'+
    (point?'<p>When the beach at the point is wide, as it was in 2022, the pipe could also run backwards and collect sand for Toompany. That needs its own study.</p>':'<p>Amity Point could sometimes help. When its beach is wide, a pump there could collect sand and send it here through the tunnels.</p>')+
    '<h4>Has this been done?</h4><p>The Gold Coast and Tweed both pump sand to beaches past a river mouth. <button type="button" class="acLink" data-go-coast="spit">See The Spit</button> <button type="button" class="acLink" data-go-coast="tweed">See the Tweed</button></p>'+
    '<h4>What could stop it?</h4>'+list([
     point?'The beach has already reached this lid. It would have to move back along the tunnel, to where the shore line crosses.':'The beach is close to this lid already. Moving it back along the tunnel would buy time.',
     'A 2022 planning report did not recommend adding sand here, on cost. Cheaper sand and new surveys would have to change that answer.',
+    'Sand wears pumps out. Each one needs a spare beside it and new parts often.',
     'Sand that helps one beach can starve or smother the next. Survey both, and check turtle nesting, before pumping.'])+
    rules(['<b>The sand.</b> The state owns sand under tidal water. Taking any needs an allocation. '+link(sources.tidal,'Tidal works'),
     '<b>The beach.</b> Marine park approval, coastal approval and Quandamooka agreement come before any pipe or shaft.'])+

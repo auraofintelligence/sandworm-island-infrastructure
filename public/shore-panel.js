@@ -25,6 +25,8 @@ export const refill=depth.map(d=>hectares*1e4*d)
 // What one tunnel could carry: a load every five minutes, twelve hours a day.
 export const skip=()=>pumpPlan('toompany').load
 export const carried=skip()*12*12
+// How many pumps that keeps busy while the tide comes in, twelve hours a day.
+export const feeds=()=>carried/(pumpPlan('toompany').run.sand*12)
 export const digs=length*PI*cut**2/4
 export const reefLength=reefRow.reduce((n,r)=>n+r.slice(1).reduce((m,p,i)=>m+hypot(p[0]-r[i][0],p[1]-r[i][1]),0),0)
 // Three rows of Mallon blocks, five metres from middle to middle.
@@ -39,7 +41,7 @@ export function shoreNotes(plan,cap,{link,sources,rules}){
  const years=refill.map(v=>round(v/carried/365)),worst=max(gone.town.most,gone.ocean.most)
  return {
   question:'What if pumps lined the whole shore?',
-  story:'One tunnel runs behind the houses and the trees, from Toompany round Amity Point to the ocean side. Covered caps sit along it. A pump parks under any cap where the beach needs sand, and moves when the beach changes.',
+  story:'One tunnel runs behind the houses and the trees, from Toompany round Amity Point to the ocean side. Covered caps sit along it, each with a funnel and a pump under the road. Carriers drop sand wherever the beach needs it.',
   facts:fact('Tunnel',count(length)+' m')+fact('Covered caps',caps.length)+fact('Pumps working',live.length)+fact('Beach they feed',km(plan.fed)),
   cap:'<div class="acData acFour">'+fact('Above the highest tide',cap.above.toFixed(1)+' m')+fact('Behind the trees’ edge',round(cap.edge)+' m')+fact('Nearest house',round(cap.house)+' m')+fact('Pipe to the beach',round(cap.outlet.length)+' m')+'</div>'+
    '<p>'+(cap.pump?'<b>Pump '+cap.pump+' is here.</b> It feeds about '+tidy(cap.from-cap.to,10)+' m of beach. ':'<b>Shut for now.</b> The lid sits flush with the ground and the pipe stays empty. ')+landNames[cap.land]+'. '+
@@ -51,7 +53,8 @@ export function shoreNotes(plan,cap,{link,sources,rules}){
    '<p>Moving it is the easy part. One 4.5 m tunnel could carry about '+tidy(carried,10)+' m³ a day, so it would take '+years[0]+' to '+years[1]+' years. Outgoing tides also take about '+count(lostEachYear)+' m³ a year. The hard part is finding that much matching sand, from other tunnels or the banks offshore. '+link(sources.study,'Council’s 2024 study')+'</p>'+
    '<h4>What would the reef do?</h4><p>Big waves could break on it before they reach the beach, so new sand might stay longer. The six lengths drawn here add up to '+tidy(reefLength,50)+' m. Three rows of Mallon blocks would be about '+tidy(reefBlocks,10)+' blocks, or '+tidy(reefBlocks/barge.nests,5)+' barge trips. It needs wave tests first, because a reef in the wrong place can starve the next beach.</p>'+
    '<h4>Why so far back?</h4><p>The caps sit '+near+' to '+far+' m behind today’s trees, so the beach has room to move while the pumps catch up. The tunnel keeps at least '+floor(lineToHouse)+' m from every house we could trace. The pipes stay '+tight+' m or more from any roof.</p>'+
-   '<h4>Why so many caps?</h4><p>Beaches change after every big storm. A survey shows which stretch is thin, then a pump rides along the tunnel to the nearest cap. Nothing new has to be dug.</p>'+
+   '<h4>Why so many caps?</h4><p>Beaches change after every big storm. A survey shows which stretch is thin. Carriers then drop their sand at the nearest cap and its pump starts. Nothing new has to be dug.</p>'+
+   '<h4>Can every pump run at once?</h4><p>Not with one tunnel. A load every five minutes feeds about '+feeds().toFixed(1)+' pumps, so they would take turns along the shore. More carriers would feed more.</p>'+
    '<h4>Whose land is it?</h4><p>On the state’s land map: '+joined(land)+'. None sits on private land.</p>'+
    '<h4>What could stop it?</h4>'+list([
     'Cap '+lowest.n+' is the lowest. Its ground is only about '+lowest.above.toFixed(1)+' m above the highest tide on the 2022 laser survey.',

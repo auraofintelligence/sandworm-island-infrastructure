@@ -118,6 +118,41 @@ test('The pumps keep sand moving, reach the beach and state the tree line honest
  assert.throws(()=>pump.pumpPlan('reef'))
 })
 
+// docs/sand-pump.md has the sources. These hold the sums to real pumps.
+test('The slurry sums match the Gold Coast and Tweed pumps, and pick a pump that exists',()=>{
+ const pipe=.38,area=PI*pipe*pipe/4,coast=(flow,solids)=>pump.slurry({pipe,solids,size:.00023,sink:.03,grain:2670,length:1430,lift:8,friction:.013,efficiency:.72,speed:flow/3600/area})
+ const flat=coast(1760,.205),normal=coast(1420,.148)
+ assert.ok(Math.abs(flat.share-.4)<.01&&Math.abs(normal.share-.31)<.01,'sand by weight')
+ assert.ok(Math.abs(flat.sand/585-1)<.08&&Math.abs(normal.sand/335-1)<.08,'sand an hour')
+ assert.ok(Math.abs(flat.power/710-1)<.12,'a 710 kW motor')
+ // Tweed: 395 litres a second at 63 m of head takes 473 kW.
+ const tweed=1250*9.81*.395*63/473000;assert.ok(tweed>.6&&tweed<.72)
+ for(const key of pump.pumpSites){
+  const {run,motor}=pump.pumpPlan(key)
+  assert.ok(run.speed>run.settle*1.1,'sand keeps moving');assert.ok(run.flow>162&&run.flow<828&&run.head>12&&run.head<56,'inside the makers’ range for a 6/4 or an 8/6')
+  assert.ok(motor>=run.power*1.25&&motor<=110)
+ }
+ for(const s of ['710 kW','1,318 mm','1,510 kg'])assert.ok(fs.readFileSync(path.join(root,'../docs/sand-pump.md'),'utf8').includes(s),s)
+})
+
+test('The funnel, both pumps and the pipe fit in the shaft without touching',()=>{
+ const {createPumpRoom,risePath,pumpSize}=require('../public/pump-room.js'),{pit,road,floor,shaft}=pump.pumpPlan('toompany')
+ assert.ok(Math.abs(pumpSize.long-pump.pumpModel.long)<.01)
+ for(const away of [1,-1]){
+  const room=createPumpRoom(T,{inner:shaft.inner,road,pit,floor,away}),cone=y=>pit.narrow+(pit.wide-pit.narrow)*(y-pit.bottom)/(pit.top-pit.bottom)
+  for(const {g} of room.pumps){
+   let far=0,low=9;g.updateMatrixWorld(true)
+   g.traverse(o=>{if(!o.isInstancedMesh)return;const m=new T.Matrix4(),a=o.geometry.attributes.position;for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);m.premultiply(o.matrixWorld);for(let j=0;j<a.count;j++){v.fromBufferAttribute(a,j).applyMatrix4(m);far=Math.max(far,hypot(v.x,v.z));low=Math.min(low,v.y);if(v.y>pit.bottom)assert.ok(hypot(v.x,v.z)>cone(v.y)+.02,'a pump touches the funnel')}}})
+   assert.ok(far<shaft.inner-.05,'pump reaches '+far);assert.ok(low>floor-.01)
+  }
+  // The pipe climbs under the funnel's slope and up the wall, whichever way it leaves.
+  for(let k=0;k<8;k++){
+   const curve=new T.CatmullRomCurve3(risePath({inner:shaft.inner,floor,away,bearing:k*PI/4}).map(p=>new T.Vector3(...p)),false,'centripetal')
+   for(const p of curve.getSpacedPoints(80)){const r=hypot(p.x,p.z);assert.ok(r<shaft.inner-.13,'pipe leaves the shaft');if(p.y>pit.bottom)assert.ok(r>cone(p.y)+.13,'pipe cuts the funnel at bearing '+k*45)}
+  }
+ }
+})
+
 test('Every scene opens and closes its cutaway from either yard, with a real hole for the shaft',()=>{
  for(const yard of ['claytons','reserve'])for(const make of [()=>createTerminal(T,{yard,detail:.5}),...pump.pumpSites.map(k=>()=>createPump(T,k,{yard,detail:.5}))]){
   const world=make(),{ground,plan}=world,{x,z,inner}=plan.shaft
