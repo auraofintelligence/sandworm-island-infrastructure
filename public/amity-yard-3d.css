@@ -24,6 +24,22 @@
 .y3Choice{display:flex;gap:3px;padding:3px;border-radius:99px;background:#0b2f3a}
 .yard3d .y3Choice button{min-height:32px;padding:5px 11px}
 .yard3d .y3Choice button:not([aria-pressed=true]){border-color:transparent;background:none}
+/* Spots to drag: a pump, or a bend in the line. Big enough for a finger. */
+.y3Grips{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.y3Phone.y3Moving .y3Key{display:none}
+.yard3d .y3Grip{position:absolute;margin:-20px 0 0 -20px;display:grid;place-items:center;width:40px;height:40px;min-height:0;padding:0;border:0;border-radius:50%;background:none;pointer-events:auto;touch-action:none;cursor:grab}
+.yard3d .y3Grip:is(:hover,:focus-visible){background:#ffffff2e}
+.y3Grip i{display:grid;place-items:center;min-width:19px;height:19px;border:2px solid #04202b;border-radius:99px;background:#fff;color:#04202b;font:800 11px/1 system-ui;font-style:normal}
+.y3Grip.on i{background:#ff9b52}
+.y3Grip.picked i{min-width:25px;height:25px;box-shadow:0 0 0 3px #fff}
+.y3Grip.bend i{min-width:14px;width:14px;height:14px;border-radius:3px;background:#bdfa45;rotate:45deg}
+.y3Grip[data-held]{cursor:grabbing;z-index:2}
+.y3Grip[data-held] i{scale:1.35}
+/* A list of places with an arrow each side. */
+.y3Menu{flex:none;align-items:center}
+.yard3d .y3Menu button{flex:none;width:36px;padding:0;font-size:16px}
+.yard3d .y3Menu button:disabled{opacity:.35}
+.y3Menu select{height:32px;min-width:0;max-width:150px;margin:0;padding:0 4px;border:0;border-radius:8px;background:#0f2e39;color:#fff;font:700 13.5px/1.2 system-ui}
 .y3Credit{position:absolute;right:62px;top:54px;margin:0;padding:3px 8px;border-radius:7px;background:#041e29b8;color:#d6f3ee;font:600 11px/1.3 system-ui;pointer-events:none}
 .y3Stops{display:flex;gap:4px;margin-top:8px;overflow-x:auto;scrollbar-width:none;position:relative}
 .yard3d .y3Stops button{flex:1 0 auto;min-height:34px;padding:5px 8px;border-radius:9px;font-size:13px;font-variant-numeric:tabular-nums}

@@ -14,15 +14,7 @@ const clamp=(x,a=0,b=1)=>max(a,min(b,x))
 // where the trees end now. To shift it, change these control points. The tests
 // check houses, trees and bends.
 export const control=[[-613.4,96.9],[-478.3,185.6],[-294.2,145.8],[-169.5,105.1],[-34.5,91.1],[143.8,5],[392.4,7.6],[512.7,-91.4],[649.6,-119.9],[780.3,-85.3],[883.2,4.6],[988.5,104.1],[1120.7,180.9],[1335,333]]
-const degree=3,knots=(()=>{const n=control.length-degree;return [...Array(degree).fill(0),...Array.from({length:n+1},(_,i)=>i/n),...Array(degree).fill(1)]})()
-function spline(u){
- let k=degree;while(k<control.length-1&&u>=knots[k+1])k++
- const d=Array.from({length:degree+1},(_,j)=>control[j+k-degree].slice())
- for(let r=1;r<=degree;r++)for(let j=degree;j>=r;j--){
-  const i=j+k-degree,a=(u-knots[i])/(knots[i+degree-r+1]-knots[i]||1);d[j]=d[j].map((v,q)=>(1-a)*d[j-1][q]+a*v)
- }
- return d[degree]
-}
+const degree=3
 export const measure=points=>{let s=0;return points.map((p,i)=>({x:p[0],z:p[1],s:i?s+=hypot(p[0]-points[i-1][0],p[1]-points[i-1][1]):0}))}
 export function along(list,s){
  const last=list.length-1;let a=0,b=last;s=clamp(s,0,list[last].s)
@@ -30,9 +22,47 @@ export function along(list,s){
  const p=list[a],q=list[b],t=(s-p.s)/(q.s-p.s||1),l=hypot(q.x-p.x,q.z-p.z)||1
  return {x:p.x+(q.x-p.x)*t,z:p.z+(q.z-p.z)*t,s,dx:(q.x-p.x)/l,dz:(q.z-p.z)/l}
 }
-export const path=measure(Array.from({length:861},(_,i)=>spline(i/860)))
-export const length=path.at(-1).s
-export const lineAt=s=>along(path,s)
+// One smooth curve from any list of points. It starts on the first and ends on the
+// last. `grips` are the spots where each point pulls hardest. `pull` says how much
+// every point has to do with that spot, and adds up to one.
+export function makeLine(points){
+ const n=points.length-degree,knots=[...Array(degree).fill(0),...Array.from({length:n+1},(_,i)=>i/n),...Array(degree).fill(1)]
+ const spline=(u,list=points)=>{
+  let k=degree;while(k<list.length-1&&u>=knots[k+1])k++
+  const d=Array.from({length:degree+1},(_,j)=>[].concat(list[j+k-degree]))
+  for(let r=1;r<=degree;r++)for(let j=degree;j>=r;j--){
+   const i=j+k-degree,a=(u-knots[i])/(knots[i+degree-r+1]-knots[i]||1);d[j]=d[j].map((v,q)=>(1-a)*d[j-1][q]+a*v)
+  }
+  return d[degree]
+ }
+ const path=measure(Array.from({length:861},(_,i)=>spline(i/860))),length=path.at(-1).s
+ const grips=points.map((_,i)=>{const u=(knots[i+1]+knots[i+2]+knots[i+3])/3,[x,z]=spline(u);return {x,z,u,pull:points.map((_,j)=>spline(u,points.map((_,k)=>k===j?1:0))[0])}})
+ return {control:points,path,length,grips,lineAt:s=>along(path,s)}
+}
+export const home=makeLine(control)
+// A line and moved pumps as a few numbers for a link, and back again. Anything that
+// is not a sensible line is ignored, so a broken link opens Luke's.
+export const lineCode=({control})=>control.map(p=>p.map(v=>Math.round(v)).join('.')).join('_')
+export function readLine(text){
+ const points=String(text||'').split('_').map(p=>p.split('.').map(Number))
+ return points.length>3&&points.length<30&&points.every(p=>p.length===2&&p.every(Number.isFinite)&&p[0]>-690&&p[0]<1750&&p[1]>-440&&p[1]<420)?makeLine(points):null
+}
+export const movedCode=moved=>Object.entries(moved||{}).map(([n,share])=>n+'.'+Math.round(share*1e4)).join('_')
+export function readMoved(text){
+ const out={};for(const p of String(text||'').split('_')){const [n,share]=p.split('.').map(Number);if(n>0&&n<60&&Number.isInteger(n)&&share>0&&share<1e4)out[n]=share/1e4}
+ return out
+}
+// How a visitor has set the line: metres between pumps, how many work, which one is
+// picked, and what they moved. `line` is null while it is still Luke's.
+export const spacing={min:60,max:300,step:20,start:100},pumpLimit=12,firstPumps=6
+export function shoreSetting(params){
+ const number=(key,low,high,start)=>{const v=Number(params?.get(key));return v>=low&&v<=high?v:start}
+ return {gap:number('gap',spacing.min,spacing.max,spacing.start),pumps:number('working',1,pumpLimit,firstPumps),cap:0,line:readLine(params?.get('line')),moved:readMoved(params?.get('moved'))}
+}
+export function shoreLink({gap,pumps,line,moved}){
+ const q=new URLSearchParams();if(gap!==spacing.start)q.set('gap',gap);if(pumps!==firstPumps)q.set('working',pumps);if(line)q.set('line',lineCode(line));const m=movedCode(moved);if(m)q.set('moved',m);return q
+}
+export const {path,length,lineAt}=home
 
 // --- How far the beach has moved ------------------------------------------------------
 // The water's edge in August 2022 and in November to December 2026, from

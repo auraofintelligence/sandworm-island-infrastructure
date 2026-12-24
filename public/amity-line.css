@@ -199,6 +199,15 @@
 #acWorks .acCap .acData{margin-top:8px}
 #acShore[aria-pressed=true]{background:#1b414d;color:white}
 #acNotes .acHub .acLink{display:block;margin-top:8px}
+/* Moving the shore line, and what the new line needs another look at. */
+.acMove{margin-top:14px;padding:2px 12px 10px;border:1px solid #bdfa4566;border-radius:12px}
+.acMove .acDo{display:flex;flex-wrap:wrap;gap:6px}
+.acMove .acDo button{min-height:38px}
+#acWorks .acCheck{list-style:none;margin:8px 0 10px;padding:0}
+#acWorks .acCheck li{position:relative;margin:4px 0;padding-left:24px}
+.acCheck li::before{position:absolute;left:2px;font-weight:800}
+.acOk::before{content:'✓';color:var(--mint)}
+.acLook::before{content:'!';left:7px!important;color:#ffb27a}
 
 /* The tunnel size slider, with its cross-section drawn to scale. */
 .acBore{margin-top:16px;padding:12px 14px;border:1px solid #bdfa4544;border-radius:12px;background:#bdfa450a}

@@ -50,7 +50,13 @@ export function createShaft(T,{inner=3.1,outer=3.35,ground=2,rim=.5,bottom=-18,m
   for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const f=((i+.5)/cols*2-1)*wide,y=((j+.5)/rows*2-1)*reach;if(hypot(mid*sin(f),y)<m.r)continue;const k=j*(cols+1)+i;index.push(k,k+1,k+cols+1,k+1,k+cols+2,k+cols+1)}
   g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(index);g.computeVertexNormals()
   const collar=new T.Mesh(g,mat(0x98a6a4,{side:T.DoubleSide}));collar.name='Tunnel collar';collar.receiveShadow=true;holder.add(collar)
-  const lip=new T.Mesh(new T.TorusGeometry(m.r+.05,.13,10,48).rotateY(PI/2),mat(m.colour||yellow));lip.position.x=inner-.02;holder.add(lip)
+  // The shaft is round and the tunnel is straight, so a sleeve joins the two. The
+  // painted ring follows the curve of the wall.
+  const loop=64,on=(rad,wall)=>Array.from({length:loop},(_,i)=>{const a=i*2*PI/loop,z=rad*sin(a);return [Math.sqrt(max(0,wall*wall-z*z)),rad*cos(a),z]}),sleeve=new T.BufferGeometry(),q=[...on(m.r,mid),...on(m.r,mid).map(([,y,z])=>[outer+.02,y,z]),...on(m.r-.14,mid).map(([,y,z])=>[outer+.02,y,z])].flat(),join=[]
+  for(let k=0;k<2;k++)for(let i=0;i<loop;i++){const a=k*loop+i,b=k*loop+(i+1)%loop;join.push(a,b,a+loop,b,b+loop,a+loop)}
+  sleeve.setAttribute('position',new T.Float32BufferAttribute(q,3));sleeve.setIndex(join);sleeve.computeVertexNormals()
+  const tube=new T.Mesh(sleeve,mat(0x98a6a4,{side:T.DoubleSide}));tube.name='Tunnel collar';tube.receiveShadow=true;holder.add(tube)
+  const lip=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(on(m.r+.05,inner-.02).map(p=>new T.Vector3(...p)),true),96,.13,10,true),mat(m.colour||yellow));holder.add(lip)
  }
  // A seat-high rim in the ground, then two leaves that seal like a hatch.
  const lipMat=mat(concrete),half=outer+.42,frame=new T.Shape([[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>new T.Vector2(a*half,b*half)))

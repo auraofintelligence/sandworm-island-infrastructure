@@ -4,6 +4,8 @@
 // edge as good to a couple of metres. The seabed is a guess: only the 20 m
 // channel depth comes from the council's 2019 plan. Survey before any design.
 // The boat ramp is the exception: its ground, seabed and rocks are surveyed.
+// Every function here takes a station's key, or a site made elsewhere, like the
+// pumps along the shore line in shore-pump.js.
 import {pins,armLabels} from './amity-network.js'
 import {layouts} from './amity-layout.js'
 import {local} from './tunnel-plan.js'
@@ -66,6 +68,7 @@ export const coastSites={
  }
 }
 export const siteNames=armLabels
+export const siteOf=key=>typeof key==='string'?coastSites[key]:key
 for(const [key,site] of Object.entries(coastSites)){site.key=key;site.pin=pins[key];site.name=armLabels[key]}
 
 // --- Simple plan geometry ---------------------------------------------------
@@ -87,36 +90,36 @@ export function within(ring,x,z){
  }
  return yes
 }
-const lines=new Map()
+const lines=new WeakMap()
 function outline(key){
- if(lines.has(key))return lines.get(key)
- const site=coastSites[key],shore=site.shore.flatMap(([,p],i)=>i?p.slice(1):p)
+ const site=siteOf(key);if(lines.has(site))return lines.get(site)
+ const shore=site.shore.flatMap(([,p],i)=>i?p.slice(1):p)
  // The ledge is the shallow water between the shore and the drop.
- const made={shore,ring:[...shore,...site.land],ledge:[...shore,...site.drop.slice().reverse()],bush:site.bush?[...site.bush,...site.land]:null}
- lines.set(key,made);return made
+ const made={shore,ring:[...shore,...site.land],ledge:[...shore,...(site.drop||[]).slice().reverse()],bush:site.bush?[...site.bush,...site.land]:null}
+ lines.set(site,made);return made
 }
 export const shoreLine=key=>outline(key).shore
 // A surveyed site uses its survey for every height. The traced lines only say what
 // kind of edge it is.
-export const isLand=(key,x,z)=>coastSites[key].survey?coastSites[key].survey(x,z)>.05:within(outline(key).ring,x,z)
+export const isLand=(key,x,z)=>siteOf(key).survey?siteOf(key).survey(x,z)>.05:within(outline(key).ring,x,z)
 function edgeAt(key,x,z){
  let best={d:Infinity}
- for(const [kind,path] of coastSites[key].shore){const q=nearestOn(path,x,z);if(q.d<best.d)best={...q,kind}}
+ for(const [kind,path] of siteOf(key).shore){const q=nearestOn(path,x,z);if(q.d<best.d)best={...q,kind}}
  return best
 }
 export const shoreAt=edgeAt
 export function seabed(key,x,z){
- if(coastSites[key].survey)return min(coastSites[key].survey(x,z),-.05)
- const shore=edgeAt(key,x,z),drop=nearestOn(coastSites[key].drop,x,z),surf=key==='point',deep=surf?3.4:5
+ const {survey}=siteOf(key);if(survey)return min(survey(x,z),-.05)
+ const shore=edgeAt(key,x,z),drop=nearestOn(siteOf(key).drop,x,z),surf=key==='point',deep=surf?3.4:5
  if(within(outline(key).ledge,x,z))return -.12-(deep-.12)*(shore.d/(shore.d+drop.d||1))**.85
  return -deep-(channelDepth-deep)*(1-exp(-drop.d/(surf?70:20)))
 }
 export const inBush=(key,x,z)=>!!outline(key).bush&&within(outline(key).bush,x,z)
 export function groundHeight(key,x,z){
- if(coastSites[key].survey)return coastSites[key].survey(x,z)
+ const site=siteOf(key);if(site.survey)return site.survey(x,z)
  if(!isLand(key,x,z))return seabed(key,x,z)
  // An open beach, a worn step at the tree line, then the forest floor.
- const {d,kind}=edgeAt(key,x,z),site=coastSites[key],{floor}=site,beach=floor-.95,roll=.12*sin(x*.21)*cos(z*.17)
+ const {d,kind}=edgeAt(key,x,z),{floor}=site,beach=floor-.95,roll=.12*sin(x*.21)*cos(z*.17)
  if(inBush(key,x,z))return beach+(floor-beach)*min(1,nearestOn(site.bush,x,z).d/1.7)+roll
  return kind==='rock'?min(floor,.05+d*.75):.05+(beach-.05)*(1-exp(-d/13))+roll*min(1,d/20)
 }
@@ -128,6 +131,6 @@ export function arrival(key,yard='claytons',end=[0,0]){
 }
 // Distance from a point to the live tree line and to the water in the photo.
 export const setback=(key,x=0,z=0)=>({
- bush:coastSites[key].bush?nearestOn(coastSites[key].bush,x,z).d:null,
+ bush:siteOf(key).bush?nearestOn(siteOf(key).bush,x,z).d:null,
  water:edgeAt(key,x,z).d
 })

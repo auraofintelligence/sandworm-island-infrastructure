@@ -1,9 +1,10 @@
-// A sand pump at the end of an Amity tunnel, in 3D. The plan, sums and timing
-// live in sand-pump.js. One builder serves Toompany and Amity Point. Metres
-// from Luke's pin, y above mean sea level. The photo is the real site.
+// A sand pump under an Amity shaft, in 3D. The plan, sums and timing live in
+// sand-pump.js. One builder serves Toompany, Amity Point and every pump along the
+// shore line. Metres from the lid, y above mean sea level. The photo is the real site.
 import {coastGround} from './coast-ground.js'
 import {coastTrees} from './coast-trees.js'
-import {coastSites,groundHeight,nearestOn} from './coast-sites.js'
+import {siteOf,groundHeight,nearestOn} from './coast-sites.js'
+import {shoreColour} from './shore-route.js'
 import {plantBush} from './bush.js'
 import {createShaft,tunnelRun,roadDown,r as tube,kit,ease,clamp} from './shaft-kit.js'
 import {createPumpRoom,sandCarrier,risePath,pipeRadius} from './pump-room.js'
@@ -25,23 +26,26 @@ const guide=[42,85]
 export function createPump(T,key,{yard='claytons',detail=1}={}){
  const plan=pumpPlan(key,yard),{shaft,tunnel,ground:pad,road,pit,throat,floor:low,outlet,well}=plan,page=typeof document!=='undefined'
  const scene=new T.Group();scene.name='Sand pump 3D · '+plan.site.name
- const landward=tunnel.angle+PI,seaward=outlet.angle,{turns}=plan
+ const landward=tunnel.angle+PI,seaward=outlet.angle,{turns,through,site}=plan,surf=key==='point'
+ // On the shore line the tunnel runs on past the pump, so there are two ways in.
+ const ways=through?[landward,landward+PI]:[landward],pipeDeep=turns?3.4:through?2.6:2
  // Where the pipe turns away from the tunnel, the cut is one straight slice along
- // the pipe. The tunnel then comes in through the far wall of the shaft.
- const ground=coastGround(T,key,{shaft,level:pad,round:shaft.outer,detail,look:turns?-PI/2:-.3,landward:turns?seaward+PI:landward,seaward});scene.add(ground.group)
+ // the pipe. The tunnel then comes in through the far wall of the shaft. On the shore
+ // line a corner comes out instead: one face shows the pipe, the other the tunnel.
+ const ground=coastGround(T,key,{shaft,level:pad,round:shaft.outer,detail,look:through?site.look:turns?-PI/2:-.3,landward:turns?seaward+PI:landward,seaward});scene.add(ground.group)
  const trees=new T.Group();trees.name='Trees';scene.add(trees)
- plantBush(T,trees,coastTrees(key).filter(([x,z])=>hypot(x,z)>5.4),{near:([x,z])=>hypot(x-outlet.x*.3,z-outlet.z*.3),height:ground.height,clip:ground.clip,detail,full:80,draw:page,size:key==='point'?.62:.74})
+ plantBush(T,trees,(site.trees||coastTrees(key)).filter(([x,z])=>hypot(x,z)>5.4),{near:([x,z])=>hypot(x-outlet.x*.3,z-outlet.z*.3),height:ground.height,clip:ground.clip,detail,full:80,draw:page,size:surf?.62:.74})
  trees.traverse(o=>{if(o.isMesh)Object.assign(o.material,ground.cutting)})
  // Axes of the cut: `along` runs from the shaft to the beach.
  const c=cos(seaward),q=sin(seaward),along=(s,y,over=0)=>[c*s-q*over,y,q*s+c*over],away=cos(seaward+PI/2-ground.facing)<0?1:-1
  // --- Shaft and pump room ---------------------------------------------------------
- const mouth={angle:landward,y:plan.level,r:1.03*tube,colour:key==='point'?0x9088ff:0xdec294}
- const lining=createShaft(T,{...shaft,ground:pad,rim:.4,bottom:low,mouths:[mouth],hinge:landward,cutting:ground.cutting});scene.add(lining.group)
- const run=tunnelRun(T,{from:shaft.outer-.1,length:50,cutting:ground.cutting});run.position.y=plan.level;run.rotation.y=-landward;run.visible=false;scene.add(run)
+ const tint=through?+shoreColour.replace('#','0x'):surf?0x9088ff:0xdec294,mouths=ways.map(angle=>({angle,y:plan.level,r:1.03*tube,colour:tint}))
+ const lining=createShaft(T,{...shaft,ground:pad,rim:.4,bottom:low,mouths,hinge:landward,cutting:ground.cutting});scene.add(lining.group)
+ const run=new T.Group();run.visible=false;run.position.y=plan.level;scene.add(run);for(const angle of ways){const part=tunnelRun(T,{from:shaft.outer-.1,length:50,cutting:ground.cutting});part.rotation.y=-angle;run.add(part)}
  const metal=new T.MeshStandardMaterial({roughness:.5,metalness:.3}),bracket=new T.Group();scene.add(bracket)
  const works=createPumpRoom(T,{inner:shaft.inner,road,pit,floor:low,away,track:tunnel.angle-seaward,cutting:ground.cutting}),room=works.group;room.rotation.y=-seaward;scene.add(room)
  // Pipes. Orange carries sand and water out. Blue brings seawater in.
- const under=min(pad,groundHeight(key,...along(outlet.length*.5,0).filter((_,i)=>i!==1)))-(turns?3.4:2),wall=shaft.inner-.32
+ const under=min(pad,groundHeight(key,...along(outlet.length*.5,0).filter((_,i)=>i!==1)))-pipeDeep,wall=shaft.inner-.32
  const sandPath=[...risePath({inner:shaft.inner,floor:low,away}).map(([x,y,z])=>along(x,y,z)),along(wall,low+4.5),along(wall,pad-3.2),along(wall+.6,under-.35),along(wall+2.4,under),along(outlet.length*.5,under-.15),along(outlet.length-5,outlet.y-1.7),along(outlet.length-1.6,outlet.y-.35),along(outlet.length,outlet.y)]
  const wellS=hypot(well[0],well[2]),waterPath=[along(wellS,well[1]),along(wellS-3,well[1]-.25),along(mix(wellS,wall,.5),mix(well[1],pit.top,.55)),along(shaft.outer+2,pit.top+.35),along(shaft.inner-.5,pit.top+.25),along(1.1,pit.top-.05)]
  const curve=p=>new T.CatmullRomCurve3(p.map(v=>new T.Vector3(...v)),false,'centripetal')
@@ -66,14 +70,14 @@ export function createPump(T,key,{yard='claytons',detail=1}={}){
  // map lines, far wider than the real thing, so they fade out on the way down.
  let reach=0;const ghost=new T.Group();ghost.name='Seen through the ground';scene.add(ghost)
  {
-  const thread=(points,r,color)=>{const line=curve(points);for(const [wide,tone,order,opacity] of [[r*1.7,0x06222b,6,.7],[r,color,7,1]]){const m=new T.Mesh(new T.TubeGeometry(line,round(line.getLength()/2)+20,wide,6),new T.MeshBasicMaterial({color:tone,transparent:true,opacity,depthTest:false,depthWrite:false}));m.renderOrder=order;m.frustumCulled=false;const marks=line.getSpacedPoints(8);m.onBeforeRender=(_,__,camera)=>{m.material.opacity=opacity*ease((min(...marks.map(p=>p.distanceTo(camera.position)))-guide[0])/(guide[1]-guide[0]))};ghost.add(m)}},thick=turns?1.05:.5
+  const thread=(points,r,color)=>{const line=curve(points);for(const [wide,tone,order,opacity] of [[r*1.7,0x06222b,6,.7],[r,color,7,1]]){const m=new T.Mesh(new T.TubeGeometry(line,round(line.getLength()/2)+20,wide,6),new T.MeshBasicMaterial({color:tone,transparent:true,opacity,depthTest:false,depthWrite:false}));m.renderOrder=order;m.frustumCulled=false;const marks=line.getSpacedPoints(8);m.onBeforeRender=(_,__,camera)=>{m.material.opacity=opacity*ease((min(...marks.map(p=>p.distanceTo(camera.position)))-guide[0])/(guide[1]-guide[0]))};ghost.add(m)}},thick=turns||through?1.05:.5
   while(reach<420&&ground.inBlock(cos(landward)*(reach+4),sin(landward)*(reach+4)))reach+=4
   // Drawn at ground level, like the map, so the two lines meet at the lid.
-  thread([0,.5,1].map(k=>[cos(landward)*k*reach,pad,sin(landward)*k*reach]),thick*1.5,key==='point'?0x9088ff:0xdec294)
+  thread(through?site.route.map(([x,z])=>[x,pad,z]):[0,.5,1].map(k=>[cos(landward)*k*reach,pad,sin(landward)*k*reach]),thick*1.5,tint)
   thread([[0,pad,0],along(outlet.length*.5,outlet.y-1),[outlet.x,outlet.y,outlet.z]],thick,orange)
  }
  // --- Carrier and skip --------------------------------------------------------------
- const cart=sandCarrier(T,plan.skip,7),carrier=cart.group;carrier.rotation.y=-tunnel.angle;scene.add(carrier)
+ const cart=sandCarrier(T,plan.skip,7),carrier=cart.group;carrier.rotation.y=-(through?through.to:tunnel.angle);scene.add(carrier)
  // --- The outlet ----------------------------------------------------------------------
  const end=new T.Group(),ek=kit(T,end,metal);end.name='Beach outlet';end.position.set(outlet.x,0,outlet.z);end.rotation.y=-seaward;scene.add(end)
  for(const [x,z] of [[-1.5,.5],[-1.5,-.5],[-.8,.52],[-.8,-.52],[-.1,.5],[-.1,-.5]])ek.box(0xcdbb8f,x,outlet.y-.42,z,.72,.34,.42,[0,vary(x,z)*.3,0]);for(const z of [-.5,.5])ek.box(0xd8c79c,-.9,outlet.y-.14,z,.8,.3,.4,[0,.1,0])
@@ -84,8 +88,8 @@ export function createPump(T,key,{yard='claytons',detail=1}={}){
  const jet=new T.InstancedMesh(new T.SphereGeometry(.085,6,5),new T.MeshStandardMaterial({color:0xd9bd86,roughness:.7}),130);jet.frustumCulled=false;jet.name='Sand and water';scene.add(jet)
  // New sand: a fan at the outlet, then a low bar that grows along the drift.
  // Edges fade out, so it reads as sand on a beach and not as a painted strip.
- const fresh=new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:1,side:T.DoubleSide,transparent:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,...ground.cutting}),{drift}=coastSites[key],course=track(drift)
- const wide=key==='point'?17:12,tall=key==='point'?1:.85,grain=new T.Color(0xcfc1a4),damp=new T.Color(0xa3947a),tone=new T.Color()
+ const fresh=new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:1,side:T.DoubleSide,transparent:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,...ground.cutting}),{drift}=site,course=track(drift)
+ const wide=surf||through?17:12,tall=surf||through?1:.85,grain=new T.Color(0xcfc1a4),damp=new T.Color(0xa3947a),tone=new T.Color()
  function spread(count,place,index){
   const g=new T.BufferGeometry(),p=new Float32Array(count*3),c=new Float32Array(count*4);g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('color',new T.BufferAttribute(c,4));g.setIndex(index)
   const m=new T.Mesh(g,fresh),spots=Array.from({length:count},(_,i)=>place(i));m.receiveShadow=true;m.frustumCulled=false;m.renderOrder=1;scene.add(m)
@@ -109,8 +113,8 @@ export function createPump(T,key,{yard='claytons',detail=1}={}){
  const arrows=(color,n,size)=>{
   // A dark edge keeps the arrows readable over sand and over water.
   const [m,back]=[[color,1,5],[0x062733,1.28,4]].map(([c,k,order])=>{const a=new T.InstancedMesh(new T.ShapeGeometry(chevron).scale(k,k,1).rotateX(-PI/2),new T.MeshBasicMaterial({color:c,side:T.DoubleSide,transparent:true,opacity:.96,depthWrite:false}),n);a.frustumCulled=false;a.renderOrder=order;scene.add(a);return a});back.position.y=-.02;back.name='Arrow edges';return {m,back,n,size}}
- const big=key==='point'?1.9:1.15,gold=arrows(0xffcf60,9,big),mint=arrows(0x78ffed,8,big*1.15);gold.m.name='Sand arrows';mint.m.name='Tide arrows'
- const offset=key==='point'?30:19,sea=[];for(let i=0;i<=24;i++){const s=course.total*i/24,a=course.at(max(0,s-8)),b=course.at(min(course.total,s+8)),p=course.at(s),l=hypot(b[0]-a[0],b[1]-a[1])||1,side=groundHeight(key,p[0]-(b[1]-a[1])/l*offset,p[1]+(b[0]-a[0])/l*offset)<groundHeight(key,p[0]+(b[1]-a[1])/l*offset,p[1]-(b[0]-a[0])/l*offset)?1:-1;sea.push([p[0]-(b[1]-a[1])/l*offset*side,p[1]+(b[0]-a[0])/l*offset*side])}
+ const big=surf||through?1.9:1.15,gold=arrows(0xffcf60,9,big),mint=arrows(0x78ffed,8,big*1.15);gold.m.name='Sand arrows';mint.m.name='Tide arrows'
+ const offset=surf||through?30:19,sea=[];for(let i=0;i<=24;i++){const s=course.total*i/24,a=course.at(max(0,s-8)),b=course.at(min(course.total,s+8)),p=course.at(s),l=hypot(b[0]-a[0],b[1]-a[1])||1,side=groundHeight(key,p[0]-(b[1]-a[1])/l*offset,p[1]+(b[0]-a[0])/l*offset)<groundHeight(key,p[0]+(b[1]-a[1])/l*offset,p[1]-(b[0]-a[0])/l*offset)?1:-1;sea.push([p[0]-(b[1]-a[1])/l*offset*side,p[1]+(b[0]-a[0])/l*offset*side])}
  const stream=track(sea)
  function run2({m,back,n:most,size},path,clock,speed,k,lift,from=0,to=1){
   m.visible=back.visible=k>.02;if(!m.visible)return
@@ -121,16 +125,17 @@ export function createPump(T,key,{yard='claytons',detail=1}={}){
  // --- Checking the beach ----------------------------------------------------------------
  const drone=new T.Group(),dk=kit(T,drone,metal);drone.name='Survey drone';dk.box(dark,0,0,0,.7,.2,.42);dk.box(orange,.2,.13,0,.24,.06,.3);for(const a of [-1,1])for(const b of [-1,1]){dk.rod(silver,[0,.02,0],[a*.62,.1,b*.62],.035);dk.tube(0xdfe9e8,a*.62,.17,b*.62,.36,.02)}dk.finish()
  const beam=new T.Mesh(new T.ConeGeometry(1,1,28,1,true).translate(0,-.5,0),new T.MeshBasicMaterial({color:0x78ffed,transparent:true,opacity:.17,side:T.DoubleSide,depthWrite:false}));drone.add(beam);scene.add(drone)
- const crew=[[outlet.length-9,3.2,0xff8127,.9],[outlet.length-3,-9,0x2b7fb0,-1],[outlet.length-4,-10.6,0x9c4fb0,.6]].map(([s,over,color,brief],i)=>{const w=createWorker(T,color,i+(key==='point'?3:0)),[x,,z]=along(s,0,over*-away);w.root.position.set(x,ground.height(x,z)+.02,z);w.root.rotation.y=-seaward+PI/2+(i?.8:0);w.pose({brief:max(0,brief)});w.root.traverse(m=>{if(m.isMesh){m.castShadow=true;for(const a of [].concat(m.material))Object.assign(a,ground.cutting)}});scene.add(w.root);return w})
+ const crew=[[outlet.length-9,3.2,0xff8127,.9],[outlet.length-3,-9,0x2b7fb0,-1],[outlet.length-4,-10.6,0x9c4fb0,.6]].map(([s,over,color,brief],i)=>{const w=createWorker(T,color,i+(surf?3:0)),[x,,z]=along(s,0,over*-away);w.root.position.set(x,ground.height(x,z)+.02,z);w.root.rotation.y=-seaward+PI/2+(i?.8:0);w.pose({brief:max(0,brief)});w.root.traverse(m=>{if(m.isMesh){m.castShadow=true;for(const a of [].concat(m.material))Object.assign(a,ground.cutting)}});scene.add(w.root);return w})
  for(const g of [room,carrier,end,drone])g.traverse(m=>{if(m.isMesh&&!m.material.transparent)m.castShadow=m.receiveShadow=true})
  // --- Poses ---------------------------------------------------------------------------------
- const cx=cos(landward),cz=sin(landward)
+ // A carrier goes out the way it came, unless the tunnel runs on.
+ const come=through?through.from:landward,leave=through?through.to:landward,gone=through?70:44
  function set({t=0,clock=0,cut=false}={}){
   const s=pumpPose(t);api.state=s
   if(abs(s.tide-ground.tide)>.003)ground.setTide(s.tide);ground.ripple(clock)
   if(cut!==ground.section.visible){if(cut)ground.openCut({bottom:low,bore:turns?null:{y:plan.level,r:1.05*tube},wall:{inner:shaft.inner,top:lining.top,slab:.5,tunnel:.89*tube}});else ground.closeCut();run.visible=cut;ghost.visible=!cut}
-  room.visible=bracket.visible=slots.visible=carrier.visible=cut;for(const p of pipes){p.m.visible=cut||p===pipes[0]&&false;p.beads.visible=cut}
-  const far=s.along*44;carrier.position.set(cx*far,road+roadDown,cz*far)
+  room.visible=bracket.visible=slots.visible=cut;for(const p of pipes){p.m.visible=cut||p===pipes[0]&&false;p.beads.visible=cut}
+  const far=s.along*gone,way=s.step||s.u>=.62?leave:come;carrier.position.set(cos(way)*far,road+roadDown,sin(way)*far);carrier.visible=cut&&far<47
   cart.set(1-s.dropped,clamp(s.dropped*6)*(s.u<.75?1:0));works.setFill(s.level,s.water);works.drop(cut&&s.step===0&&s.dropped>.01&&s.dropped<.99,clock)
   if(cut){flow(pipes[1],clock,2.4,s.water);pipes[1].m.visible=true;pipes[0].m.visible=true;flow(pipes[0],clock,2.7,s.pumping?s.primed:0)}
   works.spin(s.pumping?clock*9:0)
@@ -142,7 +147,7 @@ export function createPump(T,key,{yard='claytons',detail=1}={}){
   run2(gold,course,clock,.045,clamp((s.spread-.02)/.1)*(s.step<4?1:0),tall+.35,.02,max(.12,s.spread*.98))
   drone.visible=s.step===4;if(drone.visible){const u=course.total*(.05+.9*s.check),p=course.at(u),y=max(0,groundHeight(key,...p)),h=9;drone.position.set(p[0],y+h,p[1]);drone.rotation.y=-atan2(...course.at(u+3).map((v,i)=>v-p[i]).reverse());beam.scale.set(4.4,h-.4,4.4)}
  }
- const bush=nearestOn(coastSites[key].bush,0,0)
+ const bush=nearestOn(site.bush,0,0)
  const api={scene,plan,ground,reach,set,state:null,steps,seconds,photos:ground.photos,along,away,course,bush,parts:{room,works,carrier,pipes,fill:works.fill,beach:beach.m,fan:fan.m,drone,lining,run,slots,pumps:works.pumps.map(p=>p.g),grains:works.grains,crew},
   at:{carrier:()=>carrier.position.toArray(),drone:()=>drone.position.toArray(),front:()=>{const p=course.at(course.total*max(.04,(api.state?.spread||0)*.92));return [p[0],max(.2,groundHeight(key,...p))+tall,p[1]]}}}
  ghost.visible=true;set();return api

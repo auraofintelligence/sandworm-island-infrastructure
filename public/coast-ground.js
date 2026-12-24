@@ -2,7 +2,7 @@
 // laid over real shapes. It can be cut open along two lines that meet at a
 // shaft, so a tunnel and an outlet both show even when they are not in line.
 // Metres: x east, y above mean sea level, z south, from Luke's pin.
-import {coastSites,groundHeight,isLand,nearestOn} from './coast-sites.js'
+import {siteOf,groundHeight,isLand,nearestOn} from './coast-sites.js'
 import {sandTexture} from './section-sand.js'
 
 const {PI,cos,sin,max,min,abs,ceil,floor,hypot,atan2,sqrt}=Math
@@ -10,8 +10,17 @@ export const base=-27
 const far=1e6,crest=5
 const vary=(a,b)=>{const v=sin(a*12.9898+b*78.233)*43758.5453;return v-floor(v)}
 
+// Close up, a photo from the air runs out of detail. Grains of sand and litter fade
+// in as the camera comes down, so the ground does not look out of focus.
+const grit=m=>{
+ m.onBeforeCompile=s=>{
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vSpot;').replace('#include <begin_vertex>','#include <begin_vertex>\nvSpot=(modelMatrix*vec4(position,1.)).xz;')
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vSpot;\nfloat dust(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}\nfloat grain(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(dust(i),dust(i+vec2(1.,0.)),f.x),mix(dust(i+vec2(0.,1.)),dust(i+vec2(1.,1.)),f.x),f.y)-.5;}').replace('#include <map_fragment>','#include <map_fragment>\nfloat off=length(vViewPosition);diffuseColor.rgb*=1.+(grain(vSpot*2.3)*.16+grain(vSpot*7.1+3.7)*.16)*(1.-smoothstep(30.,110.,off))+grain(vSpot*23.)*.2*(1.-smoothstep(10.,46.,off));')
+ };m.customProgramCacheKey=()=>'coast-grit';return m
+}
+
 export function coastGround(T,key,{shaft,level,hole=3.2,round=2.5,flat=5,detail=1,look=-PI/2,landward=0,seaward=PI}={}){
- const site=coastSites[key],{near,far:wide}=site,page=typeof document!=='undefined'
+ const site=siteOf(key),{near,far:wide}=site,page=typeof document!=='undefined'
  const group=new T.Group();group.name='Ground · '+site.name
  // Two planes meet at the shaft. Anything on the viewer's side of both goes.
  const clip=[0,1].map(()=>new T.Plane(new T.Vector3(0,0,1),far))
@@ -30,8 +39,9 @@ export function coastGround(T,key,{shaft,level,hole=3.2,round=2.5,flat=5,detail=
   for(let v=a+step;v<b-.3*step;v+=step)if(keep.every(k=>abs(k-v)>.3*step))list.push(v)
   return [...new Set(list)].sort((p,q)=>p-q)
  }
- const skins=[near,wide].map(()=>mat(0xa9a98e,{roughness:1}))
- const uvIn=(w,x,z)=>[(x-w.west)/w.width,1-(z-w.north)/w.height]
+ const skins=[near,wide].map(()=>grit(mat(0xa9a98e,{roughness:1})))
+ // `photo` says how much ground the picture covers, if that is more than the window.
+ const uvIn=({photo:p,...w},x,z)=>(p||=w,[(x-p.west)/p.width,1-(z-p.north)/p.height])
  // The photo shows the top of the sea, so only land and shallows wear it. Deeper
  // ground is plain sand, seen in a cutaway or from under the water.
  const sandBed=mat(0xb7a987,{roughness:1})

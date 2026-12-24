@@ -5,6 +5,8 @@
 // `stops` adds a row of moments to jump to: [{at,text}]. The scene moves there.
 // `toggles` adds switches beside Names, Key and Full screen: {key,text,on(),set(on)}.
 // scene-tools.js draws those and lays everything out on a phone.
+// `choices` are buttons in the play bar. One with `menu` is a list with an arrow each
+// side instead, for many places in a row: options may hold groups, {group:{key:text}}.
 // `wake(view)` runs before the story plays or a view opens, for a scene that can also
 // stand still, like a place as it is today.
 //
@@ -24,20 +26,23 @@
 // poster, the moment to stand still on until someone plays, so the scene opens on its best picture,
 // mood(name) → {sky,fog,sun,fill}, sun:{target,size,from}, sunFor(name) → the same for one view,
 // near, far and reach for a long scene, flat (true while a map is showing, so a drag slides it),
-// tick(dt) → true while it still has something to finish, dispose(), photos:[[url,material or materials]], leafy, drawn().
+// grips() → spots a visitor can drag over the ground: [{key,kind,at,title,text,drag(x,z),drop(),step(dx,dz)}],
+// tick(dt) → true while it still has something to finish, dispose(), photos:[[url,material or materials]], where url can be a function that
+// paints a canvas, leafy, drawn().
 import {sceneControls,seatZoom,hint} from './scene-controls.js'
 import {sceneLabels} from './scene-labels.js'
 import {sceneTools} from './scene-tools.js'
 
-const {cos,sin,tan,max,min,abs,PI}=Math
+const {cos,sin,tan,max,min,abs,hypot,PI}=Math
 const calm=()=>globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],seconds=70,play:playText='Play',choices=[],stops=[],toggles=[],online=true,onStep=()=>{},wake=()=>{},credit=''}={}){
  host.classList.add('yard3d')
  const button=(attr,key,text)=>'<button type="button" '+attr+'="'+key+'">'+text+'</button>'
+ const choiceOf=(k,v)=>typeof v==='object'?'<optgroup label="'+k+'">'+Object.entries(v).map(e=>choiceOf(...e)).join('')+'</optgroup>':'<option value="'+k+'">'+v+'</option>',listed=o=>Object.entries(o).map(e=>choiceOf(...e)).join('')
  host.innerHTML='<canvas tabindex="0" role="img" aria-label="'+about+'. '+hint().replaceAll(' ·',',')+'. Arrow keys turn, plus and minus zoom."></canvas><div class="y3Pins"></div>'+
   '<div class="y3Views" role="group" aria-label="Choose a 3D view">'+Object.entries(views).map(([k,v])=>button('data-y3',k,v)).join('')+'</div>'+
   '<div class="y3Bar"><p class="y3Step" aria-live="polite"></p><div class="y3Row"><button type="button" class="y3Play"></button><input class="y3Time" type="range" min="0" max="1" step=".001" value="0" aria-label="Steps">'+
-  choices.map(c=>'<div class="y3Choice" role="group" aria-label="'+c.label+'" data-choice="'+c.key+'">'+Object.entries(c.options).map(([k,v])=>button('data-value',k,c.short?.[k]?'<span class="y3Long">'+v+'</span><span class="y3Short">'+c.short[k]+'</span>':v)).join('')+'</div>').join('')+'</div>'+
+  choices.map(c=>c.menu?'<div class="y3Choice y3Menu" role="group" aria-label="'+c.label+'" data-choice="'+c.key+'"><button type="button" data-by="-1" aria-label="The one before">←</button><select aria-label="'+c.label+'">'+listed(c.options)+'</select><button type="button" data-by="1" aria-label="The next one">→</button></div>':'<div class="y3Choice" role="group" aria-label="'+c.label+'" data-choice="'+c.key+'">'+Object.entries(c.options).map(([k,v])=>button('data-value',k,c.short?.[k]?'<span class="y3Long">'+v+'</span><span class="y3Short">'+c.short[k]+'</span>':v)).join('')+'</div>').join('')+'</div>'+
   (stops.length?'<div class="y3Stops" role="group" aria-label="Jump to">'+stops.map((p,i)=>'<button type="button" data-stop="'+i+'"'+(p.title?' title="'+p.title+'"':'')+'>'+p.text+'</button>').join('')+'</div>':'')+'</div>'+
   (credit?'<p class="y3Credit">'+credit+'</p>':'')+'<p class="y3Wait" role="status">Building the 3D scene…</p>'
  const q=s=>host.querySelector(s),canvas=q('canvas'),pinBox=q('.y3Pins'),play=q('.y3Play'),slider=q('.y3Time'),caption=q('.y3Step'),wait=q('.y3Wait')
@@ -127,7 +132,44 @@ export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],s
    if(p.label){const text=p.label();if(p.b.textContent!==text)p.b.textContent=text}
    const look=p.look&&spot(p.look);seen.push({b:p.b,spot:look||at,seat:look&&at,close:p.close,size:p.size,from:p.from})
   }
+  placeGrips()
   labels.place(seen,{most:tools.phone?4:99,w:canvas.clientWidth,h:canvas.clientHeight,top:edge.top+3,low:edge.low+6,blocked,avoid:world?.avoid?.(view)||[]})
+ }
+ // --- Spots to drag ---------------------------------------------------------------------
+ // Each one is a real button, so arrow keys work too. Where they crowd together, the
+ // one nearest the finger moves, not whichever is on top.
+ const gripBox=document.createElement('div'),gripAt=new Map();gripBox.className='y3Grips';pinBox.after(gripBox)
+ let held=null
+ function placeGrips(){
+  const list=world?.grips?.()||[],keys=new Set(list.map(g=>g.key)),w=canvas.clientWidth,h=canvas.clientHeight
+  for(const [k,g] of gripAt)if(!keys.has(k)){g.b.remove();gripAt.delete(k)}
+  for(const g of list){
+   let q=gripAt.get(g.key)
+   if(!q){const b=document.createElement('button');b.type='button';b.dataset.grip=g.key;b.innerHTML='<i></i>';gripBox.append(b);gripAt.set(g.key,q={b})}
+   Object.assign(q,{g});q.b.className='y3Grip '+g.kind;if(q.b.title!==g.title){q.b.title=g.title;q.b.setAttribute('aria-label',g.title)}
+   if(q.b.firstChild.textContent!==(g.text||''))q.b.firstChild.textContent=g.text||''
+   v.set(...g.at).project(camera);q.x=(v.x+1)*w/2;q.y=(1-v.y)*h/2;q.b.hidden=v.z>1||q.x<-20||q.y<-20||q.x>w+20||q.y>h+20;q.b.style.left=q.x.toFixed(1)+'px';q.b.style.top=q.y.toFixed(1)+'px'
+  }
+ }
+ // The point on the ground under a spot on the screen, at one height.
+ function under(x,y,high){
+  v.set(x/canvas.clientWidth*2-1,1-y/canvas.clientHeight*2,.5).unproject(camera).sub(camera.position).normalize()
+  const far=(high-camera.position.y)/v.y;return far>0?[camera.position.x+v.x*far,camera.position.z+v.z*far]:null
+ }
+ gripBox.onpointerdown=e=>{
+  const box=canvas.getBoundingClientRect(),x=e.clientX-box.left,y=e.clientY-box.top
+  const q=[...gripAt.values()].filter(q=>!q.b.hidden).sort((a,b)=>hypot(a.x-x,a.y-y)-hypot(b.x-x,b.y-y))[0];if(!q)return
+  e.preventDefault();e.stopPropagation();q.b.focus({preventScroll:true});gripBox.setPointerCapture(e.pointerId);held={q,id:e.pointerId,dx:q.x-x,dy:q.y-y,box};q.b.dataset.held=''
+ }
+ gripBox.onpointermove=e=>{
+  if(held?.id!==e.pointerId)return
+  e.stopPropagation();const p=under(e.clientX-held.box.left+held.dx,e.clientY-held.box.top+held.dy,held.q.g.at[1]);if(p){held.moved=true;held.q.g.drag(...p);pose();kick()}
+ }
+ gripBox.onpointerup=gripBox.onpointercancel=e=>{if(held?.id!==e.pointerId)return;const {q,moved}=held;held=null;delete q.b.dataset.held;if(moved){q.g.drop();pose();kick()}}
+ gripBox.onkeydown=e=>{
+  const q=gripAt.get(e.target.dataset?.grip),by={ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!q||!by)return
+  // Arrow keys follow the screen, whichever way the map is turned.
+  e.preventDefault();e.stopPropagation();const s=e.shiftKey?25:5,c=cos(yaw+PI/2),n=sin(yaw+PI/2),[a,b]=by;q.g.step((-c*a+cos(yaw)*b)*s,(-n*a+sin(yaw)*b)*s);pose();kick()
  }
  function draw(){
   dirty=false
@@ -174,8 +216,16 @@ export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],s
   slider.onkeydown=e=>{const by={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(!by)return;e.preventDefault();go(stops[max(0,min(stops.length-1,near()+by))].at)}
  }
  for(const b of host.querySelectorAll('[data-y3]'))b.onclick=()=>{wake(b.dataset.y3);choose(b.dataset.y3,{glide:true})}
- const press=(key,value)=>{for(const b of host.querySelectorAll('[data-choice="'+key+'"] button'))b.setAttribute('aria-pressed',b.dataset.value===value)}
- for(const c of choices){press(c.key,c.value);q('[data-choice="'+c.key+'"]').onclick=e=>{const b=e.target.closest('button');if(!b)return;press(c.key,b.dataset.value);c.pick(b.dataset.value);if(world){pose();if(c.look)choose(c.look,{glide:true});kick()}}}
+ const menuOf=key=>q('[data-choice="'+key+'"] select')
+ const press=(key,value)=>{
+  const menu=menuOf(key);if(menu){menu.value=value;const [a,b]=menu.parentNode.querySelectorAll('button');a.disabled=menu.selectedIndex<1;b.disabled=menu.selectedIndex>menu.options.length-2;return}
+  for(const b of host.querySelectorAll('[data-choice="'+key+'"] button'))b.setAttribute('aria-pressed',b.dataset.value===value)
+ }
+ for(const c of choices){
+  const take=value=>{press(c.key,value);c.pick(value);if(world){pose();if(c.look)choose(c.look,{glide:true});kick()}},menu=c.menu&&menuOf(c.key)
+  press(c.key,c.value);if(menu)menu.onchange=()=>take(menu.value)
+  q('[data-choice="'+c.key+'"]').onclick=e=>{const b=e.target.closest('button');if(!b)return;take(menu?menu.options[menu.selectedIndex+Number(b.dataset.by)].value:b.dataset.value)}
+ }
  const controls=sceneControls(T,canvas,{camera,centre,root:()=>world?.scene,active:()=>!!world,skip:m=>world?.leafy?.test(m.name),buttons:host,
   // The first touch takes the camera from the guided tour.
   start:()=>{guided=false;flight=null;moved=true},
@@ -197,7 +247,7 @@ export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],s
   scene.remove(world.scene);const seen=new Set()
   world.scene.traverse(o=>{if(!o.isMesh)return;o.geometry.dispose();for(const m of [].concat(o.material))if(!seen.has(m)){seen.add(m);m.map?.dispose();m.normalMap?.dispose();m.dispose()}if(o.isInstancedMesh)o.dispose()})
   world.dispose?.()
-  world=null;pins.length=0;labels.clear()
+  world=null;pins.length=0;labels.clear();held=null;for(const {b} of gripAt.values())b.remove();gripAt.clear()
  }
  // `stay` keeps the camera where the visitor left it.
  function show(next,{at=0,look,stay=false}={}){
@@ -208,10 +258,13 @@ export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],s
    const b=document.createElement('button');b.type='button';b.textContent=p.text||'';b.hidden=true;b.className='y3Look';b.title=p.title||'Go closer';if(p.title)b.setAttribute('aria-label',p.title);if(p.tone)b.style.borderColor=p.tone
    b.onclick=()=>{guided=false;if(p.pick)return p.pick();v.set(...spot(p.look||p.at));controls.fly(v.clone(),min(1,(p.close||14)/range))};pinBox.append(b);pins.push({b,...p})
   }
-  if(online)for(const [url,skin] of world.photos||[])new T.TextureLoader().load(url,map=>{
-   if(world!==next)return map.dispose()
-   map.colorSpace=T.SRGBColorSpace;map.anisotropy=min(8,renderer.capabilities.getMaxAnisotropy());for(const s of [].concat(skin)){s.map=map;s.color.set(0xffffff);s.needsUpdate=true}dirty=true;kick()
-  })
+  if(online)for(const [url,skin] of world.photos||[]){
+   const wear=map=>{
+    if(world!==next)return map.dispose()
+    map.colorSpace=T.SRGBColorSpace;map.anisotropy=min(8,renderer.capabilities.getMaxAnisotropy());for(const s of [].concat(skin)){s.map=map;s.color.set(0xffffff);s.needsUpdate=true}dirty=true;kick()
+   }
+   if(typeof url==='function')url().then(c=>wear(new T.CanvasTexture(c))).catch(console.error);else new T.TextureLoader().load(url,wear)
+  }
   wait.hidden=true;label();choose(look&&views[look]?look:view,{stay})
  }
  // Turn or tilt from wherever the visitor is now.
@@ -221,7 +274,9 @@ export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],s
   if(calm()){centre.copy(goal.c);({yaw,pitch,range}=goal)}else flight={from:{c:centre.clone(),yaw,pitch,range},to:goal,k:0}
   dirty=true;kick()
  }
- return {show,choose,go,glideTo,busy(text='Building the 3D scene…'){wait.textContent=text;wait.hidden=false},press,stop(){playing=false;label()},refresh(){pose();kick()},
+ return {show,choose,go,glideTo,busy(text='Building the 3D scene…'){wait.textContent=text;wait.hidden=false},press,
+  // Fill a menu again, for a list that can grow or shrink.
+  menu(key,options,value){menuOf(key).innerHTML=listed(options);press(key,value)},stop(){playing=false;label()},refresh(){pose();kick()},
   get ready(){return !!world},get time(){return t},
   // True once the visitor has moved the camera away from the chosen view.
   get moved(){return moved},get camera(){return {centre:centre.toArray(),yaw,pitch,range}},get view(){return view},get world(){return world},get drawn(){const {triangles,calls}=renderer.info.render;return {triangles,calls}},

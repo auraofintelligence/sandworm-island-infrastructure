@@ -8,6 +8,7 @@ import {coastSites,tides} from './coast-sites.js'
 import {reefCast} from './reef-cast.js'
 import {boreControl} from './bore-control.js'
 import {budget,bores} from './sand-budget.js'
+import {shoreSetting} from './shore-route.js'
 
 const {round}=Math
 const link=(url,text)=>'<a target="_blank" rel="noopener" href="'+url+'">'+text+'&nbsp;↗</a>'
@@ -62,35 +63,41 @@ export function terminalNotes(yard,size=blockSizes.start){
     '<b>The reef site.</b> Marine park approval, seabed surveys and Quandamooka agreement come before any block goes in.'])+
    '<p class="acFine">The ground comes from the state’s 2022 laser survey. '+link(sources.heights,'State heights')+' That map fills deeper water with older soundings, so the seabed needs a fresh survey. Rocks, posts and slabs were traced from the 2022 aerial photo. Sizes of new things are first guesses. Nothing here has been engineered or approved.</p>'}
 }
-export function pumpNotes(T,key,yard){
- const p=pumpPlan(key,yard),{run}=p,left=budget(bores.start,amityStudy(T,yard).metres).left,point=key==='point'
+// `spot` is a pump on the shore line, from pumpSpot() in shore-panel.js. It brings its
+// own site, and its own words about where it stands and where its sand comes from.
+export function pumpNotes(T,key,yard,spot){
+ const p=pumpPlan(spot?.site||key,yard),{run}=p,left=budget(bores.start,amityStudy(T,yard).metres).left,point=key==='point'
  return {
   question:'What if the sand came up from below?',
   story:'Electric carriers bring clean sand through the tunnel. Seawater turns it into slurry, and a pump sends it to the beach as the tide comes in.',
   html:'<div class="acData acFour">'+fact('Sand moved',round(run.sand)+' m³ an hour')+fact('Pump motor',p.motor+' kW')+fact('Pipe to the beach',round(p.outlet.length)+' m')+fact('Carrier loads',round(p.loads)+' an hour')+'</div>'+
    // Both beaches have moved since the photo. The distances were measured the same
    // way as the shore line's, from the same satellite pictures.
-   '<p class="acHub"><b>The beach has moved.</b> This photo is from 2022. '+(point?'Then the lid was about 30 m behind the trees. By December 2026 the trees had gone back past it, and the pipe’s end would be in the water.':'Then the lid was about 19 m behind the trees. By December 2026 it was about 9 m, and further along the trees had gone back up to 56 m.')+' <button type="button" class="acLink" data-go-shore>See the shore line instead</button></p>'+
+   (spot?spot.where:'<p class="acHub"><b>The beach has moved.</b> This photo is from 2022. '+(point?'Then the lid was about 30 m behind the trees. By December 2026 the trees had gone back past it, and the pipe’s end would be in the water.':'Then the lid was about 19 m behind the trees. By December 2026 it was about 9 m, and further along the trees had gone back up to 56 m.')+' <button type="button" class="acLink" data-go-shore>See the shore line instead</button></p>')+
    (point?'<h4>Why does the pipe go west?</h4><p>The front of the point faces the surf. The west side is more sheltered, and waves there push sand along the beach towards the houses and Toompany. The pipe runs '+round(p.outlet.length)+' m under the trees and the sand to reach it. '+link(sources.study,'Council’s 2024 study, page 31')+'</p><p>None of this is fixed. The tunnel could bend, and the lid could sit somewhere better.</p>':'')+
    '<h4>How big is the job?</h4><p>A 2024 council study estimated that outgoing tides take about '+count(lostEachYear)+' m³ of sand a year from this shore. One pump this size could move that in about '+p.hours.toFixed(1)+' hours a day, if it had the sand.</p>'+
    '<h4>How big is the pump?</h4><p>About the size of the slurry pumps mines use: '+pumpModel.long.toFixed(1)+' m long and '+pumpModel.tonnes+' tonnes, plus a '+p.motor+' kW motor. '+link(sources.pump,'Maker’s sizes')+' The mix of sand and seawater weighs '+(run.density/1000).toFixed(2)+' tonnes a cubic metre. The pump would lift '+round(run.flow)+' m³ of it an hour, '+round(run.lift)+' m up and then along the pipe.</p>'+
    '<p>The Gold Coast bypass works the same way. Sand and water drop into a funnel, and a 710 kW pump at its foot pushes them 1.4 km. '+link(sources.bypass,'See how')+' Our sums give about the right size for that pump too.</p>'+
-   '<h4>Where would the sand come from?</h4><p>Digging the Amity tunnels would leave about '+count(round(left/100)*100)+' m³ of clean sand, once. After that the pump needs a steady source of clean, matching sand. Other tunnels on the island could be one. That is the hardest question here.</p><div id="acPumpBore"></div>'+
-   (point?'<p>When the beach at the point is wide, as it was in 2022, the pipe could also run backwards and collect sand for Toompany. That needs its own study.</p>':'<p>Amity Point could sometimes help. When its beach is wide, a pump there could collect sand and send it here through the tunnels.</p>')+
+   '<h4>Where would the sand come from?</h4>'+(spot?spot.sand:'<p>Digging the Amity tunnels would leave about '+count(round(left/100)*100)+' m³ of clean sand, once. After that the pump needs a steady source of clean, matching sand. Other tunnels on the island could be one. That is the hardest question here.</p><div id="acPumpBore"></div>'+
+   (point?'<p>When the beach at the point is wide, as it was in 2022, the pipe could also run backwards and collect sand for Toompany. That needs its own study.</p>':'<p>Amity Point could sometimes help. When its beach is wide, a pump there could collect sand and send it here through the tunnels.</p>'))+
    '<h4>Has this been done?</h4><p>The Gold Coast and Tweed both pump sand to beaches past a river mouth. <button type="button" class="acLink" data-go-coast="spit">See The Spit</button> <button type="button" class="acLink" data-go-coast="tweed">See the Tweed</button></p>'+
    '<h4>What could stop it?</h4>'+list([
-    point?'The beach has already reached this lid. It would have to move back along the tunnel, to where the shore line crosses.':'The beach is close to this lid already. Moving it back along the tunnel would buy time.',
+    spot?spot.risk:point?'The beach has already reached this lid. It would have to move back along the tunnel, to where the shore line crosses.':'The beach is close to this lid already. Moving it back along the tunnel would buy time.',
     'A 2022 planning report did not recommend adding sand here, on cost. Cheaper sand and new surveys would have to change that answer.',
     'Sand wears pumps out. Each one needs a spare beside it and new parts often.',
     'Sand that helps one beach can starve or smother the next. Survey both, and check turtle nesting, before pumping.'])+
    rules(['<b>The sand.</b> The state owns sand under tidal water. Taking any needs an allocation. '+link(sources.tidal,'Tidal works'),
     '<b>The beach.</b> Marine park approval, coastal approval and Quandamooka agreement come before any pipe or shaft.'])+
-   '<p class="acFine">Pump sums assume 0.2 mm sand, a '+round(run.pipe*1000)+' mm pipe and 15% sand by volume. Tide and drift arrows are a sketch. Heights are estimated from the photo.</p>'}
+   '<p class="acFine">Pump sums assume 0.2 mm sand, a '+round(run.pipe*1000)+' mm pipe and 15% sand by volume. Tide and drift arrows are a sketch. '+(spot?'Ground heights are from the state’s 2022 laser survey. The photo is from 2022, with the shore redrawn to match the December 2026 satellite.':'Heights are estimated from the photo.')+'</p>'}
 }
-export function attachCoastWorks(T,{box,notes,story,online,site='toompany',ramp='upgrade',onCoast=()=>{},onShore=()=>{}}){
- let viewer,kind,from,panel,shore,past,block=blockSizes.start,loading=0,here=Object.hasOwn(coastSites,site)&&site!=='reef'?site:'toompany'
+const onLine=key=>/^pump-\d+$/.test(key)
+// `onSite` hears which pump is open. `onShore` and `onPump` switch between the shore
+// line and one of its pumps. Both tabs share one shore line, with whatever has been moved.
+export function attachCoastWorks(T,{box,notes,story,online,site='toompany',ramp='upgrade',onCoast=()=>{},onShore=()=>{},onPump=()=>{},onSite=()=>{}}){
+ const shore=shoreSetting(new URLSearchParams(location.search))
+ let viewer,kind,from,panel,past,block=blockSizes.start,loading=0,said=0,here=Object.hasOwn(coastSites,site)&&site!=='reef'||onLine(site)?site:'toompany'
  async function words(){
-  panel=null;notes.onclick=null
+  const mine=++said;panel=null;notes.onclick=null
   if(kind==='history'){
    const made=await import('./history-panel.js');if(kind!=='history')return
    past??=made.first(new URLSearchParams(location.search));panel=made.historyPanel(notes,story,{viewer:()=>viewer,state:past,link});return
@@ -98,10 +105,16 @@ export function attachCoastWorks(T,{box,notes,story,online,site='toompany',ramp=
   if(kind==='shore'){
    // The shore line's survey is a big file, so it loads with its tab.
    const made=await import('./shore-panel.js');if(kind!=='shore')return
-   shore??=made.first();panel=made.shorePanel(notes,story,{viewer:()=>viewer,state:shore,link,sources,rules});return
+   panel=made.shorePanel(notes,story,{viewer:()=>viewer,state:shore,link,sources,rules});return
   }
-  const n=kind==='terminal'?terminalNotes(from,block):pumpNotes(T,here,from);story(n.question,n.story);notes.innerHTML=n.html
-  if(kind==='pumps')boreControl(notes.querySelector('#acPumpBore'),()=>({metres:[amityStudy(T,from).metres],show:'carry'}))
+  let spot
+  if(kind==='pumps'&&onLine(here)){
+   const made=await import('./shore-panel.js');if(mine!==said)return
+   spot=made.pumpSpot(shore,Number(here.slice(5)));here='pump-'+(shore.cap=spot.cap.n)
+  }
+  const n=kind==='terminal'?terminalNotes(from,block):pumpNotes(T,here,from,spot);story(n.question,n.story);notes.innerHTML=n.html
+  if(kind==='pumps')onSite(here)
+  if(kind==='pumps'&&!spot)boreControl(notes.querySelector('#acPumpBore'),()=>({metres:[amityStudy(T,from).metres],show:'carry'}))
  }
  // Words change as you drag. The 3D scene follows.
  notes.addEventListener('input',e=>{
@@ -112,13 +125,13 @@ export function attachCoastWorks(T,{box,notes,story,online,site='toompany',ramp=
  // On a phone the window is one long page, so a button in the words goes back up to
  // the picture it changes.
  notes.addEventListener('click',e=>{if(e.target.closest('button,[data-chart] [data-year]'))notes.closest('.acBody')?.scrollTo({top:0,behavior:'smooth'})})
- notes.addEventListener('click',e=>{const b=e.target.closest('[data-go-coast]');if(b)onCoast(b.dataset.goCoast);if(e.target.closest('[data-go-shore]'))onShore()})
+ notes.addEventListener('click',e=>{const b=e.target.closest('[data-go-coast]');if(b)onCoast(b.dataset.goCoast);const s=e.target.closest('[data-go-shore]');if(s)onShore(s.dataset.goShore==='move');if(e.target.closest('[data-go-pump]'))onPump('pump-'+shore.cap)})
  return {
-  async open(next,yard,pick){
+  async open(next,yard,pick,move=false){
    const swap=pick&&pick!==here;if(swap)here=pick
    const same=viewer&&kind===next,moved=from!==yard;kind=next;from=yard
    // The shore line and the old maps are the same from either yard, so they stay put.
-   if(same&&(kind==='shore'||kind==='history'))return
+   if(same&&(kind==='shore'||kind==='history')){if(move)viewer.move?.(true);return}
    const ready=words()
    if(same){if(moved)viewer.open(yard);else if(swap)viewer.site?.(here);return}
    viewer?.dispose();viewer=null;const mine=++loading
@@ -130,7 +143,7 @@ export function attachCoastWorks(T,{box,notes,story,online,site='toompany',ramp=
      viewer=made;return
     }
     const {terminalViewer,pumpViewer,shoreViewer}=await import('./coast-view.js');await ready;if(mine!==loading)return
-    const made=next==='terminal'?await terminalViewer(T,box,{yard,online,mode:ramp==='today'?ramp:'upgrade',size:block,onMode:next=>{ramp=next}}):next==='shore'?await shoreViewer(T,box,{online,...shore,onCap:n=>panel?.pick(n)}):await pumpViewer(T,box,{yard,online,site:here,onSite:key=>{here=key;words()}})
+    const made=next==='terminal'?await terminalViewer(T,box,{yard,online,mode:ramp==='today'?ramp:'upgrade',size:block,onMode:next=>{ramp=next}}):next==='shore'?await shoreViewer(T,box,{online,...shore,moving:move,onCap:n=>panel?.pick(n),onMove:next=>{Object.assign(shore,next);panel?.paint?.()}}):await pumpViewer(T,box,{yard,online,site:here,shore,onSite:key=>{here=key;words()}})
     if(mine!==loading){made.dispose();return}
     viewer=made
    }catch(error){console.error(error);if(mine!==loading)return

@@ -45,9 +45,11 @@ export function attachAmity(T,online,yard,tie){
  function story(question,body){
   set('acQuestion',question);set('acStory',body);$('acStory').hidden=!body
  }
- let pumpSite=null
+ let pumpSite=null,moving=false
  const works=attachCoastWorks(T,{box:$('acWorks3d'),notes:$('acWorks'),story,online,site:params.get('site')||'toompany',ramp:params.get('ramp'),
-  onCoast(key){mode=key;phase='coast';render();coastPick(key)},onShore(){phase='shore';render()}})
+  onCoast(key){mode=key;phase='coast';render();coastPick(key)},onShore(move){phase='shore';moving=move;render()},onPump(key){pumpSite=key;phase='pumps';render()},
+  // A pump on the green line is the same from either yard.
+  onSite(key){if(phase==='pumps')for(const b of buttons('yard'))b.hidden=key.startsWith('pump-')}})
  const coastPick=key=>$('acBypass').querySelector('[data-drift="'+key+'"]')?.click()
  let sand,lengths=[]
  const compare=()=>both&&phase==='routes'?amityStudy(T,yard==='claytons'?'reserve':'claytons',tie):null
@@ -257,7 +259,7 @@ export function attachAmity(T,online,yard,tie){
   if(isRoutes)routes()
   else if(isCast)casts()
   else if(isDrift)drift()
-  else if(isWorks){works.open(phase,yard,pumpSite);pumpSite=null}
+  else if(isWorks){works.open(phase,yard,pumpSite,moving);pumpSite=null;moving=false}
   else plan()
   if(reset)$('acNotes').scrollTop=0
  }

@@ -1,8 +1,8 @@
-// A small sand pump at the end of an Amity tunnel, for Toompany and Amity
-// Point. This file is the plan and the sums. sand-pump-3d.js draws it.
+// A small sand pump under an Amity shaft: at Toompany, at Amity Point or at any
+// pump on the shore line. This file is the plan and the sums. sand-pump-3d.js draws it.
 // Metres from Luke's pin: x east, z south, y above mean sea level.
 // Every size is a first guess to test, not a design.
-import {coastSites,arrival,groundHeight,setback,shoreAt} from './coast-sites.js'
+import {siteOf,arrival,groundHeight,setback,shoreAt} from './coast-sites.js'
 import {clearRadius,bedLevel,roadDown,r as wallRadius} from './amity-size.js'
 
 const {PI,cos,sin,hypot,sqrt,max,min,atan2}=Math
@@ -39,9 +39,10 @@ export const pumpModel={name:'8/6',long:1.32,tonnes:1.5}
 const motors=[30,37,45,55,75,90,110,132]
 // The next standard motor with at least a quarter more power than the pump needs.
 export const motorFor=power=>motors.find(m=>m>=power*1.25)??max(...motors)
+// `key` is a station, or a site from shore-pump.js, which brings its own tunnel.
 export function pumpPlan(key,yard='claytons'){
- if(!pumpSites.includes(key))throw Error('No pump at '+key)
- const site=coastSites[key],tunnel=arrival(key,yard),[x,z]=outlets[key],length=hypot(x,z),angle=atan2(z,x)
+ const site=siteOf(key);if(!site?.through&&!pumpSites.includes(key))throw Error('No pump at '+key)
+ const tunnel=site.tunnel||arrival(key,yard),[x,z]=site.outlet||outlets[key],length=hypot(x,z),angle=atan2(z,x)
  const ground=groundHeight(key,0,0),floor=road-5.1,beach=groundHeight(key,x,z)
  // Sand drops through the road grid into the pit. The pump sits at its foot.
  const pit={top:road-.25,bottom:road-3.7,wide:2.5,narrow:.34},throat=pit.bottom-.5
@@ -51,7 +52,7 @@ export function pumpPlan(key,yard='claytons'){
  const c=cos(angle),s=sin(angle),out=length+(key==='point'?14:7),well=[c*out,-3.6,s*out]
  // The skip fills the carrier's bed, 3.5 m long. It takes about 10 cubic metres.
  const skip={length:3.5,width:1.02*wallRadius,height:.72*wallRadius},load=skip.length*skip.width*skip.height*.82
- return {site,key,yard,turns:key==='point',shaft,tunnel,level,road,ground,floor,pit,throat,volume,skip,load,
+ return {site,key,yard,turns:key==='point',through:site.through||null,shaft,tunnel,level,road,ground,floor,pit,throat,volume,skip,load,
   outlet:{x,z,y:beach+.45,length,angle},beach,well,run,setback:setback(key),shore:shoreAt(key,x,z).d,
   hours:lostEachYear/365/run.sand,loads:run.sand/load,perCubic:run.power*1.1/run.sand,motor:motorFor(run.power)}
 }

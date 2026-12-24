@@ -41,3 +41,7 @@ The ocean side gained beach again further along. Beaches beside a channel can co
 ## Putting it on the site
 
 `public/shore-route.js` holds the light lines for maps. `public/shore-data.js` holds the full shore for the 3D scene. `public/images/coast-works/shore-strip.jpg` is the 2022 photo redrawn so its beach meets today's shore. Change all three together, change the dates, then run `node --test tests/shore-line.test.cjs`.
+
+## Photo correction, 24 December 2026
+
+The town side of the 2022 photo was stretched 0.8% north to south, so it sat up to 4 m too far north. Roofs traced there moved with it. Both were put back with z = 1.00803 z + 2.772, then the shore was redrawn at 25 cm a pixel and cut into 128 m squares for the pump scenes.

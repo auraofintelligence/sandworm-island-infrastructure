@@ -5,10 +5,10 @@
 // sea level. Every size and place is a first guess to test, not a design.
 import {lonLat} from './tunnel-plan.js'
 import {strip,shore,bushLine,roofs,relief,treeData} from './shore-data.js'
-import {origin,control,path,length,lineAt,along,measure,shoreColour,shoreName,shoreDepth,gone} from './shore-route.js'
+import {origin,control,path,length,lineAt,home,makeLine,spacing,pumpLimit,firstPumps,along,measure,shoreColour,shoreName,shoreDepth,gone} from './shore-route.js'
 
 const {hypot,max,min,round,floor,sqrt,exp,abs}=Math
-export {origin,control,path,length,lineAt,strip,shore,bushLine,roofs,shoreName,gone}
+export {origin,control,path,length,lineAt,home,makeLine,spacing,pumpLimit,firstPumps,strip,shore,bushLine,roofs,shoreName,gone}
 export const lineColour=shoreColour
 // Highest tide in metres to AHD, council plan page 43.
 export const highestTide=1.22,level=-shoreDepth
@@ -17,13 +17,15 @@ export const pace={town:round(gone.town.mean/4.33*10)/10,ocean:round(gone.ocean.
 const clamp=(x,a=0,b=1)=>max(a,min(b,x))
 
 // --- The line ---------------------------------------------------------------------
-// The curve itself is in shore-route.js, so flat maps can draw it too.
-// Tightest bend, from three points at a time.
-export const tightest=(()=>{
- let r=Infinity
- for(let i=6;i<path.length-6;i+=2){const [a,b,c]=[path[i-6],path[i],path[i+6]],A=hypot(b.x-c.x,b.z-c.z),B=hypot(a.x-c.x,a.z-c.z),C=hypot(a.x-b.x,a.z-b.z),area=abs((b.x-a.x)*(c.z-a.z)-(b.z-a.z)*(c.x-a.x));r=min(r,area<1e-6?Infinity:A*B*C/(2*area))}
- return r
-})()
+// The curve itself is in shore-route.js, so flat maps can draw it too. `home` is
+// Luke's line. Visitors can bend their own, so every sum here takes a line.
+// Tightest bend in metres and where it is, from three points at a time.
+export function bendOf({path}){
+ let r=Infinity,s=0
+ for(let i=6;i<path.length-6;i+=2){const [a,b,c]=[path[i-6],path[i],path[i+6]],A=hypot(b.x-c.x,b.z-c.z),B=hypot(a.x-c.x,a.z-c.z),C=hypot(a.x-b.x,a.z-b.z),area=abs((b.x-a.x)*(c.z-a.z)-(b.z-a.z)*(c.x-a.x)),k=area<1e-6?Infinity:A*B*C/(2*area);if(k<r){r=k;s=b.s}}
+ return {r,s}
+}
+export const tightest=bendOf(home).r
 // The studio stores a line as a few points and draws its own curve through them.
 export const studioPoints=(count=9)=>Array.from({length:count},(_,i)=>{const {x,z}=lineAt(length*i/(count-1));return lonLat([origin[0]+x,origin[1]+z])})
 
@@ -64,15 +66,21 @@ export function ground(x,z){
 export const trees=(()=>{const b=bytes(treeData),v=new DataView(b.buffer),out=[];for(let i=0;i<b.length;i+=4)out.push([v.getInt16(i,true),v.getInt16(i+2,true)]);return out})()
 // Distance to the nearest traced roof, up to `most`. Far roofs are skipped early.
 const blocks=roofs.map(r=>{const cx=r.reduce((n,p)=>n+p[0],0)/r.length,cz=r.reduce((n,p)=>n+p[1],0)/r.length;return {ring:[...r,r[0]],cx,cz,wide:max(...r.map(p=>hypot(p[0]-cx,p[1]-cz)))}})
+// Streets whose roofs are not all traced. Anywhere inside one counts as a house.
+export const streets=[[[-700,168],[-668,172],[-600,205],[-596,310],[-400,308],[-390,335],[-290,335],[-285,312],[-60,300],[-30,318],[-30,430],[-700,430]],[[456,150],[602,150],[625,250],[625,330],[465,330],[456,240]]]
 export function houseGap(x,z,most=999){
- let best=most
+ let best=most;if(streets.some(r=>within(r,x,z)))return 0
  for(const {ring,cx,cz,wide} of blocks){
   if(hypot(cx-x,cz-z)-wide>=best)continue
   best=min(best,within(ring,x,z)?0:nearestOn(ring,x,z).d)
  }
  return best
 }
-export const lineToHouse=min(...path.filter((_,i)=>i%4===0).map(p=>houseGap(p.x,p.z)))
+// Closest house to a line, and closest it comes to the edge of the trees once it
+// is clear of Toompany. Below zero is out on the beach.
+export const houseOn=({path})=>path.reduce((best,p,i)=>{if(i%4)return best;const d=houseGap(p.x,p.z);return d<best.d?{d,s:p.s}:best},{d:Infinity,s:0})
+export const treesOn=({path})=>path.reduce((best,p,i)=>{if(i%4||p.s<150)return best;const d=nearestOn(bushLine,p.x,p.z).d*(inBush(p.x,p.z)?1:-1);return d<best.d?{d,s:p.s}:best},{d:Infinity,s:0})
+export const lineToHouse=houseOn(home).d
 
 // Whose land is above the line, in metres along it. Queensland land parcels, read
 // 24 December 2026. The map shows boundaries. It does not prove who owns what.
@@ -81,7 +89,6 @@ export const landAt=s=>parcels.find(([end])=>s<end)[1]
 export const landNames={state:'State land',road:'Public road'}
 
 // --- Caps ----------------------------------------------------------------------------
-export const spacing={min:60,max:300,step:20,start:100},pumpLimit=12,firstPumps=6
 // The outlet sits on the upper beach. Its pipe keeps clear of every house.
 const beachLine=measure(shore),wet=beachLine.at(-1).s
 function outletFor(x,z){
@@ -97,25 +104,36 @@ function outletFor(x,z){
  }
  return best
 }
+const spotOn=(line,s)=>{const p=line.lineAt(s);return {...p,y:ground(p.x,p.z),house:houseGap(p.x,p.z)}}
 // A cap can slide a few metres along the line for higher ground or more room.
-function settle(s,slide){
+function settle(line,s,slide){
  let best=null
  for(let k=-3;k<=3;k++){
-  const p=lineAt(s+k*slide/3),y=ground(p.x,p.z),house=houseGap(p.x,p.z),score=min(y,3.4)*1.6-max(0,20-house)*.5-abs(k)*.12
-  if(!best||score>best.score)best={...p,y,house,score}
+  const p=spotOn(line,s+k*slide/3),score=min(p.y,3.4)*1.6-max(0,20-p.house)*.5-abs(k)*.12
+  if(!best||score>best.score)best={...p,score}
  }
  return best
 }
-// The line turns the corner about here, so caps past it feed the ocean side.
-export const pointAt=1270
-const cache=new Map()
-export function capPlan(gap=spacing.start,pumps=firstPumps){
- const count=max(1,round(length/gap)-1),step=length/(count+1);pumps=clamp(round(pumps),1,min(pumpLimit,count))
- if(!cache.has(count))cache.set(count,Array.from({length:count},(_,i)=>{
-  const p=settle(step*(i+1),min(18,step*.18)),bush=nearestOn(bushLine,p.x,p.z),side=p.s<pointAt?'town':'ocean'
-  return {n:i+1,...p,land:landAt(p.s),edge:bush.d,side,years:round(bush.d/pace[side]),above:p.y-highestTide,outlet:outletFor(p.x,p.z)}
- }))
- const caps=cache.get(count).map(c=>({...c,pump:0,from:0,to:0}))
+// The shore turns the corner off this spot, so pumps past it feed the ocean side.
+const corner=(({x,z})=>nearestOn(shore,x,z).s)(lineAt(1270)),sideOf=(x,z)=>nearestOn(shore,x,z).s<corner?'town':'ocean'
+function capAt(line,p){
+ const edge=nearestOn(bushLine,p.x,p.z).d*(inBush(p.x,p.z)?1:-1),side=sideOf(p.x,p.z)
+ return {...p,land:line===home?landAt(p.s):null,edge,side,years:round(max(0,edge)/pace[side]),above:p.y-highestTide,outlet:outletFor(p.x,p.z)}
+}
+const kept=new WeakMap()
+function capsOf(line,count){
+ if(!kept.has(line))kept.set(line,new Map())
+ const made=kept.get(line),step=line.length/(count+1)
+ if(!made.has(count))made.set(count,Array.from({length:count},(_,i)=>capAt(line,settle(line,step*(i+1),min(18,step*.18)))))
+ return made.get(count)
+}
+// Pumps never pass each other, so each keeps its number.
+export const nearestPumps=25
+// `moved` holds pumps a visitor has shifted: {number: share of the way along}.
+export function capPlan(gap=spacing.start,pumps=firstPumps,{line,moved}={}){
+ line||=home;const {length}=line,count=max(1,round(length/gap)-1),step=length/(count+1);pumps=clamp(round(pumps),1,min(pumpLimit,count))
+ const caps=capsOf(line,count).map((c,i)=>({n:i+1,...c,pump:0,from:0,to:0,moved:false}))
+ for(const [n,share] of Object.entries(moved||{}))if(caps[n-1])Object.assign(caps[n-1],capAt(line,spotOn(line,share*length)),{moved:true})
  // Waves push sand west along this shore, so each pump sits at the eastern end
  // of the beach it feeds. Pump 1 is the one nearest Amity Point.
  for(let i=0;i<pumps;i++){
@@ -123,8 +141,10 @@ export function capPlan(gap=spacing.start,pumps=firstPumps){
  }
  const live=caps.filter(c=>c.pump).sort((a,b)=>b.outlet.s-a.outlet.s);live.forEach((c,i)=>{c.pump=i+1;c.from=c.outlet.s;c.to=live[i+1]?live[i+1].outlet.s:12})
  const fed=live[0].from-live.at(-1).to
- return {count,step,pumps,caps,live,fed,lowest:caps.reduce((a,b)=>b.above<a.above?b:a),shaft:max(...caps.map(c=>c.y))-level}
+ return {line,count,step,pumps,caps,live,fed,lowest:caps.reduce((a,b)=>b.above<a.above?b:a),shaft:max(...caps.map(c=>c.y))-level}
 }
+// Metres along a line to the spot closest to a point.
+export const pointAlong=({path},x,z)=>path.reduce((best,p)=>{const d=(p.x-x)**2+(p.z-z)**2;return d<best.d?{d,s:p.s}:best},{d:Infinity,s:0}).s
 export const beachAt=s=>along(beachLine,s)
 // The beach each pump feeds, as a run of points on the wet sand from east to west.
 export function feed(cap,gap=6){

@@ -3,7 +3,7 @@
 // level. The photo, heights and houses are from 2022. The shore is today's, so
 // the photo was redrawn along it. The tunnel, caps, pipes, reef and new sand are
 // the idea.
-import {strip,roofs,trees,path,length,lineAt,ground,isLand,capPlan,feed,beachAt,level,steps,seconds,shorePose,lineColour} from './shore-line.js'
+import {strip,roofs,trees,home,ground,isLand,capPlan,feed,beachAt,level,steps,seconds,shorePose,lineColour} from './shore-line.js'
 import {waterThen,waterNow,goneColour,reefRow,reefColour} from './shore-route.js'
 import {createShaft,roadDown,r as bore,kit,ease,clamp} from './shaft-kit.js'
 import {createPumpRoom,sandCarrier,risePath,pipeRadius} from './pump-room.js'
@@ -20,25 +20,37 @@ const {pit,skip,road,floor:sump}=pumpPlan('toompany'),inside=3.1
 const base=-26,far=1e6,mouth=3.35
 const south=strip.north+strip.height,east=strip.west+strip.width
 
-// The cut follows the line, then runs straight on to the edge of the block.
-const cutPath=(()=>{
- const a=lineAt(0),b=lineAt(length),out=(p,sign)=>{let k=0;const list=[];while(k<900){k+=8;const x=p.x+p.dx*k*sign,z=p.z+p.dz*k*sign;list.push({x,z,s:sign<0?-k:length+k,dx:p.dx,dz:p.dz});if(x<strip.west||x>east||z<strip.north||z>south)break}return list}
- return [...out(a,-1).reverse(),...Array.from({length:round(length/3)+1},(_,i)=>lineAt(length*i/round(length/3))),...out(b,1)]
-})()
-// Signed distance from the line. Positive is the sea side, which stays.
-export function side(x,z){
- let best=Infinity,at=0
- for(let i=0;i<cutPath.length;i+=9){const p=cutPath[i],d=(p.x-x)**2+(p.z-z)**2;if(d<best){best=d;at=i}}
- for(let i=max(0,at-9);i<=min(cutPath.length-1,at+9);i++){const p=cutPath[i],d=(p.x-x)**2+(p.z-z)**2;if(d<best){best=d;at=i}}
- const p=cutPath[at];return (x-p.x)*p.dz-(z-p.z)*p.dx
+// The cut follows the line, then runs straight on to the edge of the block. `side`
+// is the distance from it. Positive is the sea side, which stays.
+const cuts=new WeakMap()
+export function cutOf(line){
+ if(cuts.has(line))return cuts.get(line)
+ const {length,lineAt}=line,a=lineAt(0),b=lineAt(length),out=(p,sign)=>{let k=0;const list=[];while(k<900){k+=8;const x=p.x+p.dx*k*sign,z=p.z+p.dz*k*sign;list.push({x,z,s:sign<0?-k:length+k,dx:p.dx,dz:p.dz});if(x<strip.west||x>east||z<strip.north||z>south)break}return list}
+ const cutPath=[...out(a,-1).reverse(),...Array.from({length:round(length/3)+1},(_,i)=>lineAt(length*i/round(length/3))),...out(b,1)]
+ const side=(x,z)=>{
+  let best=Infinity,at=0
+  for(let i=0;i<cutPath.length;i+=9){const p=cutPath[i],d=(p.x-x)**2+(p.z-z)**2;if(d<best){best=d;at=i}}
+  for(let i=max(0,at-9);i<=min(cutPath.length-1,at+9);i++){const p=cutPath[i],d=(p.x-x)**2+(p.z-z)**2;if(d<best){best=d;at=i}}
+  const p=cutPath[at];return (x-p.x)*p.dz-(z-p.z)*p.dx
+ }
+ const made={cutPath,side};cuts.set(line,made);return made
+}
+// The ground is the same whatever the line does, so each grid is worked out once.
+const grids=new Map()
+function grid(nx,nz){
+ const key=nx+'x'+nz;if(grids.has(key))return grids.get(key)
+ const high=new Float32Array(nx*nz),wet=new Uint8Array(nx*nz)
+ for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const x=strip.west+strip.width*i/(nx-1),z=strip.north+strip.height*j/(nz-1),k=j*nx+i;if(isLand(x,z))high[k]=ground(x,z);else wet[k]=1}
+ const made={high,wet};grids.set(key,made);return made
 }
 
-export function createShore(T,{gap,pumps,detail=1}={}){
- const plan=capPlan(gap,pumps),{caps,live}=plan,page=typeof document!=='undefined',phone=detail<1
+export function createShore(T,{gap,pumps,line,moved,detail=1}={}){
+ line||=home
+ const plan=capPlan(gap,pumps,{line,moved}),{caps,live}=plan,{length,lineAt}=line,{cutPath,side}=cutOf(line),page=typeof document!=='undefined',phone=detail<1
  const scene=new T.Group();scene.name='Shore line 3D'
  const pads=caps.map(c=>({x:c.x,z:c.z,y:c.y}))
  // Each lid sits on a small level pad.
- const height=(x,z)=>{let h=ground(x,z);for(const p of pads){const d=hypot(x-p.x,z-p.z);if(d<11){const e=ease(clamp((d-4.6)/6.4));h=mix(p.y,h,e)}}return h}
+ const height=(x,z,h=ground(x,z))=>{for(const p of pads){const d=hypot(x-p.x,z-p.z);if(d<11){const e=ease(clamp((d-4.6)/6.4));h=mix(p.y,h,e)}}return h}
  const uvOf=(x,z)=>[(x-strip.west)/strip.width,1-(z-strip.north)/strip.height]
  // `open` is 1 in a cutaway. Everything on the inland side of the line goes.
  const open={value:0}
@@ -46,11 +58,10 @@ export function createShore(T,{gap,pumps,detail=1}={}){
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float side;varying float vSide;').replace('#include <begin_vertex>','#include <begin_vertex>\nvSide=side;')
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float open;varying float vSide;').replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(open>.5&&vSide<0.)discard;')};m.customProgramCacheKey=()=>'shore-cut';return m}
  // --- Ground and sea, one sheet under one photo ----------------------------------------
- const step=phone?7:4.5,nx=round(strip.width/step)+1,nz=round(strip.height/step)+1,P=[],U=[],S=[],land=[],sea=[]
- const wet=new Uint8Array(nx*nz)
+ const step=phone?7:4.5,nx=round(strip.width/step)+1,nz=round(strip.height/step)+1,P=[],U=[],S=[],land=[],sea=[],{high,wet}=grid(nx,nz)
  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){
-  const x=strip.west+strip.width*i/(nx-1),z=strip.north+strip.height*j/(nz-1),dry=isLand(x,z);wet[j*nx+i]=dry?0:1
-  P.push(x,dry?height(x,z):0,z);U.push(...uvOf(x,z));S.push(side(x,z))
+  const x=strip.west+strip.width*i/(nx-1),z=strip.north+strip.height*j/(nz-1),k=j*nx+i
+  P.push(x,wet[k]?0:height(x,z,high[k]),z);U.push(...uvOf(x,z));S.push(side(x,z))
  }
  for(let j=0;j<nz-1;j++)for(let i=0;i<nx-1;i++){const k=j*nx+i,q=[k,k+nx,k+1,k+1,k+nx,k+nx+1];(wet[k]&&wet[k+1]&&wet[k+nx]&&wet[k+nx+1]?sea:land).push(...q)}
  const sheet=new T.BufferGeometry();sheet.setAttribute('position',new T.Float32BufferAttribute(P,3));sheet.setAttribute('uv',new T.Float32BufferAttribute(U,2));sheet.setAttribute('side',new T.Float32BufferAttribute(S,1));sheet.setIndex([...land,...sea]);sheet.computeVertexNormals();sheet.addGroup(0,land.length,0);sheet.addGroup(land.length,sea.length,1)
@@ -168,7 +179,7 @@ export function createShore(T,{gap,pumps,detail=1}={}){
  // Which cap takes over next: the closest shut one on the western side.
  const next=live.map(c=>caps.filter(k=>!k.pump&&k.s<c.s).sort((a,b)=>b.s-a.s)[0]||caps.filter(k=>!k.pump).sort((a,b)=>abs(a.s-c.s)-abs(b.s-c.s))[0]||null)
  // --- Pipes to the beach -----------------------------------------------------------------------------
- const line=(cap,color)=>{
+ const hose=(cap,color)=>{
   const {outlet}=cap,out=max(.55,height(outlet.x,outlet.z)+.35),under=min(cap.y,ground((cap.x+outlet.x)/2,(cap.z+outlet.z)/2))-2.2,dx=(outlet.x-cap.x)/outlet.length,dz=(outlet.z-cap.z)/outlet.length,at=(s,y)=>new T.Vector3(cap.x+dx*s,y,cap.z+dz*s)
   const turn=atan2(cap.dz,cap.dx),rise=risePath({inner:inside,floor:sump,away:-1,bearing:atan2(dz,dx)-turn}).map(([x,y,z])=>new T.Vector3(cap.x+x*cap.dx-z*cap.dz,y,cap.z+x*cap.dz+z*cap.dx))
   const curve=new T.CatmullRomCurve3([...rise,at(inside-.32,cap.y-5),at(inside+.3,under-.2),at(6.5,under),at(outlet.length*.5,under-.1),at(outlet.length-7,out-1.7),at(outlet.length-1.5,out-.3),at(outlet.length,out)],false,'centripetal'),group=new T.Group();group.name='Pipe from cap '+cap.n
@@ -185,7 +196,7 @@ export function createShore(T,{gap,pumps,detail=1}={}){
    beads.count=i;near.count=close;beads.visible=i>0;near.visible=close>0;beads.instanceMatrix.needsUpdate=near.instanceMatrix.needsUpdate=true
   },end,out}
  }
- const pipes=live.map(c=>line(c,0xff9b52)),later=next.map(c=>c&&line(c,0xffc79b))
+ const pipes=live.map(c=>hose(c,0xff9b52)),later=next.map(c=>c&&hose(c,0xffc79b))
  // --- New sand ----------------------------------------------------------------------------------------
  const fresh=new T.MeshStandardMaterial({color:0xffffff,vertexColors:true,roughness:1,transparent:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),grain=new T.Color(0xf6e8c8),damp=new T.Color(0xd9c293),tone=new T.Color()
  function bar(cap){
@@ -239,12 +250,12 @@ export function createShore(T,{gap,pumps,detail=1}={}){
   room.setFill(feeds?level2:cap.pump&&away?.55*(1-clamp(s.move*2.4)):0,s.step===0?0:1);room.drop(falling,clock);room.spin(feeds&&s.pumping?clock*9:0)
   // A cap that is shut still has its pipe, empty and waiting.
   if(shut?.n!==cap.n){if(shut)shut.line.group.visible=shut.line.end.visible=false;shut=null
-   if(!cap.pump&&!next.includes(cap)){shut=empties.get(cap.n)||{n:cap.n,line:line(cap,0x9fb4b8)};empties.set(cap.n,shut);shut.line.wide.visible=false;shut.line.flow(0,0,.1)}}
+   if(!cap.pump&&!next.includes(cap)){shut=empties.get(cap.n)||{n:cap.n,line:hose(cap,0x9fb4b8)};empties.set(cap.n,shut);shut.line.wide.visible=false;shut.line.flow(0,0,.1)}}
   if(shut){shut.line.group.visible=shut.line.pipe.visible=shut.line.end.visible=true}
  }
  const empties=new Map()
  let cutNow=null
- const api={scene,plan,photos:[],state:null,steps,seconds,far:7000,reach:2700,parts:{marks,surface,woods,homes,section,ghost,shafts,pipes,later,bars,drone,carts,rooms},next,height,focus:null,roomAt,
+ const api={scene,plan,photos:[],state:null,steps,seconds,far:7000,reach:2700,parts:{marks,surface,woods,homes,section,ghost,shafts,pipes,later,bars,drone,carts,rooms},next,height,focus:null,roomAt,moving:false,
   set({t=0,clock=0,cut=false,view='line'}={}){
    const s=shorePose(t);api.state=s
    if(!cut&&shut){shut.line.group.visible=shut.line.end.visible=false;shut=null}
@@ -263,7 +274,10 @@ export function createShore(T,{gap,pumps,detail=1}={}){
    pipes.forEach((p,i)=>{const run=!away&&s.pumping?s.flow:0;p.flow(clock,run,dot);p.group.visible=p.end.visible=cut||!away;bars[i].set(s.spread)})
    later.forEach(p=>{if(!p)return;p.group.visible=p.end.visible=cut||away&&s.move>.9;p.flow(clock,s.pumping&&away?s.again:0,dot)})
    drift(clock,s.step>=4?0:clamp((s.spread-.03)*1.4),cut?3.2:7.5)
-   drone.visible=s.step===4;if(drone.visible){const w=live[0].from+30,q=beachAt(w-(w-30)*s.check);drone.position.set(q.x+q.dz*4,44,q.z-q.dx*4);drone.scale.setScalar(cut?3:7);beam.scale.set(3.4,43/(cut?3:7),3.4)}
+   // While someone moves the line, only the ground, the marks and their draft show.
+   const draft=api.moving;surface.receiveShadow=!draft;ghost.visible=!cut&&!draft;for(const m of rings)m.visible=!cut&&!draft;for(const {group} of shafts)group.visible=!draft
+   bars.forEach(b=>{b.m.visible=!draft&&s.spread>.01});if(draft){for(const m of arrows)m.visible=false;for(const p of [...pipes,...later])if(p)p.group.visible=p.end.visible=false}
+   drone.visible=s.step===4&&!draft;if(drone.visible){const w=live[0].from+30,q=beachAt(w-(w-30)*s.check);drone.position.set(q.x+q.dz*4,44,q.z-q.dx*4);drone.scale.setScalar(cut?3:7);beam.scale.set(3.4,43/(cut?3:7),3.4)}
   }}
  const photo=[skin,water,leaf,top];if(page)api.photos=[['images/coast-works/shore-strip'+(phone?'-small':'')+'.jpg',photo]]
  api.set();return api

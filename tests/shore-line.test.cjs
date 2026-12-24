@@ -150,3 +150,27 @@ test('Every pump has one name and one number, on every map and in every note',as
  for(const file of ['amity-atlas.js','tunnel-studio.js'])assert.match(read(file),/mapPumps[\s\S]{0,60}'Pump '\+c\.n/)
  for(const file of ['tunnel-studio.html','amity-panel.js','tour-scenes.js','updates.html'])assert.doesNotMatch(read(file),/with caps|the caps|covered caps|[Tt]ap a cap/)
 })
+
+// Luke asked on 24 December 2026 for the full animation at every pump, and for it to
+// follow when someone moves a pump or the line.
+test('Every pump on the line opens the full pump scene, with the tunnel running through',async()=>{
+ const {createPump}=await import('../public/sand-pump-3d.js'),{pumpPlan}=await import('../public/sand-pump.js'),{pumpSite,squares}=await import('../public/shore-pump.js'),plan=capPlan()
+ for(const c of plan.caps){
+  const site=pumpSite(plan,c.n),p=pumpPlan(site);assert.ok(Math.abs(p.outlet.length-c.outlet.length)<.01);assert.ok(p.beach>.4&&p.beach<1.2&&p.motor>=p.run.power*1.25,'pump '+c.n)
+  for(const w of [site.near,site.far])for(const [x,z] of [[0,0],site.outlet])assert.ok(x>w.west+8&&x<w.west+w.width-8&&z>w.north+8&&z<w.north+w.height-8,'pump '+c.n+' is in its picture')
+ }
+ for(const s of squares)assert.ok(fs.existsSync(path.join(__dirname,'../public/images/coast-works/shore',s+'.webp')),s)
+ for(const n of [1,10,16]){
+  const world=createPump(T,pumpSite(plan,n),{detail:.5}),at=t=>{world.set({t,clock:t*60,cut:true});const p=world.parts.carrier.position;return [p.x,p.z]},[a,b]=[at(.02),at(.09)]
+  // Loads come in one way and the empty carrier drives on out the other.
+  assert.ok(a[0]*b[0]+a[1]*b[1]<0,'carriers roll through pump '+n);world.set({t:.5,cut:false})
+ }
+})
+test('Moved pumps keep their order, a bent line stays behind the trees, and links bring both back',async()=>{
+ const {bendLine,slidePump,limits}=await import('../public/shore-move.js'),{home}=line,plan=capPlan(),past=plan.caps[9]
+ const {caps}=capPlan(100,6,{moved:{6:slidePump(plan,6,past.x,past.z)}});assert.ok(caps[5].moved&&caps[5].s>plan.caps[5].s&&caps[5].s<=caps[6].s-line.nearestPumps+1)
+ assert.equal(bendLine(home,0,0,0),home)
+ for(let i=1;i<home.grips.length;i++){const g=home.grips[i];assert.ok(line.treesOn(bendLine(home,i,g.x,g.z-400)).d>=limits.trees-.01,'grip '+i);const q=bendLine(home,i,g.x-6,g.z+8).grips[i];assert.ok(Math.hypot(q.x-g.x+6,q.z-g.z-8)<.5,'grip '+i+' stays under the finger')}
+ assert.ok(Math.abs(route.readLine(route.lineCode(home)).length-home.length)<2);for(const bad of ['','junk','1.2_3.4'])assert.equal(route.readLine(bad),null)
+ assert.deepEqual(route.readMoved(route.movedCode({6:.2931})),{6:.2931})
+})
