@@ -102,6 +102,9 @@ export function attachCoastWorks(T,{box,notes,story,online,site='toompany',berth
   block=e.target.valueAsNumber;const n=blockFacts(block,from);notes.querySelector('[for=acBlock]+output').textContent=block.toFixed(1)+' m'
   notes.querySelector('[data-block-facts]').innerHTML=n.facts;notes.querySelector('[data-block-says]').textContent=n.text;viewer?.setBlock?.(block)
  })
+ // On a phone the window is one long page, so a button in the words goes back up to
+ // the picture it changes.
+ notes.addEventListener('click',e=>{if(e.target.closest('button,[data-chart] [data-year]'))notes.closest('.acBody')?.scrollTo({top:0,behavior:'smooth'})})
  notes.addEventListener('click',e=>{const b=e.target.closest('[data-go-coast]');if(b)onCoast(b.dataset.goCoast);if(e.target.closest('[data-go-shore]'))onShore()})
  return {
   async open(next,yard,pick){
@@ -116,7 +119,7 @@ export function attachCoastWorks(T,{box,notes,story,online,site='toompany',berth
    try{
     if(next==='history'){
      const {historyViewer}=await import('./history-view.js');await ready;if(mine!==loading)return
-     const made=await historyViewer(T,box,{online,...past,onStop:s=>panel?.show?.(s),onMode:m=>{past.mode=m}});if(mine!==loading){made.dispose();return}
+     const made=await historyViewer(T,box,{online,...past,onStop:s=>panel?.show?.(s),onMode:m=>{past.mode=m},onLines:on=>{past.lines=on;panel?.press?.()}});if(mine!==loading){made.dispose();return}
      viewer=made;return
     }
     const {terminalViewer,pumpViewer,shoreViewer}=await import('./coast-view.js');await ready;if(mine!==loading)return

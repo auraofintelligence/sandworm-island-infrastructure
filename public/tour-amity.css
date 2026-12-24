@@ -31,15 +31,7 @@
 .tourHubs{position:absolute;z-index:3;left:9px;right:9px;top:9px;display:flex;gap:6px}
 .tourHubs button{min-height:36px;padding:6px 12px;border:1px solid #ffcf6088;border-radius:99px;background:#0f2e39ee;color:white;font:700 13px/1.2 system-ui;cursor:pointer}
 .tourHubs button[aria-pressed=true]{background:#ffcf60;color:#241700}
-.tourYard .y3Views{top:51px}
+.tourYard:not(.y3Full) :is(.y3Views,.y3Tools){top:51px}
 .coastStop:has(.tourYard,.tourWorks)~#tag,#tag:has(~* :is(.tourYard,.tourWorks)),:has(>.coastStop>:is(.tourYard,.tourWorks))~#tag{display:none}
-@media(max-width:640px){
- .tourYard .y3Bar{padding:7px 10px}
- .tourYard .y3Step{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:5px;font-size:12.5px}
- .tourYard .y3Sink{display:none}
- .tourYard .y3Row{flex-wrap:nowrap}
- .tourYard .y3Row .y3Time{order:0;flex:1}
-}
-/* The caption and buttons need room on a phone, so the model gets a taller box. */
-@media(max-width:850px){#stage:has(.tourWorks){min-height:clamp(430px,112vw,600px)}#stage:has(.historyView){min-height:clamp(470px,124vw,640px)}}
-@media(max-width:640px){.tourWorks .y3Bar{padding:7px 10px}.tourWorks .y3Step{font-size:12.5px;margin-bottom:5px}}
+/* On a phone the buttons and the words sit under the picture, so the box is taller. */
+@media(max-width:850px){#stage:has(:is(.tourWorks,.tourYard)){min-height:clamp(560px,158vw,740px)}}

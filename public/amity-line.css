@@ -27,6 +27,7 @@
 .acBusiness{display:flex;gap:6px;margin-left:auto}
 .acBusiness a{display:inline-flex;align-items:center;min-height:36px;padding:5px 12px;border:1px solid #ffcf60;border-radius:99px;color:#ffcf60;font-size:13px;font-weight:700;line-height:1.1;text-align:center;text-decoration:none}
 .acBusiness a:is(:hover,:focus-visible){background:#ffcf60;color:#241700}
+#acNotes .acBusiness{display:none}
 .acBody{display:grid;grid-template-columns:minmax(0,1fr) clamp(350px,35%,402px);border-top:1px solid var(--border);min-height:0}
 .acMap{position:relative;min-width:0;background:#071a23;--switchH:52px}
 .acViews{height:var(--switchH);padding:8px 12px;background:#0f2a35}
@@ -119,40 +120,49 @@
 }
 @media(max-width:740px){
  #amityStudy{width:100vw;height:100dvh;border:none;border-radius:0}
- .acHead{padding:10px 12px}
- .acSites{padding:0 12px 10px}
+ .acHead{padding:6px 10px 6px 14px}
+ .acHead small{display:none}
+ .acHead>div{min-width:0}
+ #amityTitle{margin:0;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .acSites{padding:0 12px 8px}
  .acSites button{flex:auto;padding-inline:4px}
  .acBusiness{flex:1 0 100%;margin:0}
  .acBusiness a{flex:auto;justify-content:center;min-height:32px;padding:4px 6px;font-size:12px}
- .acBody{grid-template-columns:100%;grid-template-rows:min(43dvh,390px) minmax(0,1fr)}
- .acBody:has(:is(#acCoast,#acYard3d,#acWorks3d):not([hidden])){grid-template-rows:min(52dvh,470px) minmax(0,1fr)}
- .acBody:has(#acWorks3d:not([hidden])){grid-template-rows:min(64dvh,570px) minmax(0,1fr)}
- .acMap{--switchH:45px}
- #acNotes{padding:12px 16px 26px;border-left:0}
+ /* The window scrolls as one page. A 3D scene fills the screen and its words peek in
+    underneath, so people can see there is more. */
+ .acBody{display:block;overflow:auto;overscroll-behavior:contain}
+ .acMap{--switchH:45px;height:min(58dvh,520px)}
+ .acMap:has(>:is(#acYard3d,#acWorks3d):not([hidden])){height:calc(100% + 46px)}
+ #amityStudy:has(:is(#acYard3d,#acWorks3d):not([hidden])) .acSites .acBusiness{display:none}
+ #acNotes{overflow:visible;padding:14px 16px 26px;border-left:0}
+ #acNotes .acBusiness{display:flex;flex-wrap:wrap;margin-top:18px}
  #acNotes h3{margin-top:8px;font-size:19px}
  .acCredit{font-size:9px}
 }
 /* A big screen gets a bigger window. A tall one, like a monitor turned on its
    end, puts the map over the notes so both get the full width. */
 @media(min-width:1500px) and (min-height:900px){#amityStudy{width:min(78vw,1840px);height:min(86dvh,1200px)}}
-@media(min-width:741px) and (min-height:1200px) and (max-aspect-ratio:9/10){
+@media(min-width:741px) and (min-height:950px) and (max-aspect-ratio:9/10){
  #amityStudy{width:min(1190px,97vw);height:min(94dvh,1700px)}
  .acBody{grid-template-columns:100%;grid-template-rows:minmax(0,1.5fr) minmax(0,1fr)}
  #acNotes{border-left:0;border-top:1px solid var(--border);padding:18px max(20px,calc(50% - 390px))}
  .hcChart svg{max-width:480px}
 }
 @media(max-height:555px){
- .acHead{padding:5px 12px}
+ /* A phone on its side: the picture gets the width, and the words follow below. */
+ #amityStudy{width:100vw;height:100dvh;border:none;border-radius:0}
+ .acHead{padding:4px 12px}
  .acHead small{display:none}
+ #amityTitle{margin:0;font-size:17px}
  .acSites{padding:0 12px 5px}
- .acBody{grid-template-columns:minmax(0,1fr) min(46%,350px);grid-template-rows:auto}
- #acNotes{padding:9px}
+ .acBody{display:block;overflow:auto;overscroll-behavior:contain}
+ .acMap,.acMap:has(>:is(#acYard3d,#acWorks3d):not([hidden])){--switchH:45px;height:max(240px,calc(100% - 24px))}
+ #amityStudy:has(:is(#acYard3d,#acWorks3d):not([hidden])) .acSites .acBusiness{display:none}
+ #acNotes{overflow:visible;padding:12px 16px 24px;border-left:0}
+ #acNotes .acBusiness{display:flex;flex-wrap:wrap;margin-top:18px}
  .acModes{flex-wrap:wrap}
- .acViews{overflow-x:auto}
-}
-@media(max-height:555px) and (max-width:550px){
- .acBody{grid-template-columns:100%;grid-template-rows:270px auto;overflow:auto}
- #acNotes{overflow:visible}
+ .acViews{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+ .acViews button{flex:none;white-space:nowrap}
 }
 /* The new build stays in view on every Studio map until the visitor's own
    draft contains the Amity lines. */

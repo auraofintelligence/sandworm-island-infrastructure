@@ -40,14 +40,14 @@ export function historyNotes(s,{link}){
  }
 }
 export function historyPanel(notes,story,{viewer,state,link}){
- story('Where did old Amity go?','Slide from the first town plan to this summer. Flip between the original map and the same spot in 3D. Pink is land the sea has taken since 1886.')
+ story('Where did old Amity go?','Slide from the first town plan to this summer. Flip between the original map and the same spot in 3D. Pink is land the sea has taken since 1886. Turn the names, the key and the old shorelines on or off.')
  const marked=stops.filter(s=>s.mark)
  notes.innerHTML='<div class="acData acFour" data-facts></div><p class="acHub" data-year></p>'+
   '<h4>How much has gone?</h4><div class="hcChart" data-chart></div><p data-size></p>'+
   '<p>The sea took about 32 hectares by 1953. The north beach then grew back for a while. Since 1994 it has been going again, and the loss is now the biggest on any map or photo here.</p>'+
   '<details class="hcTable"><summary>Every year in a table</summary><table><thead><tr><th>Year</th><th>Hectares gone</th><th>Lots under water</th><th>Old point</th></tr></thead><tbody>'+stops.map(s=>'<tr><td>'+s.year+'</td><td>'+s.gone.toFixed(1)+(s.year===1936||s.year===1979?' ?':'')+'</td><td>'+s.lots+'</td><td>'+(back.get(s.year)>4?tens(back.get(s.year))+' m'+(s.year===1936||s.year===1979?' ?':''):'–')+'</td></tr>').join('')+'</tbody></table><p class="acFine">A question mark means part of that shore is our guess.</p></details>'+
   '<h4>Old shorelines</h4><div class="hcKey">'+marked.map(s=>'<span><i style="background:'+lineColours[s.year]+'"></i>'+s.year+'</span>').join('')+'</div>'+
-  '<div class="acModes" role="group" aria-label="Old shorelines and lots"><button type="button" data-lines="on">Show</button><button type="button" data-lines="off">Hide</button></div>'+
+  '<div class="acModes" role="group" aria-label="Old shorelines"><button type="button" data-lines="on">Show</button><button type="button" data-lines="off">Hide</button></div>'+
   '<h4>What went under?</h4><ul class="hcPlaces">'+places.map(p=>'<li><b>'+p.name+(p.about?' <small>about here</small>':'')+'</b> '+p.text+' '+link(p.source,p.from)+' <button type="button" class="acLink" data-visit="'+p.key+'">Show me</button></li>').join('')+
   '<li><b>Tom Welsby’s house</b> The writer and politician had already moved his house twice by the mid 1930s, and called the place Calamity Point. Where it stood is not known. '+link(from.tales,'Amity Tales')+'</li>'+
   '<li><b>Streets</b> Two short streets at the old point have gone completely. Ellis, Ballow, Nuggin, Birch and Kindara streets have each lost an end. <button type="button" class="acLink" data-look="streets">Show me</button></li></ul>'+
@@ -70,8 +70,10 @@ export function historyPanel(notes,story,{viewer,state,link}){
   else v?.year(Number(b.dataset.year))
  }
  show(stops.find(s=>s.year===state.year)||stops[0]);press()
- return {show}
+ return {show,press}
 }
 // Without WebGL the originals still open, one under the other.
 export const flatOriginals=()=>'<div class="hcFlat">'+Object.values(originals).map(o=>'<figure><img src="'+o.file+'" width="'+o.width+'" height="'+o.height+'" loading="lazy" alt="'+o.name+' of Amity"><figcaption>'+o.name+' · '+o.credit+'</figcaption></figure>').join('')+'</div>'
-export const first=(params=new URLSearchParams())=>{const y=Number(params.get('year'));return {mode:params.get('show')==='map'?'map':'land',year:stops.some(s=>s.year===y)?y:1886,lines:true}}
+export const first=(params=new URLSearchParams())=>{const y=Number(params.get('year'));return {mode:params.get('show')==='map'?'map':'land',year:stops.some(s=>s.year===y)?y:1886,
+ // Six shorelines at once is a tangle on a small screen, so a phone starts without them.
+ lines:Math.min(globalThis.innerWidth||999,globalThis.innerHeight||999)>=700}}

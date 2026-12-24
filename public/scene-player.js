@@ -3,6 +3,8 @@
 // Pictures are drawn only when something moves, so an idle phone stays cool.
 //
 // `stops` adds a row of moments to jump to: [{at,text}]. The scene moves there.
+// `toggles` adds switches beside Names, Key and Full screen: {key,text,on(),set(on)}.
+// scene-tools.js draws those and lays everything out on a phone.
 //
 // A scene ("world") offers:
 //   scene       a T.Group
@@ -11,27 +13,31 @@
 //   pins        [{text,at,views,look,close,size,from,pick,when,label,tone}] with at a point or a
 //               function. title replaces the "Go closer" tip. look is the exact thing named, size its radius in metres and
 //               from:'side' suits a tall thing. scene-labels.js finds each label a seat.
-//               A pin with pick() calls that instead of moving in
-// and may offer: avoid(name) → [[point,size]], things no label should cover,
+//               A pin with pick() calls that instead of moving in. phone lists the
+//               views that show it on a phone, where only a few names fit
+// and may offer: key() → rows for the legend, as scene-tools.js describes,
+// avoid(name) → [[point,size]], things no label should cover,
 // ride(name) → a moving point to stay with, tour [[time,view]],
 // mood(name) → {sky,fog,sun,fill}, sun:{target,size,from}, sunFor(name) → the same for one view,
 // near, far and reach for a long scene, flat (true while a map is showing, so a drag slides it),
 // tick(dt) → true while it still has something to finish, dispose(), photos:[[url,material or materials]], leafy, drawn().
 import {sceneControls,seatZoom,hint} from './scene-controls.js'
 import {sceneLabels} from './scene-labels.js'
+import {sceneTools} from './scene-tools.js'
 
 const {cos,sin,tan,max,min,abs,PI}=Math
 const calm=()=>globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],seconds=70,play:playText='Play',choices=[],stops=[],online=true,onStep=()=>{},credit=''}={}){
+export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],seconds=70,play:playText='Play',choices=[],stops=[],toggles=[],online=true,onStep=()=>{},credit=''}={}){
  host.classList.add('yard3d')
  const button=(attr,key,text)=>'<button type="button" '+attr+'="'+key+'">'+text+'</button>'
  host.innerHTML='<canvas tabindex="0" role="img" aria-label="'+about+'. '+hint().replaceAll(' ·',',')+'. Arrow keys turn, plus and minus zoom."></canvas><div class="y3Pins"></div>'+
   '<div class="y3Views" role="group" aria-label="Choose a 3D view">'+Object.entries(views).map(([k,v])=>button('data-y3',k,v)).join('')+'</div>'+
   '<div class="y3Bar"><p class="y3Step" aria-live="polite"></p><div class="y3Row"><button type="button" class="y3Play"></button><input class="y3Time" type="range" min="0" max="1" step=".001" value="0" aria-label="Steps">'+
-  choices.map(c=>'<div class="y3Choice" role="group" aria-label="'+c.label+'" data-choice="'+c.key+'">'+Object.entries(c.options).map(([k,v])=>button('data-value',k,v)).join('')+'</div>').join('')+'</div>'+
+  choices.map(c=>'<div class="y3Choice" role="group" aria-label="'+c.label+'" data-choice="'+c.key+'">'+Object.entries(c.options).map(([k,v])=>button('data-value',k,c.short?.[k]?'<span class="y3Long">'+v+'</span><span class="y3Short">'+c.short[k]+'</span>':v)).join('')+'</div>').join('')+'</div>'+
   (stops.length?'<div class="y3Stops" role="group" aria-label="Jump to">'+stops.map((p,i)=>'<button type="button" data-stop="'+i+'"'+(p.title?' title="'+p.title+'"':'')+'>'+p.text+'</button>').join('')+'</div>':'')+'</div>'+
   (credit?'<p class="y3Credit">'+credit+'</p>':'')+'<p class="y3Wait" role="status">Building the 3D scene…</p>'
  const q=s=>host.querySelector(s),canvas=q('canvas'),pinBox=q('.y3Pins'),play=q('.y3Play'),slider=q('.y3Time'),caption=q('.y3Step'),wait=q('.y3Wait')
+ const tools=sceneTools(host,{canvas,about,toggles,lines:steps.map(([name,text],i)=>(i+1)+' · '+name+'. '+text),changed:()=>{dirty=true;kick()}})
  const renderer=new T.WebGLRenderer({canvas,antialias:true}),small=min(innerWidth,innerHeight)<700
  renderer.setPixelRatio(min(devicePixelRatio||1,small?1.5:1.75));renderer.localClippingEnabled=true
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false
@@ -43,12 +49,7 @@ export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],s
  sun.castShadow=true;sun.shadow.mapSize.set(small?1536:2048,small?1536:2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.1;scene.add(fill,sun,sun.target,soft,soft.target)
  let world=null,view=Object.keys(views)[0],t=0,clock=0,playing=false,guided=false,dirty=true,frame=0,last=0,step=-1,rode=null,flight=null,travel=null,stop=null,moved=false
  let yaw=0,pitch=.6,range=90
- const centre=new T.Vector3(),pins=[]
- function free(){
-  const b=canvas.getBoundingClientRect(),h=b.height||1
-  const top=max(0,q('.y3Views').getBoundingClientRect().bottom-b.top),low=max(0,b.bottom-q('.y3Bar').getBoundingClientRect().top)
-  return {top,low,room:max(.4,(h-top-low)/h)}
- }
+ const centre=new T.Vector3(),pins=[],{free}=tools
  const goal=name=>{const aspect=(canvas.clientWidth||1)/(canvas.clientHeight||1);return world.view(name,{...free(),aspect})}
  // Views are framed for a wide screen. A tall one steps back to fit.
  const fit=p=>p.range*(p.fixed?1:max(.86/free().room,1.35/((canvas.clientWidth||1)/(canvas.clientHeight||1))))
@@ -77,6 +78,7 @@ export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],s
   if(!views[name])return
   view=name;if(!keep)guided=false
   for(const b of host.querySelectorAll('[data-y3]'))b.setAttribute('aria-pressed',b.dataset.y3===view)
+  tools.view(view)
   const near=world?.start?.[name];if(near!==undefined&&!playing&&!keep&&(t<near[0]||t>near[1])){t=near[0];clock=t*seconds;label()}
   mood();if(stay){aim(world?.sunFor?.(view)||world?.sun);dirty=true}else preset(glide);pose();kick()
  }
@@ -87,7 +89,8 @@ export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],s
   const line=(stops.length?name+' · ':(now+1)+' · '+name+'. ')+(world.says?.(now)||text)
   if(caption.textContent!==line)caption.textContent=line
   slider.value=t;slider.setAttribute('aria-valuetext',name)
-  if(stops.length)mark()
+  if(stops.length){mark();tools.year(String(world.state?.year??name))}
+  tools.key(world.key?.())
   if(now!==step){step=now;onStep(now)}
   const due=playing&&guided&&world.tour?.filter(k=>t>=k[0]).at(-1)?.[1]
   if(due&&due!==stop){stop=due;if(due!==view){choose(due,{glide:true,keep:true});return}}
@@ -98,9 +101,9 @@ export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],s
  const row=q('.y3Stops')
  let marked=-1
  function mark(){
-  const near=stops.reduce((a,p,i)=>abs(p.at-t)<abs(stops[a].at-t)?i:a,0);if(near===marked)return
-  marked=near;for(const [i,b] of [...row.children].entries())b.setAttribute('aria-pressed',i===near)
-  const b=row.children[near];row.scrollTo?.({left:b.offsetLeft-(row.clientWidth-b.offsetWidth)/2,behavior:calm()?'auto':'smooth'})
+  const i=near();if(i===marked)return
+  marked=i;for(const [k,b] of [...row.children].entries())b.setAttribute('aria-pressed',k===i)
+  const b=row.children[i];row.scrollTo?.({left:b.offsetLeft-(row.clientWidth-b.offsetWidth)/2,behavior:calm()?'auto':'smooth'})
  }
  // Move through time to a moment, rather than jump there.
  function go(to){
@@ -110,17 +113,17 @@ export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],s
  if(row)row.onclick=e=>{const b=e.target.closest('[data-stop]');if(b&&world)go(stops[b.dataset.stop].at)}
  const v=new T.Vector3(),spot=p=>typeof p==='function'?p():p,labels=sceneLabels(T,pinBox,camera)
  function place(){
-  const edge=free(),area=canvas.getBoundingClientRect(),blocked=[],seen=[]
+  const edge=free(),blocked=tools.blocked(),seen=[]
   seatZoom(host,edge)
-  // Labels never sit behind the zoom buttons or the photo credit.
-  for(const s of ['.sceneZoom','.y3Credit']){const r=q(s)?.getBoundingClientRect();if(r)blocked.push([r.left-area.left,r.top-area.top,r.right-area.left,r.bottom-area.top])}
+  // Labels never sit behind a button, the key or the photo credit. A phone has room
+  // for a few names, and for numbers you can tap.
   for(const p of pins){
-   const at=(!p.views||p.views.includes(view))&&(!p.when||p.when())&&spot(p.at)
+   const at=tools.names&&(!tools.phone||!p.phone||p.phone.includes(view))&&(!p.views||p.views.includes(view))&&(!p.when||p.when())&&spot(p.at)
    if(!at){p.b.hidden=true;continue}
    if(p.label){const text=p.label();if(p.b.textContent!==text)p.b.textContent=text}
    const look=p.look&&spot(p.look);seen.push({b:p.b,spot:look||at,seat:look&&at,close:p.close,size:p.size,from:p.from})
   }
-  labels.place(seen,{w:canvas.clientWidth,h:canvas.clientHeight,top:edge.top+3,low:edge.low+6,blocked,avoid:world?.avoid?.(view)||[]})
+  labels.place(seen,{most:tools.phone?4:99,w:canvas.clientWidth,h:canvas.clientHeight,top:edge.top+3,low:edge.low+6,blocked,avoid:world?.avoid?.(view)||[]})
  }
  function draw(){
   dirty=false
@@ -150,7 +153,7 @@ export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],s
   if(playing||flight||travel||busy)frame=requestAnimationFrame(tick)
  }
  function kick(){if(!frame){last=performance.now();frame=requestAnimationFrame(tick)}}
- function label(){play.textContent=playing?'Pause':t>=1?'Play again':t>0?'Continue':playText}
+ function label(){play.textContent=playing?'Pause':t>=1?'Play again':t>0?'Continue':playText;play.dataset.on=playing}
  play.onclick=()=>{
   if(!world)return
   playing=!playing;travel=null
@@ -158,6 +161,13 @@ export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],s
   label();kick()
  }
  slider.oninput=()=>{playing=false;travel=null;t=slider.valueAsNumber;clock=t*seconds;label();pose();kick()}
+ // With fixed moments, letting go settles on the nearest one and an arrow key
+ // moves to the next.
+ const near=()=>stops.reduce((a,p,i)=>abs(p.at-t)<abs(stops[a].at-t)?i:a,0)
+ if(stops.length){
+  slider.onpointerup=()=>setTimeout(()=>go(stops[near()].at))
+  slider.onkeydown=e=>{const by={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(!by)return;e.preventDefault();go(stops[max(0,min(stops.length-1,near()+by))].at)}
+ }
  for(const b of host.querySelectorAll('[data-y3]'))b.onclick=()=>choose(b.dataset.y3,{glide:true})
  const press=(key,value)=>{for(const b of host.querySelectorAll('[data-choice="'+key+'"] button'))b.setAttribute('aria-pressed',b.dataset.value===value)}
  for(const c of choices){press(c.key,c.value);q('[data-choice="'+c.key+'"]').onclick=e=>{const b=e.target.closest('button');if(!b)return;press(c.key,b.dataset.value);c.pick(b.dataset.value);if(world){pose();if(c.look)choose(c.look,{glide:true});kick()}}}
@@ -173,7 +183,8 @@ export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],s
  const resize=()=>{
   const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return
   const was=camera.aspect;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()
-  if(abs(was-camera.aspect)>.05)preset();dirty=true;kick()
+  // A new shape frames the view again, unless the visitor has chosen their own.
+  if(abs(was-camera.aspect)>.05&&!moved)preset();dirty=true;kick()
  }
  const watch=new ResizeObserver(resize);watch.observe(canvas)
  function clear(){
@@ -211,5 +222,6 @@ export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],s
   get moved(){return moved},get camera(){return {centre:centre.toArray(),yaw,pitch,range}},get view(){return view},get world(){return world},get drawn(){const {triangles,calls}=renderer.info.render;return {triangles,calls}},
   // Checks and picture sheets can jump to an exact moment.
   seek(value,name){playing=false;travel=null;t=value;clock=t*seconds;if(name)choose(name,{keep:true});label();pose();flight=null;draw()},
-  dispose(){watch.disconnect();controls.dispose();clear();renderer.dispose();host.replaceChildren()}}
+  tools,
+  dispose(){watch.disconnect();tools.dispose();controls.dispose();clear();renderer.dispose();host.replaceChildren()}}
 }

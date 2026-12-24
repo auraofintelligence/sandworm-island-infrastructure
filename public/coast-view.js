@@ -118,7 +118,7 @@ export async function pumpViewer(T,host,{yard='claytons',online=true,site='toomp
 // name, Pump 1 to 20 from Toompany. In the code a spot is a `cap`, after its lid.
 // onCap hears which one was picked.
 export async function shoreViewer(T,host,{online=true,gap=100,pumps=6,cap=0,onCap=()=>{}}={}){
- const [{createShore},{steps,seconds,lineAt,level,beachAt,shoreName},{goneSpot,reefRow,origin,goneColour,reefColour},{pumpPlan}]=await Promise.all([import('./shore-line-3d.js'),import('./shore-line.js'),import('./shore-route.js'),import('./sand-pump.js')]),{pit,floor}=pumpPlan('toompany')
+ const [{createShore},{steps,seconds,lineAt,level,beachAt,shoreName},{goneSpot,reefRow,origin,goneColour,reefColour,shoreColour,pumpColour},{pumpPlan}]=await Promise.all([import('./shore-line-3d.js'),import('./shore-line.js'),import('./shore-route.js'),import('./sand-pump.js')]),{pit,floor}=pumpPlan('toompany')
  const small=Math.min(innerWidth,innerHeight)<700
  let world,chosen=cap,want={gap,pumps}
  const viewer=scenePlayer(T,host,{about:'3D idea for a tunnel behind the houses at Amity Point, with sand pumps under covered lids',steps,seconds,online,credit:'Aerial 2022 © State of Queensland · Planet Labs<br>Shore redrawn from Sentinel-2, December 2026',play:'Play the shore line',
@@ -133,12 +133,13 @@ export async function shoreViewer(T,host,{online=true,gap=100,pumps=6,cap=0,onCa
   // The wide cutaway follows the working cap closest to the houses.
   const nearest=live.reduce((a,b)=>Math.abs(b.s-house.s)<Math.abs(a.s-house.s)?b:a),inCap=(x,y,z=0)=>{const c=pick();return [c.x+x*c.dx-z*c.dz,y,c.z+x*c.dz+z*c.dx]}
   world.focus=()=>viewer.view==='homes'?nearest:pick()
+  world.key=()=>[{colour:shoreColour,text:'Tunnel, deep under the ground'},{kind:'dot',colour:pumpColour,text:'Pump, working'},{kind:'dot',colour:'#ffffff',text:'Pump, shut for now'},{kind:'area',colour:goneColour,text:'Beach gone since 2022'},{kind:'dot',colour:reefColour,text:'Row of reef, an idea'}]
   Object.assign(world,{
    sun:{target:[480,0,-10],size:1180},sunFor:name=>name==='cap'?{target:[pick().x,0,pick().z],size:64}:name==='homes'?{target:[house.x,0,house.z-60],size:230}:name==='town'?{target:[60,0,-30],size:640}:name==='ocean'?{target:[1000,0,20],size:640}:null,leafy:/^(Bush|Trunks|Ground)/,
    tour:[[0,'homes'],[.24,'line'],[.44,'ocean'],[.58,'town'],[.7,'homes'],[.88,'line']],start:{town:[.4,1],ocean:[.4,1]},
    view:(name,{aspect})=>{
     // A tall screen looks along the shore, so the line runs up the picture.
-    const tall=aspect<.9,c=pick()
+    const tall=aspect<1.1,c=pick()
     return {
      line:tall?{centre:[420,0,-40],yaw:PI*.9,pitch:.7,range:1500}:{centre:[470,0,-10],yaw:PI/2+.02,pitch:.86,range:2280},
      town:{centre:[tall?0:40,0,-20],yaw:-PI/2-(tall?.95:.34),pitch:.4,range:tall?760:1120},

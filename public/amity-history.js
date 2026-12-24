@@ -165,3 +165,16 @@ export const places=[
 export const streetLeft=(year,[,[a,b]])=>{const list=rings(year);let n=0;for(let i=0;i<40;i++){const k=(i+.5)/40;if(inside(list,a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k))n++}return n/40}
 export const lineColours={1886:'#4fb0ff',1936:'#5fe08a',1953:'#ffa04d',1979:'#ffe066',1994:'#ff9ad5',2002:'#d9b3ff',2008:'#b9c8ff',2015:'#a8ecff',2019:'#c9ffe6',2022:'#ffffff',2026:'#ff5a4f'}
 export const wide=([a,b])=>hypot(b[0]-a[0],b[1]-a[1])
+// --- What the colours mean ------------------------------------------------------------------
+// The 1953 plan and the 1980 map have colours of their own, read off the sheets.
+const inks={1886:['#2f5fa8','High tide, 1886'],1936:['#2f7d4a','High tide, 1936'],1953:['#b5763c','High tide, 1953']}
+export function keyFor({now,step},{map=false,lines=true}={}){
+ const s=stops[step],sheet=originals[s.sheet]
+ if(map&&s.sheet==='plan')return [...Object.values(inks).map(([colour,text])=>({colour,text})),{kind:'area',colour:'#f3bfae',text:'Land lost by 1953'}]
+ if(map&&!sheet.photo)return [{colour:'#4a4a48',text:'Shore, from 1979 air photos'},{kind:'lots',colour:'#8b8b88',text:'Town lots'}]
+ const past=stops.filter((q,i)=>q.mark&&now>i+.45&&(lines||q.year===1886&&!map)),first={kind:'lots',colour:'#ddd2a4',text:'First town lots, 1886'}
+ if(!past.length)return map?[]:[first]
+ return [...(map?[]:[{kind:'area',colour:'#b9675f',text:'Taken by the sea since 1886'}]),{kind:'lots',colour:'#ffab9b',text:map?'First town lots, 1886':'First lots, now under water'},
+  past.length>1?{years:past.map(q=>[lineColours[q.year],q.year])}:{colour:lineColours[past[0].year],text:past[0].year+' shoreline'},
+  ...(now>.3&&!map?[{kind:'dash',colour:'#f6e3ae',text:'Race track, about here'}]:[])]
+}

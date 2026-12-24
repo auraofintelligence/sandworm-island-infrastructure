@@ -5,6 +5,7 @@ import {steps,liftPose,buildStep} from './launch-lift.js'
 import {direction,turn} from './yard-launcher.js'
 import {sceneControls,seatZoom,hint} from './scene-controls.js'
 import {sceneLabels} from './scene-labels.js'
+import {sceneTools} from './scene-tools.js'
 
 const views={yard:'Whole yard',cast:'Segments',lift:'The lift',cut:'Cutaway',sand:'Sand out',tunnel:'In the tunnel',top:'From above'}
 const opened=['cut','sand','tunnel']
@@ -17,6 +18,7 @@ export function yardViewer(T,host,{names={},onPick=()=>{},online=true}={}){
   '<div class="y3Views" role="group" aria-label="Choose a 3D view">'+Object.entries(views).map(([k,v])=>'<button type="button" data-y3="'+k+'">'+v+'</button>').join('')+'</div>'+
   '<div class="y3Bar"><p class="y3Step" aria-live="polite"></p><div class="y3Row"><button type="button" class="y3Play">Play launch</button><input class="y3Time" type="range" min="0" max="1" step=".002" value="0" aria-label="Launch steps"><button type="button" class="y3Sink" aria-pressed="false">Future: self-sinking deck</button></div></div><p class="y3Wait" role="status">Building the 3D yard…</p>'
  const q=s=>host.querySelector(s),canvas=q('canvas'),pinBox=q('.y3Pins'),play=q('.y3Play'),slider=q('.y3Time'),sink=q('.y3Sink'),caption=q('.y3Step'),wait=q('.y3Wait')
+ const tools=sceneTools(host,{canvas,about:'3D model of the possible yard',lines:steps.map(([name,text],i)=>(i+1)+' · '+name+'. '+text),changed:()=>{dirty=true;kick()}}),{free}=tools
  const renderer=new T.WebGLRenderer({canvas,antialias:true})
  const small=Math.min(innerWidth,innerHeight)<700
  renderer.setPixelRatio(Math.min(devicePixelRatio||1,small?1.5:1.75))
@@ -32,12 +34,6 @@ export function yardViewer(T,host,{names={},onPick=()=>{},online=true}={}){
  let yard,signature,view='yard',key,t=0,aim=0,from=0,playing=false,clock=0,dirty=true,frame=0,last=0,seenFace=null
  let yaw=0,pitch=.6,range=90,lean=null
  const centre=new T.Vector3(),pins=[],labels=sceneLabels(T,pinBox,camera)
- // The part of the picture that the buttons and play bar leave free.
- function free(){
-  const b=canvas.getBoundingClientRect(),h=b.height||1
-  const top=Math.max(0,q('.y3Views').getBoundingClientRect().bottom-b.top),low=Math.max(0,b.bottom-q('.y3Bar').getBoundingClientRect().top)
-  return {top,low,room:Math.max(.4,(h-top-low)/h)}
- }
  const drive=()=>yard.drives.find(d=>d.key===key)||yard.drives[0]
  function preset(){
   if(!yard)return
@@ -97,6 +93,7 @@ export function yardViewer(T,host,{names={},onPick=()=>{},online=true}={}){
   if(view==='tunnel'&&yard&&!playing&&t<steps[buildStep][2]){t=steps[buildStep][2]+.1;clock=t*seconds;label()}
   if(view==='sand'&&yard&&!playing&&(t<flowing||t>=steps[buildStep][2])){t=flowing;clock=t*seconds;label()}
   for(const b of host.querySelectorAll('[data-y3]'))b.setAttribute('aria-pressed',b.dataset.y3===view)
+  tools.view(view)
   preset();pose();kick()
  }
  function pose(){
@@ -115,15 +112,13 @@ export function yardViewer(T,host,{names={},onPick=()=>{},online=true}={}){
  }
  function place(){
   // Keep labels clear of the buttons above, the play bar below and the zoom.
-  const edge=free(),area=canvas.getBoundingClientRect(),blocked=[],seen=[],spot=p=>typeof p==='function'?p(drive()):p;seatZoom(host,edge)
-  const zoom=host.querySelector('.sceneZoom')?.getBoundingClientRect()
-  if(zoom)blocked.push([zoom.left-area.left,zoom.top-area.top,zoom.right-area.left,zoom.bottom-area.top])
+  const edge=free(),blocked=tools.blocked(),seen=[],spot=p=>typeof p==='function'?p(drive()):p;seatZoom(host,edge)
   for(const p of pins){
-   if(p.views&&!p.views.includes(view)||p.when&&!p.when()){p.b.hidden=true;continue}
+   if(!tools.names||p.views&&!p.views.includes(view)||p.when&&!p.when()){p.b.hidden=true;continue}
    if(p.label){const text=p.label(drive());if(p.b.textContent!==text)p.b.textContent=text}
    seen.push({b:p.b,spot:spot(p.look||p.at),seat:p.look&&spot(p.at),close:p.close,size:p.size,from:p.from})
   }
-  labels.place(seen,{w:canvas.clientWidth,h:canvas.clientHeight,top:edge.top+3,low:edge.low+6,blocked,avoid:yard.avoid(view)})
+  labels.place(seen,{most:tools.phone?5:99,w:canvas.clientWidth,h:canvas.clientHeight,top:edge.top+3,low:edge.low+6,blocked,avoid:yard.avoid(view)})
  }
  function draw(){
   dirty=false
@@ -149,7 +144,7 @@ export function yardViewer(T,host,{names={},onPick=()=>{},online=true}={}){
   if(playing||lean!==null)frame=requestAnimationFrame(tick)
  }
  function kick(){if(!frame){last=performance.now();frame=requestAnimationFrame(tick)}}
- function label(){play.textContent=playing?'Pause':t>=1?'Play again':t>0?'Continue':'Play launch'}
+ function label(){play.textContent=playing?'Pause':t>=1?'Play again':t>0?'Continue':'Play launch';play.dataset.on=playing}
  function pick(next){
   if(!yard||next===key)return
   from=yard.plan.axis.bearing;key=next;t=0;playing=false;label()
@@ -257,5 +252,6 @@ export function yardViewer(T,host,{names={},onPick=()=>{},online=true}={}){
  return {show,pick,choose,stop(){playing=false;label()},get ready(){return !!yard},get drawn(){const {triangles,calls}=renderer.info.render;return {triangles,calls}},
   // Checks and picture sheets can jump to an exact moment.
   seek(value,name){if(name)choose(name);playing=false;t=value;clock=t*seconds;label();pose();draw()},
-  dispose(){watch.disconnect();controls.dispose();clear();renderer.dispose();host.replaceChildren()}}
+  tools,
+  dispose(){watch.disconnect();tools.dispose();controls.dispose();clear();renderer.dispose();host.replaceChildren()}}
 }

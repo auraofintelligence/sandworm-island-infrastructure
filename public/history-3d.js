@@ -244,7 +244,7 @@ export function createHistory(T,{detail=1,online=true,limit=4096,mode='land',lin
   for(const key of show<1?[under,over]:[])if(originals[key].photo)fetchArt(key)
   // Drop pictures that are far from this year, so a phone does not fill up.
   for(const [key,t] of loaded)if(t&&!stops.some((s,i)=>(s.sheet===key||s.ground===key)&&abs(i-state.now)<(phone?1.6:3.4))){t.dispose();trash.splice(trash.indexOf(t),1);loaded.delete(key);const o=papers.get(key);if(o){o.material.map=null;o.material.needsUpdate=true}}
-  const shot=(key,s,h)=>{const t=originals[key].photo&&loaded.get(key);u[s].value=t||blank;u[h].value=t?1:0};shot(under,'shotA','hasA');shot(over,'shotB','hasB');u.blend.value=f;u.fresh.value=(stops[a].ground?1-f:0)+(stops[b].ground?f:0);u.ghosts.value=lines?1:0;u.since.value.set(smooth(1.3,1.9,state.now),smooth(2.3,2.9,state.now))
+  const shot=(key,s,h)=>{const t=originals[key].photo&&loaded.get(key);u[s].value=t||blank;u[h].value=t?1:0};shot(under,'shotA','hasA');shot(over,'shotB','hasB');u.blend.value=f;u.fresh.value=(stops[a].ground?1-f:0)+(stops[b].ground?f:0);u.ghosts.value=lines||show<.5?1:0;u.since.value.set(smooth(1.3,1.9,state.now),smooth(2.3,2.9,state.now))
   for(const o of papers.values())o.visible=false
   if(show>0){
    const lay=(key,opacity,rise)=>{if(opacity<=.004)return;const o=paper(key),t=loaded.get(key)||null;if(o.material.map!==t){o.material.map=t;o.material.color.set(t?key==='map'?0xf5f2e9:0xffffff:0xe6dcc6);o.material.needsUpdate=true}o.position.y=desk+rise;o.renderOrder=20+rise;o.material.opacity=opacity;o.visible=true}
@@ -252,8 +252,8 @@ export function createHistory(T,{detail=1,online=true,limit=4096,mode='land',lin
   }
   land.visible=show<.999
   const paperOnly=show>.5,here=stops[state.step],flat=paperOnly&&!originals[here.sheet].photo
-  for(const [i,s] of old.entries()){const past=smooth(i+.3,i+.7,state.now);s.mesh.visible=lines&&stops[i].mark&&past>0&&!(flat&&show>=.999);s.mesh.material.opacity=.95*past;s.mesh.renderOrder=paperOnly?30:6}
-  oval.mesh.visible=lines&&state.now>.3&&!(flat&&show>=.999);oval.mesh.material.opacity=.9*smooth(.3,.6,state.now);oval.mesh.renderOrder=paperOnly?30:6
+  for(const [i,s] of old.entries()){const past=smooth(i+.3,i+.7,state.now),kept=lines||stops[i].year===1886&&!paperOnly;s.mesh.visible=kept&&stops[i].mark&&past>0&&!(flat&&show>=.999);s.mesh.material.opacity=.95*past;s.mesh.renderOrder=paperOnly?30:6}
+  oval.mesh.visible=(lines||!paperOnly)&&state.now>.3&&!(flat&&show>=.999);oval.mesh.material.opacity=.9*smooth(.3,.6,state.now);oval.mesh.renderOrder=paperOnly?30:6
  }
  function lay(){
   const lift=show>.5?desk+1.4:0

@@ -185,7 +185,7 @@ export function attachYards(routes,edit,online,editor){
    if(real[key])mode=layer||'today';else if(mode==='today')mode='plan';
    layer=null;
    if((key==='mallon'&&mode==='lots')||(!study.site.grid&&mode==='terrain'))mode='plan';
-   $('yardNotes').scrollTop=0;showDetail()
+   $('yardNotes').scrollTop=0;$('yardNotes').parentElement.scrollTop=0;showDetail()
  }
  function draw(){
    frame=0;if(!dialog.open)return;

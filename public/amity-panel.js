@@ -230,6 +230,8 @@ export function attachAmity(T,online,yard,tie){
   drawCoast()
  }
  function render(reset=true){
+  // A new tab starts at its picture, even if a phone was scrolled down in the words.
+  if(reset)dialog.querySelector('.acBody').scrollTop=0
   machine.stop();works.stop()
   if(phase==='sports'&&yard!=='reserve')phase='yard'
   if(study?.yard!==yard||study.tie!==tie)study=amityStudy(T,yard,tie)

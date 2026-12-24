@@ -18,6 +18,7 @@ For every AI that works here, big or small. Luke decides. Read this page, then o
 ## Always
 
 - **3D first.** Yards, stations and machines are 3D scenes. Flat drawings are only references.
+- **Picture first.** On a phone the menus never cover the map. Every map and scene gets switches for names, the key and full screen. Skill: `clear-picture`.
 - **Luke's names stay.** Never rename a station, yard or line.
 - **It is a simulation to get people talking.** Every station is imagined and nothing is approved. Lines can bend and stations can move, so show what is possible, then keep changing it.
 - **It is a proposal.** Say what is a guess, who owns the land and how people can have a say.

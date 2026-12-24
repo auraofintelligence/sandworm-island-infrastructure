@@ -2,7 +2,7 @@
 // both halves: the original maps and photos, lying flat, and the same town in 3D.
 // The study, the journey and any other page all use historyViewer().
 import {scenePlayer} from './scene-player.js'
-import {steps,seconds,stops,places,streets,streetLeft,originals,timeOf,shoreOf,lineColours,jetties} from './amity-history.js'
+import {steps,seconds,stops,places,streets,originals,timeOf,shoreOf,lineColours,jetties,keyFor} from './amity-history.js'
 
 const {PI,hypot,min,max,tan}=Math
 export const modes={map:'Original map',land:'3D'}
@@ -17,19 +17,23 @@ const looks={
  top:{centre:[-480,0,420],yaw:PI/2,pitch:1.53,range:3000,flat:2700}
 }
 const overhead={yaw:PI/2,pitch:1.535}
-export async function historyViewer(T,host,{online=true,mode='land',year=1886,lines=true,onStop=()=>{},onMode=()=>{}}={}){
+export async function historyViewer(T,host,{online=true,mode='land',year=1886,lines=min(innerWidth,innerHeight)>=700,onStop=()=>{},onMode=()=>{},onLines=()=>{}}={}){
  const {createHistory}=await import('./history-3d.js')
  const small=Math.min(innerWidth,innerHeight)<700
  let world,now=modes[mode]?mode:'land'
  const viewer=scenePlayer(T,host,{about:'Amity Point since 1886, on the original maps and in 3D',views,steps,seconds,online,play:'Play',
   stops:stops.map(s=>({at:s.at,text:String(s.year),title:s.when})),onStep:i=>{credit(i);onStop(stops[i])},credit:' ',
-  choices:[{key:'mode',label:'Show the original map or 3D',options:modes,value:now,pick:next=>setMode(next)}]})
+  choices:[{key:'mode',label:'Show the original map or 3D',options:modes,short:{map:'Map'},value:now,pick:next=>setMode(next)}],
+  toggles:[{key:'lines',text:'Old shores',on:()=>lines,set:on=>{setLines(on);onLines(on)}}]})
  host.classList.add('historyView')
  const line=host.querySelector('.y3Credit')
  function credit(i=world?.state.step??0){
   const s=stops[i],o=originals[now==='map'?s.sheet:s.ground||s.sheet],text=now==='map'||o.photo?(o.short||o.name)+' · '+o.credit:'Drawn from the '+(s.sheet==='map'?'1980 town map':'1953 town plan')+'. Trees are a sketch.'
   if(line.textContent!==text)line.textContent=text
  }
+ // The first shoreline and the land that has gone always show in 3D. This switch is
+ // for the shorelines in between, and it leaves an original photo clean.
+ function setLines(on){lines=on;world.setLines(on);viewer.tools.press();viewer.refresh()}
  // Keep your place, and only lean the camera over.
  function setMode(next,quick=false){
   if(!modes[next]||next===now&&!quick)return
@@ -52,27 +56,30 @@ export async function historyViewer(T,host,{online=true,mode='land',year=1886,li
   leafy:/^(Bush|Trunks|Sea|Shore|Race)/,
   tour:[[0,'all'],[.2,'point'],[.33,'all'],[.52,'beach'],[.76,'point'],[.9,'all']],
   view:(name,{room=.8,aspect=1.4}={})=>{
-   const {centre,range,flat,...lean}=looks[name];if(now!=='map')return {centre,range,...lean}
+   const {centre,range,flat,...lean}=looks[name]
+   // A tall screen follows the coast up the picture, close enough to see the lots.
+   if(now!=='map')return name==='all'&&aspect<.9?{centre:[-640,0,370],yaw:2.06,pitch:.9,range:1980}:{centre,range,...lean}
    if(name!=='all')return {centre,range:flat,...overhead}
    // The whole sheet fills the space there is, so the title and the notes show too.
    const c=originals[stops[world.state.step].sheet].corners,[west,east,north,south]=[min(...c.map(p=>p[0])),max(...c.map(p=>p[0])),min(...c.map(p=>p[1])),max(...c.map(p=>p[1]))]
    return {centre:[(west+east)/2,0,(north+south)/2],range:1.05*max((south-north)/room,(east-west)/aspect)/(2*tan(PI*16/180)),fixed:true,...overhead}
   },
-  ride:()=>null,mood:()=>null,lowest:()=>.1,
+  ride:()=>null,mood:()=>null,lowest:()=>.1,key:()=>keyFor(world.state,{map:now==='map',lines}),
   pins:[
    ...places.map(p=>pin(p.name+(p.about?' · about here':''),...p.at,{key:p.key,when:there(p.show),close:p.close,views:p.key==='point'?['all','top','point','beach','streets']:p.key==='pilot'?['point','streets']:p.key==='track'?['all','top','south']:['south'],tone:p.about?'#f6e3ae':'#ffb3a6'})),
    ...jetties.filter(j=>j.key!=='jetty1936').map(j=>pin(j.name,...j.to,{when:there(j.show),views:['south'],close:260})),
-   pin('Rainbow Channel',-1290,240,{when:()=>!paper(),views:wide,close:900,tone:'#7fd3e6'}),pin('South Passage',-120,-500,{when:()=>!paper(),views:['beach','top'],close:900,tone:'#7fd3e6'}),
+   // On a phone the key names the shorelines, and only a few places are labelled.
+   pin('Rainbow Channel',-1290,240,{when:()=>!paper(),views:wide,phone:[],close:900,tone:'#7fd3e6'}),pin('South Passage',-120,-500,{when:()=>!paper(),views:['beach','top'],phone:['beach'],close:900,tone:'#7fd3e6'}),
    pin('Boat ramp',-957,997,{when:there([2.7,99]),views:['south'],close:240}),
-   ...Object.entries(shoreAt).map(([year,[x,z]])=>{const p=spot(year,x,z),i=stops.findIndex(s=>s.year===Number(year));return pin(year+' shore',...p,{tone:lineColours[year],when:()=>lines&&!paper()&&world.state.now>i+.45,views:year==='1936'?['all','south','top']:year==='1994'?['beach','top']:all.filter(v=>v!=='south'),close:700})}),
+   ...Object.entries(shoreAt).map(([year,[x,z]])=>{const p=spot(year,x,z),i=stops.findIndex(s=>s.year===Number(year));return pin(year+' shore',...p,{tone:lineColours[year],phone:[],when:()=>lines&&!paper()&&world.state.now>i+.45,views:year==='1936'?['all','south','top']:year==='1994'?['beach','top']:all.filter(v=>v!=='south'),close:700})}),
    // A street keeps its name after the sea has taken it.
-   ...streets.filter(([name])=>name).map(([name,[a,b]],i)=>{const f=[.4,.4,.3,.62,.3,.35,.3,.25][i]??.4,x=a[0]+(b[0]-a[0])*f,z=a[1]+(b[1]-a[1])*f;return pin(name,x,z,{when:()=>!paper(),views:['streets','point','beach'],close:360,tone:'#ffd9a0'})})
+   ...streets.filter(([name])=>name).map(([name,[a,b]],i)=>{const f=[.4,.4,.3,.62,.3,.35,.3,.25][i]??.4,x=a[0]+(b[0]-a[0])*f,z=a[1]+(b[1]-a[1])*f;return pin(name,x,z,{when:()=>!paper(),views:['streets','point','beach'],phone:['streets'],close:360,tone:'#ffd9a0'})})
    ,...[[1886,'High tide, July 1886',-770,40],[1936,'High tide, September 1936',-1215,1130],[1953,'High tide, June 1953',-640,-20],[1979,'Coast from 1979 air photos',-905,640]].map(([year,text,x,z])=>{const p=spot(year,x,z),i=stops.findIndex(s=>s.year===year);return pin(text,...p,{when:()=>paper()&&world.state.step===i,tone:lineColours[year],close:700})})
   ]})
  viewer.show(world,{look:'all',at:timeOf(year)});if(now==='map')world.setMode('map',true);credit()
  const goTo=viewer.choose
  return Object.assign(viewer,{setMode,year(y){viewer.go(timeOf(y))},
-  setLines(on){lines=on;world.setLines(on);viewer.refresh()},
+  setLines,
   // Fly to one place in the view that names it, moving the slider first if it
   // had not been built yet or has gone.
   visit(key){

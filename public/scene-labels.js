@@ -18,12 +18,15 @@ function crosses([x0,y0],[x1,y1],box){
 // size and its last seat. `from` is 'side' for tall things such as a shaft.
 // `seat` is a spot the scene suggests, used when it covers nothing. Things with
 // `from: 'side'` skip it, because above them usually means on top of them. `avoid`
-// lists other things to leave in view, as {x,y,keep}. Returns a seat for each
-// label, or null where none is free.
-export function seatLabels(items,{w,h,top=0,low=0,blocked=[],avoid=[]}){
+// lists other things to leave in view, as {x,y,keep}. `most` is how many words fit;
+// numbers (`tiny`) do not count. Returns a seat for each label, or null where none
+// is free.
+export function seatLabels(items,{w,h,top=0,low=0,blocked=[],avoid=[],most=99}){
  const used=[...blocked],limit=w<520?2:3.6
+ let left=most
  return items.map((p,n)=>{
   let best=null
+  if(!p.tiny&&left<1)return null
   const attempt=(cx,cy,seat,base)=>{
    const box=[cx-p.w/2,cy-p.h/2,cx+p.w/2,cy+p.h/2]
    // Slide along an edge of the picture, but never back over the thing itself.
@@ -41,7 +44,7 @@ export function seatLabels(items,{w,h,top=0,low=0,blocked=[],avoid=[]}){
    const far=p.keep+step,side=(d,size)=>abs(d)<.01?0:d*far+Math.sign(d)*size/2*min(1,abs(d)*1.45)
    attempt(p.x+side(way.x,p.w),p.y+side(way.y,p.h),k*10+i,(p.from==='side'?abs(way.y)*.8:way.cost)+k*.75)
   }))
-  if(best)used.push(best.box)
+  if(best){used.push(best.box);if(!p.tiny)left--}
   return best
  })
 }
@@ -63,7 +66,7 @@ export function sceneLabels(T,holder,camera){
    for(const p of pins){
     const at=project(p.spot,p.size??(p.close||14)*.1,p.size?110:54),like=p.seat&&project(p.seat,1,9)
     if(!at||at.out){p.b.hidden=true;continue}
-    p.b.hidden=false;seen.push({b:p.b,...at,from:p.from,seat:like&&[like.x,like.y],w:p.b.offsetWidth,h:p.b.offsetHeight,last:last.get(p.b)})
+    p.b.hidden=false;seen.push({b:p.b,...at,tiny:p.b.textContent.length<3,from:p.from,seat:like&&[like.x,like.y],w:p.b.offsetWidth,h:p.b.offsetHeight,last:last.get(p.b)})
    }
    area.avoid=avoid.map(([at,size])=>project(at,size,120)).filter(q=>q&&!q.out)
    let d='';const n=x=>x.toFixed(1)

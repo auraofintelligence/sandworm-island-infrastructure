@@ -32,7 +32,7 @@
 #yardToday{position:absolute;inset:0;z-index:0}#yardToday[hidden]{display:none}
 .yardAtlas .yardLayers{z-index:3}
 .yardAtlas.asToday :is(#yardMap,.yardScale,.yardCredit){visibility:hidden}
-#yardToday .y3Views{top:62px}#yardToday .y3Credit{top:104px}
+#yardToday:not(.y3Full) :is(.y3Views,.y3Tools){top:62px}#yardToday:not(.y3Full) .y3Credit{top:104px}
 #yardNow{display:none}.asToday #yardNow{display:block}
 #yardNotes.asToday>:not(#yardRole,#yardName,#yardNow){display:none}
 #yardNow h4{margin:16px 0 4px;font-size:15px}#yardNow .ynAsk{margin-top:4px;font-size:17px;color:#ffd486}
@@ -42,21 +42,23 @@
 #yardNow .ynFine{font-size:12px;color:#c4d7d9}
 /* A big screen gets a bigger window. A tall one puts the picture over the notes. */
 @media(min-width:1500px) and (min-height:900px){#yardStudy{width:min(78vw,1840px);height:min(86dvh,1200px)}}
-@media(min-width:761px) and (min-height:1200px) and (max-aspect-ratio:9/10){
+@media(min-width:761px) and (min-height:950px) and (max-aspect-ratio:9/10){
  #yardStudy{width:min(1190px,97vw);height:min(94dvh,1700px)}
  .yardBody{grid-template-columns:100%;grid-template-rows:minmax(0,1.5fr) minmax(0,1fr)}
  #yardNotes{border-top:1px solid #365761;padding:18px max(20px,calc(50% - 390px))}
 }
 @media(max-width:760px){
- #yardStudy{height:98dvh;width:98vw}
- .yardBody{grid-template-columns:1fr;grid-template-rows:46% 1fr}
- .yardBody:has(.asToday){grid-template-rows:min(66%,560px) 1fr}
- #yardToday .y3Views{top:52px}#yardToday .y3Credit{top:92px}
+ /* One page that scrolls: the picture first, with its buttons above and below it. */
+ #yardStudy{height:100dvh;width:100vw;border:none;border-radius:0}
+ .yardBody{display:block;overflow:auto;overscroll-behavior:contain}
+ .yardAtlas{display:grid;grid-template-rows:auto minmax(0,1fr);height:min(58dvh,520px)}
+ .yardBody:has(.asToday) .yardAtlas{height:calc(100% + 34px)}
+ #yardMap,#yardToday{position:relative;inset:auto;grid-area:2/1;height:100%;min-width:0}
  .yardSelector{padding:6px 8px 9px}
  .yardSelector button{flex:1;padding:5px;font-size:12px}
- #yardNotes{padding:13px 15px}
- .yardLayers button{padding:4px 8px;font-size:12px}
- .yardLayers{top:6px;left:6px}
+ #yardNotes{overflow:visible;padding:13px 15px}
+ .yardLayers{position:static;grid-area:1/1;padding:5px 8px;border-radius:0;overflow-x:auto;scrollbar-width:none}
+ .yardLayers button{flex:1 0 auto;padding:4px 8px;font-size:12px}
  .yardScale{right:6px;gap:2px}
  .yardCredit{font-size:9px}
 }
