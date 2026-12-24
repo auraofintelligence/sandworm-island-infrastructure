@@ -33,13 +33,13 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
   - sites-and-coast 0 → 2: Check a yard against the island heights before drawing it.
   - yards-3d 0 → 3: Real streets, site gate, neighbours and a sand-out view.
 - [ ] **Industry Court yard**
-  - Flat plan only. Build it with the 3D yard scene.
-  - scene-controls 0 → 2: Labels sit beside their part with a thin line, and never cover a machine.
+  - The concrete plant as it is today is done. Next, show what could be added, in the same 3D scene.
+  - The turning lift is 34 m across and the widest clear circle is 23 m. Work out what would have to move, or launch another way.
   - sites-and-coast 0 → 2: Check a yard against the island heights before drawing it.
   - yards-3d 0 → 3: Real streets, site gate, neighbours and a sand-out view.
 - [ ] **Bus depot yard**
-  - Flat plan only. Build it with the 3D yard scene.
-  - scene-controls 0 → 2: Labels sit beside their part with a thin line, and never cover a machine.
+  - The depot as it is today is done. Next, show what could be added, in the same 3D scene.
+  - The turning lift fits in the 40 m clear circle once the buses are out. Find the buses another place first.
   - sites-and-coast 0 → 2: Check a yard against the island heights before drawing it.
   - yards-3d 0 → 3: Real streets, site gate, neighbours and a sand-out view.
 
@@ -138,6 +138,7 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
 | [launch-lift](.agents/skills/launch-lift/SKILL.md) | 3 | Launch several tunnels from one yard. Use for any yard with two or more tunnels, turntables, launch shafts or the future self-sinking deck. |
 | [old-maps](.agents/skills/old-maps/SKILL.md) | 1 | Line up old maps, surveys and photos of a place and show them beside a 3D version on one time slider. Use to add a year to Amity through time, or to make the same thing for another place. |
 | [scene-controls](.agents/skills/scene-controls/SKILL.md) | 2 | Let people move around a 3D scene. Use for any canvas a visitor can turn, zoom or slide, and for any new viewer. |
+| [site-today](.agents/skills/site-today/SKILL.md) | 1 | Model a real place as it stands today, in 3D, before designing anything on it. Use for the concrete plant, the bus depot, Flinders HQ and any site with buildings on it already. |
 | [sites-and-coast](.agents/skills/sites-and-coast/SKILL.md) | 2 | Check the land and the coast before designing on them. Use for lots, access, ground heights, waterways, neighbours, pump sites, sand movement and evidence. |
 | [stations-3d](.agents/skills/stations-3d/SKILL.md) | 1 | Build or change a station. Use for platforms, boarding, pods at a platform, station roofs and station names. |
 | [tours-and-simulations](.agents/skills/tours-and-simulations/SKILL.md) | 2 | Make or change a guided tour, animation or simulation. Use for anything that plays, scrubs or moves. |
@@ -182,9 +183,13 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
 | Tunnel size slider with its sand sums | `public/bore-control.js` | `boreControl` |
 | Green shore line, lost beach and reef row for flat maps | `public/shore-route.js` | `drawShore, shoreMarkup` |
 | Long real shore with a tunnel, caps and pumps | `public/shore-line-3d.js` | `createShore` |
+| Concrete truck, wheel loader, bus and parked vehicles, with paths to drive | `public/vehicles.js` | `agitator, wheelLoader, bus, parkedThing, drivePath` |
+| A real site as it is today, wearing its aerial photo | `public/town-3d.js` | `createTown` |
+| What stands at the concrete plant and the bus depot, and the open ground left | `public/town-sites.js` | `openGround, footprints` |
 | Every Amity shoreline since 1886, the first lots and what has gone | `public/amity-history.js` | `fieldOf, shoreOf, historyPose` |
 | One place through time, original maps and 3D | `public/history-3d.js` | `createHistory` |
 | Funnel under the road with two slurry pumps, and the carrier that fills it | `public/pump-room.js` | `createPumpRoom, sandCarrier, risePath` |
 | One sand pump station with its beach | `public/sand-pump-3d.js` | `createPump` |
+| Boxes, tubes and rods drawn in one go, with a gentle start and stop | `public/box-kit.js` | `kit, ease, clamp` |
 | Trees planted where the photo shows them | `public/bush.js` | `plantBush` |
 | Featured build card | `public/new-build.js` | `newBuild, buildCard` |

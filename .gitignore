@@ -16,3 +16,4 @@ Thumbs.db
 /route-recovery/
 /find-idea.py
 /SANDWORM-DESIGN-BRIEF.md
+__pycache__/

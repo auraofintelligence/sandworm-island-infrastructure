@@ -3,7 +3,9 @@ button,input{font:inherit;accent-color:var(--mint);cursor:pointer;color:inherit}
 button{background:#142f3b;border:1px solid #34505a;min-height:36px;padding:6px 11px;border-radius:10px;font-weight:600;white-space:nowrap;font-size:13px}
 button:disabled{opacity:.4;cursor:default}button:hover:not(:disabled){background:#265263}button.go,button[aria-pressed=true],button.go:hover:not(:disabled),button[aria-pressed=true]:hover:not(:disabled){color:#04252b;background:var(--mint);border-color:transparent}
 :focus-visible{outline:2px solid #ffd482;outline-offset:2px}a{color:var(--mint);text-underline-offset:3px}h1,h2,p{margin:0}h1{font-size:27px;letter-spacing:-.04em;margin-top:7px}h2{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:.13em}
-aside{z-index:4;width:284px;flex:none;overflow:auto;border-right:1px solid var(--border);background:#0a1d26;scrollbar-width:thin}
+aside{z-index:4;width:294px;flex:none;overflow:hidden auto;scrollbar-gutter:stable;border-right:1px solid var(--border);background:#0a1d26;scrollbar-width:thin}
+/* Room for a scroll bar, so a PC never cuts off the right-hand buttons. */
+aside section{grid-template-columns:minmax(0,1fr)}#showYards,#showAmity{white-space:normal;line-height:1.15;flex:auto}
 header,section,footer{padding:15px 18px;border-bottom:1px solid var(--border)}
 header a,header p,footer,#saved,#depthRange{font-size:12px}header a{text-decoration:none}header p,footer,#saved,#depthRange{color:var(--dim)}
 footer{border:0;line-height:1.55}.legend{display:flex;align-items:center;gap:7px;margin:9px 0;color:#e9f6f4}.legend i{width:24px;border-top:4px solid var(--mint);border-radius:2px}.legend i+i{border-top:2px dashed #dde8de;margin-left:10px}section{display:grid;gap:10px}
@@ -189,7 +191,7 @@ dialog p{margin:10px 0}dialog p:last-child{margin-bottom:0}dialog label{margin:1
 #pilotClearance{color:#ffdc98}
 
 #openSea{position:absolute;right:var(--pad);bottom:82px;font-weight:700;padding:10px 14px;color:#132427;background:#ffda96;border-radius:12px}
-@media(max-width:535px){.places button{font-size:12px;padding-inline:6px}.places{max-width:calc(100% - 18px);overflow-x:auto}#openSea{bottom:132px;font-size:12px;padding:8px 10px}}
+@media(max-width:535px){.places button{font-size:12px;padding-inline:6px}.places{max-width:calc(100% - 18px);overflow-x:auto;scrollbar-width:none}#openSea{bottom:132px;font-size:12px;padding:8px 10px}}
 .studio-subgroup{padding:10px 0;border-top:1px solid var(--border)}
 .studio-subgroup h3{font-size:1rem;color:var(--aqua, #8ee4d3);margin:.45rem 0}
 

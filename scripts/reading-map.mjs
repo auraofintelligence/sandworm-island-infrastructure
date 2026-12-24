@@ -2,7 +2,7 @@ import {cast} from '../public/digger-cast.js'
 import {readFileSync,readdirSync,writeFileSync} from 'node:fs'
 import {routes,journeys} from '../public/reading-routes.js'
 import {pages} from '../public/page-directory.js'
-import {newBuild,buildDate,buildCard,buildMenu,buildParts} from '../public/new-build.js'
+import {newBuild,buildDate,buildCard,buildMenu,buildParts,buildTools,toolMenu} from '../public/new-build.js'
 const luke='https://strangebuttrue.xyz',mine='<a href="'+luke+'" target="_blank" rel="noopener" style="white-space:nowrap">strangebuttrue.xyz ↗</a>'
 const labels=new Map(pages.map(p=>[p.href.split('.')[0],p.title]))
 const sprites=['gumpi','smbi','wet-sand','lateral','aquaculture','spoil','solar-paving','resilience','materials','sensorium','mobility','workforce','economics','pathway','ownership','gumpi-terminal']
@@ -26,13 +26,13 @@ const chapters=routes.map(({id,title,reason,image,story,tools})=>
  '<section class="mapChapter" id="'+id+'"><div><img src="'+image+'" alt="'+alt[id]+'" loading="lazy"><h2>'+title+'</h2><p>'+reason+'</p><a href="#top">↑ All routes</a></div><div><h3>Read in order</h3><ol>'+
  story.map(name=>'<li>'+link(name)+'</li>').join('')+'</ol></div><div><h3>Watch the process</h3>'+
  journeys.filter(j=>j.route===id).map(j=>'<a href="command-centre.html#scene/'+j.ids[0]+'">'+j.title+' · '+j.ids.length+' scenes →</a>').join('')+
- '<h3>Tools and studies</h3>'+shortcuts.filter(([route])=>route===id).map(([,href,text])=>'<a href="'+href.replaceAll('&','&amp;')+'">'+text+' →</a>').join('')+tools.map(link).join('')+'</div></section>').join('\n')
+ '<h3>Tools and studies</h3>'+[...shortcuts,...newBuild.tools.map(t=>['build',t.href,t.name])].filter(([route])=>route===id).map(([,href,text])=>'<a href="'+href.replaceAll('&','&amp;')+'">'+text+' →</a>').join('')+tools.map(link).join('')+'</div></section>').join('\n')
 const files=new Set(routes.flatMap(r=>[...r.story,...r.tools]))
 const extra=pages.map(p=>p.href.split('.')[0]).filter(id=>!files.has(id)&&id!=='site-map')
 const roster=cast.map(c=>'<button type="button" data-digger="'+c.id+'" aria-pressed="false"><img src="images/diggers/'+c.id+'.webp" aria-hidden="true" alt="'+c.species+'" loading="lazy">'+c.name+'</button>').join('')
 const invite='<a class="crewInvite" href="#diggers"><img src="images/diggers/sandy.webp" alt="Sandy the giant beachworm" aria-hidden="true" width="54" height="54">Meet the six diggers →</a>'
 const guide='<section id="diggers" aria-label="Meet the diggers" hidden><div class="dgBar"><h2>Natural born diggers</h2><a href="#top">All routes ↑</a></div><div class="dgCast" role="group" aria-label="Choose your guide">'+roster+'</div><div class="dgBody"><figure><div role="img" id="diggerStage"><img id="diggerPoster" alt="Island guide" width="320" height="320"><canvas hidden width="320" height="320" id="diggerFrames" aria-hidden="true"></canvas></div><button id="diggerMotion">Pause animation</button></figure><div><div aria-live="polite" aria-atomic="true"><div id="diggerName"></div><h3 id="diggerTitle"></h3><p id="diggerNote"></p></div><a id="diggerLink"></a><div class="dgControls"><button id="diggerBack">← Back</button><span id="diggerCount"></span><button id="diggerNext">Next →</button></div></div></div></section>'
-const map='<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Site map | Sandworm</title><link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="license" href="licence.html"><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="navigation.css"><script defer src="site-updates.js"></script><link rel="stylesheet" href="diggers.css"><link rel="stylesheet" href="new-build.css"><script type="module" src="diggers.js"></script><noscript><style>.crewInvite{display:none}</style></noscript></head><body id="top"><header class="mast"><div class="wrap"><a class="wordmark" href="index.html" target="_top" aria-label="Sandworm home"><img src="sandworm-mark-full.png" width="48" height="48" alt="">Sandworm</a><a href="island-tour.html">Island journey</a></div></header><main class="wrap readingMap"><h1>Site map</h1><p>Choose a route. Follow its numbered pages or watch the same process in motion. Each path leads back here.</p>'+buildCard(newBuild,{place:'onMap',lazy:false})+buildParts()+invite+guide+'<nav class="mapCards" aria-label="Routes">'+cards()+'</nav>'+chapters+'<section><h2>Project information and indexes</h2><nav class="mapExtra">'+extra.map(link).join('')+'<a href="#top">↑ All routes</a></nav></section></main></body></html>\n'
+const map='<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Site map | Sandworm</title><link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="license" href="licence.html"><link rel="stylesheet" href="site.css"><link rel="stylesheet" href="navigation.css"><script defer src="site-updates.js"></script><link rel="stylesheet" href="diggers.css"><link rel="stylesheet" href="new-build.css"><script type="module" src="diggers.js"></script><noscript><style>.crewInvite{display:none}</style></noscript></head><body id="top"><header class="mast"><div class="wrap"><a class="wordmark" href="index.html" target="_top" aria-label="Sandworm home"><img src="sandworm-mark-full.png" width="48" height="48" alt="">Sandworm</a><a href="island-tour.html">Island journey</a></div></header><main class="wrap readingMap"><h1>Site map</h1><p>Choose a route. Follow its numbered pages or watch the same process in motion. Each path leads back here.</p>'+buildCard(newBuild,{place:'onMap',lazy:false})+buildParts()+buildTools()+invite+guide+'<nav class="mapCards" aria-label="Routes">'+cards()+'</nav>'+chapters+'<section><h2>Project information and indexes</h2><nav class="mapExtra">'+extra.map(link).join('')+'<a href="#top">↑ All routes</a></nav></section></main></body></html>\n'
 function update(file,fn){
  const path='public/'+file+'.html'
  const before=file==='site-map'&&!process.argv.includes('--check')?'':readFileSync(path,'utf8')
@@ -43,19 +43,20 @@ function update(file,fn){
  }
 }
 update('site-map',()=>map)
-update('index',s=>s.replace(/<nav class="mapCards"[^]*?<\/nav>/,'<nav class="mapCards" aria-label="Journeys">'+cards(true)+'</nav>').replace(/<a class="newBuild[^]*?<\/a>(?:<nav class="nbParts"[^]*?<\/nav>)?/,buildCard(newBuild,{place:'onHome',lazy:false})+buildParts()))
+update('index',s=>s.replace(/<nav class="mapCards"[^]*?<\/nav>/,'<nav class="mapCards" aria-label="Journeys">'+cards(true)+'</nav>').replace(/<a class="newBuild[^]*?<\/a>(?:<nav class="nb(?:Parts|Tools)"[^]*?<\/nav>)*/,buildCard(newBuild,{place:'onHome',lazy:false})+buildParts()+buildTools()))
 // The menu's own lists carry the same links, so search finds them once.
 const anchor=([href,text])=>'<a href="'+href.replaceAll('&','&amp;')+'">'+text+'</a>'
-const models=newBuild.parts.map(p=>anchor([p.href,p.name])).join(''),money=[['business.html','Business plan'],['business.html#partner','Partner funding']].map(anchor).join('')
-// Old copies of these links go first, whichever parts the build has now.
-const partLinks=new RegExp('(>Amity coastal flows</a>)(?:<a href="tunnel-studio\\.html\\?view=amity&amp;phase=(?:'+newBuild.parts.map(p=>p.href.split('phase=')[1]).join('|')+')">[^<]*</a>)*','g')
+const fresh=[...newBuild.parts,...newBuild.tools],models=fresh.map(p=>anchor([p.href,p.name])).join(''),money=[['business.html','Business plan'],['business.html#partner','Partner funding']].map(anchor).join('')
+// Old copies of these links go first, whichever parts and tools there are now.
+const exact=text=>text.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')
+const partLinks=new RegExp('(>Amity coastal flows</a>)(?:<a href="(?:tunnel-studio\\.html\\?view=amity&amp;phase=[a-z]+|'+newBuild.tools.map(t=>exact(t.href.replaceAll('&','&amp;'))).join('|')+')">[^<]*</a>)*','g')
 const lists=s=>s.replace(partLinks,'$1'+models)
  .replace(/(<a href="ownership\.html"[^>]*>Local ownership (?:&amp;|&|and) wealth<\/a>)(?:<a href="business\.html(?:#partner)?">[^<]*<\/a>)*/g,'$1'+money)
-const menu='<a class="menuBuild" href="'+newBuild.href+'"><img src="'+newBuild.image+'" loading="lazy" width="'+newBuild.width+'" height="'+newBuild.height+'" alt="'+newBuild.alt+'"><span><small>New build · '+buildDate(newBuild)+'</small><b>'+newBuild.title+' '+newBuild.version+'</b>'+newBuild.text+'</span></a>'+buildMenu()
+const menu='<a class="menuBuild" href="'+newBuild.href+'"><img src="'+newBuild.image+'" loading="lazy" width="'+newBuild.width+'" height="'+newBuild.height+'" alt="'+newBuild.alt+'"><span><small>New build · '+buildDate(newBuild)+'</small><b>'+newBuild.title+' '+newBuild.version+'</b>'+newBuild.text+'</span></a>'+buildMenu()+toolMenu()
 for(const name of readdirSync('public').filter(f=>f.endsWith('.html')))update(name.slice(0,-5),s=>{
  if(!s.includes('id="site-menu"'))return s
  if(!s.includes('new-build.css'))s=s.replace('</head>','<link rel="stylesheet" href="new-build.css"></head>')
- return s.replace(/<a class="menuBuild[^]*?<\/a>(?:<div class="menuParts"[^]*?<\/div>)?/,'').replace(/(<dialog id="site-menu"[^]*?<\/form>)/,(_,head)=>head+menu).replace(/<dialog id="site-menu"[^]*?<\/dialog>/,lists).replace(/<noscript><nav class="wrap basic-nav">[^]*?<\/nav>/,lists)
+ return s.replace(/<a class="menuBuild[^]*?<\/a>(?:<div class="menu(?:Parts|Tools)"[^]*?<\/div>)*/,'').replace(/(<dialog id="site-menu"[^]*?<\/form>)/,(_,head)=>head+menu).replace(/<dialog id="site-menu"[^]*?<\/dialog>/,lists).replace(/<noscript><nav class="wrap basic-nav">[^]*?<\/nav>/,lists)
 })
 // Every footer links to Luke's own site. A tool with no footer, or with buttons
 // where the footer would be, carries it beside the licence in its notes. Two

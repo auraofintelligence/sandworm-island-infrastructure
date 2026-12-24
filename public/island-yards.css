@@ -28,9 +28,30 @@
 #yardNotes summary{cursor:pointer;color:#98f4da}
 #yardAlign{background:#9bf2db;color:#0a232b;width:100%;white-space:normal}
 #viewYards{color:#ffda98}
+/* The concrete plant and the bus depot as they are today, in 3D. */
+#yardToday{position:absolute;inset:0;z-index:0}#yardToday[hidden]{display:none}
+.yardAtlas .yardLayers{z-index:3}
+.yardAtlas.asToday :is(#yardMap,.yardScale,.yardCredit){visibility:hidden}
+#yardToday .y3Views{top:62px}#yardToday .y3Credit{top:104px}
+#yardNow{display:none}.asToday #yardNow{display:block}
+#yardNotes.asToday>:not(#yardRole,#yardName,#yardNow){display:none}
+#yardNow h4{margin:16px 0 4px;font-size:15px}#yardNow .ynAsk{margin-top:4px;font-size:17px;color:#ffd486}
+#yardNow p{margin:6px 0 0}#yardNow ul{margin:6px 0 0;padding-left:18px}#yardNow li+li{margin-top:5px}
+.ynFacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.ynFacts div{padding:9px 11px;border-radius:10px;background:#061a22;font-size:12.5px;color:#d5e6e7}.ynFacts b{display:block;margin-top:2px;font-size:16px;color:#98f4da}
+#yardNow .ynFine{font-size:12px;color:#c4d7d9}
+/* A big screen gets a bigger window. A tall one puts the picture over the notes. */
+@media(min-width:1500px) and (min-height:900px){#yardStudy{width:min(78vw,1840px);height:min(86dvh,1200px)}}
+@media(min-width:761px) and (min-height:1200px) and (max-aspect-ratio:9/10){
+ #yardStudy{width:min(1190px,97vw);height:min(94dvh,1700px)}
+ .yardBody{grid-template-columns:100%;grid-template-rows:minmax(0,1.5fr) minmax(0,1fr)}
+ #yardNotes{border-top:1px solid #365761;padding:18px max(20px,calc(50% - 390px))}
+}
 @media(max-width:760px){
  #yardStudy{height:98dvh;width:98vw}
  .yardBody{grid-template-columns:1fr;grid-template-rows:46% 1fr}
+ .yardBody:has(.asToday){grid-template-rows:min(66%,560px) 1fr}
+ #yardToday .y3Views{top:52px}#yardToday .y3Credit{top:92px}
  .yardSelector{padding:6px 8px 9px}
  .yardSelector button{flex:1;padding:5px;font-size:12px}
  #yardNotes{padding:13px 15px}

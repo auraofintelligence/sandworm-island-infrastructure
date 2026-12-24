@@ -33,10 +33,14 @@
  {"id":"bore-control","name":"Tunnel size slider with its sand sums","file":"public/bore-control.js","make":"boreControl","skill":"tunnels-and-pods"},
  {"id":"shore-route","name":"Green shore line, lost beach and reef row for flat maps","file":"public/shore-route.js","make":"drawShore, shoreMarkup","skill":"island-maps"},
  {"id":"shore-line","name":"Long real shore with a tunnel, caps and pumps","file":"public/shore-line-3d.js","make":"createShore","skill":"coast-works"},
+ {"id":"vehicles","name":"Concrete truck, wheel loader, bus and parked vehicles, with paths to drive","file":"public/vehicles.js","make":"agitator, wheelLoader, bus, parkedThing, drivePath","skill":"site-today"},
+ {"id":"site-scene","name":"A real site as it is today, wearing its aerial photo","file":"public/town-3d.js","make":"createTown","skill":"site-today"},
+ {"id":"site-plan","name":"What stands at the concrete plant and the bus depot, and the open ground left","file":"public/town-sites.js","make":"openGround, footprints","skill":"site-today"},
  {"id":"history-lines","name":"Every Amity shoreline since 1886, the first lots and what has gone","file":"public/amity-history.js","make":"fieldOf, shoreOf, historyPose","skill":"old-maps"},
  {"id":"history-scene","name":"One place through time, original maps and 3D","file":"public/history-3d.js","make":"createHistory","skill":"old-maps"},
  {"id":"pump-room","name":"Funnel under the road with two slurry pumps, and the carrier that fills it","file":"public/pump-room.js","make":"createPumpRoom, sandCarrier, risePath","skill":"coast-works"},
  {"id":"sand-pump","name":"One sand pump station with its beach","file":"public/sand-pump-3d.js","make":"createPump","skill":"coast-works"},
+ {"id":"box-kit","name":"Boxes, tubes and rods drawn in one go, with a gentle start and stop","file":"public/box-kit.js","make":"kit, ease, clamp","skill":"yards-3d"},
  {"id":"bush","name":"Trees planted where the photo shows them","file":"public/bush.js","make":"plantBush","skill":"yards-3d"},
  {"id":"new-build","name":"Featured build card","file":"public/new-build.js","make":"newBuild, buildCard","skill":"tours-and-simulations"}
 ]

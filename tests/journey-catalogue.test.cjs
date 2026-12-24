@@ -9,6 +9,8 @@ const targets=scenes.map(s=>new URL(s.href,'https://example.test/'))
 test('Journey branches reach every scene and leave a path to the funding tracker',()=>{
  const byId=new Map(scenes.map(s=>[s.id,s]))
  assert.equal(byId.size,scenes.length)
+ // The newest part of the featured build leads. That was the sand drift map until
+ // Amity through time went in on 24 December 2026.
  assert.equal(scenes[0].id,'amity-history')
  assert.equal(byId.get('tracker').href,'business.html#tracker')
  for(const s of scenes){

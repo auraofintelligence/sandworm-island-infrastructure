@@ -4,7 +4,7 @@ import {trace,local,projection} from './tunnel-plan.js';
 import {armLabels,yardNames} from './amity-network.js';
 import {hubStudies,hubsFor,hubButtons,hubNotes,caution,dashed} from './amity-hubs.js';
 import {shoreMarkup,shorePath,shoreName,goneSpot} from './shore-route.js';
-import {newBuild} from './new-build.js';
+import {newBuild,toolLinks} from './new-build.js';
 import {basemap} from './tunnel-ground.js';
 
 const descriptions=[
@@ -253,7 +253,7 @@ export function straddie(host,mode,signal){
    host.querySelectorAll('[data-choice]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.choice===index)));
    reset.hidden=index===null;
    if(index===null){
-     note.innerHTML=places?'Choose a destination to follow a trip from Junner Street.':'Select a line to zoom in. Larger dots mark shared stops.'
+     note.innerHTML=places?'Choose a destination to follow a trip from Junner Street.':'Select a line to zoom in. Larger dots mark shared stops. '+toolLinks()
    }else if(index==='amity'){
      note.innerHTML=`<strong style="color:#ffcf60">${newBuild.title} ${newBuild.version}</strong><span class="ts-hubs" role="group" aria-label="Compare the possible yards">${hubButtons(hub)}</span>${hubNotes[hub]} ${caution} <a href="${newBuild.href}">Open the build →</a>`
    }else if(places){
@@ -263,7 +263,7 @@ export function straddie(host,mode,signal){
      note.innerHTML=`<strong>Junner St → ${stops.join(' → ')}</strong>${legs.map(l=>routes[l.line].name).join(' → ')}`
    }else{
      const {name,colour,stops,description}=routes[index];
-     note.innerHTML=`<strong style="color:${colour}">${name} · ${stops.length} stops</strong>${description}`
+     note.innerHTML=`<strong style="color:${colour}">${name} · ${stops.length} stops</strong>${description} ${toolLinks(name)}`
    }
    render()
  }

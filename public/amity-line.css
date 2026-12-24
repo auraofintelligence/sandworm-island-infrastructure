@@ -185,10 +185,12 @@
 .acNews small{color:#ffcf60;font-weight:750;letter-spacing:.05em;text-transform:uppercase;font-size:11px}
 .acNews h4:first-of-type{margin-top:4px}
 #acNotes .acNews p{margin:5px 0 0}
-/* Nine tabs. Tighten them first, then let the row slide sideways on a phone. */
-@container(max-width:760px){.acViews{gap:3px;padding-inline:7px}.acViews button{padding-inline:7px;font-size:13px}}
+/* Nine tabs. They shrink with the map so the last one never covers the notes.
+   A tablet gets two rows. On a phone the row slides sideways. */
+@container(min-width:640px){.acViews{gap:clamp(2px,.55cqi,6px);padding-inline:clamp(6px,1.4cqi,12px)}.acViews button{padding-inline:clamp(4px,.85cqi,11px);font-size:clamp(12px,1.75cqi,14px)}}
 @container(max-width:640px){.acViews{overflow-x:auto;scrollbar-width:none}.acViews button{flex:none;white-space:nowrap}}
 @container(max-width:560px){.acViews button{padding-inline:10px}}
+@media(min-width:741px) and (max-width:1000px){.acMap{--switchH:86px}.acViews{flex-wrap:wrap;align-content:center;overflow:visible;gap:4px}.acViews button{flex:auto;min-height:34px;padding:4px 7px}}
 
 /* The shore line's sliders and the card for one cap. */
 .acSlide{margin-top:14px}

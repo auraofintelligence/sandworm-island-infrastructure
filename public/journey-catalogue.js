@@ -6,7 +6,7 @@ const animatedModels=new Set([
  'one-mile','junner','mallon-south','mallon-north','boarding','station-design','bay-station',
  'trolley','growth','factory','office','handover','batch','moulds','stacks','loading','ride-north','ride-south',
  'portal','shed','launch','face','lining','amity-history','amity-yard','amity-turntable','amity-shore','amity-terminal','amity-pumps',
- 'cutaway','cameras','recovery','hoist','gravity','tower','cranes','shafts','branch-pods'
+ 'cutaway','cameras','recovery','hoist','gravity','tower','cranes','shafts','branch-pods','plant-today','bus-today'
 ])
 export function sceneTypes({kind,id}){
  if(animatedModels.has(id))return ['3D','Animation']
@@ -151,7 +151,13 @@ export const scenes=[
    ['minerals','island-yards','batch'],'batch.webp'),
  scene(works,'island-yards','Island yards and launch sites','Map',studio+'&service=yards',
    'Compare the concrete plant and bus depot, then see the Flinders HQ become a sports club.',
-   ['yard','studio','flinders-wash'],'gumpi-north-site.webp'),
+   ['plant-today','bus-today','flinders-wash'],'gumpi-north-site.webp'),
+ scene(works,'plant-today','The concrete plant today','3D',studio+'&service=yards&yard=depot',
+   'See the silo, sand bays and trucks at Industry Court as they stand now, then play a day of work.',
+   ['bus-today','yard','studio'],'concrete-plant.webp'),
+ scene(works,'bus-today','The bus depot today','3D',studio+'&service=yards&yard=bus',
+   'Go round the real bus yard on East Coast Road and watch the buses leave for the ferry.',
+   ['plant-today','island-yards','studio'],'bus-depot.webp'),
  scene(works,'flinders-wash','Flinders wash lines','3D','flinders-plant.html',
    'Trace the wash water, follow the graded sand and inspect the separate batch for sand sports.',
    ['wash','minerals','club-site'],'batch.webp'),

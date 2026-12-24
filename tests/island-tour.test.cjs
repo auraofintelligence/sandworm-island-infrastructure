@@ -59,6 +59,8 @@ test('Each stop offers distinct choices, readable hints and a local fallback ill
     assert.match(stop.id,/^[a-z][a-z0-9-]*$/)
     assert.notEqual(stop.id,'end')
 
+    // Amity has four since 24 December 2026, when Luke asked for its old maps in 3D
+    // beside the yard, the reef terminal and the pumps.
     assert.ok(stop.views.length>=2&&stop.views.length<=({amity:4,products:11,brisbane:6,export:4}[stop.id]||3),stop.id)
     assert.equal(new Set(stop.views.map(v=>v.label)).size,stop.views.length,stop.id)
     assert.equal(new Set(stop.views.map(v=>v.action||v.image)).size,stop.views.length,stop.id)

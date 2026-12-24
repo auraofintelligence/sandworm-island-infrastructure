@@ -20,6 +20,8 @@ function track(points){
  return {total,at(s){let w=max(0,min(total,s)),i=0;while(i<gaps.length-1&&w>gaps[i])w-=gaps[i++];const t=gaps[i]?w/gaps[i]:0;return points[i].map((v,d)=>mix(v,points[i+1][d],t))}}
 }
 
+// Metres from the camera where the guide lines are gone, and where they are full.
+const guide=[42,85]
 export function createPump(T,key,{yard='claytons',detail=1}={}){
  const plan=pumpPlan(key,yard),{shaft,tunnel,ground:pad,road,pit,throat,floor:low,outlet,well}=plan,page=typeof document!=='undefined'
  const scene=new T.Group();scene.name='Sand pump 3D · '+plan.site.name
@@ -60,10 +62,11 @@ export function createPump(T,key,{yard='claytons',detail=1}={}){
  sk.rod(blue,along(wellS-1.6,well[1]),along(wellS+1.6,well[1]),.13);sk.finish()
  const fixed=kit(T,bracket,new T.MeshStandardMaterial({roughness:.6,metalness:.25,...ground.cutting}));for(let y=low+4;y<pad-1;y+=2.2)fixed.box(dark,...along(wall+.05,y),.5,.08,.5,[0,-seaward,0])
  fixed.finish()
- // From above, the buried pipe and the tunnel show through the ground.
+ // From high up, the buried pipe and the tunnel show through the ground. They are
+ // map lines, far wider than the real thing, so they fade out on the way down.
  let reach=0;const ghost=new T.Group();ghost.name='Seen through the ground';scene.add(ghost)
  {
-  const thread=(points,r,color)=>{const line=curve(points);for(const [wide,tone,order,opacity] of [[r*1.7,0x06222b,6,.7],[r,color,7,1]]){const m=new T.Mesh(new T.TubeGeometry(line,round(line.getLength()/2)+20,wide,6),new T.MeshBasicMaterial({color:tone,transparent:true,opacity,depthTest:false,depthWrite:false}));m.renderOrder=order;m.frustumCulled=false;ghost.add(m)}},thick=turns?1.05:.5
+  const thread=(points,r,color)=>{const line=curve(points);for(const [wide,tone,order,opacity] of [[r*1.7,0x06222b,6,.7],[r,color,7,1]]){const m=new T.Mesh(new T.TubeGeometry(line,round(line.getLength()/2)+20,wide,6),new T.MeshBasicMaterial({color:tone,transparent:true,opacity,depthTest:false,depthWrite:false}));m.renderOrder=order;m.frustumCulled=false;const marks=line.getSpacedPoints(8);m.onBeforeRender=(_,__,camera)=>{m.material.opacity=opacity*ease((min(...marks.map(p=>p.distanceTo(camera.position)))-guide[0])/(guide[1]-guide[0]))};ghost.add(m)}},thick=turns?1.05:.5
   while(reach<420&&ground.inBlock(cos(landward)*(reach+4),sin(landward)*(reach+4)))reach+=4
   // Drawn at ground level, like the map, so the two lines meet at the lid.
   thread([0,.5,1].map(k=>[cos(landward)*k*reach,pad,sin(landward)*k*reach]),thick*1.5,key==='point'?0x9088ff:0xdec294)
@@ -74,6 +77,8 @@ export function createPump(T,key,{yard='claytons',detail=1}={}){
  // --- The outlet ----------------------------------------------------------------------
  const end=new T.Group(),ek=kit(T,end,metal);end.name='Beach outlet';end.position.set(outlet.x,0,outlet.z);end.rotation.y=-seaward;scene.add(end)
  for(const [x,z] of [[-1.5,.5],[-1.5,-.5],[-.8,.52],[-.8,-.52],[-.1,.5],[-.1,-.5]])ek.box(0xcdbb8f,x,outlet.y-.42,z,.72,.34,.42,[0,vary(x,z)*.3,0]);for(const z of [-.5,.5])ek.box(0xd8c79c,-.9,outlet.y-.14,z,.8,.3,.4,[0,.1,0])
+ // The real pipe: its last few metres climb out of the sand.
+ const tail=new T.Mesh(new T.TubeGeometry(curve(sandPath.slice(-4)),40,pipeRadius,14),new T.MeshStandardMaterial({color:orange,roughness:.4,metalness:.1,...ground.cutting}));tail.name='Pipe at the beach';tail.castShadow=tail.receiveShadow=true;scene.add(tail)
  ek.tube(orange,.12,outlet.y,0,.2,.5,[0,0,PI/2]);ek.tube(dark,.36,outlet.y,0,.235,.08,[0,0,PI/2]);ek.finish()
  const arc=new T.CatmullRomCurve3(Array.from({length:9},(_,i)=>{const u=i/8;return new T.Vector3(...along(outlet.length+.4+3.1*u,outlet.y+.25*u-1.35*u*u))})),spout=new T.Mesh(new T.TubeGeometry(arc,20,.17,10),new T.MeshStandardMaterial({color:0xbfae84,roughness:.25,transparent:true,opacity:.72}));spout.name='Slurry stream';scene.add(spout)
  const jet=new T.InstancedMesh(new T.SphereGeometry(.085,6,5),new T.MeshStandardMaterial({color:0xd9bd86,roughness:.7}),130);jet.frustumCulled=false;jet.name='Sand and water';scene.add(jet)

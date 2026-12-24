@@ -188,3 +188,14 @@ test('Partner money lowers what everyone at home puts in, and the parts still ad
  const page=fs.readFileSync(path.join(root,'business.html'),'utf8')
  assert.ok(page.includes('id="partner"')&&page.includes('no partner has agreed to anything')&&page.includes('not financial or legal advice'))
 })
+test('Guide lines fade out up close, so they never cover the real pipe',async()=>{
+ const T=require('../public/three.min.js'),{createPump}=await import('../public/sand-pump-3d.js')
+ for(const key of ['toompany','point']){
+  const w=createPump(T,key,{detail:.4}),{outlet}=w.plan,ghost=w.scene.getObjectByName('Seen through the ground'),camera=new T.PerspectiveCamera()
+  const shown=d=>{camera.position.set(outlet.x,outlet.y+d,outlet.z);return Math.max(...ghost.children.map(m=>{m.onBeforeRender(null,null,camera);return m.material.opacity}).slice(-2))}
+  assert.equal(shown(25),0,key);assert.ok(shown(120)>.9,key)
+  // The pipe itself is there instead: buried at one end, out of the sand at the other.
+  const pipe=w.scene.getObjectByName('Pipe at the beach'),box=new T.Box3().setFromObject(pipe);assert.ok(pipe.visible)
+  assert.ok(box.min.y<w.plan.beach-.8&&box.max.y>w.plan.beach+.3,key+' pipe runs '+box.min.y.toFixed(1)+' to '+box.max.y.toFixed(1)+' beside a beach at '+w.plan.beach.toFixed(1))
+ }
+})

@@ -67,6 +67,8 @@ function directory(){
 const pagePath=u=>u.pathname.replace(/\.html$/,'').replace(/\/index$/,'/')
 function viewKey(url){
  const u=new URL(url,location.href)
+ // Straddie is the starting map, so a link reads the same with or without it.
+ if(u.searchParams.size>1&&u.searchParams.get('start')==='straddie')u.searchParams.delete('start')
  u.searchParams.sort()
  return pagePath(u)+u.search+u.hash
 }
@@ -203,10 +205,10 @@ export function makeSearch(areas,extra){
    const key=viewKey(href)
    const text=words([name,description,href,context].join(' '))
    const prior=rows.get(key)
-   if(prior)prior.text+=' '+text
+   if(prior){prior.text+=' '+text;prior.titles.push(words(name))}
    else {
      const alias=aliases.get(key)||''
-     rows.set(key,{item,text:text+' '+alias,title:words(name),alias})
+     rows.set(key,{item,text:text+' '+alias,titles:[words(name)],alias})
    }
  }
  for(const s of scenes){
@@ -225,7 +227,7 @@ export function makeSearch(areas,extra){
    if(!q)return []
    const match=q.split(' ')
    // Prefer explicit aliases (e.g. join) to incidental substrings (joining).
-   const score=r=>r.title===q?0:r.title.startsWith(q)?1:r.title.includes(q)?2:(' '+r.alias+' ').includes(' '+q+' ')?3:4
+   const score=r=>Math.min(...r.titles.map(t=>t===q?0:t.startsWith(q)?1:t.includes(q)?2:4),(' '+r.alias+' ').includes(' '+q+' ')?3:4)
    return [...rows.values()].filter(r=>match.every(w=>r.text.includes(w))).sort((a,b)=>score(a)-score(b)).map(r=>r.item)
  }
 }

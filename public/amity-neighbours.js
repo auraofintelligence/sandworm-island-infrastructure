@@ -6,7 +6,7 @@ import {local} from './tunnel-plan.js'
 import {reliefOrigins} from './amity-relief.js'
 import {contains} from './yard-plans.js'
 import {roadGap} from './yard-geometry.js'
-import {kit} from './launch-lift.js'
+import {kit} from './box-kit.js'
 
 const {PI,cos,sin,min,max,abs,hypot,atan2,round,floor}=Math
 // `at` is one corner. `turn` is the heading of the first side.

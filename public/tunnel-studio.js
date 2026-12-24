@@ -1769,7 +1769,7 @@ $('viewAmity').onclick=()=>{
 };
 $('amityStudy').addEventListener('close',()=>{old=0;refresh()});
 if(params.get('view')==='amity'||params.get('service')==='yards'&&params.get('yard')==='amity')compareAmity();
-else if(params.get('service')==='yards')yards.open(params.get('yard'),params.get('phase'));
+else if(params.get('service')==='yards')yards.open(params.get('yard'),params.get('phase'),params.get('layer'));
 if(plan.amity&&(amityCopy||shared))frameAmity();
 const stages=attachStages(()=>traces,current,junctions,southYard,mapped);
 const launch=params.get('drive');

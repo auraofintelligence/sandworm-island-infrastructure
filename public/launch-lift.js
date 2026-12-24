@@ -5,13 +5,13 @@
 import {liveTBM,trackWay,machineRadii as body} from './live-tbm.js'
 import {ringsBuilt,ringStroke,buildFace} from './lining-stacks.js'
 import {bridgeExtra} from './cutterhead-train.js'
+import {kit,ease,clamp} from './box-kit.js'
+export {kit,ease,clamp}
 
 const {PI,cos,sin,max,min,sqrt,asin,atan2,hypot,round,ceil}=Math
 // Model lengths of the working machine, in wall radii. The deck is balanced
 // around the middle, so the cutter face sits `face` ahead of the pivot.
 export const machineRadii={length:body.nose+body.length,face:(body.length-body.nose)/2,axis:1.24}
-export const clamp=(x,a=0,b=1)=>max(a,min(b,x))
-export const ease=x=>{const t=clamp(x);return t*t*(3-2*t)}
 export function liftSize(bore=2){
  const r=bore/2,length=machineRadii.length*r
  return {bore,r,length,deck:length/2+1.3,shaft:length/2+1.7,collar:length/2+2.4,face:machineRadii.face*r}
@@ -28,36 +28,6 @@ export const buildStep=4
 export function liftPose(t){
  const part=i=>clamp((t-steps[i][2])/(steps[i][3]-steps[i][2]))
  return {down:ease(part(1)),aim:ease(part(2)),out:part(3),build:t>steps[buildStep][2]?part(buildStep):null,step:steps.findIndex(s=>t<s[3]||s[3]===1)}
-}
-
-// Repeated boxes and cylinders share two instanced meshes per group.
-export function kit(T,group,material){
- const cube=new T.BoxGeometry(),tube=new T.CylinderGeometry(1,1,1,20),items=new Map([[cube,[]],[tube,[]]])
- const pose=new T.Object3D(),up=new T.Vector3(0,1,0)
- function put(geo,colour,x,y,z,w,h,d,turn){
-  pose.position.set(x,y,z);pose.scale.set(w,h,d);pose.rotation.set(0,0,0)
-  if(turn?.isQuaternion)pose.quaternion.copy(turn);else if(turn)pose.rotation.set(...turn)
-  pose.updateMatrix();items.get(geo).push([pose.matrix.clone(),colour])
- }
- return {
-  box:(c,x,y,z,w,h,d,turn)=>put(cube,c,x,y,z,w,h,d,turn),
-  tube:(c,x,y,z,r,h,turn)=>put(tube,c,x,y,z,r,h,r,turn),
-  rod(c,a,b,r){
-   const from=new T.Vector3(...a),v=new T.Vector3(...b).sub(from),h=v.length()
-   from.addScaledVector(v,.5)
-   put(tube,c,from.x,from.y,from.z,r,h,r,new T.Quaternion().setFromUnitVectors(up,v.normalize()))
-  },
-  finish(){
-   const colour=new T.Color(),out=[]
-   for(const [geo,list] of items){
-    if(!list.length)continue
-    const m=new T.InstancedMesh(geo,material,list.length)
-    list.forEach(([matrix,c],i)=>{m.setMatrixAt(i,matrix);m.setColorAt(i,colour.set(c))})
-    m.castShadow=m.receiveShadow=true;m.frustumCulled=false;group.add(m);out.push(m)
-   }
-   return out
-  }
- }
 }
 
 const steel=0x36505d,dark=0x182a34,yellow=0xffb122,teal=0x12858a,silver=0xb9c9cb,concrete=0xaab0a8,orange=0xe2652d,rubber=0x14222a

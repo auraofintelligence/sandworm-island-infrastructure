@@ -83,3 +83,10 @@ test('Maps and 3D share one player, one slider and one camera',()=>{
  // Without WebGL the originals still open.
  assert.match(read('coast-panel.js'),/flatOriginals/)
 })
+test('Hectares come with something people can picture',async()=>{
+ const {fields,historyNotes}=await import('../public/history-panel.js'),{stops}=await load(),link=()=>''
+ // 116 by 68 metres with the in-goal areas, rounded to the nearest five fields.
+ assert.deepEqual([24.7,32.2,37.9].map(fields),[30,40,50])
+ assert.match(historyNotes(stops[0],{link}).size,/100 by 100 metres/);assert.doesNotMatch(historyNotes(stops[0],{link}).size,/fields/)
+ assert.match(historyNotes(stops.at(-1),{link}).size,/about 50 fields of old Amity/)
+})

@@ -69,8 +69,12 @@ test('Article and command centre searches point to the same specific yard, map o
    assert.equal(articleShortcuts(q)[0]?.[0],expected,'Article menu · '+q)
  }
  assert.deepEqual(articleShortcuts(''),[])
- assert.deepEqual(articleShortcuts('Island journey'),[])
- assert.deepEqual(articleShortcuts('Dunwich loop'),[]) // Keep the dedicated Studio shortcut.
+ // Until 24 December 2026 both of these had to come back empty, because the menu
+ // knew 29 of the 96 scenes. It now knows them all, so a scene may answer. What
+ // still matters: Dunwich loop never leads to the Flinders loop.
+ assert.equal(articleShortcuts('Dunwich loop')[0][0],'gumpi-access.html#loop-map')
+ assert.ok(!articleShortcuts('Dunwich loop').some(([href])=>href.includes('straddie/line-2')))
+ assert.ok(!articleShortcuts('Island journey').some(([href])=>href.includes('#straddie/line-')))
  target('Industry Court',yards+'&yard=depot')
  target('Bus depot',yards+'&yard=bus')
  target('Flinders HQ',yards)
@@ -91,4 +95,11 @@ test('Article and command centre searches point to the same specific yard, map o
  assert.equal(find('C hours')[0][3],'gumpi-industry.html#time')
  assert.equal(find('Missing Middle')[0][3],'sensorium.html')
  assert.equal(find('emergency')[0][3],'resilience.html')
+})
+test('Every scene can be found from the menu on any page, by its own name',()=>{
+ const lost=scenes.filter(s=>!articleShortcuts(s.title).some(([href])=>href===s.href))
+ assert.deepEqual(lost.map(s=>s.title),[])
+ // Plain words people would try, and where they should land first.
+ for(const [q,want] of [['heights','layer=heights'],['elevation','layer=heights'],['flat ground','layer=heights'],['funnel','phase=shore'],['tunnel size','view=amity'],['cement','yard=depot'],['bus depot','yard=bus'],['old maps','phase=history'],['reef blocks','phase=casts']])
+  assert.ok(articleShortcuts(q)[0]?.[0].includes(want),q+' leads to '+articleShortcuts(q)[0]?.[0])
 })

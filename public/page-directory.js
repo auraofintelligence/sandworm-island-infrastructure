@@ -1,5 +1,6 @@
 import {islandMap} from './mallon-route.js'
 import {newBuild} from './new-build.js'
+import {scenes} from './journey-catalogue.js'
 
 // One entry per current HTML destination. The legacy recovery page stays unlisted.
 export const pageGroups=[
@@ -57,6 +58,8 @@ export const searchLinks=[
  ["tunnel-studio.html?view=amity&phase=yard&inspect=table","Amity launch turntable","Site map","Amity Point 3D yard turntable elevator lift launcher bearing rotation first drive"],
  ["tunnel-studio.html?view=amity&phase=coast","Amity coastal flows","Site map","Amity Point coastal flows sand drift tides waves pump"],
  ...newBuild.parts.map(p=>[p.href,p.name,newBuild.title+" "+newBuild.version,p.find]),
+ ...newBuild.tools.map(t=>[t.href,t.name,"Also new",t.find]),
+ [newBuild.href,"Sand from each tunnel size",newBuild.title,"how much sand volume bore size diameter 2 m 4.5 m slider cubic metres dig use left over budget"],
  ["business.html#partner","Partner funding","Business plan","Ras El Hekma Egypt UAE Abu Dhabi Middle East investor licence non-dilutive grant fund Amity trial council state federal"],
  ["workforce.html#maker-lab","Print a prototype","Site map","maker space 3D printer right to repair workshop STL"],
  ["business.html#machine-cost","Estimate fabrication costs","Site map","machine price business make buy quote supplier budget TBM"],
@@ -64,8 +67,6 @@ export const searchLinks=[
  ['workforce.html#ideas','From an idea to an engineering specification','Skills and training','creative arts artist design model game 3D simulation community workshop'],
  ['workforce.html#get-involved','Get involved · Ready SET Co-op training','Skills and training','join readysetcoop readysetco employment work jobs paid training apprenticeship mentor volunteering compliance'],
  ['tunnel-studio.html?start=straddie&service=yards','Flinders HQ · Island yards','Launch sites','land sites launch headquarters'],
- ['tunnel-studio.html?start=straddie&service=yards&yard=depot','Industry Court · Launch and depot','North link','Stradcrete concrete plant'],
- ['tunnel-studio.html?start=straddie&service=yards&yard=bus','Bus depot · Alternative launch','North link','bus depot site'],
  ['mallon-yard.html?view=site','Mallon North yard','Island yards','Mallon Street North central launch'],
  ['mallon-yard.html?site=south&view=site','Mallon South yard','Island yards','Mallon Street South'],
  ['mallon-yard.html?view=wash','Mallon North wash plant','Island yards','sand washing sorting truck circuit hopper'],
@@ -77,6 +78,8 @@ export const searchLinks=[
 ]
 
 const words=value=>value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()
+// Links above come first because their words are chosen. Every scene in the
+// catalogue follows, so a new one can be found without adding it anywhere else.
 export function articleShortcuts(value){
  const query=words(value)
  if(!query)return []
@@ -89,7 +92,9 @@ export function articleShortcuts(value){
    return href.includes('#straddie/')?accepts(title)||accepts(words(terms)):accepts(title+' '+words(terms))
  })
  const rank=([,name])=>words(name).includes(query)?0:1
- return direct.sort((a,b)=>rank(a)-rank(b))
+ const found=new Set(direct.map(([href])=>href))
+ const more=scenes.filter(s=>!found.has(s.href)&&accepts(words([s.title,s.group,s.kind,s.description].join(' ')))).map(s=>[s.href,s.title,s.group,s.description])
+ return [...direct,...more].sort((a,b)=>rank(a)-rank(b))
 }
 
 // Search aliases also work in the article menu without lengthening page titles.

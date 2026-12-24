@@ -420,13 +420,15 @@
  <div class="yardBody">
   <div class="yardAtlas">
    <canvas id="yardMap" aria-label="North-up aerial map with the current Studio lines and indicative yard areas"></canvas>
-   <div class="yardLayers"><button data-layer="region">Routes</button><button data-layer="plan">Site plan</button><button data-layer="lots" id="yardLots">Lots</button><button data-layer="terrain" id="yardGrid">Heights</button></div>
+   <div id="yardToday" hidden></div>
+   <div class="yardLayers"><button data-layer="today" id="yardTodayTab" hidden>3D today</button><button data-layer="region">Routes</button><button data-layer="plan">Site plan</button><button data-layer="lots" id="yardLots">Lots</button><button data-layer="terrain" id="yardGrid">Heights</button></div>
    <div class="yardScale"><b>↑ N</b><button data-zoom="1.3" aria-label="Zoom in on yards">+</button><button data-zoom="0.769231" aria-label="Zoom out from yards">−</button></div>
    <a href="qsat-credits.txt" class="yardCredit"><span id="yardAerial">QSat</span> · © Planet Labs</a>
   </div>
   <div id="yardNotes">
    <strong id="yardRole"></strong>
    <h3 id="yardName"></h3>
+   <div id="yardNow"></div>
    <div class="yardChoices" id="hqPhase" role="group" aria-label="Flinders site use">
     <button data-phase="build">Construction</button><button data-phase="club">Sandy Sports Club</button>
    </div>

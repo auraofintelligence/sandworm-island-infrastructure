@@ -14,7 +14,7 @@
 //               A pin with pick() calls that instead of moving in
 // and may offer: avoid(name) → [[point,size]], things no label should cover,
 // ride(name) → a moving point to stay with, tour [[time,view]],
-// mood(name) → {sky,fog,sun,fill}, sun:{target,size}, sunFor(name) → the same for one view,
+// mood(name) → {sky,fog,sun,fill}, sun:{target,size,from}, sunFor(name) → the same for one view,
 // near, far and reach for a long scene, flat (true while a map is showing, so a drag slides it),
 // tick(dt) → true while it still has something to finish, dispose(), photos:[[url,material or materials]], leafy, drawn().
 import {sceneControls,seatZoom,hint} from './scene-controls.js'
@@ -64,10 +64,11 @@ export function scenePlayer(T,host,{about='3D model',views={},cuts=[],steps=[],s
   dirty=true
  }
  // A long scene lights only the part in view, so shadows stay sharp.
- function aim({target=[0,0,0],size=62}={}){
+ // `from` is where the sun stands. A scene can match it to its photo.
+ function aim({target=[0,0,0],size=62,from=world?.sun?.from||[-46,118,-74]}={}){
   const [x,y,z]=target,k=max(1,size/110)
   Object.assign(sun.shadow.camera,{left:-size,right:size,top:size,bottom:-size,near:10,far:330*k});sun.shadow.camera.updateProjectionMatrix();sun.shadow.normalBias=.1*max(1,k*.7)
-  sun.target.position.set(x,y,z);sun.position.set(x-46*k,y+118*k,z-74*k);soft.target.position.set(x,y,z);soft.position.set(x+50,y+46,z+76);renderer.shadowMap.needsUpdate=true
+  sun.target.position.set(x,y,z);sun.position.set(x+from[0]*k,y+from[1]*k,z+from[2]*k);soft.target.position.set(x,y,z);soft.position.set(x+50,y+46,z+76);renderer.shadowMap.needsUpdate=true
  }
  function mood(){
   const m=world?.mood?.(view)||{};sky.set(m.sky??0x0b2530);scene.fog.color.set(m.fog?.[0]??0x0b2530);scene.fog.density=m.fog?.[1]??1e-6;fill.intensity=m.fill??1.7;sun.intensity=m.sun??2.6

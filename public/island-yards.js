@@ -8,6 +8,7 @@ import {centralPoint,mallonStudy} from './mallon-route.js';
 import {straddieStart} from './straddie-start.js';
 import {centralSite} from './mallon-layout.js';
 import {streetEnds} from './mallon-streets.js';
+import {townNotes} from './town-panel.js';
 
 // Fixed points in the supplied views, independent of the editable alignments.
 // HQ is the centre of the marked clearing, not the launcher centreline.
@@ -78,6 +79,20 @@ export function attachYards(routes,edit,online,editor){
  let key='hq',mode='plan',zoom=1,study,grid,imagery,frame,club=false;
  let option,target,lot,strip,axis,land=[],depots=[],estate=[],problem=false;
  let pan=[0,0],drag,pixels;
+ // The concrete plant and the bus depot open as they stand today, in 3D. The flat
+ // plans of what could be added sit behind the other tabs.
+ const real={depot:'plant',bus:'bus'},stage=$('yardToday');let today,showing,building=0;
+ function closeToday(){building++;today?.dispose();today=null;showing=null;stage.replaceChildren();stage.className=''}
+ async function openToday(site){
+   if(showing===site)return;
+   closeToday();showing=site;const mine=building;
+   stage.innerHTML='<p class="y3Wait" role="status">Loading the 3D scene…</p>';stage.className='yard3d';
+   try{
+     const {townViewer}=await import('./town-view.js');if(mine!==building)return;
+     const made=await townViewer(editor.T,stage,{site,online});
+     if(mine!==building)made.dispose();else today=made
+   }catch(error){console.error(error);if(mine===building)stage.innerHTML='<p class="y3Wait">This 3D scene needs WebGL. The notes and the site plan cover the same place.</p>'}
+ }
  const queue=()=>{if(!frame&&dialog.open)frame=requestAnimationFrame(draw)};
  function showLoad(){
    const diameter=Number($('yardCut').value);
@@ -92,6 +107,10 @@ export function attachYards(routes,edit,online,editor){
  function showDetail(){
    const {site,centre,airportGap,route}=study;
    const hq=key==='hq',bus=key==='bus',depot=key==='depot'||bus,after=hq&&club,data=grid?.[site.grid];
+   const now=depot&&mode==='today';
+   $('yardTodayTab').hidden=!depot;stage.hidden=!now;$('yardNotes').classList.toggle('asToday',now);
+   dialog.querySelector('.yardAtlas').classList.toggle('asToday',now);
+   if(now){$('yardNow').innerHTML=townNotes(real[key]);openToday(real[key])}else closeToday();
    const coords=depot?bus?busTarget:plantTarget:null;
    target=hq?launchPoint(centre):coords||centre;
    const openAxis=closestLaunch(route,target);
@@ -104,7 +123,7 @@ export function attachYards(routes,edit,online,editor){
    const delta=option?Math.round(option.delta):0;
    const change=delta===0?'no change to the nearest metre':Math.abs(delta)+' m '+(delta>0?'longer':'shorter');
    $('yardName').textContent=hq?after?'Sandy Sports Club':'Flinders HQ':bus?'Bus depot':depot?'Industry Court':'Mallon Street trial';
-   $('yardRole').textContent=hq?after?'After construction · Flinders loop':'Construction · Flinders & Main Beach':depot?'North Link · Launch & depot':'Dunwich · pilot production';
+   $('yardRole').textContent=now?'As it is today · '+(bus?'East Coast Road':'Industry Court'):hq?after?'After construction · Flinders loop':'Construction · Flinders & Main Beach':depot?'North Link · Launch & depot':'Dunwich · pilot production';
    $('hqPhase').hidden=!hq;
    $('mallonPhase').hidden=key!=='mallon';
    for(const b of dialog.querySelectorAll('[data-mallon]'))b.setAttribute('aria-pressed',String((b.dataset.mallon==='draft')===showDraft));
@@ -163,6 +182,8 @@ export function attachYards(routes,edit,online,editor){
  function reset(){zoom=1;pan=[0,0]}
  function select(k){
    key=k;study=yardStudy(displayedRoutes(),k);reset();
+   if(real[key])mode=layer||'today';else if(mode==='today')mode='plan';
+   layer=null;
    if((key==='mallon'&&mode==='lots')||(!study.site.grid&&mode==='terrain'))mode='plan';
    $('yardNotes').scrollTop=0;showDetail()
  }
@@ -170,7 +191,7 @@ export function attachYards(routes,edit,online,editor){
    frame=0;if(!dialog.open)return;
    const {site,centre,route,airport}=study;
    const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(2,window.devicePixelRatio||1);
-   if(!w||!h)return;
+   if(!w||!h||mode==='today')return;
    canvas.width=w*d;canvas.height=h*d;ctx.setTransform(d,0,0,d,0,0);
    const region=mode==='region',terrain=mode==='terrain';
    const span=terrain?346:site.span;
@@ -264,7 +285,9 @@ export function attachYards(routes,edit,online,editor){
    }));
    if(dialog.open)showDetail()
  }
- function open(choice='hq',phase='build'){
+ let layer=null;
+ function open(choice='hq',phase='build',flat){
+   layer=['plan','lots','terrain','region'].includes(flat)?flat:null;
    if(!imagery)imagery=satelliteLayer(queue,t=>$('yardAerial').textContent=t);
    dialog.showModal();mode='plan';club=phase==='club';select(Object.hasOwn(sites,choice)?choice:'hq');
    if(!grid||!estate.length||!depots.length)loadData()
@@ -294,6 +317,7 @@ export function attachYards(routes,edit,online,editor){
    dialog.close();edit(study.route,closestLaunch(study.route,target))
  };
  $('closeYards').onclick=()=>dialog.close();
+ dialog.addEventListener('close',closeToday);
  $('showYards').onclick=$('viewYards').onclick=()=>open();
  new ResizeObserver(queue).observe(canvas);
  return {open}
