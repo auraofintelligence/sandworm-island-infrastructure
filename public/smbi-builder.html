@@ -3,14 +3,14 @@
 <link rel="preload" as="fetch" href="smbi-roads.json" crossorigin>
 <link rel="preload" as="fetch" href="smbi-points.json" crossorigin>
 <link rel="preload" as="image" href="images/smbi-qsat.jpg" fetchpriority="low">
-<title>SMBI · Tunnel builder</title><link rel="stylesheet" href="smbi-builder.css"><script type="module" src="smbi-builder.js"></script><link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="apple-touch-icon" href="sandworm-mark-full.png"><link rel="license" href="licence.html">
+<title>SMBI · Tunnel builder</title><link rel="stylesheet" href="scene-tools.css"><link rel="stylesheet" href="smbi-builder.css"><script type="module" src="smbi-builder.js"></script><link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="apple-touch-icon" href="sandworm-mark-full.png"><link rel="license" href="licence.html">
 <script defer src="site-updates.js"></script></head>
 <body>
-<header><div><a href="index.html" target="_top" aria-label="Sandworm home" title="Sandworm home"><img src="sandworm-mark-full.png" width="24" height="24" style="vertical-align:middle" alt=""></a> <a class="mapIndex" href="site-map.html" target="_top">Site map</a> · <a href="smbi.html">← Southern Moreton Bay Islands</a> &nbsp; <a href="smbi-subway.html">Passenger subway ↗</a><h1>Tunnel builder</h1></div>
+<header><div><span class="links"><a href="index.html" target="_top" aria-label="Sandworm home" title="Sandworm home"><img src="sandworm-mark-full.png" width="24" height="24" style="vertical-align:middle" alt=""></a> <a class="mapIndex" href="site-map.html" target="_top">Site map</a> · <a href="smbi.html">← Southern Moreton Bay Islands</a> &nbsp; <a href="smbi-subway.html">Passenger subway ↗</a></span><h1>Tunnel builder</h1></div>
 <nav><button id="undo">Undo</button><button id="redo">Redo</button><button id="save">Save JSON</button><button id="open">Open</button><input hidden type="file" id="file" accept=".json"></nav></header>
-<main><div id="map">
+<main><div id="map" class="mapBox">
 <canvas id="plan" aria-label="Southern Moreton Bay Islands tunnel layout"></canvas>
-<div id="tools"><button id="move">Select &amp; move</button><button id="draw">Lay tunnel</button><button id="join">Merge</button><button id="finish">Finish</button></div>
+<div id="tools" class="mapTools"><button id="move" title="Select a point or a span, and drag to move">Select</button><button id="draw">Lay tunnel</button><button id="join">Merge</button><button id="finish">Finish</button></div>
 <div id="zoom"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="home">Islands</button></div>
 <div id="foot"><span id="hint"></span><a href="qsat-credits.txt" id="credit">QSat · © Planet Labs</a></div>
 </div>

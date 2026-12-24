@@ -1,18 +1,15 @@
 #yardStudy{width:min(1180px,96vw);height:min(850px,94dvh);max-width:100vw;max-height:100dvh;padding:0;background:#0a222b;overflow:hidden}
 #yardStudy[open]{display:grid;grid-template-rows:auto auto 1fr}
-.yardBar,.yardSelector,.yardLayers,.yardScale{display:flex;align-items:center;gap:6px}
+.yardBar,.yardSelector,.yardLayers{display:flex;align-items:center;gap:6px}
 .yardBar{padding:10px 16px 0;justify-content:space-between}
 #closeYards{font-size:24px;border:none;background:transparent;line-height:1}
 .yardSelector{padding:8px 16px 14px}
 .yardBody{display:grid;grid-template-columns:1fr min(38%,385px);min-height:0}
 .yardAtlas{position:relative;isolation:isolate;background:#123f49}
-#yardMap{position:absolute;width:100%;height:100%;inset:0;z-index:-1}
-.yardLayers,.yardScale,.yardCredit{position:absolute;background:#06232bef;color:#fff;font-size:12px;border-radius:12px}
+#yardFlat{position:absolute;inset:0;--keyUp:52px;background:#0a222b}
+.yardLayers{position:absolute;background:#06232bef;color:#fff;font-size:12px;border-radius:12px}
 .yardLayers{top:12px;left:12px;padding:4px}
 .yardLayers button{min-height:32px}
-.yardScale{top:50%;right:12px;transform:translateY(-50%);flex-direction:column;padding:5px;font-size:15px}
-.yardScale button{font-size:18px;width:36px}
-.yardCredit{right:6px;bottom:6px;padding:3px 7px;font-size:10px}
 #yardNotes{overflow:auto;padding:16px 20px;font-size:14px;line-height:1.5;scrollbar-width:thin}
 #yardNotes h3{letter-spacing:-.04em;font-size:25px;line-height:1.16;margin:6px 0}
 #yardRole{font-size:11px;letter-spacing:.065em;color:#98f4da;text-transform:uppercase}
@@ -31,7 +28,6 @@
 /* The concrete plant and the bus depot as they are today, in 3D. */
 #yardToday{position:absolute;inset:0;z-index:0}#yardToday[hidden]{display:none}
 .yardAtlas .yardLayers{z-index:3}
-.yardAtlas.asToday :is(#yardMap,.yardScale,.yardCredit){visibility:hidden}
 #yardToday:not(.y3Full) :is(.y3Views,.y3Tools){top:62px}#yardToday:not(.y3Full) .y3Credit{top:104px}
 #yardNow{display:none}.asToday #yardNow{display:block}
 #yardNotes.asToday>:not(#yardRole,#yardName,#yardNow){display:none}
@@ -51,22 +47,17 @@
  /* One page that scrolls: the picture first, with its buttons above and below it. */
  #yardStudy{height:100dvh;width:100vw;border:none;border-radius:0}
  .yardBody{display:block;overflow:auto;overscroll-behavior:contain}
- .yardAtlas{display:grid;grid-template-rows:auto minmax(0,1fr);height:min(58dvh,520px)}
+ .yardAtlas{display:grid;grid-template-rows:auto minmax(0,1fr);height:calc(100% - 34px)}
  .yardBody:has(.asToday) .yardAtlas{height:calc(100% + 34px)}
- #yardMap,#yardToday{position:relative;inset:auto;grid-area:2/1;height:100%;min-width:0}
+ #yardFlat,#yardToday{position:relative;inset:auto;grid-area:2/1;height:100%;min-width:0}
  .yardSelector{padding:6px 8px 9px}
  .yardSelector button{flex:1;padding:5px;font-size:12px}
  #yardNotes{overflow:visible;padding:13px 15px}
  .yardLayers{position:static;grid-area:1/1;padding:5px 8px;border-radius:0;overflow-x:auto;scrollbar-width:none}
  .yardLayers button{flex:1 0 auto;padding:4px 8px;font-size:12px}
- .yardScale{right:6px;gap:2px}
- .yardCredit{font-size:9px}
 }
-@media(max-width:535px){
- .places.group{top:110px;left:var(--pad);right:auto;max-width:calc(100vw - 2 * var(--pad));overflow:auto}
- .places.group button{font-size:11px;padding-inline:6px}
-}
-@media(max-height:500px) and (min-width:620px){.yardBody{grid-template-columns:1fr 40%;grid-template-rows:100%}}
+/* Where the view buttons fill the top of the map, the switches sit on the next row. */
+@media(min-width:761px) and (max-width:1050px){#yardFlat:not(.y3Full) .y3Tools{top:62px}}
 
 #yardMap{touch-action:none;cursor:grab}
 #yardMap:active{cursor:grabbing}
@@ -83,4 +74,23 @@
  .yardSelector button{font-size:11px;padding:4px 3px;white-space:normal}
  .yardLayers{gap:2px}
  .yardLayers button{font-size:11px;padding-inline:7px}
+}
+@media(max-height:555px){
+ /* A phone on its side: one slim heading, the picture at full width, the words below. */
+ #yardStudy{width:100vw;height:100dvh;border:none;border-radius:0}
+ #yardStudy[open]{grid-template:auto minmax(0,1fr)/auto minmax(0,1fr) auto}
+ .yardBar{display:contents}
+ #yardHeading{grid-area:1/1;align-self:center;margin:0;padding:0 4px 0 14px;font-size:17px}
+ #closeYards{grid-area:1/3;align-self:center;margin:4px 10px 4px 0}
+ .yardSelector{grid-area:1/2;padding:5px 8px;overflow-x:auto;scrollbar-width:none}
+ .yardSelector button{flex:none;white-space:nowrap}
+ .yardBody{grid-area:2/1/3/4;display:block;overflow:auto;overscroll-behavior:contain}
+ .yardAtlas,.yardBody:has(.asToday) .yardAtlas{display:block;height:max(230px,calc(100% - 24px))}
+ #yardFlat,#yardToday{position:absolute;inset:0;height:auto}
+ .yardLayers{position:absolute;top:9px;left:9px;padding:4px;border-radius:12px}
+ .yardLayers button{flex:none}
+ #yardNotes{overflow:visible;padding:13px 16px 24px}
+ :is(#yardFlat,#yardToday):not(.y3Full) .y3Tools{top:9px}
+ #yardToday:not(.y3Full) .y3Pick{top:58px}
+ #yardToday:not(.y3Full) .y3Credit{top:52px;left:auto;right:12px}
 }

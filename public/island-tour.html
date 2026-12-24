@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="tour-inspect.css">
 <link rel="stylesheet" href="tour-amity.css">
 <link rel="stylesheet" href="amity-yard-3d.css">
+<link rel="stylesheet" href="scene-tools.css">
 <link rel="modulepreload" href="tour-scenes.js">
 <link rel="modulepreload" href="tour-markets.js">
 <script defer src="site-updates.js"></script>
@@ -24,7 +25,7 @@
 <body id="home">
 <header>
  <a class="brand" href="index.html" target="_top" aria-label="Sandworm home"><img src="sandworm-mark-full.png" width="34" height="34" alt="">Sandworm</a>
- <nav><a class="mapIndex" href="site-map.html" target="_top">Site map</a><a id="choose" hidden href="#home">Tour start</a><button id="saved">♡ Saved <span>0</span></button></nav>
+ <nav><a class="mapIndex" href="site-map.html" target="_top">Site map</a><a id="choose" hidden href="#home">Tour start</a><button id="saved">♡ <i>Saved</i> <span>0</span></button></nav>
 </header>
 <main id="main">
  <section id="cover">
@@ -51,9 +52,10 @@
      <div class="sphere-caption"></div><button data-view="expand" hidden>Expand</button>
     </div>
     <span id="tag"></span>
+    <button type="button" id="unfill" hidden>✕ Exit</button>
    </div>
    <article>
-    <div class="heading"><div class="kicker" id="where"></div><button id="share" aria-label="Copy scene link">Copy link</button><button type="button" id="keep" aria-pressed="false">♡ Save</button></div>
+    <div class="heading"><div class="kicker" id="where"></div><button type="button" id="fill" aria-label="Full screen" title="Full screen"></button><button id="share" aria-label="Copy scene link">Copy link</button><button type="button" id="keep" aria-pressed="false">♡ Save</button></div>
     <h2 id="title" tabindex="-1"></h2>
     <p id="line"></p>
     <div id="switches"></div>

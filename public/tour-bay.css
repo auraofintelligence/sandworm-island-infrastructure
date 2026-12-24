@@ -1,20 +1,24 @@
-#stage:has(.bay-chart){min-height:clamp(365px,46svh,510px)}
+#stage:has(.bay-chart){min-height:clamp(430px,60svh,560px)}
 .bay-chart{
   container-type:size;
-  display:grid;
-  grid-template-rows:minmax(0,1fr) auto;
   height:100%;width:100%;
   background:#0b3744;
   color:#f1fbf6;
   overflow:hidden;
 }
+/* The buttons sit under the map on a phone, and the words under those. */
+.bay-chart:not(.y3Phone){display:grid;grid-template-rows:minmax(0,1fr) auto}
+.bay-chart.y3Phone .bay-notes{grid-area:4/1/5/3}
+.bay-chart.y3Full .bay-key{display:none}
+/* The names are buttons that pick an island. Switching them off leaves the plain map. */
+.y3NoNames :is(.bay-choice,.bay-leader){display:none!important}
 .bay-chart .bay-atlas{
   position:relative;
   overflow:hidden;
   min-height:0;
   background:#082933;
 }
-.bay-chart svg{display:block;position:absolute;inset:0;stroke-linecap:round;stroke-linejoin:round}
+.bay-atlas svg{display:block;position:absolute;inset:0;stroke-linecap:round;stroke-linejoin:round}
 .bay-chart .bay-aerial{opacity:.88}
 .bay-chart .bay-atlas:after{
  content:"";position:absolute;inset:0;pointer-events:none;
@@ -61,6 +65,7 @@
   font-size:12px;
   text-shadow:0 1px 2px #002d36;
 }
+.bay-chart:not(.y3Phone) .bay-north{top:58px}
 .bay-chart .bay-north{right:20px;top:17px;color:#fff8dc;font-weight:750;text-align:center}
 .bay-chart .bay-north:after{
   content:'';display:block;width:15px;height:20px;
@@ -103,7 +108,7 @@
 }
 
 /* Address distances on the four-island service map */
-#stage:has(.bay-coverage){min-height:clamp(455px,55svh,590px)}
+#stage:has(.bay-coverage){min-height:clamp(600px,90svh,690px)}
 .bay-coverage{
   --near:#91f6d1;--far:#ffb258;
   font-variant-numeric:tabular-nums
@@ -136,9 +141,10 @@
 }
 .bay-coverage .bay-choice[aria-pressed=true] small{color:#143b39}
 .bay-coverage .bay-return{
-  position:absolute;top:9px;right:10px;border-radius:30px;min-height:36px;
+  position:absolute;top:54px;right:10px;border-radius:30px;min-height:36px;
   border:1px solid #9ce5d6;background:#072f37;font-size:14px;font-weight:650
 }
+.bay-coverage.y3Phone .bay-return{top:9px}
 .bay-coverage .bay-return:before{content:'← ';color:var(--near)}
 .bay-coverage .bay-credits,.bay-coverage .bay-data-credit{
   position:absolute;bottom:18px;left:12px;padding:0;
@@ -158,7 +164,7 @@
   line-height:1.3;text-wrap:pretty;
 }
 .bay-coverage .bay-distances{
-  display:flex;justify-content:space-between;gap:5px;align-items:center;
+  clear:both;display:flex;justify-content:space-between;gap:5px;align-items:center;
   font-size:clamp(13px,2.4cqw,18px);font-weight:700;margin:10px 0 6px
 }
 .bay-coverage .bay-distances span{display:flex;gap:6px;align-items:center;color:var(--near)}

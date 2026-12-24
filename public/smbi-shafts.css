@@ -92,3 +92,8 @@ input[type=range]{accent-color:var(--mint);padding:0;cursor:pointer;height:23px;
  svg{font-size:16px}
  figcaption{font-size:11px}
 }
+
+/* The phone layout and full screen. gravity-battery.css has the rest. */
+#stand.y3Phone>.playback{position:static;padding:9px 10px 0;border:0;background:none}
+#stand.y3Full>.playback{padding:6px max(10px,calc((100% - 1000px)/2))}
+@media(max-width:820px),(max-height:475px){#rig .title{margin:10px 0 7px}}

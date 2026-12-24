@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TBM side cutaway · Sandworm</title>
 <link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="apple-touch-icon" href="sandworm-mark-full.png"><link rel="license" href="licence.html">
-<link rel="stylesheet" href="tbm-section.css">
+<link rel="stylesheet" href="scene-tools.css"><link rel="stylesheet" href="tbm-section.css">
 <script defer src="three.min.js"></script>
 <script type="module" src="tbm-section.js"></script>
 <script defer src="site-updates.js"></script></head>
@@ -19,11 +19,16 @@
 <div class="settings">
 <label for="pattern">Cutterhead</label><select id="pattern"></select>
 <button id="open" aria-pressed="true">Open shield</button>
-<button id="labels" aria-pressed="true">Labels</button>
 <button id="inspect" aria-expanded="false" aria-controls="inspector">Inspect 3D</button>
 </div></div>
 <div id="stagebar" role="group" aria-label="Jump to a stage"></div>
-<div class="viewer">
+<div class="viewer mapBox" id="viewer">
+<div id="picture" class="mapStage">
+ <canvas tabindex="0" id="canvas" aria-label="Side view of the tunnel boring machine. Drag to turn. Use Space to play and arrow keys to step." aria-describedby="story"></canvas>
+ <div id="pins" aria-hidden="true"></div>
+ <div id="inspectHint" hidden>Drag to turn · Scroll to zoom · Right-drag to slide · Double-click to go closer</div>
+ <div id="status" role="status">Preparing the cutaway…</div>
+</div>
 <div id="inspector" hidden>
  <div class="controls">
   <label class="field">Inspect <select id="area" aria-label="Inspection area"></select></label>
@@ -37,12 +42,6 @@
  </div>
  <div id="layerlist" hidden></div>
 </div>
-<div id="picture">
- <canvas tabindex="0" id="canvas" aria-label="Side view of the tunnel boring machine. Drag to turn. Use Space to play and arrow keys to step." aria-describedby="story"></canvas>
- <div id="pins" aria-hidden="true"></div>
- <div id="inspectHint" hidden>Drag to turn · Scroll to zoom · Right-drag to slide · Double-click to go closer</div>
- <div id="status" role="status">Preparing the cutaway…</div>
-</div>
 <div id="systemNote" hidden><strong id="systemTitle"></strong><span id="systemCopy"></span><a id="studySource" href="https://www.fhwa.dot.gov/bridge/tunnel/pubs/nhi09010/tunnel_manual.pdf#page=240" target="_blank" rel="noopener" hidden>FHWA manual ↗</a></div>
 <div id="pushReview" hidden>
  <label for="push">Push system</label>
@@ -54,7 +53,7 @@
  </div>
  <button id="holdOld">Brace</button><button id="openBay">Clear bay</button><button id="seatNew">Seat</button>
 </div>
-<div class="bar">
+<div class="bar mapBar">
  <button id="play" class="primary">▶ Play</button>
  <button id="restart" title="Rewind to assembly" aria-label="Rewind to assembly">↺</button>
  <label for="time">Replay</label><div id="track"><input aria-label="Replay time in seconds" id="time" type="range" min="0" max="582" step=".01" value="0"></div>

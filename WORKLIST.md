@@ -13,14 +13,12 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
   - tours-and-simulations 1 → 2: One shared player for every scene with a story, and slow first moves.
 - [ ] **Mallon North yard**
   - Put the launch deck on a lift. Three lines meet here.
-  - clear-picture 0 → 1: Menus under the picture on phones, with switches for names, key and full screen.
   - launch-lift 0 → 3: Whole sand route on show, elevator in a pre-drilled hole, crane that stands still, wedge cutaway.
   - scene-controls 1 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - sites-and-coast 1 → 2: Check a yard against the island heights before drawing it.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
   - yards-3d 0 → 3: Real streets, site gate, neighbours and a sand-out view.
 - [ ] **Mallon South yard**
-  - clear-picture 0 → 1: Menus under the picture on phones, with switches for names, key and full screen.
   - scene-controls 1 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - sites-and-coast 1 → 2: Check a yard against the island heights before drawing it.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
@@ -30,7 +28,6 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
   - The clearing has no road, so no trucks. Everything and everyone arrives by tunnel.
   - The Main Beach line (54.7 km) is bigger than the Flinders loop (42.2 km) and needs a base too. Both meet the Airport line at Dunwich Airport. The heights layer shows one flat shelf of about 170 ha from the clearing to the airport, 54 to 69 m up, and Reserve South is too small and low for an HQ. Suggested to Luke: start on the clearing and grow towards the airport. Wait for his pick.
   - Flat plan only. Build it with the 3D yard scene once the site is settled.
-  - clear-picture 0 → 1: Menus under the picture on phones, with switches for names, key and full screen.
   - launch-lift 0 → 3: Whole sand route on show, elevator in a pre-drilled hole, crane that stands still, wedge cutaway.
   - scene-controls 0 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - sites-and-coast 0 → 2: Check a yard against the island heights before drawing it.
@@ -49,14 +46,13 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
 ## Stations
 
 - [ ] **One Mile, Junner and Mallon stations**
+  - The rooms and platforms have no names or key yet. Add both, so the switches have something to show.
   - Station pods and tunnel wall pods are two different designs. Choose one for small bores.
-  - clear-picture 0 → 1: Menus under the picture on phones, with switches for names, key and full screen.
   - scene-controls 1 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - stations-3d 0 → 1: Shared rail and platform parts, doors that line up, full names, boarding people can play.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
   - tunnels-and-pods 0 → 3: The 4.5 m machine digs every tunnel. One place for sand sums, and a size slider.
 - [ ] **Any Straddie or Bay Islands station**
-  - clear-picture 0 → 1: Menus under the picture on phones, with switches for names, key and full screen.
   - scene-controls 1 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - stations-3d 0 → 1: Shared rail and platform parts, doors that line up, full names, boarding people can play.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
@@ -64,14 +60,10 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
 ## Maps
 
 - [ ] **Tunnel Studio**
-  - clear-picture 0 → 1: Menus under the picture on phones, with switches for names, key and full screen.
   - scene-controls 0 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
-- [ ] **Journey map**
-  - clear-picture 0 → 1: Menus under the picture on phones, with switches for names, key and full screen.
-- [ ] **Command centre map**
-  - clear-picture 0 → 1: Menus under the picture on phones, with switches for names, key and full screen.
 - [ ] **Travel times and business routes**
+  - This page has sums and no picture yet. clear-picture applies once it has a map.
   - clear-picture 0 → 1: Menus under the picture on phones, with switches for names, key and full screen.
   - island-maps 1 → 2: The green shore line, the beach lost since 2022 and the row of reef show on every Amity map.
 
@@ -96,45 +88,36 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
   - Heights are estimated from the photo. Replace them with a survey.
   - coast-works 3 → 6: One name and one number for each pump, and guide lines that fade out up close so the real pipe shows.
 - [ ] **Tunnel lining factory**
-  - clear-picture 0 → 1: Menus under the picture on phones, with switches for names, key and full screen.
   - scene-controls 1 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
 - [ ] **Flinders wash plant**
-  - clear-picture 0 → 1: Menus under the picture on phones, with switches for names, key and full screen.
   - scene-controls 1 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
 - [ ] **Bay Islands service tunnel**
-  - clear-picture 0 → 1: Menus under the picture on phones, with switches for names, key and full screen.
   - scene-controls 1 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
   - tunnels-and-pods 0 → 3: The 4.5 m machine digs every tunnel. One place for sand sums, and a size slider.
 - [ ] **Bay Islands subway map**
-  - clear-picture 0 → 1: Menus under the picture on phones, with switches for names, key and full screen.
   - scene-controls 0 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
 - [ ] **Tunnel machine cutaway**
   - The cutter is drawn the same size as the wall and there is no tail skin. Its dive is too tight for one. Redraw the dive, then use the working machine from the Amity yards.
   - It has its own orbit code. It already zooms to the pointer, but share the common one.
-  - clear-picture 0 → 1: Menus under the picture on phones, with switches for names, key and full screen.
   - scene-controls 0 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
   - tunnels-and-pods 0 → 3: The 4.5 m machine digs every tunnel. One place for sand sums, and a size slider.
 - [ ] **Tunnel machine cameras**
-  - clear-picture 0 → 1: Menus under the picture on phones, with switches for names, key and full screen.
   - scene-controls 0 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
 - [ ] **Cutterhead gallery**
-  - clear-picture 0 → 1: Menus under the picture on phones, with switches for names, key and full screen.
   - scene-controls 1 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
 - [ ] **Gravity batteries**
   - The tower in the journey still turns one way only. Move public/tour-machine.js to the shared controls.
-  - clear-picture 0 → 1: Menus under the picture on phones, with switches for names, key and full screen.
   - scene-controls 1 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
 - [ ] **Brisbane branches and fleet**
   - Main lines are 4.5 m but use wall pods. Build the large container and passenger pods.
-  - clear-picture 0 → 1: Menus under the picture on phones, with switches for names, key and full screen.
   - scene-controls 1 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
   - tunnels-and-pods 0 → 3: The 4.5 m machine digs every tunnel. One place for sand sums, and a size slider.
@@ -145,6 +128,8 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
 
 ## Up to date
 
+- Journey map
+- Command centre map
 
 ## Skills
 
@@ -175,6 +160,7 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
 | Segment casting plant | `public/segment-plant.js` | `castingPlant, castingRate` |
 | Turn, slide, zoom and fly-to controls | `public/scene-controls.js` | `sceneControls, zoomAbout, pickPoint` |
 | Names, key, full screen and the phone layout for any scene | `public/scene-tools.js` | `sceneTools, keyRow` |
+| Drag, pinch and zoom for a flat map or plan | `public/flat-view.js` | `flatView` |
 | Labels that sit beside their part | `public/scene-labels.js` | `sceneLabels, seatLabels` |
 | Cutterhead | `public/cutterhead-model.js` | `buildHead` |
 | Wash plant and bucket elevator | `public/mallon-wash-plant.js` | `createWashPlant, createSandLift` |

@@ -32,30 +32,16 @@
 .acMap{position:relative;min-width:0;background:#071a23;--switchH:52px}
 .acViews{height:var(--switchH);padding:8px 12px;background:#0f2a35}
 .acViews button{border:0}
-#amityAtlas,#acCasts,#acCoast,#acYard3d,#acWorks3d{position:absolute;bottom:0;left:0;width:100%;height:calc(100% - var(--switchH))}
-#acCoast{touch-action:none;cursor:grab;outline-offset:-3px}
-#acCoast:active{cursor:grabbing}
-#acMapTools{position:absolute;left:10px;top:calc(var(--switchH) + 10px);display:flex;gap:3px;padding:3px;background:#061e28e8;border-radius:12px;box-shadow:0 2px 6px #00141f50}
-#acMapTools button{min-width:34px;height:34px;min-height:0;padding:0 8px;font-size:12px;border-radius:9px;border:0;background:#133540}
-#acMapTools button:is(:hover,:focus-visible){background:#226070}
-#acMapTools button:is(#acZoomIn,#acZoomOut){font-size:20px}
-#acMapTools #acFit{color:var(--mint)}
-#acSource{position:absolute;bottom:7px;left:8px;background:#041c25e6;color:#e8f6f6;padding:4px 7px;border-radius:5px;font:600 11px/1.2 system-ui}
+#acFlat,#acCasts,#acCoastMap,#acYard3d,#acWorks3d{position:absolute;bottom:0;left:0;width:100%;height:calc(100% - var(--switchH))}
 #acBypass .acSources,#acBypass .acSources a{font-size:11px;color:var(--dim);line-height:1.4}
 #acBypass .acSources a{color:var(--mint)}
 #acBypass .acSources{margin-top:10px}
 .acMap{container-type:inline-size}
-@container (max-width:519px){
- #acMapTools{left:5px;right:44px;top:calc(var(--switchH) + 6px);background:none;box-shadow:none;pointer-events:none}
- #acMapTools button{pointer-events:auto;box-shadow:0 2px 6px #00141f50}
- #acMapTools #acFit{display:none}
- #acMapTools #acOverlay{margin-left:auto}
-}
+#acCoast{cursor:grab}#acCoast:active{cursor:grabbing}
+#acCoastMap .mapCredit{right:auto;left:8px;text-align:left}
+:is(#acCoastMap,#acFlat) .y3Key{left:auto;right:9px}
 #acCasts canvas{display:block;width:100%;height:100%;outline-offset:-3px;touch-action:none}
-.acCredit,#acCasts span{position:absolute;bottom:8px;right:8px;border-radius:6px;background:#00171fd9;padding:4px 7px;font-size:10px}
-.acCredit{max-width:calc(100% - 104px);text-align:right}
-.acCredit a{color:white}
-#acCasts span{pointer-events:none;bottom:auto;top:8px;font-size:12px}
+#acCasts span{position:absolute;top:8px;right:8px;border-radius:6px;background:#00171fd9;padding:4px 7px;font-size:12px;pointer-events:none}
 #acNotes{overflow:auto;scrollbar-width:thin;overscroll-behavior:contain;padding:18px 20px;border-left:1px solid var(--border);line-height:1.5}
 #acNotes h3{font-size:21px;letter-spacing:-.02em;line-height:1.23;margin:12px 0 0}
 #acNotes h4{margin:14px 0 0}
@@ -126,18 +112,17 @@
  #amityTitle{margin:0;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  .acSites{padding:0 12px 8px}
  .acSites button{flex:auto;padding-inline:4px}
- .acBusiness{flex:1 0 100%;margin:0}
- .acBusiness a{flex:auto;justify-content:center;min-height:32px;padding:4px 6px;font-size:12px}
+ #acNotes .acBusiness a{flex:auto;justify-content:center}
  /* The window scrolls as one page. A 3D scene fills the screen and its words peek in
     underneath, so people can see there is more. */
  .acBody{display:block;overflow:auto;overscroll-behavior:contain}
  .acMap{--switchH:45px;height:min(58dvh,520px)}
+ .acMap:has(>.mapBox:not([hidden])){height:calc(100% - 34px)}
  .acMap:has(>:is(#acYard3d,#acWorks3d):not([hidden])){height:calc(100% + 46px)}
- #amityStudy:has(:is(#acYard3d,#acWorks3d):not([hidden])) .acSites .acBusiness{display:none}
+ .acSites .acBusiness{display:none}
  #acNotes{overflow:visible;padding:14px 16px 26px;border-left:0}
  #acNotes .acBusiness{display:flex;flex-wrap:wrap;margin-top:18px}
  #acNotes h3{margin-top:8px;font-size:19px}
- .acCredit{font-size:9px}
 }
 /* A big screen gets a bigger window. A tall one, like a monitor turned on its
    end, puts the map over the notes so both get the full width. */
@@ -156,8 +141,8 @@
  #amityTitle{margin:0;font-size:17px}
  .acSites{padding:0 12px 5px}
  .acBody{display:block;overflow:auto;overscroll-behavior:contain}
- .acMap,.acMap:has(>:is(#acYard3d,#acWorks3d):not([hidden])){--switchH:45px;height:max(240px,calc(100% - 24px))}
- #amityStudy:has(:is(#acYard3d,#acWorks3d):not([hidden])) .acSites .acBusiness{display:none}
+ .acMap,.acMap:has(>:is(.mapBox,#acYard3d,#acWorks3d):not([hidden])){--switchH:45px;height:max(240px,calc(100% - 24px))}
+ .acSites .acBusiness{display:none}
  #acNotes{overflow:visible;padding:12px 16px 24px;border-left:0}
  #acNotes .acBusiness{display:flex;flex-wrap:wrap;margin-top:18px}
  .acModes{flex-wrap:wrap}
@@ -179,7 +164,8 @@
 #amityHubs button[aria-pressed=true]{background:#ffcf60;color:#241700;border-color:#ffcf60}
 #amityHubs summary{margin-top:7px;color:#ffcf60;cursor:pointer}
 #amityHubs p{margin:6px 0 0;line-height:1.45}
-@media(max-width:640px){#amityHubs{bottom:84px}#amityHubs span{margin-left:0;margin-top:5px;display:flex}}
+#amityHubs details{padding:0;border:0}
+@media(max-width:760px),(max-height:475px){#amityHubs:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;padding:7px 10px}#amityHubs>b{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}#amityHubs span{display:flex;margin:0}#amityHubs summary{margin:4px 0 2px;font-size:12.5px}}
 #acStations{display:grid;gap:6px;margin:8px 0}
 #acStations button{text-align:left;border-left:6px solid var(--arm);min-height:40px}
 #acStations button[aria-pressed=true]{background:#1b4a55;border-color:var(--arm);color:white}

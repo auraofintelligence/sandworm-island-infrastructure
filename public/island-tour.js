@@ -1,6 +1,7 @@
 import {stops,stopFor} from './tour-scenes.js';
 import {newBuild,buildDate} from './new-build.js';
 import {markets} from './tour-markets.js';
+import {grow,sceneTools} from './scene-tools.js';
 const activeMarket=()=>markets.find(m=>location.hash.endsWith('/'+m.id));
 const $=id=>document.getElementById(id);
 const cover=$('cover'),story=$('story'),finish=$('finish'),drawer=$('drawer');
@@ -91,6 +92,20 @@ function list(bookmarks){
 $('saved').onclick=()=>list(true);
 $('keep').onclick=()=>toggle(current.id);
 $('all').onclick=()=>list(false);
+// A 3D view or a moving picture can fill the screen. Its box stays where it is in the page,
+// because a view that moves starts again. The maps bring a button of their own.
+let filled=false,asked=false;
+function fill(on=!filled){
+ if(on===filled)return;
+ filled=on;$('stage').classList.toggle('filled',on);$('unfill').hidden=!on;
+ for(const e of document.querySelectorAll('header,footer,#trip,article'))e.inert=on;
+ if(on){asked=false;document.documentElement.requestFullscreen?.({navigationUI:'hide'})?.then(()=>{asked=true},()=>{})}
+ else if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});
+ $(on?'unfill':'fill').focus({preventScroll:true})
+}
+$('fill').innerHTML=grow;$('fill').onclick=()=>fill();$('unfill').onclick=()=>fill(false);
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&asked)fill(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')fill(false)});
 
 function showPhoto(action){
  if(!panorama){
@@ -123,6 +138,7 @@ function frameView(action,signal){
  visual.append(frame)
 }
 function reset(){
+ fill(false);
  viewController?.abort();visual.replaceChildren();sphere.hidden=true
 }
 const southSite=()=>/#site\/south(?:-|$)/.test(location.hash);
@@ -288,7 +304,11 @@ async function view(i){
        mapFiles('smbi-roads.json',action==='services'?'smbi-points.json':'coochi-roads.json',
          'smbi-passenger.js','smbi-coverage.js','smbi-network.js','smbi-corridor.js');
        const [{bay}]=await Promise.all([import('./tour-bay.js'),action==='passengers'&&import('./three.min.js')]);
-       if(!signal.aborted)await bay(host,action,signal)
+       const map=!signal.aborted&&await bay(host,action,signal);
+       if(!map||signal.aborted)return;
+       map.scene.classList.add('mapBox');map.svg.parentElement.classList.add('mapStage');
+       const tools=sceneTools(map.scene,{canvas:map.svg,about:'Southern Moreton Bay Islands map',changed:()=>tools.key(tools.open?map.rows():[])});
+       signal.addEventListener('abort',()=>tools.dispose(),{once:true})
      }else{
        $('tag').textContent=action==='markets'?'Scale model · Proposed use':'Dunwich · Reuse target';
        const {showStory}=await import('./tour-stories.js');

@@ -13,7 +13,7 @@ const frames={
  reserve:['images/amity-reserve-site.jpg',153.436,-27.4075,153.443,-27.4]
 }
 const photos=new Map(),ink='#041e29',gold='#ffcf69',cyan='#80ffe2',red='#ff967e'
-export function drawYard(ctx,w,h,state,restore,queue,status){
+export function drawYard(ctx,w,h,state,restore,queue,status,{names=true,near={k:1,x:0,y:0},blocked=[]}={}){
  const {plan,view,target,bearing,progress,targets}=state
  const {site,parts,axis,issues}=plan
  const reserve=site.yard==='reserve',wide=w>510
@@ -22,8 +22,8 @@ export function drawYard(ctx,w,h,state,restore,queue,status){
  const [x,z,width,height]=dial?[...axis.origin,span,span]:land?
   (reserve?[-22,-56,590,650]:[0,-35,265,280]):
   (reserve?[24,0,262,222]:[0,-8,145,150])
- const scale=Math.min((w-12)/width,(h-34)/height)
- const mid=[w/2-x*scale,h/2-z*scale-7]
+ const scale=Math.min((w-12)/width,(h-34)/height)*near.k
+ const mid=[w/2+near.x-x*scale,h/2+near.y-z*scale-7*near.k]
  const screen=([a,b])=>[mid[0]+a*scale,mid[1]+b*scale]
  const [src,west,south,east,north]=frames[site.yard]
  if(!photos.has(src)){
@@ -55,10 +55,10 @@ export function drawYard(ctx,w,h,state,restore,queue,status){
   ctx.beginPath();ctx.moveTo(r,0);ctx.lineTo(-r*.8,r*.65);ctx.lineTo(-r*.35,0);ctx.lineTo(-r*.8,-r*.65);ctx.closePath()
   ctx.lineWidth=1;ctx.strokeStyle=ink;ctx.stroke();ctx.fillStyle=colour;ctx.fill();ctx.restore()
  }
- const occupied=[[0,0,49,43],[0,h-39,w,39]]
+ const occupied=[[0,0,49,43],[0,h-39,w,39],...blocked.map(([l,t,r,b])=>[l,t,r-l,b-t])]
  function tag(p,text,dx=0,dy=0,colour='#fff'){
   const [u,v]=screen(p)
-  if(u<0||v<0||u>w||v>h)return
+  if(!names||u<0||v<0||u>w||v>h)return
   const font=wide?12:10,dh=font+10
   ctx.font='650 '+font+'px system-ui'
   const dw=ctx.measureText(text).width+14

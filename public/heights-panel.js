@@ -103,6 +103,8 @@ export function heightsLayer({view,refresh,frame,lines,hint}){
  }
  return {
    show,get on(){return on},get ground(){return on?ground:null},onTurn(f){turned=f},
+   // For the map key, when the card itself is put away.
+   key:()=>on?[{ramp:stops,marks:['Sea','100','200 m']},{kind:'area',colour:flatColour,text:'Flat enough for a '+size()+' m yard'}]:[],
    tap(x,z){if(!on||!ground.covers(x,z))return false;choose('Here',x,z,false);return true},
    choose:(name)=>{const p=hqIdeas.find(i=>i.name===name);if(p)choose(p.name,p.x,p.z,true)},
    draw(ctx,cam){

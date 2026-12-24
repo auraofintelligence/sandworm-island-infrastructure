@@ -5,6 +5,7 @@ import {retrieval} from './cutterhead-retrieval.js';
 import {transport} from './cutterhead-transport.js';
 import {buildHead} from './cutterhead-model.js';
 import {sceneControls} from './scene-controls.js';
+import {sceneTools} from './scene-tools.js';
 import {connectTrialLinks,yardContext} from './mallon-links.js';
 
 const $=id=>document.getElementById(id),canvas=$('heads');
@@ -214,21 +215,24 @@ function viewer(T){
  light(0xffedce,2.35,-4,5,5);light(0xaecaff,1.8,4,1,2);light(0xffcf92,3,1,-3,-5);light(0xc4eeff,3.3,-3,4,-3);
  const base=new T.Vector3();let closer=1;
  const fitAgain=()=>{closer=1;controls.reset()},frameUp=()=>{if(inScene()&&heads[0])render();else size()};
- let tilt=-.13,yaw=.28,spin=0,heads=[],pixels=1,rotating=false,prev=0,animation;
+ let tilt=-.13,yaw=.28,spin=0,heads=[],pixels=1,rotating=false,prev=0,tall=false,animation;
  let lastMode=mode;
+ const tools=sceneTools($('plate'),{canvas,about:'Cutterheads',from:$('scenes'),none:'Side by side',changed:()=>frameUp()});
+ // On a wide screen the buttons sit on the picture, so the heads keep clear of them.
+ const spare=()=>tools.phone?[26,0]:tools.open?[120,0]:[100,10];
  render=()=>{
    if(inScene()&&heads[0]){
      heads[0].rotation.set(tilt,yaw+spin,0,'XYZ');
      const box=new T.Box3().setFromObject(heads[0]);
      const w=canvas.clientWidth,h=canvas.clientHeight;
      if(!w||!h)return;
-     const s=Math.min((w-24)/(box.max.x-box.min.x),(h-100)/(box.max.y-box.min.y));
+     const s=Math.min((w-24)/(box.max.x-box.min.x),(h-spare()[0])/(box.max.y-box.min.y));
      const cx=(box.min.x+box.max.x)/2,cy=(box.min.y+box.max.y)/2;
-     base.set(cx,cy-10/s,0);const {x,y}=controls.offset,z=closer/2/s;
+     base.set(cx,cy-spare()[1]/s,0);const {x,y}=controls.offset,z=closer/2/s;
      Object.assign(camera,{left:cx+x-w*z,right:cx+x+w*z,top:base.y+y+h*z,bottom:base.y+y-h*z});
      camera.updateProjectionMatrix()
    }else heads.forEach((head,i)=>{
-     head.rotation.set(tilt,yaw,spin,'YXZ');head.position.set((i-(heads.length-1)/2)*pixels,0,0)
+     head.rotation.set(tilt,yaw,spin,'YXZ');const at=(i-(heads.length-1)/2)*pixels;head.position.set(tall?0:at,tall?-at:0,0)
    });
    renderer.render(scene,camera)
  };
@@ -236,10 +240,12 @@ function viewer(T){
    const w=canvas.clientWidth,h=canvas.clientHeight;
    if(!w||!h)return;
    renderer.setSize(w,h,false);
-   const slots=heads.length||1,s=mode==='detail'?Math.max(w,h)*.57:Math.min((w/slots-14)/2.12,(h-89)/2.10);
+   // Two heads stand one above the other on a tall screen.
+   const slots=heads.length||1;tall=slots>1&&h>w*1.15;$('plate').classList.toggle('tall',tall);
+   const s=mode==='detail'?Math.max(w,h)*.57:tall?Math.min((w-24)/2.12,(h-spare()[0])/slots/2.5):Math.min((w/slots-14)/2.12,(h-spare()[0]+11)/2.10);
    if(s<=0)return;
-   pixels=w/slots/s;
-   base.set(0,-11/s,0);const {x,y}=controls.offset,z=closer/2/s;
+   pixels=(tall?(h-spare()[0])/slots:w/slots)/s;
+   base.set(0,-spare()[1]/s,0);const {x,y}=controls.offset,z=closer/2/s;
    Object.assign(camera,{left:x-w*z,right:x+w*z,top:base.y+y+h*z,bottom:base.y+y-h*z});
    camera.updateProjectionMatrix();render()
  }

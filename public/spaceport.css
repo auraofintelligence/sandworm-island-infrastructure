@@ -61,3 +61,5 @@ summary{cursor:pointer;color:var(--sea);font-size:.93rem;padding:12px 0}
  figcaption span{gap:4px}i{width:11px}
  #places button{font-size:.86rem;padding:8px}
 }
+#sea{border-radius:14px}
+.y3Phone>canvas{aspect-ratio:auto!important;height:54dvh;border-radius:0;box-shadow:none}.y3Full>canvas{aspect-ratio:auto!important;border-radius:0}

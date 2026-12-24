@@ -4,7 +4,7 @@ import {fieldGrid,rect,sportsAreas,plantPad} from './yard-plans.js';
 
 // A common site grid keeps the factory and the community reuse plan in
 // register with the same perimeter tracks. Dimensions are local metres.
-export function drawHQ({centre,land,mode,club,axis,path,dot,label,scale}){
+export function drawHQ({centre,land,mode,club,axis,path,dot,label,scale,names=true}){
  if(!land.length)return;
  const [clearing,...parcels]=land,grid=fieldGrid(centre);
  const pin=local([153.42437,-27.506]);
@@ -29,7 +29,7 @@ export function drawHQ({centre,land,mode,club,axis,path,dot,label,scale}){
    pad([x,y+h*.23,w-1,h*.44],'#8aa9b7','#8aa9b7',.5);
    for(let u=x-w/2+6;u<x+w/2;u+=8)path([grid(u,y-h/2),grid(u,y+h/2)],'#10314359',.8)
  };
- const marker=(x,y,text,short)=>label(grid(x,y),scale>.68?text:short,0,0,'#fff');
+ const marker=(x,y,text,short)=>label(grid(x,y),names&&scale>.68?text:short,0,0,'#fff');
  // The access track meets the north-eastern corner. Keep the centre
  // available for circulation, growing space and a retained grove.
  road([[243,-33],[201,-11],[76,-10],[20,-9],[-73,-9]],club?8:13,club?'#dbc899':'#626e76');

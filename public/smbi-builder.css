@@ -33,11 +33,32 @@ summary{font-weight:600;cursor:pointer;color:#9de6db}
 .cta{display:block;text-align:center;margin:10px 0}
 #profile{width:100%;background:#061a23;border-radius:10px}
 @media(max-width:800px){
- header{padding:8px 10px}h1{font-size:18px}header a{font-size:10px}button{font-size:12px;padding:7px}nav{flex-wrap:wrap;justify-content:end;gap:3px}
- main{grid-template-columns:1fr;grid-template-rows:55% 45%}
+ /* The links make one line, and the title and buttons the next. The map gets the most room. */
+ header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;padding:7px 10px}header>div{display:contents}
+ .links{grid-column:1/-1;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+ h1{overflow:hidden;font-size:17px;white-space:nowrap;text-overflow:ellipsis}header a{font-size:11.5px}button{font-size:12px;padding:7px}nav{justify-content:end;gap:3px}
+ main{grid-template-columns:1fr;grid-template-rows:minmax(0,76fr) minmax(0,24fr)}
  #tools{top:6px;left:6px;gap:3px}#foot{font-size:12px;left:6px;right:6px;bottom:4px}
  #zoom{right:6px;top:27%}#zoom button{padding:5px}aside{padding:9px 14px}
 }
+/* A phone on its side: one slim heading, and a narrower list. */
+@media(max-height:500px){
+ header{padding:4px 12px}header>div{display:flex;align-items:center;gap:14px;min-width:0}h1{order:-1;flex:none;font-size:17px}
+ .links{overflow-x:auto;white-space:nowrap;scrollbar-width:none}main{grid-template-columns:minmax(0,1fr) 270px;grid-template-rows:minmax(0,1fr)}
+}
+/* The names, key and full screen switches. On a phone they share a row with the tools. */
+#map{--keyUp:78px}
+#map>canvas{position:absolute}
+#map .y3Tools{top:13px;right:13px}
+#map.y3Phone{--keyUp:9px;background:#0b222b}
+#map.y3Phone #tools{position:static;max-width:none;flex-wrap:nowrap;border:0;background:none}
+#map.y3Phone #zoom{top:9px;right:9px;padding:0;border:0;background:none}
+#map.y3Phone #zoom button:not(#home),#map.y3Full :is(#tools,#zoom,#hint){display:none}
+#map.y3Phone #zoom #home{min-height:36px;padding:7px 11px;font-size:12.5px}
+#map.y3Phone #foot{display:contents}
+#map.y3Phone #hint{grid-area:5/1/6/3;overflow:hidden;padding:0 12px 7px;font-size:12px;line-height:1.35;white-space:nowrap;text-overflow:ellipsis}
+#map.y3Phone #credit{position:absolute;right:6px;bottom:calc(var(--low,0px) + 6px);max-width:62%;padding:3px 7px;border-radius:6px;background:#00171fc4;font-size:10px;line-height:1.3;text-align:right}
+#map.y3Full{--keyUp:14px}#map.y3Full #foot{inset:auto 8px 8px auto;padding:3px 7px;border:0}
 
 #reach{border-block:1px solid #34515d;margin-top:10px;padding-bottom:6px}
 #areas{display:flex;gap:3px;flex-wrap:wrap}

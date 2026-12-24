@@ -36,7 +36,8 @@ export function trackView(T,canvas){
  let size=1,factor=1;
  function rebuild(traces,scale,exag){
    for(const mesh of route.children)mesh.geometry.dispose();route.clear();
-   factor=exag;size=Math.max(2.15,4.25/scale);
+   // From far away the tubes and stops shrink, so a busy coast stays readable.
+   factor=exag;size=Math.max(2.15,4.25*Math.max(.6,Math.min(1,scale/.05))/scale);
    const xyz=node=>new T.Vector3(node.x,-node.d*exag,node.z);
    while(skins.length>traces.length)skins.pop().dispose();
    traces.forEach(({path,points,colour},i)=>{

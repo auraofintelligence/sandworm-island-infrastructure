@@ -1,5 +1,6 @@
 import {validate,key,measure} from './smbi-network.js';
 import {sceneControls} from './scene-controls.js';
+import {sceneTools} from './scene-tools.js';
 import {options,pack} from './smbi-corridor.js';
 import {crewPod} from './smbi-crew.js';
 import {maintenance} from './smbi-rail.js';
@@ -20,6 +21,11 @@ const params=new URLSearchParams(location.search),link=params.get('run');
 const quick=window.parent!==window&&params.has('quick');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const switchView=$('inspectionView'),issue=$('issue');
+// The list beside the picture shows each pipe's colour. Full screen puts that list away,
+// so the key takes its place there.
+const tools=sceneTools($('stage'),{canvas,about:'Service tunnel',from:$('views'),changed:()=>{pipeKey();draw()}});
+tools.naming(false);
+function pipeKey(){tools.key(tools.open&&services?services.filter(o=>o.count>0).map(o=>({kind:'dot',colour:o.tint,text:o.name})):[])}
 switchView.style.cssText='position:absolute;z-index:4;padding:8px 13px;background:#062d35ef;color:#effefe;border:1px solid #88d7ce;border-radius:20px;cursor:pointer;font:650 13px/1.25 system-ui';
 issue.style.cssText='position:absolute;z-index:3;padding:6px 10px;background:#08242cf5;color:#fff2ce;border:1px solid #ffcb70;border-radius:8px;pointer-events:none;white-space:nowrap;font:650 13px/1.3 system-ui';
 const lamp=new T.PointLight(0xb9f2ff,0,1800,2);
@@ -166,11 +172,9 @@ function geometry(d){
 }
 function draw(){
  if(!shell)return;
- const small=innerWidth<=880,w=Math.max(1,quick||small?innerWidth:innerWidth-402);
- const h=quick?Math.max(1,innerHeight):Math.max(100,small?innerHeight*.54-111:innerHeight-155);
+ const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);
  const ratio=renderer.getPixelRatio();
- if(canvas.width!==Math.floor(w*ratio)||canvas.height!==Math.floor(h*ratio))renderer.setSize(w,h);
- canvas.style.left=quick||small?'0':'402px';canvas.style.top=quick?'0':small?'65px':'85px';
+ if(canvas.width!==Math.floor(w*ratio)||canvas.height!==Math.floor(h*ratio))renderer.setSize(w,h,false);
  camera.aspect=w/h;
  // Cut away the near camera pedestal inside the virtual panorama.
  camera.near=scanInside()?265:1;
@@ -206,8 +210,8 @@ function draw(){
    target.set(inspector.rig.position.x,-145,eye.z*.60);
    dist=zoom*Math.max(3670,4370/camera.aspect);
    lamp.position.copy(eye);
-   switchView.style.top=canvas.offsetTop+12+'px';
-   switchView.style.right=innerWidth-canvas.offsetLeft-w+12+'px'
+   switchView.style.top=quick?'12px':'54px';
+   switchView.style.right='12px'
  }else if(quick&&mode==='cut'){
    // Fit the cylinder against all four edges of the camera frustum. This
    // keeps the open end in frame when rotating a long bore on a phone.
@@ -298,7 +302,7 @@ function rebuild(){
    }
  }
  $('haul').textContent=lines.join('\n');
- geometry(d);draw()
+ geometry(d);pipeKey();draw()
 }
 function view(next){
  const previous=mode;
@@ -414,7 +418,7 @@ function span(){
  if(!e)throw Error();
  return {net,e}
 }
-window.onresize=draw;
+new ResizeObserver(()=>draw()).observe(canvas);
 let saved;
 if(params.has('robot')){
  $('crew').checked=false;$('bore').value=1.5;$('cutSize').value=1.8

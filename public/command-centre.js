@@ -8,6 +8,7 @@ import {drawShore} from './shore-route.js';
 import {newBuild} from './new-build.js';
 import {satelliteLayer} from './tunnel-ground.js';
 import {segments,streets} from './smbi-coverage.js';
+import {sceneTools} from './scene-tools.js';
 const $=id=>document.getElementById(id);
 const studio='tunnel-studio.html?start=straddie',trial=studio+'&service=stages',yard='mallon-yard.html?',station='gumpi-stations.html?site=';
 const icons={
@@ -97,9 +98,12 @@ const amityLines=amityStudy(window.THREE).routes;
 const layer=satelliteLayer(draw,()=>{}),bay=new Image();
 bay.onload=draw;
 let area,mains=utility?segments(utility):null;
+const tools=sceneTools(map,{canvas,about:'Project map',changed:draw});
 function draw(){
- if(!area||area==='workshop'||!map.clientWidth)return;
- const w=map.clientWidth,h=map.clientHeight,d=Math.min(2,devicePixelRatio);
+ if(!area||area==='workshop'||!canvas.clientWidth)return;
+ // The links on the map name the lines. Full screen has room for a key as well.
+ tools.key(!tools.open?[]:area==='smbi'?[{colour:'#a5eaff',text:'Street mains'}]:(area==='gumpi'?routes.filter(l=>l.name==='Dunwich'):routes).map(l=>({colour:l.colour,text:l.name})).concat(area==='straddie'?[{colour:'#ffcf60',text:newBuild.title}]:[]));
+ const w=canvas.clientWidth,h=canvas.clientHeight,d=Math.min(2,devicePixelRatio);
  canvas.width=w*d;canvas.height=h*d;ctx.scale(d,d);
  const localLoop=area==='gumpi',smbi=area==='smbi';
  const [x,y]=local(localLoop?[153.4046,-27.4977]:smbi?[153.376,-27.648]:[153.473,-27.55]);

@@ -9,6 +9,8 @@ import {straddieStart} from './straddie-start.js';
 import {centralSite} from './mallon-layout.js';
 import {streetEnds} from './mallon-streets.js';
 import {townNotes} from './town-panel.js';
+import {sceneTools} from './scene-tools.js';
+import {flatView} from './flat-view.js';
 
 // Fixed points in the supplied views, independent of the editable alignments.
 // HQ is the centre of the marked clearing, not the launcher centreline.
@@ -76,9 +78,8 @@ export function attachYards(routes,edit,online,editor){
        return {...r,name:l.name,colour:l.colour,points:r.anchors.map((p,i)=>({...p,name:l.points[i].name}))}
      })
  }
- let key='hq',mode='plan',zoom=1,study,grid,imagery,frame,club=false;
+ let key='hq',mode='plan',study,grid,imagery,frame,club=false;
  let option,target,lot,strip,axis,land=[],depots=[],estate=[],problem=false;
- let pan=[0,0],drag,pixels;
  // The concrete plant and the bus depot open as they stand today, in 3D. The flat
  // plans of what could be added sit behind the other tabs.
  const real={depot:'plant',bus:'bus'},stage=$('yardToday');let today,showing,building=0;
@@ -94,6 +95,7 @@ export function attachYards(routes,edit,online,editor){
    }catch(error){console.error(error);if(mine===building)stage.innerHTML='<p class="y3Wait">This 3D scene needs WebGL. The notes and the site plan cover the same place.</p>'}
  }
  const queue=()=>{if(!frame&&dialog.open)frame=requestAnimationFrame(draw)};
+ const near=flatView(canvas,{changed:queue,least:.3,most:8,roam:3}),tools=sceneTools($('yardFlat'),{canvas,about:'Yard map',changed:queue});
  function showLoad(){
    const diameter=Number($('yardCut').value);
    const drives=study.drives.map(r=>r===study.route&&option?option.route:r);
@@ -108,7 +110,7 @@ export function attachYards(routes,edit,online,editor){
    const {site,centre,airportGap,route}=study;
    const hq=key==='hq',bus=key==='bus',depot=key==='depot'||bus,after=hq&&club,data=grid?.[site.grid];
    const now=depot&&mode==='today';
-   $('yardTodayTab').hidden=!depot;stage.hidden=!now;$('yardNotes').classList.toggle('asToday',now);
+   $('yardTodayTab').hidden=!depot;stage.hidden=!now;$('yardFlat').hidden=now;$('yardNotes').classList.toggle('asToday',now);
    dialog.querySelector('.yardAtlas').classList.toggle('asToday',now);
    if(now){$('yardNow').innerHTML=townNotes(real[key]);openToday(real[key])}else closeToday();
    const coords=depot?bus?busTarget:plantTarget:null;
@@ -177,9 +179,23 @@ export function attachYards(routes,edit,online,editor){
    for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.location===key));
    for(const b of dialog.querySelectorAll('[data-layer]'))b.setAttribute('aria-pressed',String(b.dataset.layer===mode));
    for(const b of dialog.querySelectorAll('[data-phase]'))b.setAttribute('aria-pressed',String((b.dataset.phase==='club')===club));
-   showLoad();queue()
+   tools.key(yardKey());showLoad();queue()
  }
- function reset(){zoom=1;pan=[0,0]}
+ const reset=()=>near.home();
+ // What the lines and numbers mean on the drawing that is open.
+ function yardKey(){
+   const {site,route}=study,bus=key==='bus',one=r=>({colour:r.colour,text:r.name});
+   if(mode==='terrain')return [{kind:'none',text:'Height above the sea, in metres'}];
+   if(mode==='region'){
+     const [x,z]=local([153.418,-27.4996]);
+     return displayedRoutes().filter(r=>r.path.some(p=>Math.abs(p.x-x)<2000&&Math.abs(p.z-z)<3000)).map(one)
+   }
+   if(key==='hq'&&mode==='lots')return [{colour:'#93ffe3',text:'Edge of the clearing'},{kind:'dash',colour:'#ffce77',text:'Lots'},{kind:'dot',colour:'#6ecbff',text:'Irrigation point'}];
+   if(key==='hq')return [...(club?['Volleyball courts','Shared fields','Clubhouse','Cinema lawn']:['Wash and sort','Ring casting','Assembly and repairs','Stock bays']).map((text,i)=>({n:i+1,text})),...(route?[one(route)]:[])];
+   if(key==='mallon')return [{colour:'#91f0dc',text:'North yard'},{kind:'dash',colour:'#ffc56c',text:'South yard, a sketch'},...displayedRoutes().filter(r=>['Dunwich','Bummiera line','Airport line'].includes(r.name)).map(one)];
+   return [{kind:'area',colour:'#0fa796',text:bus?'Bus depot':'Concrete plant'},...(mode!=='lots'&&strip?[{kind:'area',colour:'#ffcf74',text:'Room for a straight launch'}]:[]),
+     ...(option?[{colour:'#d589ff',text:site.line+', moved to fit'},{kind:'dash',colour:'#efa8ff',text:site.line+' on the plan now'}]:route?[one(route)]:[])]
+ }
  function select(k){
    key=k;study=yardStudy(displayedRoutes(),k);reset();
    if(real[key])mode=layer||'today';else if(mode==='today')mode='plan';
@@ -197,9 +213,10 @@ export function attachYards(routes,edit,online,editor){
    const span=terrain?346:site.span;
    const depot=key==='bus'||key==='depot';
    const [baseX,baseZ]=region?local([153.418,-27.4996]):terrain?centre:depot?target:key==='hq'?[centre[0]-10,centre[1]-31]:centre;
-   const cx=baseX+pan[0],cz=baseZ+pan[1];
-   const scale=zoom*(region?Math.min(w/4230,h/6030):Math.min(w,h)/span);pixels=scale;
-   const view=projection(cx,cz,w/2,h/2,scale,0,0,1),screen=view.screen;
+   // The plan sits in the clear part of the picture: above the key on a phone.
+   const {top,low}=tools.room,tall=low-top;
+   const scale=near.k*(region?Math.min(w/4230,tall/6030):Math.min(w,tall)/span);
+   const view=projection(baseX,baseZ,w/2+near.x,h/2+((top+low-h)/2)*near.k+near.y,scale,0,0,1),screen=view.screen;
    ctx.fillStyle='#123f49';ctx.fillRect(0,0,w,h);
    ctx.save();ctx.transform(...view.matrix);
    imagery(ctx,w,h,scale,view,online);ctx.restore();
@@ -216,7 +233,8 @@ export function attachYards(routes,edit,online,editor){
    function label(p,str,dx=0,dy=0,c='#fff'){
      ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
      const [a,b]=screen(...p),width=ctx.measureText(str).width+16;
-     if(a<0||a>w||b<0||b>h)return;
+     // Numbers belong to the key, so they stay when the names go.
+     if(!tools.names&&!/^\d$/.test(str)||a<0||a>w||b<0||b>h)return;
      const x=Math.max(width/2+3,Math.min(w-width/2-3,a+dx)),y=b+dy;
      ctx.fillStyle='#061c26ed';ctx.beginPath();ctx.roundRect(x-width/2,y-11,width,22,6);ctx.fill();
      ctx.fillStyle=c;ctx.fillText(str,x,y)
@@ -262,14 +280,15 @@ export function attachYards(routes,edit,online,editor){
        }
      }
    }else{
-     const args={centre:depot?target:centre,land,mode,club,axis,path,dot,label,scale};
+     const args={centre:depot?target:centre,land,mode,club,axis,path,dot,label,scale,names:tools.names};
      if(depot)drawDepot({...args,lot,strip,bus:key==='bus'});
      else drawHQ(args)
    }
    const step=[1000,500,200,100,50,20,10].find(k=>k*scale<=w*.24)||10;
    ctx.fillStyle='white';ctx.fillRect(16,h-20,step*scale,3);
    ctx.textAlign='left';ctx.font='bold 12px system-ui';ctx.lineWidth=4;ctx.strokeStyle='#00171b';
-   ctx.strokeText(format(step),16,h-32);ctx.fillText(format(step),16,h-32)
+   ctx.strokeText(format(step),16,h-32);ctx.fillText(format(step),16,h-32);
+   ctx.strokeText('↑ N',13,22);ctx.fillText('↑ N',13,22)
  }
  async function loadData(){
    problem=false;
@@ -299,13 +318,6 @@ export function attachYards(routes,edit,online,editor){
  $('yardCut').oninput=showLoad;
  for(const b of dialog.querySelectorAll('[data-phase]'))b.onclick=()=>{club=b.dataset.phase==='club';mode='plan';reset();showDetail()};
  for(const b of dialog.querySelectorAll('[data-layer]'))b.onclick=()=>{mode=b.dataset.layer;reset();showDetail()};
- for(const b of dialog.querySelectorAll('[data-zoom]'))b.onclick=()=>{zoom=Math.max(.45,Math.min(4,zoom*Number(b.dataset.zoom)));queue()};
- canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,...pan]};
- canvas.onpointermove=e=>{
-   if(!drag||!pixels)return;
-   pan=[drag[2]+(drag[0]-e.clientX)/pixels,drag[3]+(drag[1]-e.clientY)/pixels];queue()
- };
- canvas.onlostpointercapture=()=>{drag=null};
  $('yardApply').onclick=()=>{
    if(!option||!editor.fits(study.route,option.plan))return;
    dialog.close();editor.apply(study.route,option,axis)

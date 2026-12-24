@@ -25,20 +25,17 @@
 }
 .tour-straddie .ts-stop{pointer-events:none}
 .tour-straddie:has([data-choice="8"]) .ts-track{cursor:pointer}
-.tour-straddie .ts-toolbar,.tour-straddie .ts-attribution{
+.tour-straddie .ts-attribution{
  position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:space-between;
 }
-.tour-straddie .ts-toolbar{top:0;gap:5px;padding:10px 12px;background:linear-gradient(#001b2799,transparent)}
-.tour-straddie .ts-toolbar button{
- border:1px solid #c2eee766;background:#062931e8;border-radius:22px;white-space:nowrap;
- padding:7px 11px;font-size:13px;font-weight:680;
-}
-.tour-straddie .ts-north{display:flex;align-items:center;gap:4px;font-weight:800;text-shadow:0 1px 2px #082b2e}
+.tour-straddie .mapBox:not(.y3Phone) .ts-toolbar{left:52px}
+.tour-straddie .mapBox.y3Phone :is(canvas,.ts-map){position:relative;grid-area:1/1/2/3;min-height:0}
+.tour-straddie .ts-north{position:absolute;top:13px;left:12px;display:flex;align-items:center;gap:4px;font-weight:800;text-shadow:0 1px 2px #082b2e}
 .tour-straddie .ts-north::before{
  content:'';width:14px;height:21px;background:var(--foam);clip-path:polygon(50% 0,100% 100%,50% 78%,0 100%);
 }
 .tour-straddie .ts-attribution{
- bottom:0;align-items:end;padding:18px 12px 9px;gap:7px;
+ bottom:var(--low,0);align-items:end;padding:18px 12px 9px;gap:7px;
  background:linear-gradient(transparent,#011d2bde 60%);font-size:10px;line-height:1.23;
  text-align:right;text-shadow:1px 1px 2px #02202a;color:white;
 }
@@ -82,8 +79,15 @@
  .tour-straddie .ts-options button{min-height:36px;gap:5px;justify-content:start}
  .tour-straddie .ts-options [data-choice="8"]{grid-column:1/-1;justify-content:center}
 }
+/* A phone on its side: the map and the list of lines fit on the screen together. */
+@media(max-height:475px) and (min-width:566px){
+ #stage:has(.tour-straddie){min-height:0;height:97svh}
+ .tour-straddie .ts-panel{grid-template-columns:minmax(0,1fr) minmax(0,.86fr)}
+ .tour-straddie .ts-menu{padding:9px 11px;gap:7px}.tour-straddie .ts-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ .tour-straddie .ts-options .ts-new{grid-column:1/-1}.tour-straddie .ts-note{padding:7px 12px;font-size:12.5px}
+}
 @media(max-width:565px){
- #stage:has(.tour-straddie){min-height:clamp(712px,91svh,840px)}
+ #stage:has(.tour-straddie){min-height:clamp(790px,118svh,960px)}
 }
 
 @media (prefers-reduced-motion:reduce){.tour-straddie .ts-rider{display:none}}

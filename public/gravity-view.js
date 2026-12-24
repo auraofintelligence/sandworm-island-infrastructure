@@ -1,5 +1,6 @@
 import {gravityRig} from './gravity-rig.js'
 import {sceneControls} from './scene-controls.js'
+import {sceneTools} from './scene-tools.js'
 
 export function mountRig(T,canvas,controls,bank=null){
  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true})
@@ -73,6 +74,7 @@ export function mountRig(T,canvas,controls,bank=null){
    choose('cage')
  }
  choose(view)
+ sceneTools(canvas.parentElement,{canvas,about:'Gravity battery',from:controls[0].parentElement,changed:()=>{dirty=true}}).naming(false)
  const size=new ResizeObserver(()=>{
    renderer.setSize(Math.max(1,canvas.clientWidth),Math.max(1,canvas.clientHeight),false)
    dirty=true

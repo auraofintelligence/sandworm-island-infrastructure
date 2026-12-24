@@ -52,7 +52,8 @@ test('On a phone the map fills most of the screen and nothing covers it',{timeou
   for(let i=0;i<90;i++){await pause(500);if(await page.evaluate("!!document.querySelector('.yard3d .y3Tools')&&[...document.querySelectorAll('.yard3d .y3Wait')].every(e=>e.hidden)"))break}
   await pause(1200);return page.evaluate(look)
  }
- const press=async name=>{await page.evaluate("[...document.querySelectorAll('[data-tool="+name+"]')].find(b=>b.offsetParent).click()");await pause(900);return page.evaluate(look)}
+ // The studio behind this window has switches of its own now, so press the ones on top.
+ const press=async name=>{await page.evaluate("[...([...document.querySelectorAll('dialog[open]')].pop()||document).querySelectorAll('[data-tool="+name+"]')].find(b=>b.offsetParent).click()");await pause(900);return page.evaluate(look)}
  // An iPhone shows about 390 by 664 once its own bars are counted.
  let seen=await open('phase=history&year=2026',390,664);if(!seen)return t.skip('No 3D here')
  assert.ok(seen.share>.55,'the map has '+Math.round(seen.share*100)+'% of the screen');assert.deepEqual(seen.over,[]);assert.ok(seen.names>0&&seen.names<=4,seen.names+' names');assert.ok(seen.key)

@@ -40,7 +40,7 @@ function locate(p,points,taken,w,h,width,height){
  return choice
 }
 
-export function networkMap(canvas){
+export function networkMap(canvas,named=()=>true){
  const ctx=canvas.getContext('2d');
  let site=null,selected=new Set(),closed=false;
  function paint(){
@@ -100,7 +100,7 @@ export function networkMap(canvas){
    for(const p of points){
      const width=ctx.measureText(p.name).width+12;
      const box=p.box=locate(p,points,taken,w,h,width,height);
-     if(Math.hypot(box.lineX-p.x,box.lineY-p.y)>10)line([[p.x,p.y],[box.lineX,box.lineY]],p.colour,1)
+     if(named()&&Math.hypot(box.lineX-p.x,box.lineY-p.y)>10)line([[p.x,p.y],[box.lineX,box.lineY]],p.colour,1)
    }
    for(const {id,x,y,name,colour,active,box} of points){
      if(id!=='range'){
@@ -111,6 +111,7 @@ export function networkMap(canvas){
          ctx.strokeStyle=colour;ctx.lineWidth=1;ctx.stroke()
        }
      }
+     if(!named())continue;
      ctx.fillStyle=active?colour:'#061a25f2';
      ctx.beginPath();ctx.roundRect(box.x-box.width/2,box.y-height/2,box.width,height,5);ctx.fill();
      ctx.fillStyle=active?ink:colour;ctx.fillText(name,box.x,box.y+.5)
@@ -123,6 +124,7 @@ export function networkMap(canvas){
  const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(paint):null;
  observer?.observe(canvas);
  return {
+   paint,
    draw(position,ids=[]){
      if(closed)return;
      site=Array.isArray(position)&&position.length===2&&position.every(Number.isFinite)?position:null;

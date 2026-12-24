@@ -105,6 +105,7 @@ dialog::backdrop{background:#031b20c9}dialog button{font-size:26px}#drawerText{m
  footer{font-size:12px}footer nav{gap:10px}#trip{gap:10px;font-size:12px}#progress{gap:3px}
  #tag{font-size:12px;top:10px;left:10px}#switches button{font-size:14px;padding:9px 12px}
  #choices img{width:42px;height:42px}#choices a{font-size:15px}
+ #stage{height:clamp(260px,46svh,560px)}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
@@ -132,6 +133,7 @@ dialog::backdrop{background:#031b20c9}dialog button{font-size:26px}#drawerText{m
 #stage:has(.pod-studio){min-height:480px}
 @media(min-width:961px){#stage:has(.pod-studio){min-height:605px}}
 #stage:has(.pod-studio) #tag{display:none}
+@media(max-width:620px){#stage:has(.pod-studio){min-height:clamp(560px,92svh,680px)}}
 .pod-studio{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;background:#092831;container-type:inline-size}
 .pod-options,.pod-views,.pod-playback{display:flex;align-items:center;justify-content:center;gap:4px;padding:10px;background:#0b3238}
 .pod-studio button{border-radius:20px;font-size:clamp(12px,2.9cqw,15px);line-height:1.1;font-weight:650;padding:8px 2cqw;min-height:40px}
@@ -151,8 +153,27 @@ dialog::backdrop{background:#031b20c9}dialog button{font-size:26px}#drawerText{m
  .pod-caption{padding:5px 10px 10px}
 }
 
-header .mapIndex{font-size:.88rem;white-space:nowrap}@media(max-width:500px){header{flex-wrap:wrap}header nav{flex-wrap:wrap}}
+header .mapIndex{font-size:.88rem;white-space:nowrap}#saved i{font-style:normal}
+/* On a phone the heading keeps to one row, so the picture starts higher. */
+@media(max-width:500px){header{padding-block:8px}header nav{gap:4px}header .mapIndex{font-size:13px;padding:7px 5px}#choose{padding:7px 5px}#saved{padding:6px 9px}#saved i{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}}
 
 .pod-options{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.pod-options button{padding-inline:2px;overflow-wrap:anywhere}
 @container(max-width:396px){.pod-options{grid-template-columns:repeat(4,minmax(0,1fr))}.pod-options button{min-height:34px}}
 @container(max-width:326px){.pod-options{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Full screen for a stop with a 3D view or a moving picture. The maps have their own. */
+#fill{display:none;flex:none;place-items:center;width:36px;height:34px;padding:0;border:1px solid var(--edge);border-radius:10px;color:var(--mint)}
+.spread:has(#visual :is(iframe,canvas)):not(:has(#stage .y3Tools))>article #fill{display:grid}
+#unfill{position:absolute;right:calc(10px + env(safe-area-inset-right));top:calc(9px + env(safe-area-inset-top));z-index:6;min-height:40px;padding:5px 14px;border:1px solid #9fd8cf55;border-radius:10px;background:#0f2e39;color:#fff;font:700 13px/1.2 system-ui}
+#stage.filled{position:fixed!important;inset:0;z-index:80;width:100vw;height:100dvh!important;min-height:0!important;max-height:none;border-radius:0}
+/* One slim bar on top: what it is, and the way out. The picture has the rest. */
+#stage.filled #visual{top:calc(58px + env(safe-area-inset-top));height:auto}
+#stage.filled #tag{display:block!important;top:calc(14px + env(safe-area-inset-top));left:12px}
+/* The pod picture comes first on a phone: then its views, the words and the choice of pod. */
+.pod-studio.y3Phone{grid-template:minmax(0,1fr) repeat(4,auto)/minmax(0,1fr) auto}
+.pod-studio.y3Phone .pod-views{justify-content:flex-start;gap:4px;background:none}
+.pod-studio.y3Phone .pod-caption{grid-area:4/1/5/3;padding:0 12px 9px}.pod-studio.y3Phone .pod-options{grid-area:5/1/6/3}
+.pod-studio:not(.y3Phone,.y3Full) .pod-views{position:static;grid-area:4/1}
+.pod-studio:not(.y3Phone,.y3Full) .y3Tools{position:static;grid-area:4/1;align-self:center;justify-self:end;margin-right:10px}
+/* A phone on its side: a map and its words fit on the screen together. */
+@media(max-height:475px) and (min-width:566px){#story #stage:has(.mapBox,.yard3d):not(:has(.bay-coverage)){height:97svh;min-height:0}}

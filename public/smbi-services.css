@@ -21,13 +21,20 @@ h1{font-size:27px}
 #controls .service.selected{background:#1b454e;outline:1px solid #82ecda;border-radius:7px}
 .service.head{color:#9bbac4;font-size:11px;margin-top:14px}
 .service.head strong{color:#edf6fa;font-size:13px}
-#legend{position:absolute;bottom:22px;left:calc(50% + 200px);transform:translateX(-50%);text-align:center;color:#bfd7dd;pointer-events:none;font-size:13px;width:max-content}
+#stage{position:absolute;inset:85px 0 0 402px;--keyUp:12px}
+#stage>#scene{position:static;height:calc(100% - 70px)}
+#stage.y3Full>#scene{height:100%}
+#legend{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);text-align:center;color:#bfd7dd;pointer-events:none;font-size:13px;width:max-content}
 #selection{display:block;color:#a3f5de;font-size:16px}
 #scene{touch-action:none}
 @media(max-width:880px){
  header{display:flex;padding:9px 10px}header a{font-size:11px}h1{font-size:18px}header button{padding:7px;font-size:11px}
- #controls{top:54%;bottom:6px;width:calc(100% - 12px);left:6px;padding:10px}
- #legend{bottom:47%;left:50%;font-size:11px}#selection{font-size:13px}
+ /* The picture takes the top half and more. The choices scroll below it. */
+ body{display:flex;flex-direction:column;height:100dvh}
+ header{position:static;flex:none;order:-1;align-items:center;padding:6px 10px 5px}
+ #stage{position:relative;inset:auto;flex:none;height:67dvh}#stage>#scene{height:100%}
+ #controls{position:static;flex:1;min-height:0;width:auto;margin:0;padding:10px;border-width:1px 0 0;border-radius:0}
+ #legend{bottom:calc(var(--low,0px) + 9px);left:50%;font-size:11px}#selection{font-size:13px}
 }
 @media(max-width:390px){.service{grid-template-columns:1fr 60px 58px 34px}header nav{gap:0}header button{padding-inline:4px}header a{font-size:10px}}
 
@@ -41,8 +48,16 @@ h1{font-size:27px}
 #controls .service input,#controls .service select{min-width:0}
 #controls .service.off{opacity:.68}
 #controls .service.off:hover{opacity:1}
-#legend{max-width:calc(100% - 410px)}
+#legend{max-width:96%}
+.y3Full #legend #guide,.y3Bare #legend{display:none}
+@media(max-width:880px){.y3Full #legend{top:62px;bottom:auto}}
 #controls #fit{background:#82edd3;color:#042330}
 #controls a{display:inline-block}
 @media(max-width:880px){#legend{max-width:95%}header nav{flex:none}header div{max-width:46%}header a{font-size:10px}}
 @media(max-width:390px){#controls .service{grid-template-columns:17px 1fr 56px 55px 33px}h1{font-size:14px}}
+/* On a phone the links make one line, with the title and the views on the next. */
+@media(max-width:880px){
+ header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px}header>div{display:contents}
+ .links{grid-column:1/-1;overflow-x:auto;white-space:nowrap;scrollbar-width:none;font-size:11px}
+ header h1{margin:0;font-size:18px}header a{font-size:11.5px}
+}

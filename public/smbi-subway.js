@@ -4,6 +4,7 @@ import {satelliteLayer} from './tunnel-ground.js';
 import {roadIndex,initial,key,model,islands,upgrade,attachRussell,russellReach} from './smbi-passenger.js';
 import {smbiStationData} from './smbi-station-data.js';
 import {openStation} from './station-export.js';
+import {sceneTools} from './scene-tools.js';
 
 const $=id=>document.getElementById(id);
 const km=n=>(n/1000).toFixed(2)+' km',vol=n=>Math.round(n).toLocaleString('en-AU')+' m³';
@@ -12,6 +13,14 @@ const text=(id,t)=>$(id).textContent=t;
 const press=(id,v)=>$(id).setAttribute('aria-pressed',String(v));
 const el=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;return e};
 const canvas=$('plan'),ctx=canvas.getContext('2d'),bg=$('base').getContext('2d');
+const tools=sceneTools($('map'),{canvas,about:'Bay Islands map',changed:()=>{dirty=true}});
+// Boxes on the picture that no name may cover.
+function covered(){
+ const a=canvas.getBoundingClientRect(),out=tools.blocked();
+ for(const id of ['tools','zoom','foot','credit']){const r=$(id).getBoundingClientRect();if(r.width&&r.top<a.bottom)out.push([r.left-a.left,r.top-a.top,r.right-a.left,r.bottom-a.top])}
+ return out.map(([l,t,r,b])=>[l,t,r-l,b-t])
+}
+let busy=[];const barTop=()=>tools.phone||tools.open?14:76;
 const bounds=[local([153.31,-27.55]),local([153.42,-27.716])];
 let dirty=true,cam,w,h,cx,cz,scale,tilt=false,selected=0,tab='main',mode='move',running=!matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lines=['main','russell','spur'];
@@ -110,6 +119,7 @@ function panel(){
  $('undo').disabled=!undo.length;$('redo').disabled=!redo.length;
  $('include').checked=plan.include;$('loop').checked=plan.loop;
  $('spur').disabled=!plan.include;
+ tools.key([{colour:colors.main,text:'Island line'},...(plan.localOn?[{colour:colors.russell,text:'Russell local'}]:[]),...(plan.include?[{colour:colors.spur,text:'Coochi shuttle'}]:[]),{kind:'dot',colour:'#ffffff',text:'Station'},...(tab==='russell'?[{kind:'area',colour:'#b98ade',text:'Within 800 m of a station'}]:[])]);
  $('loopLabel').hidden=$('reverse').hidden=tab!=='main';
  for(const k of lines)press(k,k===tab);
  $('legs').style.setProperty('--line',colors[tab]);
@@ -138,9 +148,9 @@ function fit(lines=m.active){
  const all=lines.flatMap(l=>l.route.path),xs=all.map(p=>p.x),zs=all.map(p=>p.z+(tilt?p.d*30*Math.tan(.84):0));
  const x=Math.min(...xs),z=Math.min(...zs),dx=Math.max(...xs)-x,dz=Math.max(...zs)-z;
  cx=x+dx/2;cz=z+dz/2;
- const topExtra=h>560?80:0;
+ const clear=tools.phone||tools.open,topExtra=!clear&&h>560?80:0;
  const vertical=tilt?Math.cos(.84):1;
- scale=Math.max(.005,Math.min(3,Math.max(130,w-250)/dx,Math.max(100,h-190-topExtra)/(dz*vertical)));
+ scale=Math.max(.005,Math.min(3,Math.max(130,w-(clear?90:250))/dx,Math.max(100,h-(clear?96:190)-topExtra)/(dz*vertical)));
  cz-=topExtra/(2*scale*vertical);
  view()
 }
@@ -163,7 +173,7 @@ function resize(){
  fit()
 }
 function backdrop(){
- dirty=false;bg.fillStyle='#0c3038';bg.fillRect(0,0,w,h);bg.save();
+ dirty=false;busy=covered();bg.fillStyle='#0c3038';bg.fillRect(0,0,w,h);bg.save();
  bg.transform(...cam.matrix);satellite(bg,w,h,scale,cam,online);bg.restore();
  bg.fillStyle='#06192862';bg.fillRect(0,0,w,h);
  bg.beginPath();
@@ -172,8 +182,8 @@ function backdrop(){
  }
  bg.lineWidth=scale>.2?1.4:.8;bg.strokeStyle=scale>.2?'#e3f3f392':'#e3f3f34d';bg.stroke();
  const bar=10**Math.floor(Math.log10(120/scale)),length=[5,2,1].find(m=>bar*scale*m<=120)*bar;
- bg.fillStyle='white';bg.font='600 12px Segoe UI,sans-serif';bg.fillRect(16,76,scale*length,3);
- bg.fillText('N ↑   '+(length>=1000?length/1000+' km':length+' m'),16,94)
+ bg.fillStyle='white';bg.font='600 12px Segoe UI,sans-serif';bg.fillRect(16,barTop(),scale*length,3);
+ bg.fillText('N ↑   '+(length>=1000?length/1000+' km':length+' m'),16,barTop()+18)
 }
 function dot(x,y,r,fill,border,width=2){
  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();
@@ -218,7 +228,7 @@ function frame(now){
    })
  }
  const used=handles.map(({x,y})=>[x-10,y-10,20,20]);
- used.push([0,0,300,66],[10,70,130,30],[w-65,h*.39,65,158],[0,h-70,w,70]);
+ used.push([10,barTop()-6,130,30],...busy);
  ctx.font='600 13px Segoe UI,sans-serif';ctx.textBaseline='middle';
  for(const {x,y,p,color} of handles){
    if(x<-12||x>w+12||y<-12||y>h+12)continue;
@@ -227,6 +237,7 @@ function frame(now){
    dot(x,y,shared?10:p.name?8:5,p.name?'white':color,'#071e27',2);
    if(!p.name)continue;
    dot(x,y,shared?6:4,shared?colors[shared]:color,'#15363f',1);
+   if(!tools.names&&p!==current())continue;
    const width=Math.min(ctx.measureText(p.name).width+16,w-20,185),height=24;
    let left,top;
    const side=x<w/2?-width-15:15;

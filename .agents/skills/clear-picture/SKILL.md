@@ -21,7 +21,16 @@ Luke, 24 December 2026: "not all menu no visible map". His mum asked what the co
 9. A button in the words scrolls back up to the picture it changes.
 10. Then check a phone on its side, a tablet and a tall monitor.
 
-**Copy from:** `public/history-view.js` and `public/scene-player.js`. **Checks:** `tests/scene-tools.test.cjs` opens a real browser at phone size.
+## Put it on a map or a scene
+
+- The shared player and the yard viewer have it already.
+- Any other canvas: give its box the class `mapBox`, link `scene-tools.css`, and call `sceneTools(box,{canvas,about,changed})`.
+- Anything drawn over the canvas goes in a `.mapStage` with it. A play bar after that is a `.mapBar`. Buttons of its own go in `.mapTools`.
+- Names made of page elements get the class `y3Name`. Names drawn on the canvas ask `tools.names`, and keep off the boxes in `tools.blocked()`.
+- `from` lists the page's view buttons in full screen. `menus` is for a map that is the whole page.
+- A flat plan that needs zoom uses `flatView` in `public/flat-view.js`.
+
+**Copy from:** `public/history-view.js` for a player, `public/spaceport-study.js` for a small map. **Checks:** `tests/scene-tools.test.cjs` and `tests/map-tools.test.cjs` open a real browser at phone size. Add a new page to the list in the second one.
 
 ## Changes
 - 1: Menus under the picture on phones, with switches for names, key and full screen.

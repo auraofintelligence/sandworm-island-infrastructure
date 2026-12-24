@@ -1,14 +1,19 @@
 <!doctype html>
 <html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SMBI · Utility tunnel study</title><link rel="stylesheet" href="mallon-yard.css">
-<link rel="stylesheet" href="smbi-services.css"><script defer src="three.min.js"></script><script type="module" src="smbi-services.js"></script><link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="apple-touch-icon" href="sandworm-mark-full.png"><link rel="license" href="licence.html">
+<link rel="stylesheet" href="scene-tools.css"><link rel="stylesheet" href="smbi-services.css"><script defer src="three.min.js"></script><script type="module" src="smbi-services.js"></script><link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="apple-touch-icon" href="sandworm-mark-full.png"><link rel="license" href="licence.html">
 <script src="tour-frame.js"></script>
 <script defer src="site-updates.js"></script></head>
 <body>
+<div id="stage" class="mapBox">
 <canvas id="scene" aria-label="Service tunnel. Drag to orbit, scroll to zoom or select a pipe to identify it."></canvas>
-<header><div><a href="index.html" target="_top" aria-label="Sandworm home" title="Sandworm home"><img src="sandworm-mark-full.png" width="24" height="24" style="vertical-align:middle" alt=""></a> <a class="mapIndex" href="site-map.html" target="_top">Site map</a> · <a id="builder" href="smbi-builder.html">← Tunnel builder</a> · <a href="smbi.html">Southern Moreton Bay Islands</a> · <a href="smbi-shafts.html#rig">Vertical shafts</a>
+<div id="legend"><strong id="selection"></strong><span id="guide">Select a service to trace it · Drag to orbit</span></div>
+<button type="button" id="inspectionView" hidden>Show robot</button>
+<div id="issue" hidden role="status"></div>
+</div>
+<header><div><span class="links"><a href="index.html" target="_top" aria-label="Sandworm home" title="Sandworm home"><img src="sandworm-mark-full.png" width="24" height="24" style="vertical-align:middle" alt=""></a> <a class="mapIndex" href="site-map.html" target="_top">Site map</a> · <a id="builder" href="smbi-builder.html">← Tunnel builder</a> · <a href="smbi.html">Southern Moreton Bay Islands</a> · <a href="smbi-shafts.html#rig">Vertical shafts</a></span>
 <h1>Service tunnels</h1></div>
-<nav><button id="cut">Cutaway</button><button id="end">Section</button><button id="ride">Crew pod</button></nav></header>
+<nav id="views"><button id="cut">Cutaway</button><button id="end">Section</button><button id="ride">Crew pod</button></nav></header>
 <section id="controls" aria-label="Utility comparison">
 <div class="controlsHead">
 <select id="scenario" aria-label="Service selection">
@@ -50,7 +55,4 @@
 <p><a href="licence.html" rel="license" title="Strange But True Public Source Licence">Licence</a> · <a href="https://strangebuttrue.xyz" target="_blank" rel="noopener" style="white-space:nowrap">strangebuttrue.xyz ↗</a></p>
 </form>
 </section>
-<div id="legend"><strong id="selection"></strong><span id="guide">Select a service to trace it · Drag to orbit</span></div>
-<button type="button" id="inspectionView" hidden>Show robot</button>
-<div id="issue" hidden role="status"></div>
 </body></html>

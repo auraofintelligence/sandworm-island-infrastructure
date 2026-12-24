@@ -5,11 +5,15 @@
 <link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="apple-touch-icon" href="sandworm-mark-full.png"><link rel="license" href="licence.html"><link rel="stylesheet" href="mallon-yard.css">
 <link rel="stylesheet" href="mallon-garden.css">
 <link rel="stylesheet" href="mallon-tour.css">
-<link rel="stylesheet" href="mallon-road.css"><script defer src="site-updates.js"></script><script src="tour-frame.js"></script><script defer src="three.min.js"></script><script type="module" src="mallon-yard.js"></script></head>
-<body>
-<canvas id="scene" aria-label="Temporary 3D yard. Drag to orbit and scroll or pinch to zoom."></canvas>
-<header><div><a href="index.html" target="_top" aria-label="Sandworm home" title="Sandworm home"><img src="sandworm-mark-full.png" width="24" height="24" style="vertical-align:middle" alt=""></a> <a class="mapIndex" href="site-map.html" target="_top">Site map</a> · <a id="studioMap" href="tunnel-studio.html?service=excavate">← Tunnel Studio</a> · <a id="yardMap" href="tunnel-studio.html?service=yards&amp;yard=mallon">Island yards</a> · <a href="licence.html" rel="license" title="Strange But True Public Source Licence">Licence</a> · <a href="https://strangebuttrue.xyz" target="_blank" rel="noopener" style="white-space:nowrap">strangebuttrue.xyz ↗</a>
-<div id="siteTitle"><h1>Mallon Street North</h1><a id="otherSite" href="mallon-yard.html?site=south&amp;view=site">Compare South →</a></div><p id="phase">Dunwich loop · temporary pilot yard</p>
+<link rel="stylesheet" href="mallon-road.css"><link rel="stylesheet" href="scene-tools.css"><link rel="stylesheet" href="mallon-phone.css"><script defer src="site-updates.js"></script><script src="tour-frame.js"></script><script defer src="three.min.js"></script><script type="module" src="mallon-yard.js"></script></head>
+<body class="mapBox">
+<!-- The picture, with its names and credit. On a phone everything else sits below it. -->
+<div id="stage"><canvas id="scene" aria-label="Temporary 3D yard. Drag to orbit and scroll or pinch to zoom."></canvas>
+<div id="gardenTags" class="y3Name" hidden></div><div id="campusPins" class="y3Name" hidden></div>
+<a id="credit" href="qsat-credits.txt">Queensland imagery · © Planet Labs</a></div>
+<header><div><div id="yardLinks"><a href="index.html" target="_top" aria-label="Sandworm home" title="Sandworm home"><img src="sandworm-mark-full.png" width="24" height="24" style="vertical-align:middle" alt=""></a> <a class="mapIndex" href="site-map.html" target="_top">Site map</a> · <a id="studioMap" href="tunnel-studio.html?service=excavate">← Tunnel Studio</a> · <a id="yardMap" href="tunnel-studio.html?service=yards&amp;yard=mallon">Island yards</a> · <a href="licence.html" rel="license" title="Strange But True Public Source Licence">Licence</a> · <a href="https://strangebuttrue.xyz" target="_blank" rel="noopener" style="white-space:nowrap">strangebuttrue.xyz ↗</a>
+</div>
+<div id="siteTitle"><h1>Mallon Street North</h1><a id="otherSite" href="mallon-yard.html?site=south&amp;view=site">Compare South →</a><button id="yardMenu" aria-expanded="false" aria-controls="yardLinks">☰ Menu</button></div><p id="phase">Dunwich loop · temporary pilot yard</p>
 <p id="replayNote">Six-piece trial · Two stacks of three · Production paused</p></div>
 <nav><a id="feeds" href="tbm-control.html">24 cameras</a><button id="study">Liner trial</button><button id="routes">Route options</button><a id="layoutMode" href="mallon-yard.html?layout=free">Free layout</a><button id="move">Reposition</button><button id="aerial" hidden>Before works</button><button id="after" hidden>After works</button><button id="clear">Pack up</button><a id="nextSite" hidden href="gumpi-stations.html?site=north">Park &amp; ride →</a><button id="expand">Scale up</button><button id="setup">Production</button></nav></header>
 <dialog id="routeChoices" aria-labelledby="routeHeading">
@@ -190,7 +194,6 @@
  <div id="gardenList" aria-label="Inspect a machine"></div>
  <div id="gardenHistory" hidden aria-label="Retired models and superseded revisions"></div>
 </section>
-<div id="gardenTags" hidden></div>
 <section id="haulPanel" hidden aria-label="Sand washing and dispatch">
  <div class="haulHeader"><strong id="haulTitle">Wash &amp; sort</strong><a href="spoil.html#minerals">Heavy minerals ↗</a></div>
  <div class="haulModes">
@@ -245,7 +248,6 @@
 <div id="badge"><b id="pace"></b><span id="capacityLine"></span><span id="store"></span><span id="limit"></span><span id="clock"></span>
 <div id="liftActions"><button id="follow">Next lift →</button><button id="loadDemo" title="Follow both stacks from the gantry to the TBM">Follow a ring</button></div>
 <button id="audit">Material ledger →</button></div>
-<div id="campusPins" hidden></div>
 <section id="story" hidden aria-label="Campus growth">
  <div class="tour-row"><b id="chapterNumber"></b><span>Proposed sequence</span></div>
  <h2 id="chapterName" aria-live="polite"></h2>
@@ -319,6 +321,5 @@
   <output id="loadElapsed" for="loadingTime">0 / 36 s</output></div>
 </nav>
 <nav id="cameras"><button data-view="site">Site</button><button data-view="yard">Factory</button><button data-view="entry" hidden>First tunnel</button><button id="roads" hidden>Road &amp; costs</button><button data-view="wash" hidden>Wash plant</button><button data-view="growth">Campus journey</button><button data-view="office">Office &amp; shifts</button><button data-view="products" id="products">Reuse</button><button data-view="shed">TBM shed</button><button data-view="launch">Launch</button><button data-view="garden">Machine garden</button><button data-view="modules">Module bench</button><button data-view="test">Test bed</button><button data-view="batch">Process</button><button data-view="cure">Moulds</button><button data-view="stock">Stacks</button><button data-view="dispatch">Dispatch</button><button data-view="face">Face</button><button data-view="liner">Liner</button><button data-view="ring">Ring</button></nav>
-<nav id="play"><button id="pause">Ⅱ Pause</button><button id="speed">1 min/s</button><button id="next">Next</button><button id="hour">+1 h</button><button id="day">+1 d</button></nav><nav id="zoom"><button id="bay">Bank 1</button><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button></nav></footer>
-<a id="credit" href="qsat-credits.txt">Queensland imagery · © Planet Labs</a>
+<nav id="play"><button id="pause">Ⅱ Pause</button><button id="speed">1 min/s</button><button id="next">Next</button><button id="hour">+1 h</button><button id="day">+1 d</button><button id="bay">Bank 1</button></nav><nav id="zoom"><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button></nav></footer>
 </body></html>

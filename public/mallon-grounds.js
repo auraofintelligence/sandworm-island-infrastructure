@@ -72,25 +72,27 @@ export function campusPins(T,focus){
    })
  }
  const v=new T.Vector3();
- function project(camera,top,bottom){
-   const placed=[];
+ // `covered` lists boxes on the picture that no pin may sit under, such as the key.
+ function project(camera,top,bottom,covered=[]){
+   // The pins share the picture's own box, which is only part of a phone's screen.
+   const placed=covered.map(([l,t,r,b])=>({x:(l+r)/2,y:(t+b)/2,w:(r-l)/2,h:b-t})),width=box.clientWidth||innerWidth,height=box.clientHeight||innerHeight,most=placed.length+(width<500?7:99);
    const first=pins[0],second=pins[1];
    // Separate the two tags even where the station and shed nearly coincide.
    const shedAbove=first?.key!=='routes'||second?.key!=='shed'||
      v.copy(second.p).project(camera).y>=v.copy(first.p).project(camera).y;
    for(const {el,key,p} of pins){
      v.copy(p).project(camera);
-     const x=(v.x+1)*innerWidth/2,y=(1-v.y)*innerHeight/2;
+     const x=(v.x+1)*width/2,y=(1-v.y)*height/2;
      el.hidden=false;
      const w=el.offsetWidth/2,h=el.offsetHeight;
      let below=key==='routes'?shedAbove:key==='shed'&&!shedAbove;
      const centre=()=>y+(below?1:-1)*(h/2+10);
-     const clear=cy=>cy>=top+h/2&&cy<=innerHeight-bottom-h/2&&
+     const clear=cy=>cy>=top+h/2&&cy<=height-bottom-h/2&&placed.length<most&&
        !placed.some(a=>Math.abs(x-a.x)<w+a.w+4&&Math.abs(cy-a.y)<(h+a.h)/2+5);
      if(!clear(centre()))below=!below;
      const cy=centre();
      el.classList.toggle('below',below);
-     el.hidden=Math.abs(v.z)>1||x<w||x>innerWidth-w||!clear(cy);
+     el.hidden=Math.abs(v.z)>1||x<w||x>width-w||!clear(cy);
      if(!el.hidden){
        el.style.left=x+'px';el.style.top=y+'px';placed.push({x,y:cy,w,h})
      }

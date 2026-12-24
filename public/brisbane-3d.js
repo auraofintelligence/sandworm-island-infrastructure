@@ -6,6 +6,7 @@ import {seatMockup} from './brisbane-links.js'
 import {toolbox,workGear,daypack,cargoModule,carriers} from './pod-kits.js';
 import {wheelchair,walker} from './pod-mobility.js';
 import {sceneControls} from './scene-controls.js';
+import {sceneTools} from './scene-tools.js';
 const {width:seatWidth,bottom:seatBottom,top:seatTop}=seatMockup;
 
 // The requested clear rectangle can fit even when the actual seat cannot.
@@ -661,8 +662,7 @@ export function mountPods(host){
  const renderer=new T.WebGLRenderer({antialias:true});
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.025,120);
  const frame=document.createElement('div'),canvas=renderer.domElement;
- frame.style.cssText='position:relative;width:100%;height:100%;overflow:hidden;background:#061e25;border-radius:inherit';
- canvas.style.cssText='display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-4px';
+ frame.className='podBox mapBox';
  canvas.tabIndex=0;canvas.setAttribute('role','img');
  canvas.setAttribute('aria-label','Wall-guided pods. Drag to turn the cutaway, scroll or pinch to zoom, or use the arrow keys. Home restores the front view.');
  scene.background=new T.Color(0x08232b);
@@ -673,20 +673,21 @@ export function mountPods(host){
  key.position.set(3,4,7);rim.position.set(-2,4,-3);scene.add(key,rim);
  const fill=new T.PointLight(0x9ce1ff,4,0,1.5);scene.add(fill);
  const controls=document.createElement('div');
- controls.style.cssText='position:absolute;bottom:9px;left:50%;transform:translateX(-50%);display:flex;align-items:stretch;gap:3px;width:max-content;max-width:97%;background:#031d26ed;border:1px solid #c0e9ea66;border-radius:25px;padding:3px;box-shadow:0 1px 8px #0118';
+ controls.className='podViews mapTools';controls.setAttribute('role','group');controls.setAttribute('aria-label','Views of the pods');
  frame.append(canvas,controls);host.append(frame);
  let root,model,data,w,h,yaw=0,tilt=0,seconds=0,playing=false,mode='front',drag,last=0,raf=0,gone=false,closer=1,reach=5,mover;
  const base=new T.Vector3();
  function control(title,click){
    const button=document.createElement('button');button.type='button';button.textContent=title;
-   button.style.cssText='font:600 clamp(11px,3.5vw,13px)/1.15 system-ui;min-height:39px;padding:5px clamp(4px,1.4vw,12px);color:white;border:0;border-radius:22px;cursor:pointer;background:transparent;touch-action:manipulation';
    button.addEventListener('click',click);controls.append(button);return button;
  }
  let focus=0;
+ const tools=sceneTools(frame,{canvas,about:'Wall-guided pods',from:controls,changed:()=>resize()}),clear=()=>tools.phone||tools.open;
+ tools.naming(false);
  const points=document.createElement('div'),notice=document.createElement('div');
- points.style.cssText='position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;gap:3px;background:#031d26ed;border:1px solid #c0e9ea66;border-radius:25px;padding:3px';
+ points.className='podPoints';
  points.setAttribute('role','group');points.setAttribute('aria-label','Inspect one contact');
- notice.style.cssText='position:absolute;top:8px;left:50%;transform:translateX(-50%);width:max-content;max-width:96%;padding:5px 11px;border-radius:18px;color:#fff;background:#031d26ed;border:1px solid #c0e9ea66;font:600 12px/1.25 system-ui;text-align:center;pointer-events:none';
+ notice.className='podNotice';
  notice.setAttribute('role','status');
  notice.hidden=true;
  frame.append(points,notice);
@@ -719,14 +720,13 @@ export function mountPods(host){
    for(const [i,btn] of focuses.entries()){
      const active=focus===1-i;
      btn.setAttribute('aria-pressed',String(active));
-     btn.style.background=active?'#ffcc71':'transparent';btn.style.color=active?'#06282d':'#fff';
    }
    cabin.hidden=!model.seat;
    for(const [btn,active] of [[front,mode==='front'],[cut,mode==='cut'],[cabin,mode==='cabin'],[roller,mode==='roller'],[play,mode==='pass']]){
-     btn.style.background=active?'#97f1d9':'transparent';btn.style.color=active?'#06282d':'#fff';
+     btn.classList.toggle('on',active);
      if(btn!==play)btn.setAttribute('aria-pressed',String(active));
    }
-   play.textContent=playing?'Pause':mode==='pass'?'Resume':data?.lanes===1?'Round trip':'Pass pods';
+   play.textContent=playing?'Pause':'Play';play.title=data?.lanes===1?'Out and back on one set of guides':'Two pods pass each other';
    request();
  }
  function request(){if(!raf&&!gone&&model)raf=requestAnimationFrame(draw)}
@@ -769,14 +769,14 @@ export function mountPods(host){
      fill.position.copy(camera.position);fill.intensity=.36;
      renderer.render(scene,camera);return;
    }
-   if(camera.fov!==32){camera.fov=32;camera.setViewOffset(w,h,0,22,w,h)}
+   if(camera.fov!==32){camera.fov=32;camera.setViewOffset(w,h,0,clear()?0:22,w,h)}
    const close=mode==='roller',sign=close&&data.lanes===1?-1:1;
    for(const {side,wall} of model.halves)wall.visible=straight||side*sign*sin(yaw)<0;
    const aspect=w/h,tan=Math.tan(camera.fov*PI/360);
    const length=(passing?3.96*p:0)+model.nose+.16*p;
    const width=straight?1.09*data.outer:1.23*r+Math.abs(sin(yaw))*length;
    const height=straight?1.09*data.outer:1.24*r+Math.abs(sin(tilt)*cos(yaw))*length;
-   const distance=close?3.85*(r-p)/Math.min(1,aspect):Math.max(width/aspect,height*h/(h-77))/tan+
+   const distance=close?3.85*(r-p)/Math.min(1,aspect):Math.max(width/aspect,height*h/(h-(clear()?24:77)))/tan+
      (straight?1.81*p:r*.62+length*Math.abs(cos(yaw))*.74);
    // Move the close-up around the bore. Keep the axle and wheel in frame.
    const angle=close?sign*focus*data.contactAngle:0;
@@ -793,9 +793,9 @@ export function mountPods(host){
    renderer.render(scene,camera);
  }
  function resize(){
-   w=Math.max(1,frame.clientWidth);h=Math.max(120,frame.clientHeight);
+   w=Math.max(1,canvas.clientWidth);h=Math.max(120,canvas.clientHeight);
    renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1,Math.sqrt(1900000/(w*h))));
-   renderer.setSize(w,h,false);camera.setViewOffset(w,h,0,22,w,h);request();
+   renderer.setSize(w,h,false);camera.setViewOffset(w,h,0,clear()?0:22,w,h);request();
  }
  function orbit(dx,dy){
    if(mode==='front'){mode='cut';refresh()}
@@ -835,7 +835,7 @@ export function mountPods(host){
    }
    e.preventDefault();e.stopPropagation();
  });
- const observer=new ResizeObserver(resize);observer.observe(frame);resize();
+ const observer=new ResizeObserver(resize);observer.observe(canvas);resize();
  return {
    update(next){
      if(gone)return;
@@ -854,7 +854,7 @@ export function mountPods(host){
    },
    dispose(){
      if(gone)return;
-     gone=true;cancelAnimationFrame(raf);observer.disconnect();
+     gone=true;cancelAnimationFrame(raf);observer.disconnect();tools.dispose();
      if(root)releasePods(root);
      renderer.dispose();renderer.forceContextLoss?.();frame.remove();
    }

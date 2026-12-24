@@ -28,6 +28,17 @@ export function pickPoint(T,camera,root,centre,x,y,skip=()=>false){
  const away=camera.getWorldDirection(new T.Vector3()),plane=new T.Plane().setFromNormalAndCoplanarPoint(away,centre)
  return ray.ray.intersectPlane(plane,new T.Vector3())||centre.clone()
 }
+// The same three buttons on every scene and flat map: closer, further, start again.
+export function zoomButtons(host,zoom,home){
+ const box=document.createElement('div');box.className='sceneZoom'
+ box.style.cssText='position:absolute;right:9px;top:50%;transform:translateY(-50%);z-index:4;display:grid;gap:6px'
+ box.setAttribute('role','group');box.setAttribute('aria-label','Zoom')
+ for(const [text,name,go] of [['+','Zoom in',()=>zoom(.7)],['−','Zoom out',()=>zoom(1/.7)],['⟲','Reset view',home]]){
+  const b=document.createElement('button');b.type='button';b.textContent=text;b.title=name;b.setAttribute('aria-label',name)
+  b.style.cssText='width:42px;height:42px;min-height:42px;padding:0;border:1px solid #9fd8cf77;border-radius:12px;background:#0b2a35e6;color:#fff;font:700 21px/1 system-ui;cursor:pointer';b.onclick=go;box.append(b)
+ }
+ host.append(box);return box
+}
 // options: camera, centre, root(), scale(k) → the factor really applied,
 // turn(dx,dy) in pixels, unit() → scene length of one pixel at the centre,
 // changed(), home(), and optionally start(), active(), skip(mesh), keys: false,
@@ -120,16 +131,7 @@ export function sceneControls(T,canvas,options){
   else return
   e.preventDefault()
  })
- if(buttons){
-  const box=document.createElement('div');box.className='sceneZoom'
-  box.style.cssText='position:absolute;right:9px;top:50%;transform:translateY(-50%);z-index:4;display:grid;gap:6px'
-  box.setAttribute('role','group');box.setAttribute('aria-label','Zoom')
-  for(const [text,name,go] of [['+','Zoom in',()=>zoom(.7)],['−','Zoom out',()=>zoom(1/.7)],['⟲','Reset view',home]]){
-   const b=document.createElement('button');b.type='button';b.textContent=text;b.title=name;b.setAttribute('aria-label',name)
-   b.style.cssText='width:42px;height:42px;min-height:42px;padding:0;border:1px solid #9fd8cf77;border-radius:12px;background:#0b2a35e6;color:#fff;font:700 21px/1 system-ui;cursor:pointer';b.onclick=()=>{touch();go()};box.append(b)
-  }
-  buttons.append(box)
- }
+ if(buttons)zoomButtons(buttons,k=>{touch();zoom(k)},()=>{touch();home()})
  canvas.style.touchAction=page?'pan-y':'none'
  return {zoom,slide,fly,spot,stop,offset,reset(){stop();offset.set(0,0,0)},get flying(){return !!flight},dispose(){stop();abort.abort()}}
 }

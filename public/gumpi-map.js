@@ -3,6 +3,7 @@ import {south} from './gumpi-boundaries.js';
 import {mallonBlock as north} from './mallon-parcel.js';
 import {satelliteLayer} from './tunnel-ground.js';
 import {local,lonLat,projection,trace as traceLine} from './tunnel-plan.js';
+import {sceneTools} from './scene-tools.js';
 /* Draw OpenStreetMap data in a local equirectangular projection. */
 (()=>{
  const ui=document.getElementById('approach-map'), geo=window.GumpiGeography;
@@ -17,6 +18,7 @@ import {local,lonLat,projection,trace as traceLine} from './tunnel-plan.js';
  const marks=[[[803,529],[879,527],[945,529]],[[970,536],[997,572],[1008,592],[1012,539],[1004,488],[1015,380]],[[969,479],[1010,373],[1062,281],[1106,214],[1133,193],[1153,128]],[[1055,415],[1071,421],[1070,503],[1060,514]],[[998,626],[996,673],[968,698],[941,720],[879,795]],[[673,781],[766,792],[838,800]],[[1019,698],[1043,801]]].map(line=>line.map(([x,y])=>[153.4049737+(x-987)*.00000852,-27.4935333-(y-540)*.00000757]));
  const loopPlan=mallonRoute(window.THREE,undefined,'central');
  const circuit=traceLine(window.THREE,loopPlan).path.map(p=>lonLat([p.x,p.z]));
+ const tools=sceneTools(canvas.parentElement,{canvas,about:'Dunwich map',from:ui.querySelector('.pressbar'),changed:()=>draw()});
  const status=document.querySelector('[data-imagery]');
  const imagery=satelliteLayer(draw,label=>{if(status.textContent!==label)status.textContent=label});
  const length=path=>path.slice(1).reduce((sum,[x,y],i)=>{
@@ -41,6 +43,7 @@ import {local,lonLat,projection,trace as traceLine} from './tunnel-plan.js';
   const line=(pts,color,width)=>{path(pts);ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()};
   const dot=(pos,color,r=5)=>{let [x,y]=project(pos);ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.lineWidth=2.5;ctx.strokeStyle=dark;ctx.fillStyle=color;ctx.fill();ctx.stroke()};
   const label=(p,text,dx,dy,align='left',color=white,bold=false)=>{
+   if(!tools.names)return;
    let [x,y]=project(p);ctx.font=(bold?'750 ':'600 ')+(bold?(w<390?13:16):(w<390?11:13))+'px system-ui';
    let len=ctx.measureText(text).width;x+=dx;if(align==='right')x-=len;if(align==='center')x-=len/2;
    x=Math.min(w-len-10,Math.max(10,x));y+=dy;

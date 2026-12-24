@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TBM command centre · Mallon Street North</title>
 <link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="apple-touch-icon" href="sandworm-mark-full.png"><link rel="license" href="licence.html">
-<link rel="stylesheet" href="tbm-control.css">
+<link rel="stylesheet" href="scene-tools.css"><link rel="stylesheet" href="tbm-control.css">
 <link rel="stylesheet" href="tbm-console.css">
 <script defer src="three.min.js"></script>
 <script type="module" src="tbm-control.js"></script>
@@ -21,16 +21,18 @@
 <p hidden id="padInfo">Controller · L1 / R1 cameras · Cross play or pause · Circle wall · Square zoom · Triangle reset</p>
 <section id="desk" aria-label="Simulated cameras">
 <div id="monitor">
-<div class="glass">
+<div id="deck" class="mapBox">
+<div class="glass mapStage">
 <canvas id="screen" aria-label="Selected 3D camera" aria-describedby="detail"></canvas>
 <div class="tag"><span id="tag">CAM 01</span><span id="state">Simulation</span></div>
 <p role="status" id="loading">Preparing the camera views…</p>
 </div>
-<div class="bar">
+<div class="bar mapBar">
 <button id="prev" aria-label="Previous camera">←</button><button id="next" aria-label="Next camera">→</button>
-<button id="play">Pause</button><button id="tour" aria-pressed="true">Tour</button>
+<button id="play">Pause</button>
 <label for="seek" id="time">0 s</label><input id="seek" type="range" min="0" max="163" value="0" step=".05" aria-label="Replay time in seconds">
-<button id="zoom" aria-label="Zoom in">＋</button><button id="reset" aria-label="Restore original view">1×</button>
+</div>
+<div class="mapTools"><button id="tour" aria-pressed="true">Tour</button><button id="zoom" aria-label="Zoom in">＋</button><button id="reset" aria-label="Restore original view">1×</button></div>
 </div>
 <div class="copy" aria-live="polite"><div id="belt-views" role="group" aria-label="Camera angles" hidden></div><div id="axial" hidden></div><h2 id="title">Behind the machine</h2><p id="detail">Follow the lining in and the sand out.</p><a id="cycle" hidden href="tbm-section.html?stage=lining">Watch the EV unload and the ring close →</a><a id="extension" hidden href="business.html#belt">See how the belt extends →</a><a id="wash" hidden href="mallon-yard.html?site=north&amp;view=wash">See the wash plant and truck route in the 3D yard →</a></div>
 </div>

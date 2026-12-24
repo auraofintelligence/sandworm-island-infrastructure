@@ -1,5 +1,6 @@
 import {createPlant} from './flinders-plant-model.js';
 import {sceneControls} from './scene-controls.js';
+import {sceneTools} from './scene-tools.js';
 
 const $=id=>document.getElementById(id);
 const views={
@@ -18,6 +19,8 @@ let selected,release=false,playing=!matchMedia('(prefers-reduced-motion: reduce)
 let yaw,tilt,zoom,redraw=true,plant,canvas=$('model'),renderer,camera;
 const T=window.THREE,target=T&&new T.Vector3();
 const pins=[];
+const tools=sceneTools($('viewport'),{canvas,about:'Wash plant',from:$('views'),changed:()=>{redraw=true}});
+tools.key([{kind:'area',colour:'#b67e4c',text:'Raw sand'},{kind:'area',colour:'#edd09c',text:'Washed sand'},{kind:'area',colour:'#3caae1',text:'Water'}]);
 function reset(){
  const [x,y,z,a,h]=framing();
  controls?.stop();yaw=a;tilt=h;zoom=1;target?.set(x,y,z);redraw=true
@@ -30,7 +33,7 @@ function show(key){
  $('hold').hidden=key!=='sport'||$('hold').disabled;$('hold').textContent='Preview a release';
  $('tag').textContent=key==='plant'?'204 × 128 m · Concept':key==='sport'?'Line D · On hold':views[key][0]+' · Concept';
  for(const b of $('views').children)b.setAttribute('aria-pressed',String(key===b.dataset.key));
- $('pins').hidden=key!=='plant';
+ $('pins').hidden=key!=='plant';tools.naming(key==='plant');
  $('next').textContent=key==='sport'?'Sports grounds →':views[keys[keys.indexOf(key)+1]][0]+' →';
  reset()
 }

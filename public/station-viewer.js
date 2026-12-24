@@ -8,8 +8,14 @@ import {mallonRoute} from './mallon-route.js';
 import {platformSite,toRailCamera,junnerLink} from './junner-rail.js';
 import {life} from './station-life.js';
 import {sceneControls,hint} from './scene-controls.js';
+import {sceneTools} from './scene-tools.js';
 const T=window.THREE, $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
-const canvas=$('canvas'), stage=$('main'), status=$('#info'), params=new URLSearchParams(location.search);
+const canvas=$('canvas'), stage=$('main'), box=$('#stage'), status=$('#info'), params=new URLSearchParams(location.search);
+// On a phone the menus sit below the picture, so none of it is hidden. See station-phone.css.
+const docked=matchMedia('(max-width:750px),(max-height:510px)');
+const tools=sceneTools(stage,{canvas,about:'Station',into:$('.zoom'),changed:()=>resize(),menus:'header,#study,#designs,#more,.playback,.zoom>button,#hint'});
+tools.naming(false);
+$('#pageMenu').onclick=()=>{const on=stage.classList.toggle('menuOpen');$('#more').open=on;$('#pageMenu').setAttribute('aria-expanded',on)};
 let podLength=Object.hasOwn(sizes,params.get('length'))?Number(params.get('length')):6;
 let podCount=Math.min(4,Math.max(1,parseInt(params.get('pods'),10)||4)),podStart=0;
 const requested=params.get('alignment');
@@ -272,7 +278,7 @@ function init(){
 }
 function resize(){
  if(!renderer)return;
- const w=stage.clientWidth,h=stage.clientHeight;
+ const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.7,Math.sqrt(2680000/(w*h))));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();dirty=true;start()
 }
 function pose(){
@@ -287,10 +293,10 @@ function pose(){
  const lens=nearOne?Math.min(97,Math.atan(Math.tan(state.f*Math.PI/360)*Math.max(1,1.31/camera.aspect))*360/Math.PI):state.f;
  if(camera.fov!==lens){camera.fov=lens;camera.updateProjectionMatrix()}
  const ratio=mode==='platform'||mode==='passage'?0:mode==='bores'?1.21:1.51;
- let viewH=nearOne?h*Math.tan(lens*Math.PI/360)/Math.tan(state.f*Math.PI/360):h*Math.max(1,ratio/camera.aspect)*(stage.clientHeight<=510&&mode==='block'?1.1:1);
+ let viewH=nearOne?h*Math.tan(lens*Math.PI/360)/Math.tan(state.f*Math.PI/360):h*Math.max(1,ratio/camera.aspect)*(box.clientHeight<=510&&mode==='block'?1.1:1);
  const northPlan=site==='north'&&(mode==='plan'||centred()&&mode==='block');
  if(northPlan||site==='one'&&(mode==='plan'||mode==='block'||nearOne)){
-   const W=stage.clientWidth,H=stage.clientHeight,upper=$(centred()?'.sites':'#designs').getBoundingClientRect().bottom,lower=$('.cameras').getBoundingClientRect().top||H;
+   const W=box.clientWidth,H=box.clientHeight,bare=docked.matches||tools.open,upper=bare?0:$(centred()?'.sites':'#designs').getBoundingClientRect().bottom,lower=bare?H:$('.cameras').getBoundingClientRect().top||H;
    const usable=Math.max(H*.46,lower-upper-18);
    // Include all three road frontages and the full North parcel between the controls.
    if(northPlan)viewH=h*Math.max((centred()?.94:.84)/camera.aspect,.79*H/usable);
@@ -324,7 +330,7 @@ function steer(){
  controls=sceneControls(T,canvas,{camera,centre:middle,root:()=>world,active:()=>ready&&!showArt,keys:false,
   read:()=>middle.set(goal.x,goal.y,goal.z),
   scale:k=>{const next=clip(goal.h*k,1.3,660),done=next/goal.h;goal.h=next;return done},
-  turn:orbit,unit:()=>frameH*goal.h/state.h/(stage.clientHeight||1),changed:settle,home:()=>choose('block')})
+  turn:orbit,unit:()=>frameH*goal.h/state.h/(box.clientHeight||1),changed:settle,home:()=>choose('block')})
 }
 function zoom(k){controls?.stop();controls?.zoom(k)}
 function orbit(dx,dy){goal.a-=dx*.008;goal.b=clip(goal.b+dy*.006,-.12,1.55);dirty=true;start()}
@@ -343,9 +349,6 @@ for(const b of all('[data-cam]'))b.onclick=()=>{choose(b.dataset.cam);writeLink(
 $('#pause').onclick=()=>toggleTime(!freeze);$('#minus').onclick=()=>zoom(1.22);$('#plus').onclick=()=>zoom(.82);
 $('#speed').onclick=()=>{speed=speed===1?.5:speed===.5?2:1;$('#speed').textContent=speed+'×'};
 $('#reset').onclick=()=>{choose('block');writeLink()};$('#render').onclick=()=>{setArt(!showArt);writeLink()};
-$('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await stage.requestFullscreen()}catch{status.textContent='Use the fullscreen option in your browser.';status.hidden=false}};
-if(!stage.requestFullscreen)$('#full').hidden=true;
-document.addEventListener('fullscreenchange',()=>{$('#full').textContent=document.fullscreenElement?'Exit full screen':'Full screen';resize()});
 canvas.addEventListener('pointerdown',()=>{canvas.focus({preventScroll:true});active=1});
 for(const k of ['lostpointercapture','pointercancel','pointerup'])canvas.addEventListener(k,()=>{active=0});
 window.addEventListener('keydown',e=>{
@@ -354,7 +357,7 @@ window.addEventListener('keydown',e=>{
  if(keys[e.key]){e.preventDefault();keys[e.key]()}
 });
 document.addEventListener('visibilitychange',()=>{old=0;start()});
-window.addEventListener('resize',resize);
+new ResizeObserver(resize).observe(box);
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fail('Graphics context lost')});
 const initial=params.get('view');
 if(site==='junner'&&initial==='route'){

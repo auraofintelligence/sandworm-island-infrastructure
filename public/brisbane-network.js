@@ -1,4 +1,5 @@
 import {areas,corridors} from './brisbane-areas.js';
+import {sceneTools} from './scene-tools.js';
 
 // These are hypothetical links between suburb reference points. A crossing
 // alone is not a junction. No lane duplication or station works are implied.
@@ -25,13 +26,16 @@ export const point=([lon,lat])=>[(lon-152.87)*6000,(-27.32-lat)*6000];
 const priority=['BRISBANE CITY','CHERMSIDE','BRISBANE AIRPORT','CHANDLER','INDOOROOPILLY','SUNNYBANK','WYNNUM','FERNY GROVE','WACOL','COORPAROO','HERSTON','ASPLEY','KURABY','MITCHELTON','MOUNT GRAVATT','PORT OF BRISBANE','THE GAP','KENMORE','HAMILTON','MOOROOKA','NUNDAH','CARINDALE'];
 const pretty=n=>Math.round(n).toLocaleString('en-AU');
 export function showNetwork(host,signal,change){
- host.classList.add('city-map');
- host.innerHTML=`<div class="city-plot"><canvas role="img"></canvas><span class="city-north">▲ N</span>
+ host.classList.add('city-map','mapBox');
+ host.innerHTML=`<div class="city-plot mapStage"><canvas role="img"></canvas><span class="city-north">▲ N</span>
   <div class="city-credits"><a href="qsat-credits.txt" target="_blank" rel="noopener">QSat 2017 · © Planet Labs</a> · <a href="https://data.brisbane.qld.gov.au/explore/dataset/suburb-boundaries/" target="_blank" rel="noopener">© Brisbane City Council</a></div></div>
-  <div class="city-bar"><div role="group" aria-label="Network layers">${layers.map(([id,title,range,c],i)=>`<button style="--route:${c||'#f9f6e8'}"><b>${title}</b><small>${range}</small></button>`).join('')}</div>
+  <div class="city-bar"><div role="group" aria-label="Network layers">${layers.map(([id,title,range,c],i)=>`<button style="--route:${c||'#f9f6e8'}"><b>${title}</b> <small>${range}</small></button>`).join('')}</div>
   <div class="city-tally" aria-live="polite"></div></div>`;
  const canvas=host.querySelector('canvas'),ctx=canvas.getContext('2d'),buttons=host.querySelectorAll('button'),tally=host.querySelector('.city-tally');
  const img=new Image();let group=0,model,selected,points;
+ // The buttons under the map name the colours. Full screen puts them away, so the key takes over.
+ const tools=sceneTools(host,{canvas,about:'Brisbane map',from:host.querySelector('.city-bar [role=group]'),changed:()=>{key();refresh()}});
+ function key(){tools.key(tools.open?layers.slice(1).filter((_,i)=>!group||group===i+1).map(([,name,range,colour],i)=>({kind:name==='Services'?'dash':'line',colour,text:name+' · '+range})):[])}
  function refresh(){
    const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);
    if(!w||!h||signal.aborted||!model)return;
@@ -69,8 +73,9 @@ export function showNetwork(host,signal,change){
    }
    const font=Math.max(11,Math.min(17,mh*.031));
    ctx.font='bold '+font+'px system-ui';ctx.textBaseline='middle';
-   const occupied=[[0,0,185,48],[w-61,0,60,42],[0,h-19,w,19]];
-   const names=new Set([selected,...priority,...model.places]);
+   const plot=canvas.getBoundingClientRect(),boxes=[...host.querySelectorAll('.city-north,.city-credits')].map(e=>e.getBoundingClientRect()).map(r=>[r.left-plot.left,r.top-plot.top,r.width,r.height]);
+   const occupied=[...(tools.open?[]:[[0,0,185,48]]),...boxes,...tools.blocked().map(([l,t,r,b])=>[l,t,r-l,b-t])],most=occupied.length+Math.max(6,Math.round(mh/29));
+   const names=new Set(tools.names?[selected,...priority,...model.places]:[selected]);
    for(const key of names){
      if(!model.places.has(key))continue;
      const [a,b]=points[key],str=label(key),tw=ctx.measureText(str).width;
@@ -81,7 +86,7 @@ export function showNetwork(host,signal,change){
        ctx.fillStyle=key===selected?'#ffcf76':'#fff';ctx.fillText(str,l,mid);
        occupied.push([l-8,t-6,tw+16,font*1.25+12]);break
      }
-     if(occupied.length>Math.max(9,Math.round(mh/29)))break
+     if(occupied.length>most)break
    }
  }
  function show(i){
@@ -89,10 +94,10 @@ export function showNetwork(host,signal,change){
    buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
    tally.textContent=`${model.places.size} suburbs · ${model.edges.length} links · ~${pretty(model.km)} km point to point`;
    canvas.setAttribute('aria-label','Brisbane. '+layers[i][1]+'. '+tally.textContent+'. Hypothetical links only.');
-   refresh();change?.(i,model)
+   key();refresh();change?.(i,model)
  }
  canvas.onclick=e=>{
-   if(!points)return;
+   if(!points||tools.open)return;
    const d=k=>Math.hypot(points[k][0]-e.offsetX,points[k][1]-e.offsetY);
    const nearest=[...model.places].sort((a,b)=>d(a)-d(b))[0];
    if(d(nearest)>23||nearest===selected){show(group);return}
@@ -103,5 +108,5 @@ export function showNetwork(host,signal,change){
  buttons.forEach((b,i)=>b.onclick=()=>show(i));
  const observer=new ResizeObserver(refresh);observer.observe(canvas);
  img.onload=refresh;img.src='images/brisbane-qsat.webp';show(0);
- signal.addEventListener('abort',()=>{img.onload=null;observer.disconnect()},{once:true});
+ signal.addEventListener('abort',()=>{img.onload=null;observer.disconnect();tools.dispose()},{once:true});
 }

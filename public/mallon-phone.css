@@ -1,0 +1,75 @@
+/* The yard's picture, with its menus around it. Loaded last, so it settles the layout.
+   On a phone the picture comes first: the header folds into one Menu button, and the
+   panels and buttons sit under the picture instead of over it. */
+#stage{position:absolute;inset:0;overflow:hidden}
+#yardMenu{display:none}
+#zoom .y3Tools{position:static;align-items:center}
+body.mapBox{height:100dvh;--keyUp:14px}
+header nav{align-items:center}
+body.mapBox .y3Key{left:20px;bottom:calc(var(--low,0px) + var(--yard-controls,0px) + 10px)}
+@media(min-width:751px) and (min-height:536px){body.mapBox:is(.launching,.garden-mode,.growth-mode) .y3Key{display:none}}
+/* Full screen leaves the picture, the view buttons and one slim bar. A replay keeps its
+   own slider. */
+.y3Full footer{position:absolute;inset:auto 0 0;display:block;padding:0 9px max(9px,env(safe-area-inset-bottom));background:none;pointer-events:none}
+.y3Full #zoom{position:fixed;top:calc(9px + env(safe-area-inset-top));right:calc(9px + env(safe-area-inset-right));padding:0;border:0;background:none;box-shadow:none;backdrop-filter:none}
+.y3Full #loadPlayer{width:min(620px,100%);margin:auto;pointer-events:auto}
+.y3Full #cameras{flex-wrap:nowrap;justify-content:flex-start;width:max-content!important;max-width:100%;margin:auto;overflow-x:auto;scrollbar-width:none;pointer-events:auto}
+.y3Full #loadPlayer>div:first-child,.y3Bare :is(#loadPlayer,#cameras){display:none!important}
+body.y3Full .y3Key{bottom:calc(env(safe-area-inset-bottom) + 66px)}
+body.y3Full #credit{bottom:calc(env(safe-area-inset-bottom) + 58px)}body.y3Bare #credit{bottom:4px}
+@media(max-width:750px),(max-height:535px){
+ html{height:100%}
+ body.mapBox{display:flex;flex-direction:column;height:100dvh;background:#071b24}
+ #stage{position:relative;inset:auto;flex:1 1 0;min-height:0}
+ .y3Full #stage{position:absolute;inset:0}
+ #yardMenu{display:block;flex:none;height:36px;padding:0 11px;border:1px solid #9fd8cf55;border-radius:10px;background:#0f2e39;font-size:13px}
+ #phase,#replayNote,header:not(.open)>nav,header:not(.open) #yardLinks{display:none!important}
+ header>div:first-child{display:grid;gap:6px}#siteTitle{order:-1;gap:8px}
+ #siteTitle h1{flex:1;min-width:0;margin:0;overflow:hidden;font-size:17px!important;white-space:nowrap;text-overflow:ellipsis}
+ #otherSite{padding:6px 9px;font-size:12px}
+ header.open #yardLinks{line-height:2;font-size:13px}
+ header.open>nav{display:flex;flex-wrap:wrap;margin-top:6px;white-space:normal}
+ header nav button,header nav a{font-size:13px!important;padding:8px 10px!important}
+ #zoom{padding:0;border:0;background:none;box-shadow:none;backdrop-filter:none}#zoom>button{display:none}
+ #zoom .y3Tools button{height:40px;min-height:0;padding:5px 9px;border-radius:10px;font-size:12.5px}
+ #zoom [data-tool=full] span{display:none}
+ #cameras,#play{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap;justify-content:flex-start;box-shadow:none;border-radius:12px}
+ #cameras{width:100%;justify-self:stretch}
+ #cameras button,#play button{min-height:34px;padding:6px 9px!important;font-size:12.5px!important}
+ #credit{bottom:4px;font-size:10px}
+ #campusPins button,#gardenTags button{font-size:11.5px}
+ body.mapBox .y3Key{left:9px;bottom:calc(var(--low,0px) + 9px)}
+ body.y3Full .y3Key{bottom:calc(env(safe-area-inset-bottom) + 66px)}
+}
+/* Upright: everything stacks under the picture. */
+@media(max-width:750px) and (min-height:536px){
+ header,.site-overview header,.growth-mode header,.office-mode header{position:static;display:block;order:-1;flex:none;padding:5px 8px;background:#071b24;pointer-events:auto}
+ body>:is(#inspect,#workbench,#gardenPanel,#haulPanel,#launchPanel,#story,#roadCosts){position:static;order:1;flex:none;transform:none;width:auto;max-width:none;max-height:36dvh;margin:6px 8px 0;overflow:auto;border-radius:12px;box-shadow:none;text-align:left}
+ body>:is(#gardenPanel,#haulPanel,#launchPanel){max-height:26dvh}body>#roadCosts{max-height:35dvh}
+ body:has(#roadCosts:not([hidden])) :is(#badge,#caption){display:none}
+ #badge,.site-overview #badge{order:2;position:static;flex:none;display:flex;align-items:center;gap:8px;max-width:none;margin:6px 8px 0;padding:3px 4px 3px 11px;overflow-x:auto;scrollbar-width:none;white-space:nowrap;border-radius:12px;box-shadow:none}
+ #badge>span{display:none}#badge #pace,.site-overview #pace{flex:1;font-size:12.5px}
+ .loading-replay #badge,.placing #badge{display:none}
+ #liftActions,.site-overview #liftActions{flex-wrap:nowrap;margin:0}
+ #roomList{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none}#roomList button{flex:none}#rosterNote>span{display:none}
+ #badge button,.site-overview #badge button{min-height:32px;padding:5px 9px;font-size:12px}
+ footer{order:3;position:static;flex:none;gap:5px 6px;padding:5px 8px max(7px,env(safe-area-inset-bottom));background:none;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"caption caption" "cameras cameras" "play zoom"}
+ #caption{justify-self:stretch;width:auto;max-height:51px;padding:2px 4px;overflow:hidden;border:0;background:none;box-shadow:none;font-size:12.5px;line-height:1.35;text-align:left;color:#d9e8e8}
+ .loading-replay footer{grid-template-columns:minmax(0,1fr);grid-template-areas:"replay" "zoom"}
+ .loading-replay #zoom{justify-self:end}
+}
+/* On its side: one row of buttons, and the title over a corner of the picture. */
+@media(max-height:535px){
+ header,.growth-mode header,.office-mode header{position:absolute;inset:7px auto auto 8px;z-index:3;display:block;max-width:calc(100% - 16px);padding:0;background:none;pointer-events:auto}
+ header.open{padding:9px 11px;border-radius:14px;background:#071b24f5}
+ #otherSite{display:none}
+ #badge,.site-overview #badge{position:absolute;inset:7px 8px auto auto;display:block;max-width:none;padding:3px}
+ #badge>:not(#liftActions){display:none}#liftActions{margin:0}#badge button{min-height:30px;padding:4px 8px;font-size:12px}
+ body>:is(#gardenPanel,#haulPanel,#launchPanel,#story){top:50px;left:8px;bottom:auto;width:262px;max-height:calc(100dvh - 108px)}
+ body.mapBox:is(.launching,.garden-mode,.growth-mode) .y3Key{left:auto;right:9px;bottom:calc(var(--low,0px) + 24px)}
+ footer{position:static;flex:none;gap:6px;padding:5px 8px max(5px,env(safe-area-inset-bottom));background:none;grid-template-columns:minmax(0,1fr) minmax(0,auto) auto;grid-template-areas:"cameras play zoom"}
+ #play{max-width:235px}
+ .office-mode footer,body.placing footer{grid-template-areas:"tour tour tour" "cameras play zoom"}
+ body.placing footer{grid-template-areas:"placement placement placement" "cameras play zoom"}
+ .loading-replay footer{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"replay zoom"}
+}

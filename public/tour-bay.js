@@ -214,6 +214,12 @@ export async function bay(host,mode,signal){
       element(legend,'span','bay-'+id,name).style.borderColor=lineColours[id]
     }
   }else if(!summary)element(legend,'span','','Example street').style.borderColor='#fff5b7'
+  // What the colours mean, for the key in full screen.
+  function rows(){
+    const dots=scene.classList.contains('bay-show-dots')
+    return subway?[['main','Loop'],['russell','Russell local'],['spur','Shuttle']].map(([id,text])=>({kind:id==='spur'?'dash':'line',colour:lineColours[id],text})):
+      summary?[{colour:'#73f5d8',text:'Street'},...(dots?[{kind:'dot',colour:'#91f6d1',text:'Address within '+summary.limit+' m'},{kind:'dot',colour:'#ffb258',text:'Address farther away'}]:[])]:[{colour:'#fff5b7',text:'Example street'}]
+  }
   let panel,active
   const select=chosen=>{
     active=chosen
@@ -306,4 +312,5 @@ export async function bay(host,mode,signal){
   observer.observe(frame)
   layout()
   signal?.addEventListener('abort',()=>{observer.disconnect();scene.remove()},{once:true})
+  return {scene,svg,rows}
 }

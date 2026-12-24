@@ -47,6 +47,19 @@ section:target .kicker{color:var(--sun)}
 .viewer .mode{padding:14px 16px 0}
 #drawing svg{display:block;margin:auto;width:100%;height:clamp(350px,40vw,510px);font-size:16px;font-weight:700}
 #model{height:clamp(320px,46vw,555px);width:100%}
+/* The 3D pods. On a phone the views and the contact choices sit under the picture. */
+.podBox{height:100%;background:#061e25}
+.podBox>canvas{touch-action:none;cursor:grab}
+.podBox .podViews button.on{background:#97f1d9;border-color:#97f1d9;color:#06282d}
+.podBox:not(.y3Phone) .podViews{top:auto;bottom:9px;left:0;right:0;justify-content:center}
+.podPoints:not([hidden]){position:absolute;top:10px;left:10px;display:flex;gap:4px}
+.podPoints button{min-height:36px;padding:5px 11px;border:1px solid #9fd8cf55;border-radius:99px;background:#0f2e39ee;color:#fff;font:700 13px/1.2 system-ui;cursor:pointer}
+.podPoints button[aria-pressed=true]{background:#ffcc71;color:#06282d}
+.y3Phone>.podPoints:not([hidden]){position:static;grid-area:4/1/5/3;padding:0 10px 9px}
+.podNotice{position:absolute;left:50%;top:56px;transform:translateX(-50%);width:max-content;max-width:94%;padding:5px 11px;border-radius:18px;background:#031d26ed;color:#fff;font:600 12px/1.25 system-ui;text-align:center;pointer-events:none}
+.y3Phone>.podNotice{top:9px}
+.podBox.y3Full>.podPoints{display:none}
+@media(max-width:660px){#model{height:66dvh}}
 .legend{font-size:14px;padding:4px 16px 14px;color:var(--mint)}
 #settings #reset{background:transparent;font-size:14px;padding:7px 10px}
 #cuts{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 16px}

@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spaceport island · Point Lookout</title>
 <link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="apple-touch-icon" href="sandworm-mark-full.png"><link rel="license" href="licence.html">
-<link rel="stylesheet" href="spaceport.css">
+<link rel="stylesheet" href="scene-tools.css"><link rel="stylesheet" href="spaceport.css">
 <script type="module" src="spaceport-study.js"></script>
 <script defer src="site-updates.js"></script></head>
 <body>
@@ -18,8 +18,10 @@
 </nav>
 <div class="spread">
 <figure>
+<div class="mapBox" id="sea">
 <canvas id="map" aria-label="Depth map from Point Lookout to the offshore sketch. Choose a point to sample approximate water depth."></canvas>
 <canvas hidden id="network" aria-label="Possible regional connections"></canvas>
+</div>
 <figcaption id="legend"><span><i></i>40 km minimum</span><span><i></i>Original sketch</span><span><i></i>Island idea</span></figcaption>
 <figcaption hidden id="credit">Regional markers only · <a href="https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-land/" target="_blank" rel="noopener">Natural Earth</a></figcaption>
 </figure>

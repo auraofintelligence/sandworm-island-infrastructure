@@ -99,5 +99,7 @@ export function attachLesson({routes,show,zoom,fit,refresh}){
  function close(){
    pause();box.open=false;$('flowBadge').hidden=true
  }
- return {open,close,draw,rebuild}
+ // For the map key.
+ const key=()=>box.open&&trial?[{kind:'dot',colour:'#ffffff',text:'Pod with people'},{kind:'dot',colour:'#ffc64f',text:'Pod with rubbish'}]:[];
+ return {open,close,draw,rebuild,key}
 }

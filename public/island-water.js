@@ -132,5 +132,7 @@ export function attachWater({routes,refresh,show,focus,fit}){
    }
    ctx.restore()
  }
- return {draw,rebuild,open}
+ // For the map key.
+ const key=()=>box.open&&report?[{kind:'area',colour:'#3aaee8',text:'Bores on record'},{kind:'dash',colour:'#a4f4ff',text:'Bummiera, Brown Lake'},...(assets?[{kind:'dash',colour:'#ff99eb',text:'Your water plan'}]:[])]:[];
+ return {draw,rebuild,open,key}
 }

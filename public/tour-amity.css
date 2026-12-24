@@ -1,8 +1,8 @@
 .coastStop canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
-.coastTools{position:absolute;right:10px;top:56px;display:flex;flex-direction:column;align-items:end;gap:6px}
-#acFit{display:none}
-.coastTools button{min-width:42px;min-height:42px;padding:6px 11px;border:1px solid #558582;border-radius:9px;background:#062630e8;color:white;font:600 13px system-ui;cursor:pointer}
-.coastCredit{position:absolute;left:8px;bottom:8px;padding:3px 7px;border-radius:5px;background:#041e29d9;color:white;font-size:11px}
+.coastStop>.mapBox{position:absolute;inset:0}
+.coastStop .mapCredit{right:auto;left:8px;text-align:left}
+@media(max-width:850px){#stage:has(.coastStop>.mapBox:not(.yard3d)){min-height:clamp(430px,64svh,600px)}}
+.coastStop>.mapBox .y3Key{left:auto;right:9px}
 .buildStart{display:grid;gap:5px}
 .buildStart small{color:#ffcf60;font-weight:800;letter-spacing:.05em;text-transform:uppercase;font-size:13px}
 #build{display:inline-block;padding:15px 22px;border-radius:12px;background:#ffcf60;color:#241700;font-weight:800;font-size:clamp(18px,2vw,23px);text-decoration:none}
@@ -32,6 +32,6 @@
 .tourHubs button{min-height:36px;padding:6px 12px;border:1px solid #ffcf6088;border-radius:99px;background:#0f2e39ee;color:white;font:700 13px/1.2 system-ui;cursor:pointer}
 .tourHubs button[aria-pressed=true]{background:#ffcf60;color:#241700}
 .tourYard:not(.y3Full) :is(.y3Views,.y3Tools){top:51px}
-.coastStop:has(.tourYard,.tourWorks)~#tag,#tag:has(~* :is(.tourYard,.tourWorks)),:has(>.coastStop>:is(.tourYard,.tourWorks))~#tag{display:none}
+:has(>.coastStop)~#tag{display:none}
 /* On a phone the buttons and the words sit under the picture, so the box is taller. */
 @media(max-width:850px){#stage:has(:is(.tourWorks,.tourYard)){min-height:clamp(560px,158vw,740px)}}

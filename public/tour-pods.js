@@ -2,6 +2,7 @@
 // mobility aids and baggage stay at their physical size across all trials.
 import {section} from './brisbane-links.js';
 import {sceneControls} from './scene-controls.js';
+import {sceneTools} from './scene-tools.js';
 import {buildPodTunnel,movePod,releasePods,lookInside,podParts} from './brisbane-3d.js';
 
 const carrier=(id,label,description)=>({id,label,cut:4.5,width:1.45,height:1.9,carrier:true,description});
@@ -77,18 +78,18 @@ export function ridePods(host,signal,openLayout=false){
  if(!T)throw Error('3D unavailable');
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(32,1,.025,65);
  const root=document.createElement('div');
- root.className='pod-studio';
+ root.className='pod-studio mapBox';
  root.innerHTML=`<div class="pod-options" role="group" aria-label="Choose a pod"></div>
-  <div class="pod-window"><div class="pod-playback"></div></div>
+  <div class="pod-window mapStage"><div class="pod-playback"></div></div>
   <div class="pod-caption" aria-live="polite"><strong></strong><p></p></div>
-  <div class="pod-views" role="group" aria-label="Pod views"></div>`;
+  <div class="pod-views mapTools" role="group" aria-label="Pod views"></div>`;
  const [options,viewport,caption,bar]=root.children,playback=viewport.firstElementChild;
- let renderer,observer,raf=0,gone=false;
+ let renderer,observer,tools,raf=0,gone=false;
  function dispose(){
    if(gone)return;
    gone=true;cancelAnimationFrame(raf);observer?.disconnect();
    signal?.removeEventListener('abort',dispose);
-   releasePods(scene);renderer?.dispose();renderer?.forceContextLoss?.();root.remove();
+   tools?.dispose();releasePods(scene);renderer?.dispose();renderer?.forceContextLoss?.();root.remove();
  }
  try{
    renderer=new T.WebGLRenderer({antialias:true});
@@ -97,6 +98,7 @@ export function ridePods(host,signal,openLayout=false){
    const canvas=renderer.domElement;
    canvas.tabIndex=0;canvas.setAttribute('role','img');
    viewport.prepend(canvas);host.append(root);
+   tools=sceneTools(root,{canvas,about:'Pod layouts',from:bar});tools.naming(false);
    scene.background=new T.Color(0x092831);
    scene.fog=new T.FogExp2(0x092831,.029);
    const daylight=new T.DirectionalLight(0xffedd2,2.25),rim=new T.DirectionalLight(0xb7ddff,1.85);

@@ -2,15 +2,19 @@ import {projection,local,lonLat} from './tunnel-plan.js';
 import {pointAt,lookout,minimumKm} from './spaceport.js';
 import {sketch,barrier,exampleBearing,exampleSite,footprint,depthAt,locationFromLookout,seabed} from './offshore-depth.js';
 import {networkMap,destinations} from './spaceport-network.js';
+import {sceneTools} from './scene-tools.js';
 
 const $=id=>document.getElementById(id);
-const map=$('map'),ctx=map.getContext('2d'),network=networkMap($('network'));
+const gold='#ffda96',red='#ff806c',white='#fff',mint='#83ffdf';
+let current='water',position=exampleSite,view;
+const map=$('map'),ctx=map.getContext('2d'),network=networkMap($('network'),()=>tools.names);
+const tools=sceneTools($('sea'),{canvas:map,about:'Offshore map',changed:()=>{legend();paint();network.paint()}});
+// The key under the map is out of sight in full screen.
+function legend(){tools.key(tools.open&&current!=='links'?[{kind:'dash',colour:gold,text:'40 km minimum'},{colour:red,text:'Original sketch'},{kind:'area',colour:'#6ba781',text:'Island idea'}]:[])}
 const arc=Array.from({length:361},(_,i)=>pointAt(minimumKm,i/4));
 // Independent comparison points from Geoscience Australia Bathymetry_Topography layer 0.
 // The three readings are samples at fixed coordinates, never interpolated.
 const stations=[{km:40.45,ga:251},{km:45,ga:279},{km:50,ga:699}];
-const gold='#ffda96',red='#ff806c',white='#fff',mint='#83ffdf';
-let current='water',position=exampleSite,view;
 
 function line(points,colour,width,dash=[],fill){
  ctx.beginPath();
@@ -18,7 +22,8 @@ function line(points,colour,width,dash=[],fill){
  if(fill){ctx.closePath();ctx.fillStyle=fill;ctx.fill()}
  ctx.setLineDash(dash);ctx.strokeStyle=colour;ctx.lineWidth=width;ctx.stroke();ctx.setLineDash([])
 }
-function label(x,y,text,colour=white,align=0){
+function label(x,y,text,colour=white,align=0,always=false){
+ if(!tools.names&&!always)return;
  const size=map.clientWidth<490?11:14;
  ctx.font='600 '+size+'px system-ui';
  const w=ctx.measureText(text).width+15,h=size+11;
@@ -85,7 +90,7 @@ function paint(){
  line([[x,y-6],[x,y],[x+scale*length,y],[x+scale*length,y-6]],white,2);
  ctx.fillStyle=white;ctx.font='600 12px system-ui';ctx.textAlign='left';
  ctx.fillText(length/1000+' km',x,y-15);
- label(w-28,24,'N ↑')
+ label(w-28,tools.open?76:24,'N ↑',white,0,true)
 }
 function sample(point,index=-1){
  position=point;
@@ -98,7 +103,7 @@ function sample(point,index=-1){
  paint()
 }
 map.onclick=e=>{
- if(current!=='water'||!view)return;
+ if(current!=='water'||!view||tools.open)return;
  sample(lonLat(view.ground(e.offsetX,e.offsetY)))
 };
 $('marked').textContent=depthAt(exampleSite);
@@ -155,7 +160,7 @@ function show(){
  map.hidden=$('legend').hidden=current==='links';$('network').hidden=$('credit').hidden=current!=='links';
  map.classList.toggle('pick',current==='water');
  map.setAttribute('aria-label',current==='shape'?'Proposed barrier island outline in green, inside the northern part of the original red sketch.':'Depth map from Point Lookout. Tap the sea or choose one of the three distances to compare depths.');
- if(current!=='water')describe();
+ legend();if(current!=='water')describe();
  if(current==='links')updateLinks();else paint();
  window.scrollTo(0,0)
 }

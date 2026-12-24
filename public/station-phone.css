@@ -1,0 +1,47 @@
+/* The station picture, with its menus around it. Loaded last, so it settles the layout.
+   On a phone the picture comes first and every row of buttons sits below it. */
+#stage{position:absolute;inset:0;overflow:hidden}
+#pageMenu{display:none}
+.zoom .y3Tools{position:static}
+.zoom .y3Tools button{border:0!important;background:transparent!important;font-size:13px}
+/* Full screen leaves the picture, the camera choices and one button. */
+main.y3Full{display:block!important}
+main.y3Full #stage{position:absolute!important;inset:0}
+main.y3Full #tools{display:block;position:static;padding:0}
+main.y3Full .zoom{position:absolute;top:calc(9px + env(safe-area-inset-top));right:calc(9px + env(safe-area-inset-right));bottom:auto;padding:0}
+main.y3Full #tools .cameras{position:absolute!important;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));top:auto;width:max-content!important;max-width:calc(100% - 18px)!important;margin:auto!important;transform:none;overflow-x:auto;scrollbar-width:none}
+main.y3Bare #tools .cameras{display:none!important}
+.cameras button{flex:none}
+@media(max-width:750px),(max-height:510px){
+ main{display:grid;grid-template:auto auto minmax(0,1fr) auto auto auto auto/auto minmax(0,1fr) auto;
+  grid-template-areas:"place place place" "more more more" "stage stage stage" "sites sites sites" "surface surface surface" "cameras cameras cameras" "play mini tools"}
+ header,header .right,#tools{display:contents}
+ #stage{position:relative;inset:auto;grid-area:stage}
+ .place{grid-area:place;display:flex;align-items:center;gap:8px;width:auto!important;max-width:none!important;padding:6px 9px}
+ .place>div{display:flex;align-items:center;gap:9px;flex:1;min-width:0;overflow:hidden;font-size:0}
+ .place #number,.place .mapIndex,.place #back,.place #subtitle{display:none}
+ .place h1{flex:1;min-width:0;margin:0;overflow:hidden;font-size:18px!important;white-space:nowrap;text-overflow:ellipsis}
+ .menuOpen .place>div{flex-wrap:wrap}.menuOpen .place h1{flex-basis:60%}.menuOpen .place :is(.mapIndex,#back){display:inline;order:3;font-size:12.5px!important}
+ #pageMenu{display:block;flex:none;min-height:36px;padding:0 11px;border-radius:10px;font-size:13px}
+ main #more{grid-area:more;position:static;display:none;max-width:none;max-height:38dvh;margin:0 9px 6px;padding:4px 14px 12px;overflow:auto;border-radius:12px}
+ main.menuOpen #more{display:block}#more>summary{display:none}
+ :is(.sites,#designs,#study,.cameras,.playback,.mini):not([hidden]){position:static!important;transform:none!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;width:auto!important;max-width:none!important;min-width:0;margin:5px 8px 0!important;justify-content:flex-start!important;overflow-x:auto;scrollbar-width:none;border-radius:12px!important;box-shadow:none}
+ .sites{grid-area:sites}#designs,#study{grid-area:surface}.cameras{grid-area:cameras}.playback{grid-area:play}
+ main .mini:not([hidden]){grid-area:mini;margin:5px 0 0!important;gap:5px;align-items:center}.zoom{grid-area:tools;margin:5px 8px 0 5px;padding:0;border:0;background:none;box-shadow:none;backdrop-filter:none}
+ .playback,.mini,.zoom{margin-bottom:max(7px,env(safe-area-inset-bottom))!important}
+ #oneViews:not([hidden]){display:flex;border:0;margin:0;padding:0;overflow:visible}
+ main :is(.sites,#designs,#study,.cameras,.playback,.mini) button{flex:none;min-width:0;min-height:34px;padding:6px 10px;border-radius:9px;font-size:12.5px}
+ main .sites button{flex:1 0 auto}
+ main #study a.loop-map{display:inline-flex;flex:none;font-size:12.5px}
+ .zoom>button{display:none}.zoom .y3Tools button{height:42px;min-height:0;padding:5px 11px;border:1px solid #ffffff26!important;border-radius:11px;background:#0f2e39!important}
+ .zoom [data-tool=full] span{display:none}
+ #hint{display:none}#info{bottom:auto;top:40%}
+ #still figcaption{white-space:normal;width:max-content;max-width:92%;font-size:12px}
+}
+@media(max-height:510px){
+ main{grid-template:minmax(0,1fr) auto auto/auto auto minmax(0,1fr) auto;grid-template-areas:"stage stage stage stage" "sites sites surface surface" "play mini cameras tools"}
+ .place{grid-area:stage;align-self:start;justify-self:start;z-index:3}.menuOpen .place>div{flex-wrap:nowrap;gap:14px}.menuOpen .place h1{flex:none}
+ main #more{grid-area:stage;align-self:start;z-index:3;width:min(420px,60%);max-height:62dvh;margin:52px 0 0 9px}
+ .sites{margin-right:0!important}.cameras{margin-inline:5px!important}
+ main :is(.sites,#designs,#study,.cameras,.playback,.mini) button{min-height:32px}
+}

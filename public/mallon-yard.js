@@ -34,6 +34,7 @@ import {projection,local,trace,example} from './tunnel-plan.js';
 import {satelliteLayer} from './tunnel-ground.js';
 import {defaultDig,ranges,trialLining} from './tunnel-concept.js';
 import {sceneControls} from './scene-controls.js';
+import {sceneTools} from './scene-tools.js';
 
 const $=id=>document.getElementById(id);
 const canvas=$('scene'),T=window.THREE;
@@ -47,6 +48,15 @@ for(const [a,href] of references){
 }
 const parcel=south?southSite:variant==='central'?centralSite:northSite,{origin,lot,fits}=parcel;
 const label=south?'Mallon South':'Mallon North';
+// The picture has its own box. On an upright phone the menus and panels sit under it, and
+// on a phone turned sideways only the panels float over it. See mallon-phone.css.
+const W=()=>$('stage').clientWidth,H=()=>$('stage').clientHeight;
+const upright=matchMedia('(max-width:750px) and (min-height:536px)'),sideways=matchMedia('(max-height:535px)'),stacked=()=>upright.matches;
+const tools=sceneTools(document.body,{canvas,about:label+' yard',into:$('zoom'),changed:()=>measureControls(),
+ menus:'header,#badge,#inspect,#workbench,#gardenPanel,#haulPanel,#launchPanel,#story,#roadCosts,#settings,#records,#play,#caption,#shiftPanel,#placement,#zoom>button'});
+{const fold=on=>{document.querySelector('header').classList.toggle('open',on);$('yardMenu').setAttribute('aria-expanded',on)};
+ $('yardMenu').onclick=()=>fold(!document.querySelector('header').classList.contains('open'));
+ document.querySelector('header nav').addEventListener('click',()=>fold(false));canvas.addEventListener('pointerdown',()=>fold(false))}
 document.title=parcel.name+' · Mobile construction yard';
 if(south)$('nextSite').href='gumpi-stations.html?site=mallon';
 else $('nextSite').href='gumpi-stations.html?site=north&alignment='+choice;
@@ -307,8 +317,8 @@ const roads=roadPanel(studyUrl,route,()=>{dirty=true});
    focus('entry');
    flight=null;
    const p=trolley(entry,entry.length*.55,0).world;
-   target.set(p.x,1,p.z);size=innerWidth<740?37:45;pitch=1.1;
-   if(innerWidth>=740)target.add(new T.Vector3(8*Math.cos(yaw),0,-8*Math.sin(yaw)));
+   target.set(p.x,1,p.z);size=W()<740?37:45;pitch=1.1;
+   if(W()>=740)target.add(new T.Vector3(8*Math.cos(yaw),0,-8*Math.sin(yaw)));
    roads.show()
  };
  $('rideRoad').onclick=()=>{replay.playing=false;roads.show()};
@@ -612,6 +622,9 @@ function focus(key){
    streetEnds.forEach(([x,z],i)=>labels.push([names[i],'routes',x,1,z]))
  }
  pins.set(labels);
+ tools.key(key==='site'&&!aerial?[{colour:'#37e5c0',text:'Dunwich loop'},{colour:'#68adff',text:'Bummiera line'},{colour:'#ffd856',text:'Airport line'}]:
+  ['yard','entry','shed','launch'].includes(key)&&!launch.section?[{colour:'#58ffda',text:'Tunnel route'},{kind:'dash',colour:'#64ffea',text:'First drive'}]:[]);
+ tools.naming(!!labels.length||key==='garden');
  if(garden.active){
    run=false;views.garden=garden.camera();$('badge').hidden=true
  }
@@ -660,11 +673,12 @@ function focus(key){
 // Fit the selected area between the live controls. Measuring on layout changes,
 // rather than during playback, also keeps the user's orbit and zoom on resize.
 const footer=document.querySelector('footer'),head=document.querySelector('header');
-let topInset=0,bottomInset=0;
+let topInset=0,bottomInset=0,covered=[];
 function measureControls(){
- topInset=Math.max(...[...head.children,$('badge')].map(el=>el.getBoundingClientRect().bottom));
+ const over=!stacked()&&!sideways.matches&&!tools.open;
+ topInset=over?Math.max(...[...head.children,$('badge')].map(el=>el.getBoundingClientRect().bottom)):0;
  document.body.style.setProperty('--story-top',(topInset+8)+'px');
- bottomInset=footer.offsetHeight;
+ bottomInset=over?footer.offsetHeight:0;tools.free();covered=tools.blocked();
  document.body.style.setProperty('--yard-controls',bottomInset+'px');
  const bar=$('cameras'),active=bar.querySelector('[aria-pressed=true]');
  if(active&&bar.scrollWidth>bar.clientWidth){
@@ -673,11 +687,12 @@ function measureControls(){
  dirty=true
 }
 const controlsObserver=new ResizeObserver(measureControls);
+controlsObserver.observe($('stage'));new ResizeObserver(()=>resize()).observe($('stage'));
 for(const el of [head,$('badge'),footer,$('haulPanel'),$('gardenPanel'),$('launchPanel'),$('story')])controlsObserver.observe(el);
 function overviewSize(){
- const available=Math.max(innerHeight*.25,innerHeight-topInset-bottomInset);
- camera.setViewOffset(innerWidth,innerHeight,0,(bottomInset-topInset)/2,innerWidth,innerHeight);
- const fit=(width,depth)=>Math.max(width/camera.aspect,depth*innerHeight/available);
+ const available=Math.max(H()*.25,H()-topInset-bottomInset);
+ camera.setViewOffset(W(),H(),0,(bottomInset-topInset)/2,W(),H());
+ const fit=(width,depth)=>Math.max(width/camera.aspect,depth*H()/available);
  if(view==='products'){
    // Keep the six pads and their signs in frame without fitting the whole site.
    const [x,z,span]=campus.products;
@@ -693,22 +708,23 @@ function apronSize(){
  if(touringFrame&&launch.section)return size*Math.max(.68,1.05/camera.aspect);
  if(touringFrame&&sand.active)return size*Math.max(1,1.47/camera.aspect);
  const panel=$(garden.active?'gardenPanel':'launchPanel');
- const side=innerWidth>(garden.active?750:850)||innerHeight<=590;
- const left=side?panel.offsetWidth+30:0,below=bottomInset+(side?0:panel.offsetHeight+6);
- camera.setViewOffset(innerWidth,innerHeight,-left/2,(below-topInset)/2,innerWidth,innerHeight);
- const visible=Math.max(innerHeight*.24,innerHeight-topInset-below);
- if(launch.section)return size*Math.max(1.04*innerHeight/(innerWidth-left),.52*innerHeight/visible);
- if(garden.tower)return size*Math.max(1,.9*innerHeight/(innerWidth-left),1.12*innerHeight/visible);
- return size*Math.max(1,1.4*innerHeight/(innerWidth-left),.84*innerHeight/visible)
+ // On an upright phone the panel sits under the picture, so it hides nothing.
+ const apart=stacked()||tools.open,side=!apart&&(W()>(garden.active?750:850)||H()<=590);
+ const left=side?panel.offsetWidth+30:0,below=bottomInset+(side||apart?0:panel.offsetHeight+6);
+ camera.setViewOffset(W(),H(),-left/2,(below-topInset)/2,W(),H());
+ const visible=Math.max(H()*.24,H()-topInset-below);
+ if(launch.section)return size*Math.max(1.04*H()/(W()-left),.52*H()/visible);
+ if(garden.tower)return size*Math.max(1,.9*H()/(W()-left),1.12*H()/visible);
+ return size*Math.max(1,1.4*H()/(W()-left),.84*H()/visible)
 }
 function fitComposition(){
  const story=view==='growth'||haul.active,panel=$(haul.active?'haulPanel':'story');
- const side=story&&(haul.active?innerWidth>850||innerHeight<=590:innerWidth>750||innerHeight<=560);
+ const apart=stacked()||tools.open,side=story&&!apart&&(haul.active?W()>850||H()<=590:W()>750||H()<=560);
  const left=side?panel.offsetWidth+32:0;
- const below=bottomInset+(story&&!side?panel.offsetHeight+10:0);
- const height=Math.max(innerHeight*.2,innerHeight-topInset-below);
- camera.setViewOffset(innerWidth,innerHeight,-left/2,(below-topInset)/2,innerWidth,innerHeight);
- return size*Math.max(innerHeight/(innerWidth-left),composition*innerHeight/height)
+ const below=bottomInset+(story&&!side&&!apart?panel.offsetHeight+10:0);
+ const height=Math.max(H()*.2,H()-topInset-below);
+ camera.setViewOffset(W(),H(),-left/2,(below-topInset)/2,W(),H());
+ return size*Math.max(H()/(W()-left),composition*H()/height)
 }
 function frame(){
  camera.layers.set(launch.section?7:0);
@@ -725,9 +741,9 @@ function frame(){
  }
  camera.clearViewOffset();
  const ratio=view==='site'?1.01:1.5;
- const extent=fitted()?apronSize()*closer:replay?size*Math.max(1.15/camera.aspect,innerHeight/Math.max(innerHeight*.4,innerHeight-topInset-bottomInset)):
+ const extent=fitted()?apronSize()*closer:replay?size*Math.max(1.15/camera.aspect,H()/Math.max(H()*.4,H()-topInset-bottomInset)):
    composition?fitComposition():campus&&(view==='site'||view==='products')?overviewSize():size*Math.max(1,ratio/camera.aspect);
- if(replay)camera.setViewOffset(innerWidth,innerHeight,0,(bottomInset-topInset)/2,innerWidth,innerHeight);
+ if(replay)camera.setViewOffset(W(),H(),0,(bottomInset-topInset)/2,W(),H());
  // Keep the trolley camera below the overhead belts on the approach.
  // Fit narrow screens with the lens rather than backing through the plant.
  shownHeight=extent;
@@ -737,11 +753,12 @@ function frame(){
  camera.near=Math.max(.1,dist/50);camera.far=Math.max(2200,dist*2);camera.updateProjectionMatrix();
  camera.position.set(Math.sin(turn)*Math.cos(tilt),Math.sin(tilt),Math.cos(turn)*Math.cos(tilt)).multiplyScalar(dist).add(target);
  if(building?.root.visible)building.protectPrivacy(camera.position,target);
- camera.lookAt(target);camera.updateMatrixWorld();pins.project(camera,topInset,bottomInset);if(garden.active||launch.active)garden.project(camera)
+ camera.lookAt(target);camera.updateMatrixWorld();pins.project(camera,topInset,bottomInset,covered);if(garden.active||launch.active)garden.project(camera)
 }
 function resize(){
- renderer.setSize(innerWidth,innerHeight,false);
- camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();measureControls()
+ if(!W()||!H())return;
+ renderer.setSize(W(),H(),false);
+ camera.aspect=W()/H();camera.updateProjectionMatrix();measureControls()
 }
 window.addEventListener('resize',resize);resize();
 function place(active=false){
@@ -1033,6 +1050,7 @@ function beginLoading(ride=false){
  document.body.classList.add('loading-replay');
  $('loadPlayer').hidden=false;
  yaw=.63+(path?.hub.angle??0);pitch=.66;size=8.8;
+ tools.key();tools.naming(false);
  $('playLoading').focus({preventScroll:true});measureControls()
 }
 function firstLifts(d){
@@ -1177,12 +1195,13 @@ const controls=sceneControls(T,canvas,{camera,centre:target,root:()=>scene,activ
   const next=T.MathUtils.clamp(size*k,.55,expanded?180:370),done=next/size;size=next;return done
  },
  turn:(dx,dy)=>{yaw-=dx*.007;pitch=T.MathUtils.clamp(pitch+dy*.007,view==='section'||launch.section?0:.16,1.5707);dirty=true},
- unit:()=>shownHeight/innerHeight,changed:()=>{if(launch.active)nudge.copy(target).sub(launchAim);dirty=true},home:()=>focus(view)});
+ unit:()=>shownHeight/H(),changed:()=>{if(launch.active)nudge.copy(target).sub(launchAim);dirty=true},home:()=>focus(view)});
 function zoom(f){controls.stop();flight=null;controls.zoom(f)}
 $('out').onclick=()=>zoom(1.2);$('in').onclick=()=>zoom(1/1.2);
 canvas.addEventListener('pointerdown',e=>{
  if(!moving)return;
- frame();caster.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},camera);
+ const seen=canvas.getBoundingClientRect();
+ frame();caster.setFromCamera({x:(e.clientX-seen.left)/W()*2-1,y:1-(e.clientY-seen.top)/H()*2},camera);
  const p=caster.ray.intersectPlane(floor,new T.Vector3());
  if(p)moveEquipment(Math.round(p.x*10)/10,Math.round(p.z*10)/10)
 });

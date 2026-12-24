@@ -24,13 +24,15 @@ input::placeholder{color:var(--dim)}
 [hidden]{display:none!important}
 #feature{display:flex;flex-direction:column;background:#102732;border-radius:12px;overflow:hidden;border:1px solid #30505d;min-width:0}
 #map{flex:1;position:relative;min-height:350px;background:#08232b center/cover;isolation:isolate}
-#map canvas,#pins{position:absolute;width:100%;height:100%;inset:0}
+#map:not(.y3Phone) canvas,#pins{position:absolute;width:100%;height:100%;inset:0}
+#map.y3Phone{background:#102732}#map.y3Phone>canvas{height:clamp(310px,54dvh,460px)}
+#map[data-area=workshop] .y3Tools,#map.y3Full>:is(#tag,#north){display:none}
 #pins a,#tag,#north,#credit{position:absolute;border-radius:6px;background:#041720eb;color:white;font-size:12px;font-weight:650;padding:5px 9px}
-#pins a{transform:translateY(-50%);border:1px solid #b9e8e973;white-space:nowrap}
+#pins{pointer-events:none}#pins a{pointer-events:auto;transform:translateY(-50%);border:1px solid #b9e8e973;white-space:nowrap}
 #pins a:hover{border-color:var(--accent);color:var(--accent)}
 #tag{top:14px;left:14px;color:var(--accent);letter-spacing:.04em}
-#north{top:14px;right:14px}
-#credit{bottom:0;right:0;font-weight:400;font-size:10px;border-radius:6px 0 0 0}
+#north{top:14px;right:14px}#map:not(.y3Phone)>#north{top:54px}
+#credit{bottom:var(--low,0px);right:0;font-weight:400;font-size:10px;border-radius:6px 0 0 0}
 .caption{padding:23px 26px 26px}
 .caption h2{font-size:clamp(21px,2vw,28px);letter-spacing:-.038em}
 p{color:#c0d4dc;margin:6px 0 20px}

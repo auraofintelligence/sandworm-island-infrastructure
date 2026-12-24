@@ -39,7 +39,7 @@ export function attachAmity(T,online,yard,tie){
  let study,chosen=first,split=false,disposeReef,renderRock,armour,coast
  let mode=['ebb','flood','storm','spit','tweed','amity','jumpinpin','jumpEbb','jumpFlood','north','south'].includes(params.get('sand'))?params.get('sand'):'drift'
  let cast=Math.max(0,['mallon','wedge','boulder','tile'].indexOf(params.get('cast')))
- const map=atlas($('amityAtlas'),online,text=>$('amityAerial').textContent=text)
+ const map=atlas($('acFlat'),online,text=>$('amityAerial').textContent=text)
  const set=(id,text)=>{$(id).textContent=text}
  const press=(key,value)=>buttons(key).forEach(b=>b.setAttribute('aria-pressed',b.getAttribute('data-'+key)===String(value)))
  function story(question,body){
@@ -101,7 +101,7 @@ export function attachAmity(T,online,yard,tie){
  const selectView=value=>{
   yardView=value;press('yard-view',value);set('acViewHelp',help[value])
   const solid=value==='3d'&&phase==='yard'
-  $('acYard3d').hidden=!solid;$('amityAtlas').hidden=dialog.querySelector('.acCredit').hidden=solid
+  $('acYard3d').hidden=!solid;$('acFlat').hidden=solid
   $('acStations').hidden=!solid;dialog.querySelector('.acDeck').hidden=solid
   if(solid)model();else{scene3d?.stop();machine.view(value)}
  }
@@ -221,7 +221,7 @@ export function attachAmity(T,online,yard,tie){
    const [{coastView},{attachBypass}]=await Promise.all([import('./amity-coast.js'),import('./amity-bypass.js')])
    if(!coast){
     attachBypass($('acBypass'),value=>{mode=value;drawCoast(true)},mode)
-    coast=coastView($('acCoast'),key=>{
+    coast=coastView($('acCoastMap'),key=>{
      $('acBypass').querySelector('[data-drift="'+key+'"]').click()
      $('acNotes').scrollTop=0
     })
@@ -242,9 +242,9 @@ export function attachAmity(T,online,yard,tie){
   dialog.querySelector('[data-phase-view="sports"]').hidden=yard!=='reserve'
   const isCast=phase==='casts',isDrift=phase==='coast',isRoutes=phase==='routes',isWorks=coastTabs.includes(phase)
   $('acCasts').hidden=$('acShapes').hidden=!isCast
-  $('amityAtlas').hidden=dialog.querySelector('.acCredit').hidden=isCast||isDrift||isWorks
+  $('acFlat').hidden=isCast||isDrift||isWorks
   $('acWorks').hidden=$('acWorks3d').hidden=!isWorks
-  $('acCoast').hidden=$('acBypass').hidden=$('acMapTools').hidden=$('acSource').hidden=!isDrift
+  $('acCoastMap').hidden=$('acBypass').hidden=!isDrift
   $('acYard3d').hidden=true;scene3d?.stop()
   $('acRoutes').hidden=!isRoutes;$('acPlan').hidden=isRoutes||isCast||isDrift||isWorks
   set('acStatus',isDrift?'Coastal evidence':phase==='history'?'Real maps and photos':isWorks?'Idea to test':isCast?'Model study':phase==='sports'?'Club · Unapproved':'What if? · Unapproved')

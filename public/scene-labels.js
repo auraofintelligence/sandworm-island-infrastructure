@@ -13,6 +13,12 @@ function crosses([x0,y0],[x1,y1],box){
  for(let i=1;i<8;i++){const t=i/8,x=x0+(x1-x0)*t,y=y0+(y1-y0)*t;if(x>box[0]&&x<box[2]&&y>box[1]&&y<box[3])return true}
  return false
 }
+// On a small picture a long name takes two lines.
+export function twoLines(text,wide){
+ if(wide||text.length<16)return [text]
+ const middle=text.length/2,cut=[...text.matchAll(/ /g)].map(m=>m.index).sort((a,b)=>abs(a-middle)-abs(b-middle))[0]
+ return cut?[text.slice(0,cut),text.slice(cut+1)]:[text]
+}
 // Pure layout, so it can be tested. Each item is {x,y,keep,w,h,last}: where the
 // thing is on screen, how many pixels around it to leave clear, the label's
 // size and its last seat. `from` is 'side' for tall things such as a shaft.

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Single-block hoist · Machine garden · Sandworm</title>
 <link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="apple-touch-icon" href="sandworm-mark-full.png"><link rel="license" href="licence.html">
-<link rel="stylesheet" href="gravity-battery.css">
+<link rel="stylesheet" href="scene-tools.css"><link rel="stylesheet" href="gravity-battery.css">
 <script defer src="three.min.js"></script>
 <script type="module" src="gravity-battery.js"></script>
 <script defer src="site-updates.js"></script></head>
@@ -19,11 +19,11 @@
  <h1>Single-block hoist</h1></div>
  <p id="summary">Raise the sand to store energy. Lower it to generate electricity.</p></div>
  <div class="console">
-  <section id="stand" aria-label="Single-block hoist test stand">
+  <section id="stand" class="mapBox" aria-label="Single-block hoist test stand">
    <canvas id="tower" tabindex="0" aria-label="3D sand hoist. Drag or use arrow keys to orbit, scroll or use plus and minus to zoom."></canvas>
    <div id="fallback" hidden><div><span></span></div>Lift position · 2D view</div>
    <div class="status"><span id="mode" role="status">Ready</span><span id="time">0.0 s</span></div>
-   <div class="viewbar" aria-label="Camera controls">
+   <div class="viewbar mapTools" aria-label="Camera controls">
     <button data-camera="stand" aria-pressed="true">Full rig</button>
     <button data-camera="cage" aria-pressed="false">Weight</button>
     <button data-camera="head" aria-pressed="false">Pulleys</button>
@@ -31,7 +31,7 @@
    </div>
    <div class="scale" aria-hidden="true"><span id="top">20 m</span><div id="pointer"></div><span>0 m</span></div>
    <div class="hint">Drag to turn · Scroll or pinch to zoom · Double-click to go closer · Select Full rig to reset</div>
-   <div class="metrics">
+   <div class="metrics mapBar">
     <div>Lift height<strong id="position"></strong></div>
     <div>Speed<strong id="velocity"></strong></div>
     <div><span id="direction">Electrical power</span><strong id="power"></strong></div>

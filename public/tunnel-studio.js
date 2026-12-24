@@ -17,7 +17,7 @@ import {islandKey,islandDraft,initialLine,moretonOptions,onMoretonMap} from './i
 import {amityName,amityStudy,armLabels,armTitle,yardNames,tieNames,moveAmityPoint} from './amity-network.js';
 import {layouts} from './amity-layout.js';
 import {hubStudies,hubsFor,hubButtons,hubNotes,caution,dashed} from './amity-hubs.js';
-import {drawShore,shorePath,mapPumps,shoreName,shoreColour,pumpColour,goneSpot,goneColour} from './shore-route.js';
+import {drawShore,shorePath,mapPumps,shoreName,shoreColour,pumpColour,goneSpot,goneColour,reefColour} from './shore-route.js';
 import {straddieStart,gumpiLoop,islandLabels} from './straddie-start.js';
 import {attachJunctions} from './junctions.js';
 import {attachStages} from './island-stages.js';
@@ -28,8 +28,10 @@ import {sizes,service,podBend,shuttlePosition,shuttleMotion} from './pod-service
 import {local,lonLat,studyLimits,projection,trace,nearest,tightestBend} from './tunnel-plan.js';
 import {basemap} from './tunnel-ground.js';
 import {trackView} from './tunnel-track.js';
+import {sceneTools} from './scene-tools.js';
+import {twoLines} from './scene-labels.js';
 import {concept,loadDraft,colours,maxLines,lineCount,maxHandles,fileLimit,takeoff,ranges,production,machine,schedule,flow,trialLining} from './tunnel-concept.js';
-const T=window.THREE,$=id=>document.getElementById(id),view=$('view'),pad=$('markers');
+const T=window.THREE,$=id=>document.getElementById(id),view=$('view'),stage=$('stage'),pad=$('markers');
 const map=$('ground').getContext('2d'),ctx=pad.getContext('2d'),chart=$('profile').getContext('2d');
 const scene=trackView(T,$('world')),key=islandKey,rad=Math.PI/180;
 const [min,max]=studyLimits,clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
@@ -86,7 +88,21 @@ const undo=[],redo=[],drawMap=basemap(window.GumpiGeography,()=>refresh(),text=>
  if($('imageryStatus').textContent!==text)$('imageryStatus').textContent=text
 },moretonCoast);
 const distance=n=>n<1000?Math.round(n)+' m':(n/1000).toFixed(2)+' km';
-const modeQuery=matchMedia('(max-width:760px)');
+// On a phone, either way up, the menus sit below the map. See tunnel-studio.css.
+const modeQuery=matchMedia('(max-width:760px),(max-height:475px)');
+const tools=sceneTools(view,{canvas:pad,about:'Tunnel map',into:$('mapTools'),changed:()=>refresh(),
+ menus:'#panel,#amityHubs,#heightsCard,#progress,.angles,#open,#editTools,#mapKinds,#mapKind,.places,.zoom,#pointActions,#flowBadge,#openSea'});
+// Pixels that floating menus take from each edge of the map. None do on a phone.
+const clearMap=()=>modeQuery.matches||tools.open;
+// How far down the floating buttons reach, and every box that names must keep off.
+const bar=view.querySelector('.toolbar'),lid=()=>clearMap()?0:bar.offsetTop+bar.offsetHeight;
+function covered(){
+ const a=pad.getBoundingClientRect(),out=tools.blocked();
+ if(!clearMap())for(const e of view.querySelectorAll('.toolbar>.group,.zoom,.angles,#amityHubs,#heightsCard,#progress')){
+   const r=e.getBoundingClientRect();if(r.width)out.push([r.left-a.left,r.top-a.top,r.right-a.left,r.bottom-a.top])
+ }
+ return out
+}
 function hint(msg,stay=false){
  clearTimeout(timer);$('hint').textContent=msg;
  if(!stay)timer=setTimeout(()=>$('hint').textContent='',3900)
@@ -353,7 +369,7 @@ function controls(){
  $('play').textContent=run&&route.length?'Ⅱ Pause':digging?'▶ Dig':'▶ Play';
  $('scale').textContent='Height ×'+exag;$('scale').hidden=$('depthLegend').hidden=!pitch;
  $('sat').setAttribute('aria-pressed',sat&&!offshore);$('geo').setAttribute('aria-pressed',!sat&&!offshore);$('credit').hidden=!sat||offshore;
- $('tilt').setAttribute('aria-pressed',!!pitch);$('tilt').textContent=pitch?'Top down':'View 3D';
+ $('tilt').setAttribute('aria-pressed',!!pitch);$('tilt').textContent=pitch?'Top down':'View 3D';$('mapKind').value=kindNow();
  if(!p)return;
  const model={'One Mile':'one','Junner Street':'junner','Mallon Street Park & Ride':'north','Mallon Street North':'north','Mallon Street South':'south'}[p.name];
  $('sevenMilePlan').hidden=p.name!=='7-Mile';
@@ -535,17 +551,24 @@ function showBendRadius(){
 function refresh(mesh=false){dirty=true;geometry||=mesh;start()}
 function start(){if(!frame&&!document.hidden&&!$('amityStudy').open)frame=requestAnimationFrame(draw)}
 function resize(){
- const resized=w!==view.clientWidth||h!==view.clientHeight;
- w=view.clientWidth;h=view.clientHeight;const d=Math.min(2,devicePixelRatio);
+ const resized=w!==stage.clientWidth||h!==stage.clientHeight;
+ w=stage.clientWidth;h=stage.clientHeight;tools.free();const d=Math.min(2,devicePixelRatio);
  for(const c of [map,ctx]){c.canvas.width=w*d;c.canvas.height=h*d;c.setTransform(d,0,0,d,0,0)}
  if(resized&&offshore)openSea();
  else if(resized&&digging&&cut?.hub&&route.loop&&!yaw&&!pitch)fit(points);
- refresh(true)
+ else if(resized)framed?.();
+ refresh(true);
+ // Paint at once, or a turned phone flashes an empty map.
+ if(resized&&route){cancelAnimationFrame(frame);draw(performance.now())}
 }
+// The last place the map was asked to show. A turned phone, a card that opens or full
+// screen shows it again at the new size, until someone moves the map themselves.
+let framed=null;
 function focus(x,z){cx=clamp(x,min[0],max[0]);cz=clamp(z,min[1],max[1]);refresh()}
-function frameArea(x,z,width,height){
- const roomy=w>550;
- const spaceX=Math.max(110,w-(roomy?205:118)),spaceY=Math.max(130,h-(roomy?205:247));
+function frameArea(x,z,width,height){framed=()=>place(x,z,width,height);framed()}
+function place(x,z,width,height){
+ const roomy=w>550,clear=clearMap();
+ const spaceX=Math.max(110,w-(clear?48:roomy?205:118)),spaceY=Math.max(130,h-(clear?64:roomy?205:247));
  scale=clamp(Math.min(spaceX/width,spaceY/height),.002,6);
  focus(x,z);refresh(true)
 }
@@ -556,22 +579,21 @@ function fit(area=allPoints){
  const a=Math.abs(Math.cos(yaw)),b=Math.abs(Math.sin(yaw)),c=Math.cos(pitch),s=Math.sin(pitch);
  const xx0=(Math.max(...xx)+Math.min(...xx))/2,zz0=(Math.max(...zz)+Math.min(...zz))/2;
  const top=Math.min(0,...depths),bottom=Math.max(0,...depths),lift=(top+bottom)*exag*s/2;
- if(area===points&&digging&&cut?.hub&&route.loop&&!yaw&&!pitch&&!$('progress').hidden){
+ if(area===points&&digging&&cut?.hub&&route.loop&&!yaw&&!pitch&&!$('progress').hidden&&!clearMap()){
    // Keep the loop clear of the two rows of controls and the live totals.
-   const box=$('progress'),beside=w>=800,landscape=h<=520;
-   const left=landscape?50:beside?box.offsetLeft+box.offsetWidth+38:56;
-   const right=landscape?w-box.offsetLeft+34:86;
-   const top=w<536?172:128,bottom=beside||landscape?62:h-box.offsetTop+36;
+   const box=$('progress'),beside=w>=800;
+   const left=beside?box.offsetLeft+box.offsetWidth+38:56,right=86;
+   const top=128,bottom=beside?62:h-box.offsetTop+36;
    const width=w-left-right,height=h-top-bottom;
    if(width>100&&height>100){
      scale=clamp(Math.min(width/Math.max(155,dx),height/Math.max(150,dz)),.002,6);
-     focus(xx0-(left-right)/(2*scale),zz0-(top-bottom)/(2*scale));refresh(true);return
+     framed=null;focus(xx0-(left-right)/(2*scale),zz0-(top-bottom)/(2*scale));refresh(true);return
    }
  }
  frameArea(xx0+lift*Math.sin(yaw)/c,zz0+lift*Math.cos(yaw)/c,Math.max(155,dx*a+dz*b),Math.max(150,(dz*a+dx*b)*c+(bottom-top)*exag*s))
 }
 function angle(turn,tilt){
- yaw=turn*rad;pitch=tilt*rad;$('turn').value=turn;$('pitch').value=tilt;
+ yaw=turn*rad;pitch=tilt*rad;$('turn').value=turn;$('pitch').value=tilt;view.classList.toggle('tilted',!!(yaw||pitch));
  $('north').style.transform='rotate('+Math.atan2(Math.sin(yaw),Math.cos(yaw)*Math.cos(pitch))/rad+'deg)';refresh();controls()
 }
 function leaveSea(){
@@ -590,17 +612,26 @@ function openSea(){
  if(!seabedData)import('./offshore-depth.js').then(module=>{seabedData=module;refresh()}).catch(()=>hint('Seabed grid unavailable. The route editor is still available.'));
 }
 $('coast').onclick=()=>offshore?island():openSea();
-function island(){showMoreton(false);leaveSea();angle(0,0);frameArea(...local([153.47,-27.565]),17700,40200)}
+function island(){
+ showMoreton(false)
+ // A phone keeps room at the top for the Amity pin.
+ if(clearMap())regionalFrame(...local([153.47,-27.565]),17700,40200,30,70)
+ else{leaveSea();angle(0,0);frameArea(...local([153.47,-27.565]),17700,40200)}
+}
 const placeList=[...moretonPlaces,
  {name:'Amity Village · Library',lon:153.440776603,lat:-27.39541265,group:'Amity options',source:'spoil.html#amity'},
  ...Object.entries(layouts).map(([key,{centre:[lon,lat]}])=>({name:yardNames[key],lon,lat,group:'Amity options',source:'spoil.html#amity'}))]
 const getPlace=()=>placeList[Number($('moretonPlace').value)]
-function regionalFrame(x,z,width,height,bottom=67){
+function regionalFrame(x,z,width,height,bottom=67,room=22){
  leaveSea();angle(0,0)
  // Reserve space above Cape Moreton for both toolbars and below the island for the compass.
- const top=w<536?173:151
- scale=clamp(Math.min(Math.max(110,w-115)/width,Math.max(110,h-top-bottom)/height),.002,6)
- focus(x,z-(top-bottom)/(2*scale));refresh(true)
+ // Where nothing floats over the map, only the key at the bottom needs room.
+ framed=()=>{
+  const clear=clearMap(),top=!clear?lid()+34:tools.open?Math.max(room,64):room,low=!clear?bottom:bottom>100?h-tools.room.low+46:Math.min(bottom,42)
+  scale=clamp(Math.min(Math.max(110,w-(clear?72:115))/width,Math.max(110,h-top-low)/height),.002,6)
+  focus(x,z-(top-low)/(2*scale));refresh(true)
+ }
+ framed()
 }
 function wholeIsland(){regionalFrame(...local([153.415,-27.19]),13200,39200)}
 function showMoreton(show){
@@ -676,6 +707,34 @@ $('moretonAdd').onclick=()=>{
  panel(false)
  hint('Added '+name+'. Check the trial level and route before costing.')
 }
+// At island scale the towns say where you are. Closer in, the stations do.
+const towns=[['Amity',153.4405,-27.3985],['Point Lookout',153.5385,-27.4275],['Dunwich',153.4045,-27.4964]];
+function townNames(){
+ if(!tools.names||offshore||scale>.05)return;
+ ctx.save();ctx.font='700 13px system-ui';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.lineWidth=4;ctx.strokeStyle='#06202b';ctx.fillStyle='#fff';
+ const used=[...busy,...pinBox?[pinBox]:[]];
+ for(const [name,lon,lat] of towns){
+   const [x,y]=cam.screen(...local([lon,lat])),wide=ctx.measureText(name).width;
+   const spot=[...name==='Point Lookout'?[[x+12,y-14],[x+12,y+8]]:[],[x-12-wide,y],[x+14,y],[x-wide/2,y-20],[x-wide/2,y+20]]
+     .find(([l,t])=>l>2&&l+wide<w-2&&t>10&&t<h-10&&!used.some(([a,b,c,d])=>l<c&&l+wide>a&&t-9<d&&t+9>b));
+   if(!spot)continue;
+   used.push([spot[0],spot[1]-9,spot[0]+wide,spot[1]+9]);ctx.strokeText(name,...spot);ctx.fillText(name,...spot)
+ }
+ ctx.restore()
+}
+// What the colours mean, for whatever is in the picture.
+let busy=[],pinBox=null;
+function mapKey(){
+ const inside=({x,z})=>{const [a,b]=cam.screen(x,z);return a>0&&b>0&&a<w&&b<h};
+ const rows=regionalView()?[]:traces.filter(t=>t.path.some((p,i)=>i%3===0&&inside(p))).map(t=>({colour:t.colour,text:t.name}));
+ // The erosion control lines name their own stations. The rest of the drawing is here.
+ if(amityShown()&&scale>.09&&[shorePath[0],shorePath[52],goneSpot].some(inside)){
+   rows.push({colour:shoreColour,text:shoreName},{kind:'dot',colour:pumpColour,also:'#ffffff',text:'Pumps, running and waiting'},{kind:'area',colour:goneColour,text:'Beach gone since 2022'},{kind:'dot',colour:reefColour,text:'Row of reef, an idea'});
+   if(amityHub==='both')rows.push({kind:'dash',colour:'#dfe9e7',text:'From '+yardNames.reserve})
+ }
+ // The Heights card is its own key until it is put away.
+ return [...rows,...tools.open&&heights?.on?heights.key():[],...water.key(),...beach.key()]
+}
 function placeLabels(){
  const activePoint=getPlace()
  const taken=allPoints.filter(p=>p.name).map(p=>cam.screen(p.x,p.z))
@@ -685,6 +744,7 @@ function placeLabels(){
  for(const place of [activePoint,...moretonPlaces]){
   if(!place||(!visible&&place.lat< -27.37))continue
   const chosen=visible&&activePoint===place
+  if(!tools.names&&!chosen)continue
   if(visible&&kind!=='All places'&&kind!==place.group)continue
   const [x,y]=cam.screen(...local([place.lon,place.lat]))
   if(x<0||x>w||y<0||y>h||taken.some(([u,v])=>Math.abs(u-x)<146&&Math.abs(v-y)<32))continue
@@ -718,20 +778,33 @@ async function showHeights(want){
  opening??=import('./heights-panel.js').then(m=>{
    heights=m.heightsLayer({view,refresh:()=>refresh(),hint,
      frame(x,z,size,card){
-       frameArea(x,z,size,size);
+       // The card has just taken part of the screen on a phone.
+       if(w!==stage.clientWidth||h!==stage.clientHeight)resize();
+       frameArea(x,z,size,size);if(clearMap())return;framed=null;
        // Centre it in the part of the map the card leaves free.
        const wide=w-card.offsetWidth>420,m=project();
        const [a,b]=m.ground(wide?(card.offsetLeft+card.offsetWidth+w-60)/2:w/2,wide?h/2:(card.offsetTop+110)/2);
        focus(cx+x-a,cz+z-b)
      },
      lines:(x,z)=>traces.filter(t=>t.path.length>1).map(t=>({name:t.name,away:Math.min(...t.path.map(p=>Math.hypot(p.x-x,p.z-z)))})).sort((a,b)=>a.away-b.away)});
-   heights.onTurn(on=>{$('heights').setAttribute('aria-pressed',on);profile()})
+   heights.onTurn(on=>{$('heights').setAttribute('aria-pressed',on);$('mapKind').value=kindNow();profile()})
  }).catch(()=>{opening=null;hint('Heights did not load. Check your connection and try again.')});
  await opening;return heights?.show(want)
 }
 $('heights').onclick=()=>showHeights();
+// The same four choices as one menu, for a phone.
+const kindNow=()=>heights?.on?'heights':pitch?'tilt':sat?'sat':'geo';
+$('mapKind').onchange=async()=>{
+ const kind=$('mapKind').value;
+ if(heights?.on&&kind!=='heights')await showHeights(false);
+ if(kind==='heights'){angle(0,0);await showHeights(true)}
+ else if(kind==='tilt')angle(+$('turn').value,43);
+ else{angle(0,0);$(kind).click()}
+ $('mapKind').value=kindNow()
+};
 function project(){return projection(cx,cz,w/2,h/2,scale,yaw,pitch,exag)}
 function zoom(k,x=w/2,y=h/2){
+ framed=null;
  const [a,b]=project().ground(x,y);scale=clamp(scale*k,.002,16);
  const [u,v]=project().ground(x,y);focus(cx+a-u,cz+b-v);refresh(true)
 }
@@ -739,11 +812,13 @@ $('in').onclick=()=>zoom(1.65);$('out').onclick=()=>zoom(1/1.65);
 pad.onwheel=e=>{e.preventDefault();zoom(Math.exp(-clamp(e.deltaY*(e.deltaMode?15:1)*.00165,-.65,.65)),e.offsetX,e.offsetY)};
 function setTool(name){
  tool=name;
- for(const b of document.querySelectorAll('[data-tool]'))b.setAttribute('aria-pressed',b.dataset.tool===tool);
+ for(const b of $('editTools').children)b.setAttribute('aria-pressed',b.dataset.tool===tool);
+ view.classList.toggle('adding',tool!=='move');
  pad.style.cursor=tool==='move'?'grab':'crosshair';
  hint(tool==='move'?'':(plan.loop?'Tap near the line to insert a ':'Tap to extend the line with a ')+(tool==='stop'?'station':'bend'),true)
 }
-for(const b of document.querySelectorAll('[data-tool]'))b.onclick=()=>setTool(b.dataset.tool);
+for(const b of $('editTools').children)b.onclick=()=>setTool(b.dataset.tool);
+for(const b of document.querySelectorAll('[data-edit]'))b.onclick=()=>{panel(false);setTool(b.dataset.edit)};
 $('clear').onclick=()=>{
  resetCut();
  if(lines.length>1){
@@ -878,7 +953,7 @@ pad.onpointermove=e=>{
  fingers.set(e.pointerId,[x,y]);
  if(fingers.size===2&&pinch){
    const p=pinchState(),q=project(),[a,b]=q.ground(pinch.x,pinch.y),[u,v]=q.ground(p.x,p.y);
-   focus(cx+a-u,cz+b-v);if(pinch.d>8&&p.d>8)zoom(p.d/pinch.d,p.x,p.y);
+   framed=null;focus(cx+a-u,cz+b-v);if(pinch.d>8&&p.d>8)zoom(p.d/pinch.d,p.x,p.y);
    pinch=p;return
  }
  if(!drag)return;
@@ -888,7 +963,7 @@ pad.onpointermove=e=>{
  if(drag.vertical){pad.style.cursor='ns-resize';setDepth(drag.depth+(y-drag.y)/drag.vertical);return}
  pad.style.cursor='grabbing';
  const [a,b]=m.ground(drag.x,drag.y),[u,v]=m.ground(x,y);
- if(i<0){focus(drag.a+a-u,drag.b+b-v);return}
+ if(i<0){framed=null;focus(drag.a+a-u,drag.b+b-v);return}
  const nx=clamp(drag.a+u-a,min[0],max[0]),nz=clamp(drag.b+v-b,min[1],max[1]);
  if(points.some((p,k)=>k!==i&&Math.hypot(p.x-nx,p.z-nz)<2))return;
  const [lon,lat]=lonLat([nx,nz]);
@@ -1012,7 +1087,7 @@ function finishProfile(e){
 }
 graph.onpointerup=graph.onpointercancel=graph.onlostpointercapture=finishProfile;
 function backdrop(){
- cam=project();drawMap(map,w,h,scale,cam,sat&&!offshore,allPoints,onlineAerial);
+ cam=project();tools.key(mapKey());busy=covered();drawMap(map,w,h,scale,cam,sat&&!offshore,allPoints,onlineAerial,tools.names&&scale>.05);
  if(!offshore)heights?.draw(map,cam);
  if(offshore&&seabedData){
    map.save();map.transform(...cam.matrix);seabedData.seabed(map);map.restore();
@@ -1039,7 +1114,7 @@ function backdrop(){
    for(const p of t.points){
      if(!p.name)continue;
      const a=cam.screen(p.x,p.z),b=cam.screen(p.x,p.z,p.d);
-     line(map,[a,b],t.colour,2);dot(map,...a,7,dark,t.colour,3)
+     line(map,[a,b],t.colour,2);dot(map,...a,7*dotSize(),dark,t.colour,3*dotSize())
    }
  }
  if(pitch&&$('surface').checked){
@@ -1059,8 +1134,10 @@ function backdrop(){
  $('bar').style.width=unit*scale+'px';$('bar').textContent=distance(unit);
  profile()
 }
+// From far away the stations shrink, so forty of them never hide the island.
+const dotSize=()=>clamp(scale/.05,.4,1);
 function markers(p,faces){
- ctx.clearRect(0,0,w,h);labels=[];
+ ctx.clearRect(0,0,w,h);labels=[];const size=dotSize();
  for(const face of faces){
    const done=[];
    for(const {p:node,distance} of face.trail){
@@ -1082,11 +1159,12 @@ function markers(p,faces){
    if(x<-100||x>w+100||Math.max(b,y)<-40||Math.min(b,y)>h+40)continue;
    if(regionalView()&&node.x<19000)continue;
    const active=selected===i,col=active?gold:mint;
+   if(!node.name&&!active&&size<.6)continue;
    if(Math.abs(b-y)>10){line(ctx,[[x,y],[a,b]],'#05212a',4);line(ctx,[[x,y],[a,b]],node.name?col:'#d4fff0',1.8,node.name?[]:[3,5]);dot(ctx,a,b,5,col,dark)}
    if(active)dot(ctx,x,y,16,'#ffcf7633',gold,1.5);
-   dot(ctx,x,y,node.name?10:5.5,node.name?dark:'#effefa',node.name?col:dark,node.name?3:2);
-   if(node.name)dot(ctx,x,y,4.1,col);
-   if(!node.name&&!active)continue;
+   dot(ctx,x,y,(node.name?10:5.5)*size,node.name?dark:'#effefa',node.name?col:dark,(node.name?3:2)*size);
+   if(node.name)dot(ctx,x,y,4.1*size,col);
+   if(!node.name&&!active||!tools.names&&!active)continue;
    if(cluster&&scale<.026&&route.length*scale<110)continue;
    const launch=digging&&cut.hub&&i===cut.index;
    if(launch)dot(ctx,x,y,15,'transparent',gold,2);
@@ -1095,13 +1173,17 @@ function markers(p,faces){
    const width=Math.min(218,Math.ceil(ctx.measureText(title).width)+20);
    if(!active&&cluster&&labels.length&&Math.hypot(x-labels[0].x,y-33-labels[0].y)<115)continue;
    // A label must never intercept a neighbouring point or its depth handle.
-   const position=[[x-width/2,y-33],[x-width-18,y],[x+18,y],[x-width/2,b+33],[x-width/2,y-51],[x-width/2,b+51]].find(([l,c])=>{
+   const spots=[[x-width/2,y-33],[x-width-18,y],[x+18,y],[x-width/2,b+33],[x-width/2,y-51],[x-width/2,b+51]];
+   let position=spots.find(([l,c])=>{
      const reserve=Math.abs(c-h/2)<85?(w<=535?57:72):5;
      if(l<5||l+width>w-reserve||c<14||c>h-14)return false;
+     if(busy.some(([a,b,r,d])=>l<r+3&&l+width>a-3&&c-13<d+3&&c+13>b-3))return false;
      if(labels.some(t=>Math.abs(t.y-c)<30&&l<t.x+t.w+4&&l+width>t.x-4))return false;
      return !nodes.some(({xz,under})=>xz[0]>l-13&&xz[0]<l+width+13&&
        (Math.abs(xz[1]-c)<26||Math.abs(under[1]-c)<22))
    });
+   // The point someone picked always keeps its name.
+   if(!position&&active)position=[clamp(x-width/2,5,w-width-5),y-33];
    if(!position)continue;
    const [left,cy]=position;
    labels.push({x:left,y:cy,w:width,i});
@@ -1126,8 +1208,10 @@ hubPanel.onclick=e=>{
  if(b){showHubs(b.dataset.hub);start()}
 };
 showHubs('both');
+const amityShown=()=>!lines.some(l=>l.amity)&&!digging&&!regionalView();
 function amityOverlay(){
- const pin=$('amityPin'),shown=!lines.some(l=>l.amity)&&!digging&&!regionalView();
+ const pin=$('amityPin'),shown=amityShown();
+ pinBox=null;
  const near=scale>.09,visible=amityReference.filter(s=>hubsFor(amityHub).includes(s.yard));
  hubPanel.hidden=true;
  if(!shown){pin.hidden=true;return}
@@ -1148,15 +1232,16 @@ function amityOverlay(){
  // plates, such as pump numbers, give way when nothing is free.
  const used=[];
  function plate(name,[u,v],colour,dy,extra=false){
-   const wide=ctx.measureText(name).width+18,clash=(l,t)=>used.some(([a,b,c])=>l<a+c+3&&a<l+wide+3&&t<b+29&&b<t+29);
-   let left=clamp(u-wide/2,6,w-wide-6),top=v+dy;
-   if(extra){
-     const free=[[left,top],[left,v-38],[left,v+12],[clamp(u+12,6,w-wide-6),v-13],[clamp(u-wide-12,6,w-wide-6),v-13]].find(([l,t])=>!clash(l,t));
-     if(!free)return;[left,top]=free
-   }
-   used.push([left,top,wide]);
-   ctx.beginPath();ctx.roundRect(left,top,wide,26,7);ctx.fillStyle=dark;ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle=colour;ctx.stroke();
-   ctx.fillStyle='#fff';ctx.fillText(name,left+wide/2,top+13.5)
+   // The key already explains the extra ones.
+   if(!tools.names||extra&&tools.keyed)return;
+   const lines=twoLines(name,w>535),tall=10+16*lines.length;
+   const wide=Math.max(...lines.map(t=>ctx.measureText(t).width))+18,clash=(l,t)=>used.some(([a,b,c,d])=>l<a+c+3&&a<l+wide+3&&t<b+d+3&&b<t+tall+3)||busy.some(([a,b,c,d])=>l<c+3&&a<l+wide+3&&t<d+3&&b<t+tall+3);
+   let left=clamp(u-wide/2,6,w-wide-6),top=dy<0?v+dy-tall+26:v+dy;
+   const free=[[left,top],[left,v-tall-12],[left,v+12],[clamp(u+12,6,w-wide-6),v-tall/2],[clamp(u-wide-12,6,w-wide-6),v-tall/2]].find(([l,t])=>!clash(l,t));
+   if(free)[left,top]=free;else if(extra)return;
+   used.push([left,top,wide,tall]);
+   ctx.beginPath();ctx.roundRect(left,top,wide,tall,7);ctx.fillStyle=dark;ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle=colour;ctx.stroke();
+   ctx.fillStyle='#fff';lines.forEach((t,i)=>ctx.fillText(t,left+wide/2,top+13.5+16*i))
  }
  // Name every station once the visitor is close enough to read them.
  if(near){
@@ -1174,14 +1259,16 @@ function amityOverlay(){
  ctx.restore();
  const lead=visible[0],[x,y]=hub(lead);
  if(lead.yard==='claytons')dot(ctx,x,y,7,gold,dark);
- pin.hidden=x<0||y<0||x>w||y>h||near&&lead.yard!=='claytons';
- hubPanel.hidden=!near||pin.hidden&&lead.yard==='claytons';
+ const away=x<0||y<0||x>w||y>h;pin.hidden=!tools.names||away||near&&lead.yard!=='claytons';
+ // On a phone this panel takes room from the map, so it must not depend on the map's height.
+ hubPanel.hidden=!near||tools.open||(modeQuery.matches?Math.abs(x-w/2)>w||Math.abs(y-h/2)>450:away&&lead.yard==='claytons');
  const text=near?yardNames.claytons+' · Open build':'Amity Erosion Control';
  if(pin.lastChild.textContent!==' '+text)pin.lastChild.textContent=' '+text;
  if(!pin.hidden){
-   const wide=pin.offsetWidth,left=x+wide+24<w?x+16:x-wide-16;
-   const top=$('viewAmity').parentElement.getBoundingClientRect().bottom-view.getBoundingClientRect().top+8;
-   pin.style.transform='translate('+Math.round(clamp(left,8,Math.max(8,w-wide-8)))+'px,'+Math.round(clamp(y-18,top,h-44))+'px)'
+   const wide=pin.offsetWidth,small=w<500,left=small?near?x-24:x-wide/2:x+wide+24<w?x+16:x-wide-16;
+   const top=clearMap()?tools.open?58:8:lid()+8;
+   const across=Math.round(clamp(left,8,Math.max(8,w-wide-8))),down=Math.round(clamp(small?near||y<top+52?y+14:y-52:y-18,top,h-44));
+   pin.style.transform='translate('+across+'px,'+down+'px)';pinBox=[across,down,across+wide,down+36]
  }
 }
 function draw(time){
@@ -1246,7 +1333,7 @@ function draw(time){
    }
  }
  if(!regionalView())scene?.render(faces,fleet,+$('podLength').value);markers(fleet[0]?.[0],faces);
- amityOverlay();
+ amityOverlay();townNames();
  if(!offshore)heights?.marks(ctx,cam);
  if(!digging)beach.draw(ctx,cam,dot);
  if(!scene)for(const [node] of fleet.slice(1))dot(ctx,...cam.screen(node.x,node.z,node.d),6,gold,dark);
@@ -1763,9 +1850,10 @@ $('viewAmity').onclick=()=>{
  showMoreton(false);
  const pts=[...amityReference.flatMap(s=>s.routes).flatMap(r=>r.path),...shorePath],xs=pts.map(p=>p.x),zs=pts.map(p=>p.z);
  const l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...zs),b=Math.max(...zs);
- // Leave room below for the yard choice, so it never covers Reserve South.
- const foot=(b-t)*.34;
- regionalFrame((l+r)/2,(t+b+foot)/2,r-l,b-t+foot,190)
+ // Leave room below for the yard choice, so it never covers Reserve South. On a phone
+ // that choice sits under the map.
+ const foot=clearMap()?0:(b-t)*.34;
+ regionalFrame((l+r)/2,(t+b+foot)/2,r-l,b-t+foot,190,60)
 };
 $('amityStudy').addEventListener('close',()=>{old=0;refresh()});
 if(params.get('view')==='amity'||params.get('service')==='yards'&&params.get('yard')==='amity')compareAmity();
@@ -1797,4 +1885,4 @@ if(params.get('view')==='network'&&!badLink&&!shared)showNetwork()
 if(params.get('view')==='spaceport')openSea();
 // Links to the flat ground finder open on the shelf from the clearing to the airport.
 if(params.get('layer')==='heights'&&!badLink)showHeights(true).then(on=>{if(on&&!shared)heights.choose(params.get('spot')||'North of the airport')});
-new ResizeObserver(resize).observe(view);
+new ResizeObserver(resize).observe(stage);

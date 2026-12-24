@@ -26,7 +26,8 @@ button:focus-visible,a:focus-visible{outline:3px solid #ffcb6e;outline-offset:2p
 #notice{position:absolute;inset:45% 7% auto;text-align:center}
 .tag,.zoom{position:absolute}
 .tag{top:12px;left:12px;background:#051e25e8;border:none;font-size:12px;letter-spacing:.025em;pointer-events:none}
-.zoom{bottom:12px;right:12px;gap:2px}
+.mapBox:not(.y3Phone) .zoom{top:auto;left:auto;bottom:12px;right:12px;gap:2px}
+.y3Full .tag{display:none}
 .zoom button,#pins button{background:#082a32ef;color:white;border:none;box-shadow:0 2px 10px #00151a40}
 .zoom button:not(#reset){font-size:19px;min-width:42px}
 #pins button{position:absolute;transform:translate(-50%,-100%);min-height:30px;padding:6px 10px;font-size:13px;white-space:nowrap}
@@ -47,15 +48,15 @@ footer a{font-size:13px}
 }
 @media(max-width:620px){
  header,main,footer{width:94%}
- header{align-items:start;flex-direction:column;gap:8px}
+ header{flex-wrap:wrap;justify-content:flex-start;gap:2px 14px;padding:8px 0}header nav{gap:4px 14px}
  nav a{font-size:13px}
- #viewport{height:clamp(266px,80vw,420px)}
+ #viewport{--keyUp:10px}
+ /* The picture keeps a good half of the screen, with its buttons underneath. */
+ #viewport{height:calc(clamp(300px,58dvh,470px) + 48px)}
  #views{gap:5px;margin:9px 0}
  #views button{font-size:12px;padding:7px 1px}
  #pins button{font-size:10px;padding:4px 6px;min-height:23px}
  .head{margin:12px 0}
- .tag{font-size:11px;padding:7px}
- .zoom,.tag{right:auto;left:8px}
- .zoom{left:auto;right:8px;bottom:8px}
+ .tag{top:8px;left:8px;font-size:11px;padding:7px}
  .detail p{font-size:15px}
 }

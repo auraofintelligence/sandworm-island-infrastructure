@@ -1,3 +1,4 @@
+import {sceneTools} from './scene-tools.js';
 import {bayAerial} from './smbi-map.js';
 import {local,lonLat,projection} from './tunnel-plan.js';
 import {satelliteLayer} from './tunnel-ground.js';
@@ -18,6 +19,8 @@ const node=()=>end(net,selected),run=()=>net.edges.find(e=>e.id===edge);
 const title=n=>n.name||'Point '+(net.nodes.indexOf(n)+1);
 const mainName=s=>s.e.street||'the nearest main';
 const screen=n=>cam.screen(...xy(n));
+const tools=sceneTools($('map'),{canvas,about:'Bay Islands tunnel map',changed:()=>redraw()}),barTop=()=>tools.phone||tools.open?16:78;
+tools.key([{colour:'#51f0d0',text:'Tunnel'},{colour:'#90caff',text:'Tunnel with services chosen'},{kind:'dot',colour:'#e4fff5',text:'Address in reach'},{kind:'dot',colour:'#ffba43',text:'Address out of reach'},{kind:'dot',colour:'#ff9263',text:'Equipment'}]);
 function redraw(){
  if(!dirty){dirty=true;requestAnimationFrame(()=>{dirty=false;paint()})}
 }
@@ -27,7 +30,8 @@ function paint(){
  ctx.setTransform(px,0,0,px,0,0);ctx.fillStyle='#10343a';ctx.fillRect(0,0,w,h);
  ctx.save();ctx.transform(...cam.matrix);satellite(ctx,w,h,scale,cam,location.search!=='?imagery=local');ctx.restore();
  ctx.fillStyle='#04192240';ctx.fillRect(0,0,w,h);
- function label(text,x,y,c='#fff'){
+ function label(text,x,y,c='#fff',always=false){
+   if(!tools.names&&!always)return;
    ctx.font='bold 12px Segoe UI,sans-serif';ctx.lineJoin='round';ctx.strokeStyle='#041920';ctx.lineWidth=5;ctx.strokeText(text,x,y);ctx.fillStyle=c;ctx.fillText(text,x,y)
  }
  function line(a,b,c,width){
@@ -79,10 +83,10 @@ function paint(){
    ctx.beginPath();ctx.arc(x,y,active?10:n.devices.length?7:3,0,7);ctx.fillStyle=active?'#ffcb65':n.devices.length?'#ff9263':'#86efda';ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle='#09232c';ctx.stroke();
    const tag=n.devices[0];
    if(tag){ctx.fillStyle='#09232c';ctx.font='bold 10px sans-serif';ctx.fillText(tag[0],x-3.5,y+3.5)}
-   if(active||n.devices.length&&scale>.155)label(title(n)+' · '+(+n.z.toFixed(2))+' m',x+12,y-10,active?'#ffdb96':'white')
+   if(active||n.devices.length&&scale>.155)label(title(n)+' · '+(+n.z.toFixed(2))+' m',x+12,y-10,active?'#ffdb96':'white',active)
  }
  const bar=[1,2,5,10,20,50,100,200,500,1000,2000,5000].filter(m=>m*scale<=105).pop()||1;
- line([18,78],[18+bar*scale,78],'white',3);label('N ↑   '+(bar>=1000?bar/1000+' km':bar+' m'),18,96);
+ line([18,barTop()],[18+bar*scale,barTop()],'white',3);label('N ↑   '+(bar>=1000?bar/1000+' km':bar+' m'),18,barTop()+18,'#fff',true);
 }
 function home(){
  [cx,cy]=local([153.38,-27.646]);scale=Math.min(w/9200,h/17900);redraw()

@@ -5,21 +5,24 @@
 <meta name="description" content="Explore the proposed One Mile, Junner Street and Mallon Street stations, from the solar roofs and the Gold Cat jetty to the pod platform below.">
 <meta property="og:image" content="https://sandworm-subterranean-systems.auraofintelligence.workers.dev/images/gumpi-one-site.webp">
 <link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="apple-touch-icon" href="sandworm-mark-full.png"><link rel="license" href="licence.html"><link rel="stylesheet" href="station-viewer.css">
-<link rel="stylesheet" href="station-fit.css"><script type="module" src="station-fit.js"></script><script src="tour-frame.js"></script><script defer src="three.min.js"></script><script type="module" src="station-viewer.js"></script><script defer src="site-updates.js"></script></head>
-<body><main>
+<link rel="stylesheet" href="station-fit.css"><link rel="stylesheet" href="scene-tools.css"><link rel="stylesheet" href="station-phone.css"><script type="module" src="station-fit.js"></script><script src="tour-frame.js"></script><script defer src="three.min.js"></script><script type="module" src="station-viewer.js"></script><script defer src="site-updates.js"></script></head>
+<body><main class="mapBox">
+<!-- The picture. On a phone everything else sits below it. -->
+<div id="stage">
 <figure id="still" hidden><img id="photo" src="images/gumpi-one-site.webp" alt="One Mile architectural cutaway concept"><figcaption><span id="caption">One Mile · 3D view</span> &nbsp; · &nbsp; <a id="original" target="_blank" rel="noopener noreferrer" href="images/gumpi-one-site.webp">Open full image ↗</a></figcaption></figure>
 <canvas tabindex="0" aria-label="Interactive 3D station"></canvas>
-<header><div class="place"><span id="number">01</span><div><a href="index.html" target="_top" aria-label="Sandworm home" title="Sandworm home"><img src="sandworm-mark-full.png" width="24" height="24" style="vertical-align:middle" alt=""></a> <a class="mapIndex" href="site-map.html" target="_top">Site map</a> · <a id="back" href="gumpi-access.html#stations">← All stations</a><h1 id="station">One Mile</h1><p id="subtitle">Yabby Street · Stradbroke Flyer Gold Cat</p></div></div>
+<div id="info" role="status">Preparing the island model…</div>
+<div id="hint">Drag to turn · Scroll to zoom · Right-drag to slide · Double-click to go closer</div>
+</div>
+<header><div class="place"><span id="number">01</span><div><a href="index.html" target="_top" aria-label="Sandworm home" title="Sandworm home"><img src="sandworm-mark-full.png" width="24" height="24" style="vertical-align:middle" alt=""></a> <a class="mapIndex" href="site-map.html" target="_top">Site map</a> · <a id="back" href="gumpi-access.html#stations">← All stations</a><h1 id="station">One Mile</h1><p id="subtitle">Yabby Street · Stradbroke Flyer Gold Cat</p></div><button id="pageMenu" aria-expanded="false" aria-controls="more">☰ Menu</button></div>
 <div class="right"><div class="tray sites" role="group" aria-label="Stations"><button data-site="one" aria-pressed="true">One Mile</button><button data-site="junner" aria-pressed="false">Junner St</button><button data-site="mallon" aria-pressed="false">Mallon south</button><button data-site="north" aria-pressed="false">Mallon north</button></div>
-<div class="mini"><button id="fit">Tunnel fit</button><button id="roofs" hidden aria-pressed="false">Lift solar roofs</button><button id="render" aria-pressed="false">Concept still</button><button id="full">Full screen</button></div></div>
+<div class="mini"><button id="fit">Tunnel fit</button><button id="roofs" hidden aria-pressed="false">Lift solar roofs</button><button id="render" aria-pressed="false">Concept still</button></div></div>
 </header>
 <div id="study" class="tray" hidden>
 <a class="loop-map" href="tunnel-studio.html?view=loop">Loop map →</a>
 <button data-jump="section">Station cutaway</button><button data-jump="passage">Passage</button><button data-jump="hall">Hall</button><button data-jump="cliff">Cliff</button><button data-jump="bayly">Bayly St</button>
 </div>
 <div id="designs" class="tray" role="group" aria-label="Compare surface buildings"><span>Surface</span><button data-design="shelter" aria-pressed="true">Shelter</button><button data-design="verandah" aria-pressed="false">Verandah</button><button data-design="market" aria-pressed="false">Market</button><div id="oneViews" role="group" aria-label="One Mile landmarks" hidden><button data-jump="ramp">Boat ramp</button><button data-jump="club">Club grounds</button><button data-jump="terrace">Terrace</button><button data-jump="bank">Cemetery bank</button></div></div>
-<div id="info" role="status">Preparing the island model…</div>
-<div id="hint">Drag to turn · Scroll to zoom · Right-drag to slide · Double-click to go closer</div>
 <details id="more"><summary>About this view</summary>
 <p><a id="ownStation" href="tunnel-studio.html?service=station3d">Try your own 3D station →</a> · <a href="licence.html" rel="license" title="Strange But True Public Source Licence">Licence</a> · <a href="https://strangebuttrue.xyz" target="_blank" rel="noopener" style="white-space:nowrap">strangebuttrue.xyz ↗</a></p>
 <p id="detail"></p><a id="northYard" hidden href="mallon-yard.html?site=north&amp;alignment=central&amp;view=site&amp;after=1">See the centred layout in the yard →</a><a id="northCompare" hidden href="gumpi-stations.html?site=north&amp;view=plan&amp;alignment=shared-north">Compare the earlier 492-space layout →</a><p id="designInfo"></p>

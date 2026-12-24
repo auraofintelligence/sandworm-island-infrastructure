@@ -1,3 +1,4 @@
+import {sceneTools} from './scene-tools.js'
 import {base,areas,islands,estimate} from './island-power.js'
 import {boreRecords} from './smbi-bore-records.js'
 import {mountShaftStudy} from './smbi-shaft-rig.js'
@@ -160,6 +161,7 @@ try{
    write('cycle',playing?'Pause':fraction===1?'Replay':'Play')
    write('mode',playing?'Sinking':fraction===1?'Complete':'Cutaway')
  })
+ sceneTools($('stand'),{canvas:$('tower'),about:'Shaft cutaway',from:document.querySelector('.viewbar')}).naming(false)
  rig.setDepth(Number($('cut').max))
  rig.setFraction(.60)
  $('cut').oninput=()=>rig.setFraction($('cut').valueAsNumber/Number($('cut').max))

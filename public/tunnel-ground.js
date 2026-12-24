@@ -198,7 +198,7 @@ export function basemap(geo,refresh,status=()=>{},northernCoast){
  const short=[['Dunwich',153.40455,-27.49848],['Little Ship Club',153.40399,-27.49296],['QUAMPI',153.40568,-27.50320],
     ['Mallon St',153.40475,-27.50045],['Ballow Rd',153.40330,-27.49979],['Yabby St',153.40525,-27.49406],
     ['East Coast Rd',153.40502,-27.49575],['Bayly St',153.40350,-27.50225]];
- return function draw(ctx,w,h,scale,view,sat,stations,online=false){
+ return function draw(ctx,w,h,scale,view,sat,stations,online=false,names=true){
    const {screen,matrix}=view;
    ctx.fillStyle='#134859';ctx.fillRect(0,0,w,h);
    const pixels=scale*ctx.getTransform().a;
@@ -234,6 +234,7 @@ export function basemap(geo,refresh,status=()=>{},northernCoast){
    }
    ctx.restore();
    ctx.fillStyle=sat?'#03172417':'#06243024';ctx.fillRect(0,0,w,h);
+   if(!names)return;
    const field=geo.island.places.filter(([name])=>scale<.10||name!=='Dunwich').map(([name,pt])=>[name,...pt]);
    if(scale>=.10)field.push(...short);
    const reserved=stations.filter(p=>p.name).map(p=>screen(p.x,p.z));

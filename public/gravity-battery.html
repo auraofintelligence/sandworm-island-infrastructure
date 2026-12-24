@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gravity battery · Sandworm</title>
 <link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="apple-touch-icon" href="sandworm-mark-full.png"><link rel="license" href="licence.html">
-<link rel="stylesheet" href="gravity-battery.css">
+<link rel="stylesheet" href="scene-tools.css"><link rel="stylesheet" href="gravity-battery.css">
 <link rel="stylesheet" href="gravity-options.css">
 <link rel="stylesheet" href="station-study.css">
 <script type="module" src="station-study.js"></script>
@@ -28,11 +28,11 @@
   <button data-layout="bank"><svg viewBox="0 0 32 32"><path d="M3 29V4h26v25M3 8h26M3 29h26M7 23h7v6H7zm0-6h7v6H7zm11-4h7v6h-7zM21.5 8v5"/></svg>Yard cranes</button>
  </div>
  <div class="console">
-  <section id="stand" aria-label="Gravity battery test stand">
+  <section id="stand" class="mapBox" aria-label="Gravity battery test stand">
    <canvas id="tower" tabindex="0" aria-label="Gravity battery cutaway. Drag or use arrow keys to orbit, scroll or use plus and minus to zoom."></canvas>
    <div id="plan" hidden aria-label="Block positions from the front"></div>
    <div class="status"><span id="mode" role="status">Ready</span><span id="time">0.0 s</span></div>
-   <div class="viewbar" aria-label="Camera controls">
+   <div class="viewbar mapTools" aria-label="Camera controls">
     <button data-camera="stand" aria-pressed="true">Full rig</button>
     <button data-camera="cage" aria-pressed="false">Follow</button>
     <button data-camera="head" aria-pressed="false">Cranes</button>
@@ -40,7 +40,7 @@
    </div>
    <div id="lanes" aria-label="Follow an individual crane"></div>
    <div class="hint">Select a crane to follow its load · Drag to turn · Scroll or pinch to zoom · Double-click to go closer</div>
-   <div class="metrics">
+   <div class="metrics mapBar">
     <div><span id="positionLabel">Upper deck</span><strong id="position"></strong></div>
     <div><span id="motionLabel">On hoists</span><strong id="velocity"></strong></div>
     <div><span id="direction">Electrical power</span><strong id="power"></strong></div>

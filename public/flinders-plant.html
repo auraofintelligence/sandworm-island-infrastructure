@@ -2,7 +2,7 @@
 <html lang="en-AU"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Flinders sand washing and sorting plant · Sandworm</title>
-<link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="stylesheet" href="flinders-plant.css">
+<link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="stylesheet" href="flinders-plant.css"><link rel="stylesheet" href="scene-tools.css">
 <meta name="description" content="Explore the four-line Flinders wash plant concept. Follow screened sand through grading, water recovery and separate stock bays for sport and construction."><link rel="license" href="licence.html"><script defer src="three.min.js"></script>
 <script type="module" src="flinders-plant.js"></script><script defer src="site-updates.js"></script>
 </head><body>
@@ -14,12 +14,12 @@
 <div class="head"><div><small>Flinders HQ · Proposed works</small>
 <h1>Sand washing &amp; sorting</h1></div>
 <button id="play" type="button">Pause</button></div>
-<section id="viewport" aria-label="3D plant model">
-<canvas id="model" aria-label="Plant model. Drag to orbit and use the zoom controls."></canvas>
+<section id="viewport" class="mapBox" aria-label="3D plant model">
+<canvas id="model" tabindex="0" aria-label="Plant model. Drag to orbit and use the zoom controls."></canvas>
 <p id="notice" role="status">Preparing the wash lines…</p>
 <div class="tag" id="tag">204 × 128 m · Concept</div>
-<div id="pins"></div>
-<div class="zoom"><button id="minus" aria-label="Zoom out">−</button><button id="reset">Reset</button><button id="plus" aria-label="Zoom in">+</button></div>
+<div id="pins" class="y3Name"></div>
+<div class="zoom mapTools"><button id="minus" aria-label="Zoom out">−</button><button id="reset">Reset</button><button id="plus" aria-label="Zoom in">+</button></div>
 </section>
 <nav id="views" aria-label="Choose a plant camera"></nav>
 <section class="detail">

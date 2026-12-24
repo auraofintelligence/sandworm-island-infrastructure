@@ -1,6 +1,7 @@
 import {local} from './tunnel-plan.js'
 import {layouts} from './amity-layout.js'
 import {satelliteLayer} from './tunnel-ground.js'
+import {sceneTools} from './scene-tools.js'
 
 // Queensland Spatial Cadastre, QSCF FeatureServer 120. © State of Queensland 2026, CC BY 4.0.
 // Preserve disconnected pieces of Lot 2. These polygons are graphical, never a survey.
@@ -15,6 +16,7 @@ const frames=[
 export function mountMap(canvas){
  const ctx=canvas.getContext('2d'),controls=document.querySelectorAll('[data-amity-frame]')
  let mode=0,queued=false
+ const tools=sceneTools(canvas.parentElement,{canvas,about:'Amity Point map',from:document.querySelector('.mapOptions'),changed:queue})
  function queue(){if(!queued){queued=true;requestAnimationFrame(draw)}}
  const aerial=satelliteLayer(queue,()=>{})
  function draw(){
@@ -37,6 +39,7 @@ export function mountMap(canvas){
   }
   ctx.setTransform(r,0,0,r,0,0)
   function tag(point,text,colour,offset=0){
+   if(!tools.names)return
    const [u,v]=screen(...local(point))
    ctx.font='bold 13px system-ui'
    const width=ctx.measureText(text).width+18,left=Math.max(2,Math.min(w-width-2,u-width/2))
@@ -55,11 +58,11 @@ export function mountMap(canvas){
   }
   const scale=mode===0?500:200
   ctx.fillStyle='white';ctx.fillRect(16,h-20,scale*s,3)
-  ctx.font='bold 13px system-ui';ctx.shadowColor='#000';ctx.shadowBlur=4;ctx.fillText(scale+' m',16,h-25);ctx.fillText('N ↑',w-38,26)
+  ctx.font='bold 13px system-ui';ctx.shadowColor='#000';ctx.shadowBlur=4;ctx.fillText(scale+' m · N ↑',16,h-25)
  }
  function select(i,recentre=true){
   if(recentre&&canvas.getBoundingClientRect().top<75)canvas.scrollIntoView({block:'center'})
-  mode=i;controls.forEach((el,j)=>el.setAttribute('aria-pressed',i===j));queue()
+  mode=i;tools.key(i===2?[]:[{kind:'area',colour:'#ffcb66',text:'82 Claytons Road'},{kind:'area',colour:'#68ffe5',text:'Reserve South'}]);controls.forEach((el,j)=>el.setAttribute('aria-pressed',i===j));queue()
  }
  controls.forEach((el,i)=>el.onclick=()=>select(i))
  new ResizeObserver(queue).observe(canvas)

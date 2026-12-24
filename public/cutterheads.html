@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script src="model-navigation.js"></script><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cutterhead library · Sandworm</title>
-<link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="apple-touch-icon" href="sandworm-mark-full.png"><link rel="license" href="licence.html"><link rel="stylesheet" href="cutterheads.css">
+<link rel="icon" type="image/png" sizes="78x78" href="sandworm-mark-full.png"><link rel="apple-touch-icon" href="sandworm-mark-full.png"><link rel="license" href="licence.html"><link rel="stylesheet" href="scene-tools.css"><link rel="stylesheet" href="cutterheads.css">
 <script src="three.min.js" defer></script>
 <script type="module" src="cutterheads.js"></script>
 <script defer src="site-updates.js"></script></head>
@@ -14,13 +14,13 @@
 <div class="top"><h1>Cutterhead library</h1><button id="add">+ Add reference</button></div>
 <div class="work">
 <div>
-<div class="plate">
+<div class="plate mapBox" id="plate">
 <canvas id="heads" tabindex="0" aria-label="Illustrative cutterheads. Drag to turn or use the arrow keys."></canvas>
+<div id="captions" class="y3Name"></div>
 <p id="error" hidden>3D needs WebGL. Open the project sources to see the machines.</p>
-<div class="tools"><button id="front">Front</button><button id="side">Oblique</button><button id="detail" aria-pressed="false">Detail</button><button id="spin" aria-pressed="false">Rotate</button></div>
+<div class="tools mapTools"><button id="front">Front</button><button id="side">Oblique</button><button id="detail" aria-pressed="false">Detail</button><button id="spin" aria-pressed="false">Rotate</button></div>
 <span id="scale">Illustrative geometry · equal display size</span>
 </div>
-<div id="captions"></div>
 <div class="scenes" id="scenes">
 <button id="transport" aria-pressed="false">Road trailer</button>
 <button id="recovery" aria-pressed="false">Exit cradle</button>

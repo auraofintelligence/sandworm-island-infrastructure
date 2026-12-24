@@ -17,6 +17,7 @@ import {createDock} from './mallon-dock.js';
 import {design,linerOrder} from './mallon-production.js';
 import {yardSettings,readLaunchOrder,yardLoop} from './mallon-preview.js';
 import {defaultDig} from './tunnel-concept.js';
+import {sceneTools} from './scene-tools.js';
 
 const beats=[...baseBeats,...sections.map((_,i)=>baseDuration+i*clipSeconds)];
 const duration=baseDuration+sections.length*clipSeconds;
@@ -112,7 +113,7 @@ function boot(){
  $('model').textContent=label+' · '+fmt(d.inner)+' m clear · '+p.pieces+' segments per ring';
  $('motion').textContent=example+'Illustrative movement in the bore uses '+fmt(d.inSpeed??1)+' m/s for the carrier and '+fmt(d.outSpeed??1.5)+' m/s for the belt. Unloading and surface transfer repeat independently of the production run.';
  const queued=new Set();
- let tour=!url.searchParams.has('camera'),wall=false,zoom=1,current=0,elapsed=0,last=0,frameAt=-1e6,thumbAt=-1e6,
+ let tour=!url.searchParams.has('camera'),wall=false,zoom=1,shape=16/9,current=0,elapsed=0,last=0,frameAt=-1e6,thumbAt=-1e6,
    playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,refresh=true,turn=0;
  if(count>1){
    $('machines').hidden=false;
@@ -197,8 +198,10 @@ function boot(){
    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();select(current+(e.key==='ArrowLeft'?-1:1))}
  });
  function resize(){
-   const w=Math.max(352,Math.round(Math.min(1760,Math.max(1,devicePixelRatio)*($('screen').clientWidth||$('monitor').clientWidth))/16)*16);
-   renderer.setSize(w,w*9/16,false);refresh=true
+   // A tall phone screen gets a taller picture. The small previews stay 16:9.
+   const wide=screen.clientWidth||$('monitor').clientWidth;shape=screen.clientHeight?wide/screen.clientHeight:16/9;
+   const w=Math.max(352,Math.round(Math.min(1760,Math.max(1,devicePixelRatio)*wide)/16)*16);
+   renderer.setSize(w,Math.max(198,Math.round(w/shape)),false);refresh=true
  }
  function draw(v,large){
    const width=large?screen.width:352,height=large?screen.height:198;
@@ -207,7 +210,7 @@ function boot(){
    if(v.clip){
      section??=createSection(T,renderer);
      const clock=large&&!tour&&elapsed===windowStart()+windowSize()?v.clip.to:clipTime(v.clip,elapsed-baseDuration);
-     const info=section.draw(clock,{push:'tandem',clip:v.clip,yaw:v.clip.yaw,open:true,zoom:large?zoom:1},16/9);
+     const info=section.draw(clock,{push:'tandem',clip:v.clip,yaw:v.clip.yaw,open:true,zoom:large?zoom:1},large?shape:16/9);
      if(large){
        if(v.clip.joint)axial(info.op.joint,info.tool.stroke,'tandem');
        const target=trialHref('tbm-section.html?at='+clock.toFixed(2)+'&inspect='+v.clip.area,url);
@@ -221,7 +224,10 @@ function boot(){
    const offset=v.name==='Segment delivery'?Math.min(9,(d.inSpeed??1)*beats[1]*3.6576/d.inner):0;
    camera.position.set(v.eye[0],v.eye[1],v.eye[2]-offset);
    camera.lookAt(v.target[0],v.target[1],v.target[2]-offset);
-   camera.fov=v.fov;camera.zoom=large?zoom:1;camera.updateProjectionMatrix();
+   // In a narrow picture, open the lens a little and let the sides go a little.
+   camera.aspect=large?shape:16/9;
+   camera.fov=2*Math.atan(Math.tan(v.fov*Math.PI/360)*Math.sqrt(Math.max(1,16/9/camera.aspect)))*180/Math.PI;
+   camera.zoom=large?zoom:1;camera.updateProjectionMatrix();
    v.set.update(elapsed,d.outSpeed!==0&&d.wetRate!==0);
    renderer.render(v.set.scene,camera);
    if(!large)v.ctx.drawImage(screen,0,screen.height-height,width,height,0,0,width,height)
@@ -260,7 +266,9 @@ function boot(){
    $('reset').textContent=zoom+'×';$('zoom').disabled=zoom>=3;
    $('loading').hidden=true;frameAt=now;refresh=false
  }
- addEventListener('resize',resize);
+ const tools=sceneTools($('deck'),{canvas:screen,about:'Tunnel machine cameras',changed:()=>refresh=true});
+ tools.naming(false);
+ new ResizeObserver(()=>{if(!wall)resize()}).observe(screen);
  const n=Number(url.searchParams.get('camera'));
  tour=!(Number.isInteger(n)&&n>=1&&n<=views.length);
  select(tour?0:n-1,tour,url.searchParams.get('belt'));playback(playing);

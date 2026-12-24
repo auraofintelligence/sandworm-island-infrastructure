@@ -29,8 +29,8 @@
 .choices .one-panel{min-height:245px}
 .case .route-book{display:grid;grid-template-columns:1.15fr 1fr;overflow:hidden;background:#17292d;border:1px solid #375254;border-radius:14px;margin:1.3rem 0 .6rem}
 .route-view{position:relative;min-height:485px;overflow:hidden;background:#103b4c}
-.route-view canvas{display:block;width:100%;height:100%;position:absolute;inset:0}
-.case .route-view button{position:absolute;bottom:12px;right:12px;background:#0b1a22;color:white;border:1px solid #cee8eb90;font-weight:580}
+.route-view:not(.y3Phone) canvas{display:block;width:100%;height:100%;position:absolute;inset:0}
+.case .route-view button{color:white;font-weight:700}.case .route-view .y3Tools button[aria-pressed=true]{color:#06303a}
 .route-copy{padding:clamp(1.2rem,2.5vw,2rem);align-self:center;min-width:0}
 .route-copy .pressbar button{font-size:.86rem;padding:.45rem .64rem}
 .route-story h3{margin-top:1.4rem;color:var(--cream);font-size:clamp(1.25rem,2vw,1.65rem);line-height:1.2}
@@ -123,7 +123,7 @@
 
 @media(max-width:365px){.case .opening h1{font-size:2.12rem}}
 
-.route-view .edit-loop{position:absolute;top:10px;right:10px;z-index:1;padding:8px 12px;background:#092332ed;color:#99f6df;border:1px solid #99f6df80;border-radius:12px;font-size:.88rem;font-weight:650;text-decoration:none}
+.route-view .edit-loop{color:#99f6df;white-space:nowrap;text-decoration:none}.route-view.y3Phone{background:#17292d}.route-view.y3Phone>canvas{height:clamp(336px,54dvh,460px)}
 
 #offer .landing-map{position:relative;display:block;overflow:hidden;border-radius:12px;aspect-ratio:16/10}
 #offer .landing-map img{display:block;width:100%;height:auto;max-height:none;position:absolute;top:-24%;left:0}

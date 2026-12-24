@@ -6,6 +6,7 @@ import {operation,pieces,start,trip,step,cycle,ringOffset,radiusMetres,stackCent
 import {createJoint} from './section-joint.js';
 import {bridgeExtra} from './cutterhead-train.js';
 import {connectTrialLinks,yardContext} from './mallon-links.js';
+import {sceneTools} from './scene-tools.js';
 
 const $=id=>document.getElementById(id);
 const canvas=$('canvas'),image=$('picture'),url=new URL(location.href);
@@ -19,7 +20,7 @@ function cameraFocus(){
 }
 const push=$('push');
 if(url.searchParams.get('push')==='nested')push.value='nested';
-const state={push:push.value,focus:'auto',yaw:17,open:true,labels:true};
+const state={push:push.value,focus:'auto',yaw:17,open:true};
 const format=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 const delivery=start+trip*.68,lining=start+trip+step*2.66;
 const jumps=[...stages.slice(0,2),{key:'drive',time:start-7},{key:'delivery',time:delivery},{key:'lining',time:lining},...stages.slice(3)];
@@ -29,9 +30,7 @@ const playhead=Number(url.searchParams.get('at'));
 if(url.searchParams.has('at')&&playhead>=0&&playhead<=duration)t=playhead;
 let playing=false,stamp=0,aspect=2,dirty=true,drag=null;
 if(['shield','belt','ev','lining','train'].includes(focus))state.focus=focus;
-for(const key of ['open','labels']){
- if(url.searchParams.get(key)==='0'){state[key]=false;$(key).setAttribute('aria-pressed','false')}
-}
+if(url.searchParams.get('open')==='0'){state.open=false;$('open').setAttribute('aria-pressed','false')}
 connectTrialLinks(url);
 if(yardContext(url.searchParams).south){
  $('control').textContent='24 cameras · North';
@@ -40,7 +39,7 @@ if(yardContext(url.searchParams).south){
 const jump=jumps.map((stage,i)=>{
  const button=document.createElement('button');
  const titles=['Assembled','Launch','Drive','Delivery','Lining','Return','Cradle','Clear'];
- button.innerHTML='<b>0'+(i+1)+'</b>'+titles[i];
+ button.innerHTML='<b>0'+(i+1)+'</b> '+titles[i];
  button.onclick=()=>{
    select('auto');seek(stage.time);
    if(inspector?.active)inspector.focus(cameraFocus());
@@ -80,9 +79,10 @@ for(const button of $('focus').children)button.onclick=()=>{
  url.searchParams.set('focus',state.focus);history.replaceState(null,'',url)
 };
 select(state.focus);
-for(const key of ['open','labels'])$(key).onclick=()=>{
- state[key]=!state[key];$(key).setAttribute('aria-pressed',String(state[key]));dirty=true
+$('open').onclick=()=>{
+ state.open=!state.open;$('open').setAttribute('aria-pressed',String(state.open));dirty=true
 };
+const tools=sceneTools($('viewer'),{canvas,about:'Tunnel machine cutaway',from:$('stagebar'),changed:()=>dirty=true});
 function turn(angle,manual=true){
  manualAngle=manual;
  $('yaw').value=angle;state.yaw=+$('yaw').value;dirty=true
@@ -123,7 +123,7 @@ function annotate({s,op,tool,project},focus){
   belt?[['Machine belt',9.48+bridgeExtra,.56,.25],['Power',10.73+bridgeExtra,.19,.5,1],['Discharge',12.37+bridgeExtra,.52,.13],...(s>14.6?[['Tunnel belt',13.7+bridgeExtra,.55,.15,1]]:[])]:
   [['Cutterhead',.08,.51,.4],['Shield',1.24,-.72,.55,1],['Transfer screw',3.67,.42,.07],op?[id,off,-.65,.39,1]:['Hydraulics',6.61+bridgeExtra,.08,.45,1],['Machine belt',8.6+bridgeExtra,.56,.25],['Power',10.89+bridgeExtra,.14,.52,1]]);
  const crowded=small||Math.abs(inspector.view?.yaw??state.yaw)>32;
- const boxes=[],hidden=inspector.view?.hidden;
+ const boxes=[],busy=tools.blocked(),hidden=inspector.view?.hidden;
  const excluded=label=>{
    if(!hidden?.size)return false;
    if(/Slew|Pickup/.test(label))return hidden.has('rotor');
@@ -138,7 +138,7 @@ function annotate({s,op,tool,project},focus){
  };
  for(const [i,el] of pins.entries()){
    const item=focus==='train'&&i===1&&(s<.1||s>=79.96)?['Cradle',1.37,-.79,1.06,1]:list[i];
-   if(!state.labels||!item||excluded(item[0])||(crowded&&detail&&i===3)||(small&&focus==='train'&&(i===1||i===2||i===5))){el.hidden=true;continue}
+   if(!tools.names||!item||excluded(item[0])||(crowded&&detail&&i===3)||(small&&focus==='train'&&(i===1||i===2||i===5))){el.hidden=true;continue}
    let [label,u,y,z,below]=item;
    if(label==='Thrust sleeve'){
      if(state.push==='tandem')label='Second cylinder bank';
@@ -155,7 +155,7 @@ function annotate({s,op,tool,project},focus){
    const reach=Math.min(h*.21,Math.max(34,w*(detail||belt?.078:.054)));
    const top=Math.min(h-hh-(inspector.active?(small?56:40):8),Math.max(hh+8,point+(below?1:-1)*(reach+hh)));
    const size=Math.abs(top-point)-hh;
-   if((below?point>top:point<top)||point<0||point>h||q.clipped||x<half+4||x>w-half-4||size<8||boxes.some(([a,b,c])=>Math.abs(x-a)<half+b+8&&Math.abs(c-top)<hh*2+5)){
+   if((below?point>top:point<top)||point<0||point>h||q.clipped||x<half+4||x>w-half-4||size<8||boxes.some(([a,b,c])=>Math.abs(x-a)<half+b+8&&Math.abs(c-top)<hh*2+5)||busy.some(([l,t,r,b])=>x+half>l-4&&x-half<r+4&&top+hh>t-4&&top-hh<b+4)){
      el.hidden=true;continue
    }
    boxes.push([x,half,top]);
@@ -261,9 +261,7 @@ function boot(){
    save:(area,pose)=>{
      if(pose)url.searchParams.set('pose',pose);
      else url.searchParams.delete('pose');
-     for(const key of ['open','labels']){
-       if(state[key])url.searchParams.delete(key);else url.searchParams.set(key,'0')
-     }
+     if(state.open)url.searchParams.delete('open');else url.searchParams.set('open','0');
      url.searchParams.set('at',t.toFixed(2));
      if(area)url.searchParams.set('inspect',area);
      else url.searchParams.delete('inspect');

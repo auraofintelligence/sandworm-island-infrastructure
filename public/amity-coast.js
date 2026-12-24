@@ -1,6 +1,8 @@
 // Coordinates are longitude, latitude. The arrows interpret the studies linked
 // beside the map. They are not particle tracks, instrument data or pipe surveys.
 import {pumpAnnotations,pumpSites,pumpViews} from './amity-pumps.js'
+import {sceneTools} from './scene-tools.js'
+import {zoomButtons} from './scene-controls.js'
 const rad=Math.PI/180
 const south=lat=>-Math.asinh(Math.tan(lat*rad))/rad
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
@@ -103,11 +105,21 @@ export function annotations(mode,arrow,label){
  }
 }
 
-function drawOverlay(c,mode,w,h,point){
+// What the arrows mean in the study on show. The notes beside the map use the same words.
+export function driftKey(mode){
+ if(mode==='spit'||mode==='tweed')return [{colour:gold,text:'Sand carried by waves'},{kind:'dash',colour:gold,text:'Sand pumped through a pipe'}]
+ if(mode==='storm')return [{colour:mint,text:'Waves'},{colour:gold,text:'Where sand may move'}]
+ if(focus(mode)==='amity'||focus(mode)==='jumpinpin')return [{colour:mint,text:/ebb/i.test(mode)?'Tide going out':/flood/i.test(mode)?'Tide coming in':'Tides, out and in'},{colour:gold,text:'Where loose sand could travel'}]
+ if(mode==='north')return [{colour:mint,text:'Incoming waves'},{colour:gold,text:'Possible sand drift'}]
+ if(mode==='south')return [{colour:mint,text:'Incoming waves'},{colour:coral,text:'Possible sand drift'}]
+ return [{colour:gold,text:'Sand drifting north'},{colour:coral,text:'Sand drifting south'}]
+}
+function drawOverlay(c,mode,w,h,point,{names=true,arrows=true,blocked=[]}={}){
  const compact=h<440||w<510,size=compact?11:14
  const hits=[]
- const occupied=[[0,0,w<520?80:252,52],[w<520?w-134:w-42,0,w<520?134:42,52],[0,h-31,210,31],[w-108,h-35,108,35]]
+ const occupied=[[0,0,42,48],[0,h-31,210,31],[w-108,h-35,108,35],...blocked.map(([l,t,r,b])=>[l,t,r-l,b-t])]
  function arrow(coords,kind){
+  if(!arrows)return
   // Offset the return arrow a few screen pixels for the comparison only.
   const pts=coords.map(p=>point(...p))
   if(kind==='opposite')for(const p of pts)p[0]+=compact?12:17
@@ -150,7 +162,7 @@ function drawOverlay(c,mode,w,h,point){
   c.restore()
  }
  function label(name,lon,lat,side,dy,key){
-  if(compact&&name==='Moreton Bay')return
+  if(!names||compact&&name==='Moreton Bay')return
   const [x,y]=point(lon,lat)
   if(x<1||y<1||x>w-1||y>h-1)return
   const color=key?gold:'#fff'
@@ -187,8 +199,8 @@ function scaleBar(c,w,h,camera){
  c.save()
  c.font='bold 12px system-ui';c.textAlign='center';c.textBaseline='middle'
  c.fillStyle='#031c27d9'
- c.beginPath();c.roundRect(w-39,12,29,32,7);c.fill()
- c.fillStyle='white';c.fillText('↑ N',w-25,28)
+ c.beginPath();c.roundRect(9,9,29,32,7);c.fill()
+ c.fillStyle='white';c.fillText('↑ N',23,25)
  c.fillStyle='#031c27d9'
  c.beginPath();c.roundRect(w-len-22,h-37,len+14,30,5);c.fill()
  c.fillStyle='white';c.fillText(m>=1000?m/1000+' km':m+' m',w-15-len/2,h-25)
@@ -196,15 +208,17 @@ function scaleBar(c,w,h,camera){
  c.restore()
 }
 
-export function coastView(canvas,choose){
- const c=canvas.getContext('2d'),$=id=>document.getElementById(id)
+// `host` holds the canvas and a `.mapCredit` link.
+export function coastView(host,choose){
+ const canvas=host.querySelector('canvas'),source=host.querySelector('.mapCredit'),c=canvas.getContext('2d')
  const cache=new Map(),pointers=new Map()
  let mode,camera,frames,queued,hits=[],show=true,start
  const w=()=>canvas.clientWidth,h=()=>canvas.clientHeight
  const queue=()=>{if(!queued&&w())queued=requestAnimationFrame(draw)}
  const folder='images/amity-coast/'
  fetch(folder+'frames.json').then(r=>r.json()).then(f=>{frames=f;queue()})
-  .catch(()=>{$('acSource').textContent='Map unavailable · reload to retry'})
+  .catch(()=>{source.textContent='Map unavailable · reload to retry'})
+ const tools=sceneTools(host,{canvas,about:'Sand drift map',changed:queue,toggles:[{key:'arrows',text:'Arrows',on:()=>show,set:on=>{show=on}}]})
 
  function tile(key){
   if(!cache.has(key)){
@@ -252,10 +266,9 @@ export function coastView(canvas,choose){
    c.drawImage(image,x,y,x2-x,y2-y)
    layer=aerial?'Aerial · © Queensland · © Planet Labs':'Sentinel-2 · 2025 · EOxCloudless'
   }
-  const source=$('acSource')
   const caption=layer||(pending?'Loading imagery…':'Map unavailable · reload to retry')
   if(source.textContent!==caption)source.textContent=caption
-  hits=layer&&show?drawOverlay(c,mode,width,height,point):[]
+  hits=layer?drawOverlay(c,mode,width,height,point,{names:tools.names,arrows:show,blocked:tools.blocked()}):[]
   if(layer)scaleBar(c,width,height,camera)
  }
 
@@ -265,7 +278,7 @@ export function coastView(canvas,choose){
   if(next===base)return choose('drift')
   camera.x+=(x-w()/2)*(1/camera.scale-1/next)
   camera.y+=(y-h()/2)*(1/camera.scale-1/next)
-  camera.scale=next
+  camera.scale=next;host.classList.add('y3Closer')
   queue()
  }
  function pan(dx,dy){
@@ -273,14 +286,7 @@ export function coastView(canvas,choose){
   camera.y-=dy/camera.scale
   queue()
  }
- $('acZoomIn').onclick=()=>zoom(1.7)
- $('acZoomOut').onclick=()=>zoom(1/1.7)
- $('acFit').onclick=()=>choose('drift')
- $('acOverlay').onclick=()=>{
-  show=!show
-  $('acOverlay').textContent=show?'Hide arrows':'Show arrows'
-  queue()
- }
+ zoomButtons(host,f=>zoom(1/f),()=>choose('drift'))
  canvas.onwheel=e=>{
   e.preventDefault()
   zoom(e.deltaY<0?1.28:1/1.28,e.offsetX,e.offsetY)
@@ -340,7 +346,9 @@ export function coastView(canvas,choose){
    camera.scale*=next.scale/lastFit.scale
   }
   lastFit=next
-  mode=view
+  mode=view;tools.key(driftKey(view))
+  // The way back shows once there is somewhere to go back to.
+  host.classList.toggle('y3Closer',view!=='drift'||camera.scale>next.scale*1.02)
   queue()
  }
 }
