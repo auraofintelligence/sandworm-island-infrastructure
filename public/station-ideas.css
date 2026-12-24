@@ -1,4 +1,5 @@
 /* Station ideas, with a vote on each. */
+.stationIdeas{box-sizing:border-box;max-width:1240px;margin:0 auto;padding:22px 16px 48px}
 .stationIdeas .siLead{font-size:1.15em;font-weight:650}
 .stationIdeas blockquote{margin:10px 0;padding:8px 14px;border-left:4px solid #0f766e;font-style:italic;overflow-wrap:anywhere}
 .siBar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:18px 0}.siBar p{margin:0}

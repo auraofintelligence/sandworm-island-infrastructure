@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-24T14:09:59.372Z",
+  "generatedAt": "2026-12-24T14:16:30.406Z",
   "pages": {
     "gumpi": {
       "updated": "2026-12-24T13:58:18.470Z",
@@ -1330,8 +1330,8 @@
       ]
     },
     "station-ideas": {
-      "updated": "2026-12-24T14:09:59.372Z",
-      "digest": "2110622d3f3c256486d1b14f964c52e4abcb2ace085ff24ce1860fe38fe1c71f",
+      "updated": "2026-12-24T14:16:30.406Z",
+      "digest": "068f3e42f9e6f0206ffd51c4cb34497de04371dc66e5784681f833edf0bc6e32",
       "files": [
         "station-ideas.html",
         "gumpi-boundaries.js",
@@ -6234,7 +6234,7 @@
     "page-directory.js": "59926e993cd2d39b63592e02a315ef4b02a5d9e4bd7bcdc28ccc233657f52274",
     "register-alerts.js": "0bdfded07e023ddc1e78146d4c88fb71ffdebc5b54771de3b576a65cb37ffdda",
     "register-model.js": "aa94aaa698c5d1bc5630c3b66825eb8a70534d40a7a2a2e89c9ec94c957c0975",
-    "station-ideas.css": "b57d4fba339d82902443fe01942fc028a2f8e0274c437535dfa3f6a1e6ae5938",
+    "station-ideas.css": "7b5aec4664631b01ae9716e4cfc93b6ede899d733fa00f73c5b19fd91b947150",
     "station-ideas.js": "9cf31d5afc38467147abbe36a28dc8c6b9dad491c1630e5a757a04db8a9026a8",
     "tour-markets.js": "314e3750eead94f8d8e7fca8364ee4f1ac070a717bccb663a7ab40707f1f8959",
     "tour-scenes.js": "1198bec5c2edc43b61d7804416d8b8ebd448ab3cb1a31d55a8d813a36c693e86",
@@ -6519,6 +6519,16 @@
     "three-LICENSE.txt": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d"
   },
   "history": [
+    {
+      "at": "2026-12-24T14:16:30.406Z",
+      "pages": [
+        "station-ideas"
+      ],
+      "files": [
+        "station-ideas.css"
+      ],
+      "message": "Room at the edges of the station ideas page"
+    },
     {
       "at": "2026-12-24T14:09:59.372Z",
       "pages": [
@@ -8427,16 +8437,6 @@
         "tunnel-studio.js"
       ],
       "message": "See how the proposed Mallon Street car park could serve both ferries. Island maps now load smaller satellite tiles as you zoom."
-    },
-    {
-      "at": "2026-12-17T18:15:10.824Z",
-      "pages": [
-        "command-centre"
-      ],
-      "files": [
-        "journey.js"
-      ],
-      "message": "Route scene links as soon as a model page becomes interactive."
     }
   ]
 }
