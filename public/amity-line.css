@@ -190,7 +190,7 @@
 @container(min-width:640px){.acViews{gap:clamp(2px,.55cqi,6px);padding-inline:clamp(6px,1.4cqi,12px)}.acViews button{padding-inline:clamp(4px,.85cqi,11px);font-size:clamp(12px,1.75cqi,14px)}}
 @container(max-width:640px){.acViews{overflow-x:auto;scrollbar-width:none}.acViews button{flex:none;white-space:nowrap}}
 @container(max-width:560px){.acViews button{padding-inline:10px}}
-@media(min-width:741px) and (max-width:1000px){.acMap{--switchH:86px}.acViews{flex-wrap:wrap;align-content:center;overflow:visible;gap:4px}.acViews button{flex:auto;min-height:34px;padding:4px 7px}}
+@media(min-width:741px) and (max-width:1000px) and (max-height:1199px){.acMap{--switchH:86px}.acViews{flex-wrap:wrap;align-content:center;overflow:visible;gap:4px}.acViews button{flex:auto;min-height:34px;padding:4px 7px}}
 
 /* The shore line's sliders and the card for one cap. */
 .acSlide{margin-top:14px}

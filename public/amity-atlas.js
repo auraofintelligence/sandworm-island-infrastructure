@@ -108,7 +108,7 @@ export function atlas(canvas,online,status){
    tag(at(shorePath[52]),shoreName,shoreColour,0,true)
    tag(at(goneSpot),'Beach gone since 2022',goneColour,.35)
    tag(at(reefSpot),'Reef · idea',reefColour,.6)
-   for(const c of mapPumps)tag(at(c),'Pump '+c.pump,pumpColour,0,true)
+   for(const c of mapPumps)tag(at(c),'Pump '+c.n,pumpColour,0,true)
    if(other){
     const second=at(other.routes[0].anchors[0])
     dot(second,'#fff',6)

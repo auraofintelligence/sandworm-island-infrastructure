@@ -1169,7 +1169,7 @@ function amityOverlay(){
    const reserve=visible.find(s=>s.yard==='reserve');
    if(reserve){const p=hub(reserve);dot(ctx,...p,7,'#fff',dark);plate(yardNames.reserve,p,'#fff',14)}
    const inside=([u,v])=>u>0&&v>0&&u<w&&v<h;
-   for(const [name,p,colour,dy] of [[shoreName,shorePath[52],shoreColour,12],['Beach gone since 2022',goneSpot,goneColour,-30],...(scale>.2?mapPumps.map(c=>['Pump '+c.pump,c,pumpColour,12]):[])]){const q=spot(p);if(inside(q))plate(name,q,colour,dy,true)}
+   for(const [name,p,colour,dy] of [[shoreName,shorePath[52],shoreColour,12],['Beach gone since 2022',goneSpot,goneColour,-30],...(scale>.2?mapPumps.map(c=>['Pump '+c.n,c,pumpColour,12]):[])]){const q=spot(p);if(inside(q))plate(name,q,colour,dy,true)}
  }
  ctx.restore();
  const lead=visible[0],[x,y]=hub(lead);

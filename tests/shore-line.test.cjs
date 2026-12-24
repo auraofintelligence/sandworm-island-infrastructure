@@ -140,3 +140,13 @@ test('The ground in the scene is low at the beach and rises behind the trees',()
  const p=line.lineAt(1328);assert.ok(ground(p.x,p.z)>3)
  for(const [x,z] of data.shore.slice(8,-8))assert.ok(Math.abs(ground(x,z))<.4)
 })
+test('Every pump has one name and one number, on every map and in every note',async()=>{
+ const {shoreNotes}=await import('../public/shore-panel.js'),plan=capPlan(),tools={link:()=>'',sources:{},rules:()=>''}
+ // Until 24 December 2026 working pumps were counted 1 to 6 from the ocean side while
+ // the lids were counted 1 to 20 from Toompany, so "Pump 5" stood at spot 6.
+ assert.deepEqual(plan.caps.map(c=>c.n),plan.caps.map((_,i)=>i+1));assert.ok(plan.caps.every((c,i,a)=>!i||c.s>a[i-1].s))
+ for(const c of plan.caps){const text=Object.values(shoreNotes(plan,c,tools)).join(' ').replace(/<[^>]*>/g,' ');assert.doesNotMatch(text,/\bcaps?\b/i);for(const [,n] of text.matchAll(/Pump (\d+)/g))assert.equal(+n,plan.lowest.n)}
+ const view=read('coast-view.js');assert.match(view,/live\.map\(c=>\(\{text:'Pump '\+c\.n/);assert.doesNotMatch(view,/'Cap '|Open cap|Open a cap/)
+ for(const file of ['amity-atlas.js','tunnel-studio.js'])assert.match(read(file),/mapPumps[\s\S]{0,60}'Pump '\+c\.n/)
+ for(const file of ['tunnel-studio.html','amity-panel.js','tour-scenes.js','updates.html'])assert.doesNotMatch(read(file),/with caps|the caps|covered caps|[Tt]ap a cap/)
+})

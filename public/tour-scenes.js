@@ -13,7 +13,7 @@ export const stops=[
   {...live('Since 1886','amity-history','Pink shows land the sea has taken since the first town plan. Press play to watch it go, or flip to the original maps.'),key:'history',link:['Open Amity through time','tunnel-studio.html?view=amity&phase=history']},
   {...live('Storm waves','amity-storm','Mint shows waves from the north-east. Gold shows where sand may move along Amity Beach. The arrows are a sketch, not measurements.'),key:'storm',link:['Open Amity Erosion Control V0.1','tunnel-studio.html?view=amity']},
   {...live('Tide out','amity-ebb','The outgoing tide carries sand north along Rainbow Channel towards South Passage Bar. Drag or pinch to look around.'),key:'tide',link:['Compare all the sand maps','tunnel-studio.html?view=amity&phase=coast']},
-  {...live('What if?','amity-shore','Red shows beach that has gone since August 2022. What if pumps lined the whole shore, fed by one tunnel behind the houses? Press play to watch the sand spread.'),key:'shore',link:['Move the caps and pumps','tunnel-studio.html?view=amity&phase=shore']}],
+  {...live('What if?','amity-shore','Red shows beach that has gone since August 2022. What if pumps lined the whole shore, fed by one tunnel behind the houses? Press play to watch the sand spread.'),key:'shore',link:['Look inside the pumps','tunnel-studio.html?view=amity&phase=shore']}],
  ['amity-works','Amity Point · New build','What if the works stayed underground?',
   'Three small stations could reach the coast from one yard inland. Open each one, press play and ask what would have to change before any of it could go ahead.',
   'tunnel-studio.html?view=amity&phase=terminal','amity-reef-terminal',['tunnel-studio','spoil','sources'],

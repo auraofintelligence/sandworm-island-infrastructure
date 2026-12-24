@@ -1,10 +1,10 @@
 // The shore line as a light sketch that any map can draw: its name, colour,
-// curve, first set of caps, a row of reef and how far the beach has moved.
+// curve, first set of pumps, a row of reef and how far the beach has moved.
 // shore-line.js adds the ground, the houses and the sums for the 3D scene, and
 // tests/shore-line.test.cjs checks that both agree.
 // Metres from `origin`, which is in the plan metres of tunnel-plan.js.
 const {hypot,max,min,PI}=Math
-export const shoreName='Shore line with caps',shoreColour='#bdfa45',pumpColour='#ff9b52',goneColour='#ff5d52',reefColour='#7fe3ff'
+export const shoreName='Shore line with pumps',shoreColour='#bdfa45',pumpColour='#ff9b52',goneColour='#ff5d52',reefColour='#7fe3ff'
 export const origin=[4260,-11800],shoreDepth=14
 const clamp=(x,a=0,b=1)=>max(a,min(b,x))
 
@@ -50,7 +50,8 @@ export const reefRow=[[[644,-461],[719,-464],[791,-446]],[[847,-423],[889,-424],
 // The same spots in the metres every island map uses.
 const plan=({x,z})=>({x:origin[0]+x,z:origin[1]+z,d:shoreDepth}),flat=([x,z])=>({x:origin[0]+x,z:origin[1]+z,d:0})
 export const shorePath=Array.from({length:145},(_,i)=>plan(lineAt(length*i/144)))
-// [metres along the line, pump number]. 0 is a cap that stays shut for now.
+// [metres along the line, order of working]. 0 is a pump that is shut for now. On
+// screen a pump goes by its place along the line, `n`, never by this order.
 const first=[[84.2,0],[222.3,6],[300.5,0],[408.7,0],[510.8,0],[613,5],[721.2,0],[835.3,0],[919.5,4],[1003.7,0],[1105.8,0],[1208,0],[1328.1,3],[1412.3,0],[1532.5,0],[1634.6,2],[1718.8,0],[1839,0],[1941.1,0],[2043.3,1]]
 export const mapCaps=first.map(([s,pump],i)=>({n:i+1,s,pump,...plan(lineAt(s))}))
 export const mapPumps=mapCaps.filter(c=>c.pump).sort((a,b)=>a.pump-b.pump)

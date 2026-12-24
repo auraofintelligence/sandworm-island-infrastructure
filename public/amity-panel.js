@@ -19,7 +19,7 @@ const notes={
  reef:'A small lift beside the boat ramp could bring whole reef blocks up and load them onto a barge.',
  toompany:'A pump could bring sand up from the tunnel and send it to the beach beside the rock wall. Check local sand size and whether the next beach would lose sand.',
  point:'A pump could feed the beach that carries sand west towards town. Compare surveys before and after storms to see where the sand went.',
- shore:'One tunnel behind the houses, from Toompany round Amity Point to the ocean side. Covered caps sit along it. Each one has a funnel and pumps under the road, ready where the beach needs sand. Red marks beach that has gone since August 2022. The blue dots are a row of reef, drawn as an idea.',
+ shore:'One tunnel behind the houses, from Toompany round Amity Point to the ocean side. Pumps sit along it, each under a covered lid with a funnel below the road, ready where the beach needs sand. Red marks beach that has gone since August 2022. The blue dots are a row of reef, drawn as an idea.',
  sports:'What if the reserve had its own stop? The line reaches the proposed Sandy Sports site. A club and a passenger connection would each need their own approval.',
  transfer:'What if materials could change lines here? Check vertical clearance, loading space and how to keep passenger operations separate.'
 }

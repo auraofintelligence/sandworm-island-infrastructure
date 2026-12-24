@@ -1,6 +1,6 @@
 ---
 name: coast-works
-version: 5
+version: 6
 applies: coast
 proof: shaft-kit, scene-player
 description: Build a small station on the shore. Use for a reef terminal, sand pump, ferry lift, outlet or any other work beside a beach or boat ramp.
@@ -23,12 +23,14 @@ The beach and the ramp belong to everyone. Almost everything happens below them.
 11. Say how far the lid is from the tree line, and how many years that lasts at the current loss.
 12. Say what could stop it, in plain words, beside the good news.
 13. Design for what works first. Then list the rules that would need a yes or a change, who decides, and when people can comment.
-14. Show the photo credit. Queensland's yearly aerial photos are for non-commercial use, so ask first before they go in anything sold.
+14. Use one name and one number for each thing on screen. On the green line every spot is "Pump" and its place from Toompany. A cap is only the lid.
+15. Show the photo credit. Queensland's yearly aerial photos are for non-commercial use, so ask first before they go in anything sold.
 
 **Copy from:** `public/reef-terminal-3d.js` (loads), `public/sand-pump-3d.js` (sand) and `public/shore-line-3d.js` (a long shore). Keep sums in their own file, with no 3D in it, so tests and words share them. **Checks:** `tests/coast-works.test.cjs`, `tests/shore-line.test.cjs`.
 
 ## Changes
-- 5: The 4.5 m tunnel, whole reef blocks, a bigger lift, and a funnel with real pumps under every cap.
+- 6: One name and one number for each pump, and guide lines that fade out up close so the real pipe shows.
+- 5: The 4.5 m tunnel, whole reef blocks, a bigger lift, and a funnel with real pumps at every spot.
 - 4: Check the photo's date, measure today's shore from a satellite and show what has gone.
 - 3: The pipe goes to the sheltered side, and the tunnel and pipe show from above.
 - 2: The sea lies at tide level, with foam at every hull and post.

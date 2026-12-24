@@ -137,10 +137,10 @@ export function feed(cap,gap=6){
 export const seconds=64
 export const steps=[
  ['Haul','Sand carriers run along the tunnel, behind the houses and the trees. They drop their sand through the road into a funnel.',0,.24],
- ['Pump','The tide turns. Pumps under the caps in use send sand and seawater to their own bit of beach.',.24,.44],
+ ['Pump','The tide turns. The pumps in use send sand and seawater to their own bit of beach.',.24,.44],
  ['Spread','Waves carry the new sand along the shore towards Toompany, so each pump feeds the beach beyond it.',.44,.7],
- ['Switch','The beach changes. Carriers drop their sand at the next cap instead, and its pump takes over.',.7,.88],
- ['Check','A drone surveys the whole shore. The survey says which cap to open next.',.88,1]
+ ['Switch','The beach changes. Carriers drop their sand at the next pump along, and it takes over.',.7,.88],
+ ['Check','A drone surveys the whole shore. The survey says which pump to run next.',.88,1]
 ]
 const ease=x=>{const t=clamp(x);return t*t*(3-2*t)}
 export function shorePose(t){

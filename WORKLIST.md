@@ -74,7 +74,7 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
 - [ ] **Amity reef loading terminal**
   - Round one spot only. Luke means the old boat ramps, which are not found yet. Get the exact place from him, then move the terminal there.
   - Heights come from a laser map. Survey the gravel, the rocks and the seabed before drawing it any finer.
-  - coast-works 3 → 5: The 4.5 m tunnel, whole reef blocks, a bigger lift, and a funnel with real pumps under every cap.
+  - coast-works 3 → 6: One name and one number for each pump, and guide lines that fade out up close so the real pipe shows.
 - [ ] **Amity shore line with caps and pumps**
   - Measure the shore again from a new satellite pass every few months. docs/shore-measure.md says how.
   - Luke wants a lot more reef and sand. Model the row of reef with whole blocks once the reef shapes are done.
@@ -83,7 +83,7 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
   - Both scenes show the beach from 2022. Redraw them on today's shore, the way the shore line does. At Amity Point the lid is now at the edge of the beach, so move it back along its tunnel to where the shore line crosses.
   - Find a steady source of clean sand. Show it on the map.
   - Heights are estimated from the photo. Replace them with a survey.
-  - coast-works 3 → 5: The 4.5 m tunnel, whole reef blocks, a bigger lift, and a funnel with real pumps under every cap.
+  - coast-works 3 → 6: One name and one number for each pump, and guide lines that fade out up close so the real pipe shows.
 - [ ] **Tunnel lining factory**
   - scene-controls 1 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
@@ -133,7 +133,7 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
 | Skill | Version | Use it when |
 | --- | --- | --- |
 | [add-or-change-a-part](.agents/skills/add-or-change-a-part/SKILL.md) | 1 | What to do when you make a better part, design or process. Use when adding a machine, replacing an older version, or learning something the next yard, station or animation should have. |
-| [coast-works](.agents/skills/coast-works/SKILL.md) | 5 | Build a small station on the shore. Use for a reef terminal, sand pump, ferry lift, outlet or any other work beside a beach or boat ramp. |
+| [coast-works](.agents/skills/coast-works/SKILL.md) | 6 | Build a small station on the shore. Use for a reef terminal, sand pump, ferry lift, outlet or any other work beside a beach or boat ramp. |
 | [island-maps](.agents/skills/island-maps/SKILL.md) | 2 | Draw routes, yards or stations on any island map. Use for the home map, journey map, Tunnel Studio, command centre and coverage maps. |
 | [launch-lift](.agents/skills/launch-lift/SKILL.md) | 3 | Launch several tunnels from one yard. Use for any yard with two or more tunnels, turntables, launch shafts or the future self-sinking deck. |
 | [old-maps](.agents/skills/old-maps/SKILL.md) | 1 | Line up old maps, surveys and photos of a place and show them beside a 3D version on one time slider. Use to add a year to Amity through time, or to make the same thing for another place. |
