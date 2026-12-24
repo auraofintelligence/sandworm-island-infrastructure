@@ -1,6 +1,6 @@
 ---
 name: coast-works
-version: 4
+version: 5
 applies: coast
 proof: shaft-kit, scene-player
 description: Build a small station on the shore. Use for a reef terminal, sand pump, ferry lift, outlet or any other work beside a beach or boat ramp.
@@ -13,8 +13,8 @@ The beach and the ramp belong to everyone. Almost everything happens below them.
 1. Luke's pin is the middle of the scene. Measure everything from it in metres. Keep the station's name. The spot is a guess, so move it when he finds a better one, and tell him.
 2. Send sand to the sheltered side, at the end the waves push it from. Ask which way before drawing a pipe. From above, show the tunnel and the pipe on the ground, so people can see where they go.
 3. Check the date of the photo first. Beaches move. Measure today's shore from a free satellite pass (`docs/shore-measure.md`), draw what has gone, and say both dates on the page. Then lay the photo on the real heights with `coastGround`, or `createShore` for a long stretch. If the heights are a guess, say so on the page.
-4. The tunnel stays underground. Bring loads up a 5 m lift from `shaft-kit.js`. When nobody is working, the lid is shut and the rest folds away.
-5. Check that every load fits. Its corners stay inside the tunnel's clear circle, through every turn.
+4. The tunnel stays underground, and it is the 4.5 m one. Bring loads up the lift in `shaft-kit.js`, 6.2 m inside. When nobody is working, the lid is shut and the rest folds away.
+5. Send things whole. A reef block is cast in one piece and rides standing up. Its corners stay inside the tunnel's clear circle, through every turn. Test the drawn shape, not only the sum.
 6. Share the ramp. Keep the boat, crane and fence clear of it, or say plainly that boats wait. A load never passes over ground people can reach, so close it off with a barrier that meets the water.
 7. Cut the ground open, so people can see the lift, the tunnel and the load. Give `openCut` the wall sizes, so the concrete shows as solid.
 8. The sea is a surface at tide level, with the photo on it. Never drape the photo over the seabed, or boats look like they fly. Put `foam` where hulls and posts meet the water, and look at it from a low angle.
@@ -27,6 +27,7 @@ The beach and the ramp belong to everyone. Almost everything happens below them.
 **Copy from:** `public/reef-terminal-3d.js` (loads), `public/sand-pump-3d.js` (sand) and `public/shore-line-3d.js` (a long shore). Keep sums in their own file, with no 3D in it, so tests and words share them. **Checks:** `tests/coast-works.test.cjs`, `tests/shore-line.test.cjs`.
 
 ## Changes
+- 5: The 4.5 m tunnel everywhere, whole reef blocks, and a bigger lift.
 - 4: Check the photo's date, measure today's shore from a satellite and show what has gone.
 - 3: The pipe goes to the sheltered side, and the tunnel and pipe show from above.
 - 2: The sea lies at tide level, with foam at every hull and post.

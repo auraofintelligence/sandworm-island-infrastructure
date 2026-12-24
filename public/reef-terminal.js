@@ -3,46 +3,36 @@
 // z south, y above mean sea level. Nothing here has been engineered.
 import {reefCast} from './reef-cast.js'
 import {coastSites,arrival,groundHeight,isLand,nearestOn,shoreLine} from './coast-sites.js'
-import {comparison} from './mallon-production.js'
+import {clearRadius,bedLevel,roadDown} from './amity-size.js'
 
 const {PI,cos,sin,acos,hypot,atan2,max,min,sqrt,ceil,abs}=Math
 export const clamp=(x,a=0,b=1)=>max(a,min(b,x))
 export const ease=x=>{const t=clamp(x);return t*t*(3-2*t)}
 export const mix=(a,b,t)=>a+(b-a)*t
-const density=2.4,third=2*PI/3
+const density=2.4
+export {clearRadius,bedLevel}
 
-// --- One reef block in twelve pieces ----------------------------------------
-// The Mallon block is wider than the 2 m tunnel, so it travels as three lower
-// arcs, six ribs and three upper arcs. It goes together on the barge.
+// --- One reef block, whole ----------------------------------------------------
+// Each frame is cast in one piece and rides standing up through the 4.5 m
+// tunnel. Sizes are across the base. The shape is the Mallon frame, scaled.
 const [[lowY,lowR],[topY,topR]]=reefCast.rings,{tube,ribs,ribRadius}=reefCast
-const arcSize=R=>{const o=R*(1+tube),i=R*(1-tube);return {length:2*o*sin(PI/3),depth:o-i*cos(PI/3),height:2*R*tube,middle:(o+i*cos(PI/3))/2}}
-const arcTonnes=R=>2*PI*PI*R*(R*tube)**2/3*density
-const ribLength=hypot(...ribs[0][1].map((v,i)=>v-ribs[0][0][i])),ribTonnes=PI*ribRadius**2*ribLength*density
-// In the order they go together. Rib feet land in the middle of each arc.
-export const pieces=[
- ...[0,1,2].map(i=>({kind:'lower',i,radius:lowR,level:lowY,turn:PI/6+i*third,...arcSize(lowR),tonnes:arcTonnes(lowR)})),
- ...[0,1,2,3,4,5].map(i=>({kind:'rib',i,from:ribs[i][0],to:ribs[i][1],length:ribLength,depth:2*ribRadius,height:2*ribRadius,tonnes:ribTonnes})),
- ...[0,1,2].map(i=>({kind:'upper',i,radius:topR,level:topY,turn:PI/6+i*third,...arcSize(topR),tonnes:arcTonnes(topR)}))
-]
-export const blockTonnes=pieces.reduce((n,p)=>n+p.tonnes,0)
-export const blockHeight=topY+topR*tube-(lowY-lowR*tube)
-// Four carrier loads, in the same order. `at` is the middle of the piece,
-// across and above the carrier bed, lying along the tunnel.
-const arcH=2*lowR*tube,ribH=2*ribRadius,topH=2*topR*tube
-export const loads=[
- {pieces:[0,1],at:[[0,arcH/2],[0,arcH*1.5]]},
- {pieces:[2,3,4],at:[[0,arcH/2],[-.25,arcH+ribH/2],[.25,arcH+ribH/2]]},
- {pieces:[5,6,7],at:[[-.25,ribH/2],[.25,ribH/2],[0,ribH/2+sqrt(ribH**2-.25**2)]]},
- {pieces:[8,9,10,11],at:[[.32,ribH/2],[-.25,topH/2],[-.25,topH*1.5],[-.25,topH*2.5]]}
-]
-export const loadTonnes=loads.map(l=>l.pieces.reduce((n,i)=>n+pieces[i].tonnes,0))
-const full=comparison()
-export const clearRadius=full.inner/full.outer
-export const bedLevel=-.49
+const ribLength=hypot(...ribs[0][1].map((v,i)=>v-ribs[0][0][i]))
+const fullTonnes=density*(2*PI*PI*(lowR*(lowR*tube)**2+topR*(topR*tube)**2)+6*PI*ribRadius**2*ribLength)
+export const blockSizes={min:2,max:3.4,step:.1,start:3.2}
+export function reefBlock(size=blockSizes.start){
+ const k=size/reefCast.diameter
+ return {size,k,tonnes:fullTonnes*k**3,height:(topY+topR*tube-lowY+lowR*tube)*k,lowest:(lowY-lowR*tube)*k,top:(topY+topR*tube)*k}
+}
+// Air left around a frame standing on the carrier's cradle inside the tunnel.
+export const cradle=.1
+export function airAround(size){
+ const {k}=reefBlock(size),floor=bedLevel+cradle,ring=(R,y)=>hypot(R*k,floor+(y-lowY+lowR*tube)*k)+R*tube*k
+ return clearRadius-max(ring(lowR,lowY),ring(topR,topY))
+}
 
 // --- The site ------------------------------------------------------------------
-const shaft={x:-6,z:8,inner:2.3,outer:2.5},level=-14,road=level-.784
-export const crane={x:-20,z:10,height:2.7,main:7.6,inner:6.6,outer:20.6}
+const shaft={x:-6,z:8,inner:3.1,outer:3.35},level=-14,road=level-roadDown
+export const crane={x:-20,z:10,height:3.1,main:7.6,inner:6.6,outer:20.6}
 // A narrow barge fits between the ramp's guide piles. Blocks stand in one row
 // down the middle, so lifting them never tips it.
 export const barge={length:26,beam:7,depth:1.8,slot:4.6,opening:4.5,pitch:4.2,nests:4}
@@ -60,17 +50,17 @@ export const closedArea=[...barrier,[-46,18.2],[-46,-1.4]]
 export const onBarge=(at,s,across=0)=>[at.x+cos(at.turn)*s-sin(at.turn)*across,at.z+sin(at.turn)*s+cos(at.turn)*across]
 export const bargeRing=at=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>onBarge(at,a*barge.length/2,b*barge.beam/2))
 
-export function terminalPlan(yard='claytons'){
+export function terminalPlan(yard='claytons',size=blockSizes.start){
  const site=coastSites.reef,tunnel=arrival('reef',yard,[shaft.x,shaft.z])
  let ground=0,n=0
- for(let a=0;a<8;a++)for(const r of [1.5,3.5]){ground+=groundHeight('reef',shaft.x+cos(a*PI/4)*r,shaft.z+sin(a*PI/4)*r);n++}
+ for(let a=0;a<8;a++)for(const r of [1.5,4]){ground+=groundHeight('reef',shaft.x+cos(a*PI/4)*r,shaft.z+sin(a*PI/4)*r);n++}
  ground/=n
  const top=ground+.5
  const reach=Object.fromEntries(Object.entries(berths).map(([k,b])=>[k,max(...Array.from({length:barge.nests},(_,i)=>{const [x,z]=onBarge(b,barge.nest(i));return hypot(x-crane.x,z-crane.z)}))]))
  // Loaded barge: hull, gantry, batteries and thrusters, then four blocks.
- const light=barge.length*barge.beam*barge.depth*.14+19,tonnes=light+barge.nests*blockTonnes
+ const light=barge.length*barge.beam*barge.depth*.14+19,tonnes=light+barge.nests*reefBlock(size).tonnes
  const water=(barge.length*barge.beam-barge.slot*barge.opening)*.92*1.025
- return {site,yard,shaft,crane,barge,berths,tunnel,level,road,ground,top,travel:top-road,reach,
+ return {site,yard,shaft,crane,barge,berths,tunnel,level,road,ground,top,travel:top-road,reach,block:reefBlock(size),
   draft:tonnes/water,emptyDraft:light/water,tonnes,
   shorewards:nearestOn(shoreLine('reef'),shaft.x,shaft.z).d,fromPin:hypot(shaft.x,shaft.z)}
 }
@@ -102,30 +92,26 @@ export const parked={slew:PI*.97,lean:1.5,arm:-1.42,extend:crane.inner}
 // --- The replay ------------------------------------------------------------------
 export const seconds=88
 export const steps=[
- ['Arrive','An electric carrier brings the pieces of a reef block along the tunnel, about 16 m below the gravel.',0,.07],
- ['Lift','The lid opens. The carrier drives onto the lift and rides up with its load.',.07,.15],
- ['Load','The crane finds each piece by camera and sets it in the barge. Twelve pieces make one block. Nobody stands under a load.',.15,.74],
+ ['Arrive','An electric carrier brings a whole reef block along the 4.5 m tunnel, about 17 m below the gravel.',0,.07],
+ ['Lift','The lid opens. The carrier drives onto the lift and rides up with the block.',.07,.15],
+ ['Load','The crane finds the block by camera, lifts it in one piece and stands it on the barge. The lift goes back for the next one. Nobody stands under a load.',.15,.74],
  ['Leave','The lid shuts, the crane folds down and the barge pulls out. The point goes back to everyone.',.74,.87],
  ['Place','At a surveyed and approved reef site, the barge lowers each block through a slot in its deck.',.87,1]
 ]
-// Loading, in beats. The first pieces go slowly enough to follow, then the
-// replay speeds up. The lift swaps carriers while the crane returns.
-const out=n=>[3,1.7,1.25][n]||.85,back=n=>n<2?.9:.6,swap=1.5
+// Loading, in beats. The first block goes slowly enough to follow, then the
+// replay speeds up. The lift fetches the next one while the crane returns.
+const over=[3.6,2.4,1.9,1.6],away=[2,1.6,1.4,.9]
 const plan=[];{
- let at=0,n=0
- loads.forEach((load,k)=>{
-  if(k){plan.push({what:'swap',load:k,from:at,to:at+swap});at+=swap}
-  load.pieces.forEach((p,j)=>{
-   plan.push({what:'carry',load:k,slot:j,piece:p,n,from:at,to:at+out(n)});at+=out(n)
-   const last=j===load.pieces.length-1
-   if(!last||k===loads.length-1){plan.push({what:'back',load:k,from:at,to:at+back(n)});at+=back(n)}
-   n++
-  })
- })
+ let at=0
+ for(let n=0;n<barge.nests;n++){
+  plan.push({what:'carry',n,from:at,to:at+over[n]});at+=over[n]
+  plan.push({what:n<barge.nests-1?'swap':'back',n,from:at,to:at+away[n]});at+=away[n]
+ }
  plan.total=at
 }
 export const schedule=plan
-// What everything is doing at one moment. t runs from 0 to 1.
+// What everything is doing at one moment. t runs from 0 to 1. `load` is the
+// block on the carrier, `done` is how many stand on the barge.
 export function terminalPose(t){
  const step=max(0,steps.findIndex(s=>t<s[3]||s[3]===1)),part=i=>clamp((t-steps[i][2])/(steps[i][3]-steps[i][2]))
  const state={step,arrive:part(0),lid:0,lift:0,load:0,done:0,carry:null,back:null,crane:0,sail:0,lower:0,swap:null}
@@ -133,20 +119,18 @@ export function terminalPose(t){
  state.lid=ease(clamp(up/.35));state.lift=ease(clamp((up-.3)/.7));state.crane=ease(clamp((up-.4)/.6))
  if(t>=steps[2][2]){
   const beat=part(2)*plan.total,now=plan.find(e=>beat<e.to)||plan.at(-1),u=clamp((beat-now.from)/(now.to-now.from))
-  state.load=now.load;state.done=plan.filter(e=>e.what==='carry'&&beat>=e.to).length
+  state.load=now.n;state.done=plan.filter(e=>e.what==='carry'&&beat>=e.to).length
   if(now.what==='carry')state.carry={...now,u}
-  else if(now.what==='back')state.back={...now,u}
-  else{state.swap=u;state.lift=u<.5?1-ease(u*2):ease(u*2-1);if(u<.5)state.load=now.load-1}
+  else{
+   state.back={...now,u}
+   if(now.what==='swap'){state.swap=u;state.lift=u<.5?1-ease(u*2):ease(u*2-1);state.load=u<.5?null:now.n+1}
+   else state.load=null
+  }
  }
  if(t>=steps[3][2]){
   const p=part(3)
-  Object.assign(state,{carry:null,back:null,swap:null,load:3,done:12,lift:1-ease(p/.35),lid:1-ease((p-.3)/.25),crane:1-ease(p/.4),sail:ease((p-.25)/.75)})
+  Object.assign(state,{carry:null,back:null,swap:null,load:null,done:barge.nests,lift:1-ease(p/.35),lid:1-ease((p-.3)/.25),crane:1-ease(p/.4),sail:ease((p-.25)/.75)})
  }
  if(t>=steps[4][2])state.lower=part(4)
  return state
-}
-export const notes={
- // Simple facts for the panel. Every number comes from the plan above.
- size:p=>'The lift lid and crane base take up about '+Math.round(6.2*6.2+3*3)+' m² of gravel beside the ramp.',
- pieces:()=>'A finished block weighs about '+blockTonnes.toFixed(1)+' tonnes and is '+reefCast.diameter.toFixed(1)+' m across. The heaviest of its twelve pieces is '+max(...pieces.map(p=>p.tonnes)).toFixed(1)+' tonnes.'
 }

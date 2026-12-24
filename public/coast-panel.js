@@ -2,12 +2,14 @@
 // from coast-view.js. The words here use the same plans, so a changed size
 // changes the sentence too. Sources sit beside the claims they support.
 import {amityStudy,armLabels} from './amity-network.js'
-import {terminalPlan,pieces,blockTonnes,barge,clearRadius,berths} from './reef-terminal.js'
+import {terminalPlan,reefBlock,blockSizes,airAround,barge,berths} from './reef-terminal.js'
 import {pumpPlan,lostEachYear} from './sand-pump.js'
 import {coastSites,tides} from './coast-sites.js'
 import {reefCast} from './reef-cast.js'
+import {boreControl} from './bore-control.js'
+import {budget,bores} from './sand-budget.js'
 
-const {round,max,PI}=Math
+const {round}=Math
 const link=(url,text)=>'<a target="_blank" rel="noopener" href="'+url+'">'+text+'&nbsp;↗</a>'
 const fact=(label,value)=>'<div>'+label+'<b>'+value+'</b></div>'
 const list=items=>'<ul>'+items.map(i=>'<li>'+i+'</li>').join('')+'</ul>'
@@ -24,20 +26,27 @@ export const sources={
 const open=link(sources.review,'Comment by 5 February 2027')
 // Luke's order: find what works, then list the rules it would need changed.
 const rules=items=>'<h4>Which rules would need a yes?</h4><p>Design for what works first. Then ask for the changes it needs.</p>'+list([...items,'<b>Tidal works rules.</b> Queensland is reviewing them now. '+open])
-export function terminalNotes(yard){
- const p=terminalPlan(yard),heavy=max(...pieces.map(q=>q.tonnes)),lid=2*(p.shaft.outer+.42)
+// What one size of reef block means for the tunnel, the crane and the barge.
+export function blockFacts(size,yard='claytons'){
+ const {tonnes,height}=reefBlock(size),air=airAround(size),p=terminalPlan(yard,size)
+ return {facts:fact('One block',tonnes.toFixed(1)+' tonnes')+fact('Height',height.toFixed(1)+' m')+fact('Room to the tunnel wall',round(air*100)+' cm')+fact('A barge load',round(barge.nests*tonnes)+' tonnes'),
+  text:'Each block is cast in one piece and rides standing up. '+(size>=blockSizes.max-.01?'This is the biggest that fits.':blockSizes.max.toFixed(1)+' m is the biggest that fits.')+' The crane would hold '+tonnes.toFixed(1)+' tonnes at '+round(p.reach.point)+' m, off the point. The Mallon block is '+reefCast.diameter.toFixed(1)+' m across, so this is a smaller copy of it.'}
+}
+export function terminalNotes(yard,size=blockSizes.start){
+ const p=terminalPlan(yard,size),lid=2*(p.shaft.outer+.42),block=blockFacts(size,yard)
  return {
   question:'Could one small lift load reef blocks here?',
-  story:'The tunnel stays underground. A lift brings the pieces up beside the boat ramp. A crane sets them on a barge, then the lid shuts and the point is public again.',
-  html:'<div class="acData acFour">'+fact('Space on the gravel',round(lid*lid+9)+' m²')+fact('Lift',round(p.travel)+' m')+fact('Barge',barge.length+' × '+barge.beam+' m')+fact('Blocks a trip',barge.nests)+'</div>'+
+  story:'The tunnel stays underground. A lift brings whole reef blocks up beside the boat ramp. A crane stands them on a barge, then the lid shuts and the point is public again.',
+  html:'<div class="acData acFour">'+fact('Space on the gravel',round(lid*lid+3.8**2)+' m²')+fact('Lift',round(p.travel)+' m')+fact('Barge',barge.length+' × '+barge.beam+' m')+fact('Blocks a trip',barge.nests)+'</div>'+
    '<h4>How would it share the ramp?</h4>'+list([
     '<b>Off the point.</b> The barge never touches the ramp, so boats keep launching. The current is stronger and the crane reaches '+round(p.reach.point)+' m.',
     '<b>At the ramp.</b> The water is calmer and the crane reaches '+round(p.reach.ramp)+' m. Boats wait while it loads. The guide piles leave about 8 m for a '+barge.beam+' m barge.',
     '<b>Both ways.</b> A fence closes the end of the point while the crane works, so nobody walks under a load. It comes down when the barge leaves.'])+
-   '<h4>Why twelve pieces?</h4><p>A finished block is '+reefCast.diameter.toFixed(1)+' m wide and weighs about '+blockTonnes.toFixed(0)+' tonnes. The 2 m tunnel has '+(2*clearRadius).toFixed(1)+' m clear inside. Pieces of up to '+heavy.toFixed(1)+' tonnes fit, and the block goes together on the barge. The joints need testing. A 4.5 m tunnel could take whole blocks, with a bigger shaft and crane.</p>'+
+   '<h4>How big could a reef block be?</h4><div class="acSlide"><div class="between"><label for="acBlock">Size across the base</label><output for="acBlock">'+size.toFixed(1)+' m</output></div><input type="range" id="acBlock" min="'+blockSizes.min+'" max="'+blockSizes.max+'" step="'+blockSizes.step+'" value="'+size+'"></div>'+
+   '<div class="acData acFour" data-block-facts>'+block.facts+'</div><p data-block-says>'+block.text+'</p>'+
    '<h4>What could stop it?</h4>'+list([
     'The gravel is only about '+(p.ground-tides.highest).toFixed(1)+' m above the highest tide on the laser map. The lid would have to seal like a ship’s hatch.',
-    'The bank can slump. Council’s plan says slides start about 10 m down. This shaft goes to '+round(-p.level)+' m, about '+round(p.shorewards)+' m from the water. Drill and test the ground first. '+link(sources.plan+'#page=12','Council plan'),
+    'The bank can slump. Council’s plan says slides start about 10 m down. This shaft goes about '+round(p.travel)+' m down, and it is about '+round(p.shorewards)+' m from the water. Drill and test the ground first. '+link(sources.plan+'#page=12','Council plan'),
     'Cranes that unload boats without a driver are still being proven on Norwegian oil platforms. '+link(sources.crane,'Crane trial')])+
    rules(['<b>The ramp.</b> The state owns it and Redland City Council runs it. Loading times would need their agreement.',
     '<b>The barge.</b> A crewless vessel needs its own approval from the maritime safety authority. '+link(sources.vessel,'AMSA'),
@@ -45,7 +54,7 @@ export function terminalNotes(yard){
    '<p class="acFine">This is round one. The lift is drawn '+round(p.fromPin)+' m from Luke’s pin, clear of the trees. It may move to the old boat ramps once Luke marks them. Sizes are first guesses. Nothing here has been engineered or approved.</p>'}
 }
 export function pumpNotes(T,key,yard){
- const p=pumpPlan(key,yard),{run}=p,dug=amityStudy(T,yard).metres*PI*1.037**2,point=key==='point'
+ const p=pumpPlan(key,yard),{run}=p,left=budget(bores.start,amityStudy(T,yard).metres).left,point=key==='point'
  return {
   question:'What if the sand came up from below?',
   story:'Electric carriers bring clean sand through the tunnel. Seawater turns it into slurry, and a pump sends it to the beach as the tide comes in.',
@@ -55,7 +64,7 @@ export function pumpNotes(T,key,yard){
    '<p class="acHub"><b>The beach has moved.</b> This photo is from 2022. '+(point?'Then the lid was about 30 m behind the trees. By December 2026 the trees had gone back past it, and the pipe’s end would be in the water.':'Then the lid was about 19 m behind the trees. By December 2026 it was about 9 m, and further along the trees had gone back up to 56 m.')+' <button type="button" class="acLink" data-go-shore>See the shore line instead</button></p>'+
    (point?'<h4>Why does the pipe go west?</h4><p>The front of the point faces the surf. The west side is more sheltered, and waves there push sand along the beach towards the houses and Toompany. The pipe runs '+round(p.outlet.length)+' m under the trees and the sand to reach it. '+link(sources.study,'Council’s 2024 study, page 31')+'</p><p>None of this is fixed. The tunnel could bend, and the lid could sit somewhere better.</p>':'')+
    '<h4>How big is the job?</h4><p>A 2024 council study estimated that outgoing tides take about '+count(lostEachYear)+' m³ of sand a year from this shore. One pump this size could move that in about '+p.hours.toFixed(1)+' hours a day, if it had the sand.</p>'+
-   '<h4>Where would the sand come from?</h4><p>Digging the Amity tunnels would give a one-off start of about '+count(round(dug/100)*100)+' m³. After that the pump needs a steady source of clean, matching sand. That is the hardest question here.</p>'+
+   '<h4>Where would the sand come from?</h4><p>Digging the Amity tunnels would leave about '+count(round(left/100)*100)+' m³ of clean sand, once. After that the pump needs a steady source of clean, matching sand. Other tunnels on the island could be one. That is the hardest question here.</p><div id="acPumpBore"></div>'+
    (point?'<p>When the beach at the point is wide, as it was in 2022, the pipe could also run backwards and collect sand for Toompany. That needs its own study.</p>':'<p>Amity Point could sometimes help. When its beach is wide, a pump there could collect sand and send it here through the tunnels.</p>')+
    '<h4>Has this been done?</h4><p>The Gold Coast and Tweed both pump sand to beaches past a river mouth. <button type="button" class="acLink" data-go-coast="spit">See The Spit</button> <button type="button" class="acLink" data-go-coast="tweed">See the Tweed</button></p>'+
    '<h4>What could stop it?</h4>'+list([
@@ -67,7 +76,7 @@ export function pumpNotes(T,key,yard){
    '<p class="acFine">Pump sums assume 0.2 mm sand, a '+round(run.pipe*1000)+' mm pipe and 15% sand by volume. Tide and drift arrows are a sketch. Heights are estimated from the photo.</p>'}
 }
 export function attachCoastWorks(T,{box,notes,story,online,site='toompany',berth='point',onCoast=()=>{},onShore=()=>{}}){
- let viewer,kind,from,panel,shore,loading=0,here=Object.hasOwn(coastSites,site)&&site!=='reef'?site:'toompany'
+ let viewer,kind,from,panel,shore,block=blockSizes.start,loading=0,here=Object.hasOwn(coastSites,site)&&site!=='reef'?site:'toompany'
  async function words(){
   panel=null
   if(kind==='shore'){
@@ -75,8 +84,15 @@ export function attachCoastWorks(T,{box,notes,story,online,site='toompany',berth
    const made=await import('./shore-panel.js');if(kind!=='shore')return
    shore??=made.first();panel=made.shorePanel(notes,story,{viewer:()=>viewer,state:shore,link,sources,rules});return
   }
-  const n=kind==='terminal'?terminalNotes(from):pumpNotes(T,here,from);story(n.question,n.story);notes.innerHTML=n.html
+  const n=kind==='terminal'?terminalNotes(from,block):pumpNotes(T,here,from);story(n.question,n.story);notes.innerHTML=n.html
+  if(kind==='pumps')boreControl(notes.querySelector('#acPumpBore'),()=>({metres:[amityStudy(T,from).metres],show:'carry'}))
  }
+ // Words change as you drag. The 3D scene follows.
+ notes.addEventListener('input',e=>{
+  if(e.target.id!=='acBlock')return
+  block=e.target.valueAsNumber;const n=blockFacts(block,from);notes.querySelector('[for=acBlock]+output').textContent=block.toFixed(1)+' m'
+  notes.querySelector('[data-block-facts]').innerHTML=n.facts;notes.querySelector('[data-block-says]').textContent=n.text;viewer?.setBlock?.(block)
+ })
  notes.addEventListener('click',e=>{const b=e.target.closest('[data-go-coast]');if(b)onCoast(b.dataset.goCoast);if(e.target.closest('[data-go-shore]'))onShore()})
  return {
   async open(next,yard,pick){
@@ -90,7 +106,7 @@ export function attachCoastWorks(T,{box,notes,story,online,site='toompany',berth
    box.innerHTML='<p class="y3Wait" role="status">Loading the 3D scene…</p>'
    try{
     const {terminalViewer,pumpViewer,shoreViewer}=await import('./coast-view.js');await ready;if(mine!==loading)return
-    const made=next==='terminal'?await terminalViewer(T,box,{yard,online,berth:Object.hasOwn(berths,berth)?berth:'point'}):next==='shore'?await shoreViewer(T,box,{online,...shore,onCap:n=>panel?.pick(n)}):await pumpViewer(T,box,{yard,online,site:here,onSite:key=>{here=key;words()}})
+    const made=next==='terminal'?await terminalViewer(T,box,{yard,online,berth:Object.hasOwn(berths,berth)?berth:'point',size:block}):next==='shore'?await shoreViewer(T,box,{online,...shore,onCap:n=>panel?.pick(n)}):await pumpViewer(T,box,{yard,online,site:here,onSite:key=>{here=key;words()}})
     if(mine!==loading){made.dispose();return}
     viewer=made
    }catch(error){console.error(error);if(mine===loading)box.innerHTML='<p class="y3Wait">This 3D scene needs WebGL. The notes beside it cover the same plan.</p>'}

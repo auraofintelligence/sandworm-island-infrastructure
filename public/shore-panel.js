@@ -4,6 +4,7 @@
 import {capPlan,spacing,pumpLimit,firstPumps,length,lineToHouse,landNames,gone,pace} from './shore-line.js'
 import {reefRow} from './shore-route.js'
 import {reefCast} from './reef-cast.js'
+import {cut} from './amity-size.js'
 import {barge} from './reef-terminal.js'
 import {pumpPlan,lostEachYear} from './sand-pump.js'
 
@@ -24,7 +25,7 @@ export const refill=depth.map(d=>hectares*1e4*d)
 // What one tunnel could carry: a load every five minutes, twelve hours a day.
 export const skip=()=>pumpPlan('toompany').load
 export const carried=skip()*12*12
-export const digs=length*PI*1.037**2
+export const digs=length*PI*cut**2/4
 export const reefLength=reefRow.reduce((n,r)=>n+r.slice(1).reduce((m,p,i)=>m+hypot(p[0]-r[i][0],p[1]-r[i][1]),0),0)
 // Three rows of Mallon blocks, five metres from middle to middle.
 export const reefBlocks=round(reefLength/5)*3
@@ -47,7 +48,7 @@ export function shoreNotes(plan,cap,{link,sources,rules}){
    '<div class="acData acFour">'+fact('Beach gone','about '+hectares+' hectares')+fact('Trees gone back','up to '+worst+' m')+'</div>'+
    '<p>On the town side the trees are back '+gone.town.mean+' m on average. On the ocean side they are back '+gone.ocean.mean+' m, and the water is about '+gone.ocean.water+' m closer. Measured from Sentinel-2 satellite pictures, good to about 10 m. '+link(sources.satellite,'Look for yourself')+'</p>'+
    '<h4>How much sand would it take?</h4><p>Roughly '+(refill[0]/1e6).toFixed(1)+' to '+(refill[1]/1e6).toFixed(1)+' million m³ to put that beach back, if the sand is '+depth[0]+' to '+depth[1]+' m thick from the top of the beach to the seabed. Digging this whole line gives about '+tidy(digs,100)+' m³, once.</p>'+
-   '<p>The pumps are the easy part. A 2 m tunnel could carry about '+tidy(carried,10)+' m³ a day, so it would take '+years[0]+' to '+years[1]+' years. Outgoing tides also take about '+count(lostEachYear)+' m³ a year. It would need bigger tunnels, or sand from the banks offshore. '+link(sources.study,'Council’s 2024 study')+'</p>'+
+   '<p>Moving it is the easy part. One 4.5 m tunnel could carry about '+tidy(carried,10)+' m³ a day, so it would take '+years[0]+' to '+years[1]+' years. Outgoing tides also take about '+count(lostEachYear)+' m³ a year. The hard part is finding that much matching sand, from other tunnels or the banks offshore. '+link(sources.study,'Council’s 2024 study')+'</p>'+
    '<h4>What would the reef do?</h4><p>Big waves could break on it before they reach the beach, so new sand might stay longer. The six lengths drawn here add up to '+tidy(reefLength,50)+' m. Three rows of Mallon blocks would be about '+tidy(reefBlocks,10)+' blocks, or '+tidy(reefBlocks/barge.nests,5)+' barge trips. It needs wave tests first, because a reef in the wrong place can starve the next beach.</p>'+
    '<h4>Why so far back?</h4><p>The caps sit '+near+' to '+far+' m behind today’s trees, so the beach has room to move while the pumps catch up. The tunnel keeps at least '+floor(lineToHouse)+' m from every house we could trace. The pipes stay '+tight+' m or more from any roof.</p>'+
    '<h4>Why so many caps?</h4><p>Beaches change after every big storm. A survey shows which stretch is thin, then a pump rides along the tunnel to the nearest cap. Nothing new has to be dug.</p>'+
@@ -55,7 +56,7 @@ export function shoreNotes(plan,cap,{link,sources,rules}){
    '<h4>What could stop it?</h4>'+list([
     'Cap '+lowest.n+' is the lowest. Its ground is only about '+lowest.above.toFixed(1)+' m above the highest tide on the 2022 laser survey.',
     'Luke’s Amity Point pin is now at the edge of the beach. That station would have to move back to this line.',
-    'Each cap needs a clearing about 12 m across and a way in for the builders. Some trees would go.',
+    'Each cap needs a clearing about 14 m across and a way in for the builders. Some trees would go.',
     'Digging this close to homes means checking for settling ground, noise and groundwater first.',
     'Sand that helps one beach can smother the next. Survey both, and check turtle nesting, before pumping.'])+
    rules(['<b>The land.</b> The state, council and Quandamooka rights holders would each have a say.',

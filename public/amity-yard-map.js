@@ -3,7 +3,8 @@ import {drawCastSymbol} from './reef-cast.js'
 import {groundAt} from './amity-relief.js'
 import {contains} from './yard-plans.js'
 import {offset,relative} from './yard-geometry.js'
-import {launchFrame,direction,degrees} from './yard-launcher.js'
+import {launchFrame,direction,degrees,machine} from './yard-launcher.js'
+import {r as wallRadius} from './amity-size.js'
 
 // Unaltered Queensland Latest State Program exports. Both the photo and
 // the land records stay fixed when the editor moves the launch.
@@ -170,7 +171,8 @@ export function drawYard(ctx,w,h,state,restore,queue,status){
    const a=direction(deg),major=deg%30===0
    if(land&&!major)continue
    line([offset(q,a,r*.97),offset(q,a,r*(major?.81:.91))],major?'#c5f7fd':'#6796a1',major?1.6:1)
-   if(dial&&major){
+   // The deck covers the numbers at both of its ends.
+   if(dial&&major&&!(f&&Math.abs(Math.sin((deg-bearing)*Math.PI/180))<.37)){
     ctx.font='bold '+(wide?13:10)+'px system-ui'
     ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff'
     ctx.fillText(deg?deg+'°':'N 0°',...screen(offset(q,a,r*.72)))
@@ -184,12 +186,11 @@ export function drawYard(ctx,w,h,state,restore,queue,status){
    for(const s of [-1,1])line([offset(f.rear,arm,0,s*bed*.33),offset(end,arm,0,s*bed*.33)],'#bfd0d2',Math.max(1,scale*.34))
    line([q,offset(q,arm,r*1.23)],gold,2,target?[]:[4,4])
    arrow(offset(q,arm,r*1.16),arm,gold,dial?10:6)
-   // The head follows the sampled curve. A 10 m machine body trails it.
+   // The head follows the sampled curve and the machine's body trails it.
    const a=Math.atan2(f.nose[1]-f.tail[1],f.nose[0]-f.tail[0])
    ctx.save();ctx.translate(...screen(f.nose));ctx.rotate(a);ctx.scale(scale,scale)
-   ctx.fillStyle='#f0ede2';ctx.fillRect(-10,-1,10,2)
-   ctx.fillStyle='#21827f';ctx.fillRect(-8.4,-1,2.1,2);ctx.fillRect(-4,-1,.8,2)
-   ctx.fillStyle='#ff9c32';ctx.fillRect(-1,-1,1,2)
+   const part=(color,from,to)=>{ctx.fillStyle=color;ctx.fillRect(-machine*from,-wallRadius,machine*(from-to),wallRadius*2)}
+   part('#f0ede2',1,0);part('#21827f',.84,.63);part('#21827f',.4,.32);part('#ff9c32',.1,0)
    ctx.restore()
    if(!land)disc(q,2.8,gold)
   }
@@ -213,7 +214,7 @@ export function drawYard(ctx,w,h,state,restore,queue,status){
     tag(parts.cast.centre,'Segment casting',0,30)
     tag(assembly.centre,'Wall segments',assembly.centre[0]<0?-53:54,-7)
     tag(bins.centre,'Sand bays',-9,28,gold)
-    tag(water.centre,'Water return',55,18,'#97e4ff')
+    tag(water.centre,'Water return',-8,-31,'#97e4ff')
    }else tag(q,'Ground range · '+plan.ground.range?.toFixed(1)+' m',0,-18)
   }
  }

@@ -5,7 +5,7 @@ import {coastGround} from './coast-ground.js'
 import {coastTrees} from './coast-trees.js'
 import {coastSites,groundHeight,nearestOn} from './coast-sites.js'
 import {plantBush} from './bush.js'
-import {createShaft,longCarrier,tunnelRun,bed,kit,ease,clamp} from './shaft-kit.js'
+import {createShaft,flatCarrier,tunnelRun,bed,roadDown,r as tube,kit,ease,clamp} from './shaft-kit.js'
 import {createWorker} from './mallon-crew.js'
 import {pumpPlan,pumpPose,steps,seconds,trips} from './sand-pump.js'
 
@@ -32,19 +32,20 @@ export function createPump(T,key,{yard='claytons',detail=1}={}){
  // Axes of the cut: `along` runs from the shaft to the beach.
  const c=cos(seaward),q=sin(seaward),along=(s,y,over=0)=>[c*s-q*over,y,q*s+c*over],away=cos(seaward+PI/2-ground.facing)<0?1:-1
  // --- Shaft and pump room ---------------------------------------------------------
- const mouth={angle:landward,y:plan.level,r:1.03,colour:key==='point'?0x9088ff:0xdec294}
+ const mouth={angle:landward,y:plan.level,r:1.03*tube,colour:key==='point'?0x9088ff:0xdec294}
  const lining=createShaft(T,{...shaft,ground:pad,rim:.4,bottom:low,mouths:[mouth],hinge:landward,cutting:ground.cutting});scene.add(lining.group)
- const run=tunnelRun(T,{from:shaft.outer-.1,length:46,cutting:ground.cutting});run.position.y=plan.level;run.rotation.y=-landward;run.visible=false;scene.add(run)
+ const run=tunnelRun(T,{from:shaft.outer-.1,length:50,cutting:ground.cutting});run.position.y=plan.level;run.rotation.y=-landward;run.visible=false;scene.add(run)
  const room=new T.Group();room.name='Pump room';scene.add(room)
  const cutMetal=new T.MeshStandardMaterial({roughness:.6,metalness:.25,...ground.cutting}),metal=new T.MeshStandardMaterial({roughness:.5,metalness:.3})
  const fixed=kit(T,room,cutMetal),solid=kit(T,room,metal)
  // The road becomes a steel grid here. Sand falls through it.
- for(let i=-6;i<=6;i++){const w=2*sqrt(max(0,2.2**2-(i*.33)**2));if(w>.3)fixed.box(steel,cos(landward+PI/2)*i*.33,road-.06,sin(landward+PI/2)*i*.33,w,.12,.05,[0,-landward,0])}
- for(let i=-4;i<=4;i++){const w=2*sqrt(max(0,2.2**2-(i*.5)**2));fixed.box(steel,cos(landward)*i*.5,road-.07,sin(landward)*i*.5,w,.1,.06,[0,-landward-PI/2,0])}
- for(const s of [-1,1])for(const r of [.32])fixed.box(0xa6a49c,cos(landward+PI/2)*s*r,road-.0,sin(landward+PI/2)*s*r,4.2,.03,.2,[0,-landward,0])
+ const grid=shaft.inner-.1
+ for(let i=-9;i<=9;i++){const w=2*sqrt(max(0,grid**2-(i*.33)**2));if(w>.3)fixed.box(steel,cos(landward+PI/2)*i*.33,road-.06,sin(landward+PI/2)*i*.33,w,.12,.05,[0,-landward,0])}
+ for(let i=-5;i<=5;i++){const w=2*sqrt(max(0,grid**2-(i*.5)**2));fixed.box(steel,cos(landward)*i*.5,road-.07,sin(landward)*i*.5,w,.1,.06,[0,-landward-PI/2,0])}
+ for(const s of [-1,1])for(const r of [.32*tube])fixed.box(0xa6a49c,cos(landward+PI/2)*s*r,road-.0,sin(landward+PI/2)*s*r,5.6,.03,.4,[0,-landward,0])
  const cone=new T.Mesh(new T.CylinderGeometry(pit.wide,pit.narrow,pit.top-pit.bottom,48,1,true),new T.MeshStandardMaterial({color:0x5f8791,roughness:.5,metalness:.35,side:T.DoubleSide,...ground.cutting}));cone.position.y=(pit.top+pit.bottom)/2;cone.name='Sand pit';room.add(cone)
  const lipRing=new T.Mesh(new T.TorusGeometry(pit.wide,.07,8,48).rotateX(PI/2),cutMetal.clone());lipRing.material.color.set(yellow);lipRing.position.y=pit.top;room.add(lipRing)
- for(let i=0;i<8;i++){const a=i*PI/4;fixed.rod(steel,[cos(a)*pit.wide,pit.top-.1,sin(a)*pit.wide],[cos(a)*2.25,pit.top-.1,sin(a)*2.25],.06)}
+ for(let i=0;i<8;i++){const a=i*PI/4;fixed.rod(steel,[cos(a)*pit.wide,pit.top-.1,sin(a)*pit.wide],[cos(a)*(shaft.inner-.05),pit.top-.1,sin(a)*(shaft.inner-.05)],.07)}
  // What is in the pit: wet sand, resized as it fills and empties.
  const fill=new T.Mesh(new T.CylinderGeometry(1,1,1,40),new T.MeshStandardMaterial({color:0xc7a467,roughness:.9,side:T.DoubleSide,...ground.cutting}));fill.name='Sand in the pit';room.add(fill)
  const fillPos=fill.geometry.attributes.position,fillAt=Array.from({length:fillPos.count},(_,i)=>[fillPos.getX(i),fillPos.getY(i),fillPos.getZ(i)])
@@ -95,13 +96,13 @@ export function createPump(T,key,{yard='claytons',detail=1}={}){
   thread([[0,pad,0],along(outlet.length*.5,outlet.y-1),[outlet.x,outlet.y,outlet.z]],thick,orange)
  }
  // --- Carrier and skip --------------------------------------------------------------
- const {group:carrier,cargo}=longCarrier(T,7),{skip}=plan;carrier.rotation.y=-tunnel.angle;scene.add(carrier)
+ const {group:carrier,cargo}=flatCarrier(T,7),{skip}=plan;carrier.rotation.y=-tunnel.angle;scene.add(carrier)
  const sk2=kit(T,cargo,metal),mid=bed+.06+skip.height/2
  for(const s of [-1,1]){sk2.box(teal,0,mid,s*skip.width/2,skip.length,skip.height,.05);sk2.box(yellow,0,mid+skip.height/2,s*skip.width/2,skip.length+.06,.06,.09);sk2.box(teal,s*skip.length/2,mid,0,.05,skip.height,skip.width);for(let i=-3;i<=3;i++)sk2.box(0x0d6a70,i*.47,mid,s*(skip.width/2+.03),.06,skip.height,.03)}
  sk2.finish()
  const heap=new T.Mesh(new T.SphereGeometry(1,24,10,0,2*PI,0,PI/2),new T.MeshStandardMaterial({color:sandy,roughness:1}));heap.name='Sand in the skip';cargo.add(heap)
  const flaps=[-1,1].map(s=>{const g=new T.Group(),m=new T.Mesh(new T.BoxGeometry(skip.length-.2,.04,skip.width/2-.03),metal.clone());m.material.color.set(0x0d6a70);m.position.z=-s*(skip.width/4);g.position.set(0,bed+.05,s*(skip.width/2-.02));g.add(m);cargo.add(g);return [g,s]})
- const grains=new T.InstancedMesh(new T.DodecahedronGeometry(.075,0),new T.MeshStandardMaterial({color:0xe6c88f,roughness:1}),150);grains.frustumCulled=false;grains.name='Falling sand';scene.add(grains)
+ const grains=new T.InstancedMesh(new T.DodecahedronGeometry(.11,0),new T.MeshStandardMaterial({color:0xe6c88f,roughness:1}),150);grains.frustumCulled=false;grains.name='Falling sand';scene.add(grains)
  // --- The outlet ----------------------------------------------------------------------
  const end=new T.Group(),ek=kit(T,end,metal);end.name='Beach outlet';end.position.set(outlet.x,0,outlet.z);end.rotation.y=-seaward;scene.add(end)
  for(const [x,z] of [[-1.5,.5],[-1.5,-.5],[-.8,.52],[-.8,-.52],[-.1,.5],[-.1,-.5]])ek.box(0xcdbb8f,x,outlet.y-.42,z,.72,.34,.42,[0,vary(x,z)*.3,0]);for(const z of [-.5,.5])ek.box(0xd8c79c,-.9,outlet.y-.14,z,.8,.3,.4,[0,.1,0])
@@ -154,13 +155,13 @@ export function createPump(T,key,{yard='claytons',detail=1}={}){
  function set({t=0,clock=0,cut=false}={}){
   const s=pumpPose(t);api.state=s
   if(abs(s.tide-ground.tide)>.003)ground.setTide(s.tide);ground.ripple(clock)
-  if(cut!==ground.section.visible){if(cut)ground.openCut({bottom:low,bore:turns?null:{y:plan.level,r:1.05},wall:{inner:shaft.inner,top:lining.top,slab:.5,tunnel:.89}});else ground.closeCut();run.visible=cut;ghost.visible=!cut}
+  if(cut!==ground.section.visible){if(cut)ground.openCut({bottom:low,bore:turns?null:{y:plan.level,r:1.05*tube},wall:{inner:shaft.inner,top:lining.top,slab:.5,tunnel:.89*tube}});else ground.closeCut();run.visible=cut;ghost.visible=!cut}
   room.visible=slots.visible=carrier.visible=cut;for(const p of pipes){p.m.visible=cut||p===pipes[0]&&false;p.beads.visible=cut}
-  const far=s.along*44;carrier.position.set(cx*far,road+.784,cz*far)
-  const left=1-s.dropped,open=ease(clamp(s.dropped*6))*(s.u<.75?1:0);heap.visible=left>.03;heap.scale.set(skip.length/2-.06,max(.02,.34*left+.02),skip.width/2-.05);heap.position.y=mid-skip.height/2+(skip.height-.2)*left**.8
+  const far=s.along*44;carrier.position.set(cx*far,road+roadDown,cz*far)
+  const left=1-s.dropped,open=ease(clamp(s.dropped*6))*(s.u<.75?1:0);heap.visible=left>.03;heap.scale.set(skip.length/2-.06,max(.02,.55*left+.02),skip.width/2-.05);heap.position.y=mid-skip.height/2+(skip.height-.3)*left**.8
   for(const [g,k] of flaps)g.rotation.x=k*open*1.25
   setFill(s.level);const surface=pit.bottom+(pit.top-pit.bottom-.25)*s.level**.62,falling=cut&&s.step===0&&s.dropped>.01&&s.dropped<.99;grains.visible=falling
-  if(falling){for(let i=0;i<150;i++){const u=(vary(i,9)+clock*1.9)%1,y=mix(road-.05,surface,u*u);o.position.set(cx*(vary(i,1)-.5)*2.6*(1-.5*u)-cz*(vary(i,2)-.5)*.8,y,cz*(vary(i,1)-.5)*2.6*(1-.5*u)+cx*(vary(i,2)-.5)*.8);o.rotation.set(i,i*2,0);o.scale.setScalar(.7+.7*vary(i,5));o.updateMatrix();grains.setMatrixAt(i,o.matrix)}grains.instanceMatrix.needsUpdate=true}
+  if(falling){for(let i=0;i<150;i++){const u=(vary(i,9)+clock*1.9)%1,y=mix(road-.05,surface,u*u);o.position.set(cx*(vary(i,1)-.5)*3.1*(1-.5*u)-cz*(vary(i,2)-.5)*1.8,y,cz*(vary(i,1)-.5)*3.1*(1-.5*u)+cx*(vary(i,2)-.5)*1.8);o.rotation.set(i,i*2,0);o.scale.setScalar(.7+.7*vary(i,5));o.updateMatrix();grains.setMatrixAt(i,o.matrix)}grains.instanceMatrix.needsUpdate=true}
   fill.material.color.set(0xc7a467).lerp(new T.Color(0x8b8461),s.water*.75)
   if(cut){flow(pipes[1],clock,2.4,s.water);pipes[1].m.visible=true;pipes[0].m.visible=true;flow(pipes[0],clock,2.7,s.pumping?s.primed:0)}
   spin.rotation.z=s.pumping?clock*9:0

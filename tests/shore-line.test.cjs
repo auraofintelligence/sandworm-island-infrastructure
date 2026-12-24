@@ -85,7 +85,8 @@ test('The notes hold real numbers and sources at both ends of the sliders',()=>{
   assert.doesNotMatch(text,/undefined|NaN|Infinity/);assert.match(text,/https:\/\/sat/);assert.match(text,/https:\/\/study/);assert.match(text,/Nothing here has been engineered or approved/)
  }
  assert.deepEqual(panel.refill,[900000,1500000])
- assert.ok(panel.carried>280&&panel.carried<310)
+ // One load every five minutes through the 4.5 m tunnel.
+ assert.ok(panel.carried>1400&&panel.carried<1460)
 })
 
 test('The 3D shore holds every cap, pump and pipe, and the story runs from haul to check',async()=>{

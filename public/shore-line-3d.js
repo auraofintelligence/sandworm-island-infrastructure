@@ -5,14 +5,16 @@
 // the idea.
 import {strip,roofs,trees,path,length,lineAt,ground,isLand,capPlan,feed,beachAt,level,steps,seconds,shorePose,lineColour} from './shore-line.js'
 import {waterThen,waterNow,goneColour,reefRow,reefColour} from './shore-route.js'
-import {createShaft,longCarrier,bed,kit,ease,clamp} from './shaft-kit.js'
+import {createShaft,flatCarrier,bed,roadDown,r as bore,kit,ease,clamp} from './shaft-kit.js'
+import {clearRadius as inner} from './amity-size.js'
+import {pumpPlan} from './sand-pump.js'
 import {sandTexture} from './section-sand.js'
 import {plantBush} from './bush.js'
 
 const {PI,cos,sin,hypot,atan2,sqrt,max,min,abs,floor,round,ceil}=Math
 const steel=0x36505d,dark=0x17262f,yellow=0xffb122,teal=0x12858a,silver=0xc3d0d1,orange=0xf0702c,sandy=0xe9cf98
 const mix=(a,b,t)=>a+(b-a)*t,vary=(a,b)=>{const v=sin(a*12.9898+b*78.233)*43758.5453;return v-floor(v)}
-const base=-26,inner=.889,bore=1,far=1e6,sump=level-2.6
+const base=-26,far=1e6,sump=level-roadDown-1.9,mouth=3.35
 const south=strip.north+strip.height,east=strip.west+strip.width
 
 // The cut follows the line, then runs straight on to the edge of the block.
@@ -109,10 +111,10 @@ export function createShore(T,{gap,pumps,detail=1}={}){
  {
   const p=[],uv=[],c=[],ix=[],shade=y=>.6+.4*clamp((y-base)/thick)
   const quad=(a,b,ya,yb,za,zb)=>{const n=p.length/3;for(const [q,y] of [[a,ya],[a,za],[b,yb],[b,zb]]){p.push(q.x,y,q.z);uv.push(q.s/thick,(y-base)/thick);const k=shade(y);c.push(k,k,k)}ix.push(n,n+1,n+2,n+2,n+1,n+3)}
-  const marks=[...cutPath.map(q=>q.s),...caps.flatMap(k=>[k.s-2.5,k.s+2.5]),0,length].sort((a,b)=>a-b).filter((s,i,l)=>!i||s-l[i-1]>.02)
+  const marks=[...cutPath.map(q=>q.s),...caps.flatMap(k=>[k.s-mouth,k.s+mouth]),0,length].sort((a,b)=>a-b).filter((s,i,l)=>!i||s-l[i-1]>.02)
   const at=s=>{if(s>=0&&s<=length)return lineAt(s);const e=lineAt(s<0?0:length),k=s<0?s:s-length;return {x:e.x+e.dx*k,z:e.z+e.dz*k,s}}
   for(let i=1;i<marks.length;i++){
-   const a=at(marks[i-1]),b=at(marks[i]),mid=(a.s+b.s)/2,inLine=mid>0&&mid<length,shaft=caps.some(k=>abs(k.s-mid)<2.5)
+   const a=at(marks[i-1]),b=at(marks[i]),mid=(a.s+b.s)/2,inLine=mid>0&&mid<length,shaft=caps.some(k=>abs(k.s-mid)<mouth)
    if([a,b].some(q=>q.x<strip.west-1||q.x>east+1||q.z<strip.north-1||q.z>south+1))continue
    const ya=isLand(a.x,a.z)?height(a.x,a.z):0,yb=isLand(b.x,b.z)?height(b.x,b.z):0
    if(shaft)quad(a,b,sump,sump,base,base)
@@ -126,12 +128,12 @@ export function createShore(T,{gap,pumps,detail=1}={}){
   // Half the wall is left standing. You look into it from the inland side.
   const p=[],c=[],ix=[],arc=12,n=round(length/(phone?3:1.52)),tone=new T.Color()
   for(let i=0;i<=n;i++){const q=lineAt(length*i/n);for(let j=0;j<=arc;j++){const a=-PI/2+PI*j/arc,r=cos(a)*inner;p.push(q.x+q.dz*r,level+sin(a)*inner,q.z-q.dx*r);tone.set(i%2?0xb9c4c1:0xa8b4b2).multiplyScalar(.72+.28*(j/arc));c.push(tone.r,tone.g,tone.b)}
-   if(i&&!caps.some(c=>abs(c.s-q.s+length/n/2)<2.4))for(let j=0;j<arc;j++){const k=i*(arc+1)+j;ix.push(k,k-arc-1,k+1,k+1,k-arc-1,k-arc)}}
+   if(i&&!caps.some(c=>abs(c.s-q.s+length/n/2)<mouth-.1))for(let j=0;j<arc;j++){const k=i*(arc+1)+j;ix.push(k,k-arc-1,k+1,k+1,k-arc-1,k-arc)}}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setIndex(ix);g.computeVertexNormals()
   const m=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.85,side:T.DoubleSide}));m.name='Tunnel wall';section.add(m)
-  const ribbon=(y0,y1,out0,out1,color,basic,open=true)=>{const p=[],ix=[],n=round(length/1.6);for(let i=0;i<=n;i++){const q=lineAt(length*i/n);p.push(q.x+q.dz*out0,y0,q.z-q.dx*out0,q.x+q.dz*out1,y1,q.z-q.dx*out1);if(i&&!(open&&caps.some(c=>abs(c.s-q.s+length/n/2)<2.5)))ix.push(i*2-2,i*2-1,i*2,i*2,i*2-1,i*2+1)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();const m=new T.Mesh(g,basic?new T.MeshBasicMaterial({color,side:T.DoubleSide}):new T.MeshStandardMaterial({color,roughness:.9,side:T.DoubleSide}));section.add(m);return m}
+  const ribbon=(y0,y1,out0,out1,color,basic,open=true)=>{const p=[],ix=[],n=round(length/1.6);for(let i=0;i<=n;i++){const q=lineAt(length*i/n);p.push(q.x+q.dz*out0,y0,q.z-q.dx*out0,q.x+q.dz*out1,y1,q.z-q.dx*out1);if(i&&!(open&&caps.some(c=>abs(c.s-q.s+length/n/2)<mouth)))ix.push(i*2-2,i*2-1,i*2,i*2,i*2-1,i*2+1)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();const m=new T.Mesh(g,basic?new T.MeshBasicMaterial({color,side:T.DoubleSide}):new T.MeshStandardMaterial({color,roughness:.9,side:T.DoubleSide}));section.add(m);return m}
   ribbon(level+inner,level+bore+.03,-.02,-.02,0xd9dfdc).name='Cut wall';ribbon(level-bore-.03,level-inner,-.02,-.02,0xd9dfdc).name='Cut wall'
-  ribbon(level-.784,level-.784,0,.394,0x7e8583,false,false).name='Carrier road';ribbon(level+.6,level+.66,.62,.58,0xfff1c9,true).name='Lights'
+  ribbon(level-roadDown,level-roadDown,0,.394*bore,0x7e8583,false,false).name='Carrier road';ribbon(level+.6*bore,level+.66*bore,.62*bore,.58*bore,0xfff1c9,true).name='Lights'
  }
  // --- The line, seen through the ground --------------------------------------------------------
  const ghost=new T.Group();ghost.name='The line through the ground';scene.add(ghost)
@@ -144,23 +146,23 @@ export function createShore(T,{gap,pumps,detail=1}={}){
  // --- Caps ---------------------------------------------------------------------------------------
  const metal=new T.MeshStandardMaterial({roughness:.5,metalness:.3}),rings=[],shafts=caps.map(cap=>{
   const group=new T.Group(),plane=new T.Plane(new T.Vector3(cap.dz,0,-cap.dx),far),turn=atan2(cap.dz,cap.dx);group.position.set(cap.x,0,cap.z);group.name='Cap '+cap.n;scene.add(group)
-  const lining=createShaft(T,{ground:cap.y,rim:.35,bottom:sump,mouths:[turn,turn+PI].map(angle=>({angle,y:level,r:1.03,colour:cap.pump?orange:0xbdfa45})),hinge:turn,cutting:{clippingPlanes:[plane]}});group.add(lining.group)
-  const pad=new T.Mesh(new T.CylinderGeometry(5,5.4,.7,36),new T.MeshStandardMaterial({color:0xc9b892,roughness:1,clippingPlanes:[plane]}));pad.position.y=cap.y-.32;pad.receiveShadow=true;group.add(pad)
-  const hole=new T.Mesh(new T.CylinderGeometry(2.32,2.32,.75,36),new T.MeshBasicMaterial({color:0x10201f,clippingPlanes:[plane]}));hole.position.y=cap.y-.33;group.add(hole)
-  const deck=new T.Mesh(new T.CylinderGeometry(2.28,2.28,.1,40),new T.MeshStandardMaterial({color:0x56707b,roughness:.6,metalness:.35,clippingPlanes:[plane]}));deck.position.y=level-.86;deck.receiveShadow=true;deck.name='Shaft floor';group.add(deck)
+  const lining=createShaft(T,{ground:cap.y,rim:.35,bottom:sump,mouths:[turn,turn+PI].map(angle=>({angle,y:level,r:1.03*bore,colour:cap.pump?orange:0xbdfa45})),hinge:turn,cutting:{clippingPlanes:[plane]}});group.add(lining.group)
+  const pad=new T.Mesh(new T.CylinderGeometry(6.2,6.6,.7,40),new T.MeshStandardMaterial({color:0xc9b892,roughness:1,clippingPlanes:[plane]}));pad.position.y=cap.y-.32;pad.receiveShadow=true;group.add(pad)
+  const hole=new T.Mesh(new T.CylinderGeometry(3.14,3.14,.75,40),new T.MeshBasicMaterial({color:0x10201f,clippingPlanes:[plane]}));hole.position.y=cap.y-.33;group.add(hole)
+  const deck=new T.Mesh(new T.CylinderGeometry(3.06,3.06,.1,44),new T.MeshStandardMaterial({color:0x56707b,roughness:.6,metalness:.35,clippingPlanes:[plane]}));deck.position.y=level-roadDown-.08;deck.receiveShadow=true;deck.name='Shaft floor';group.add(deck)
   const mark=new T.Mesh(new T.RingGeometry(8.2,10.8,40).rotateX(-PI/2),seen(cap.pump?0xff9b52:0xffffff,.95));mark.position.y=cap.y+1;mark.renderOrder=8;group.add(mark);rings.push(mark)
   return {cap,group,plane,lining}
  })
  // A pump on a carrier. It parks under a cap and joins the pipe there.
  function pumpCar(){
-  const {group:car,cargo}=longCarrier(T,4),k=kit(T,cargo,metal);car.name='Pump on a carrier'
-  k.box(steel,0,bed+.08,0,2.9,.08,.8);k.tube(teal,-.75,bed+.42,0,.3,.5,[PI/2,0,0]);k.tube(silver,-.75,bed+.42,0,.12,.64,[PI/2,0,0]);k.tube(orange,.35,bed+.4,0,.24,1.15,[0,0,PI/2]);for(let i=0;i<5;i++)k.tube(dark,-.05+i*.2,bed+.4,0,.255,.05,[0,0,PI/2]);k.rod(silver,[-.45,bed+.42,0],[-.2,bed+.42,0],.06);k.tube(orange,-.75,bed+.86,0,.13,.42);k.finish();scene.add(car);return car
+  const {group:car,cargo}=flatCarrier(T,4),k=kit(T,cargo,metal);car.name='Pump on a carrier'
+  k.box(steel,0,bed+.1,0,3.5,.12,1.8);k.tube(teal,-.85,bed+.82,0,.58,.8,[PI/2,0,0]);k.tube(silver,-.85,bed+.82,0,.22,1.05,[PI/2,0,0]);k.tube(orange,.6,bed+.76,0,.42,1.7,[0,0,PI/2]);for(let i=0;i<6;i++)k.tube(dark,-.1+i*.28,bed+.76,0,.44,.07,[0,0,PI/2]);k.rod(silver,[-.4,bed+.8,0],[-.15,bed+.8,0],.1);k.tube(orange,-.85,bed+1.6,0,.2,.6);k.finish();scene.add(car);return car
  }
  // Sand carriers run in threes. One way, from Amity Point to Toompany.
- const skip={length:3.1,width:1.02,height:.7},trains=[0,1].map(()=>Array.from({length:3},()=>{
-  const {group:car,cargo}=longCarrier(T,2),k=kit(T,cargo,metal),mid=bed+.05+skip.height/2
+ const {skip}=pumpPlan('toompany'),trains=[0,1].map(()=>Array.from({length:3},()=>{
+  const {group:car,cargo}=flatCarrier(T,2),k=kit(T,cargo,metal),mid=bed+.05+skip.height/2
   for(const s of [-1,1]){k.box(teal,0,mid,s*skip.width/2,skip.length,skip.height,.05);k.box(yellow,0,mid+skip.height/2,s*skip.width/2,skip.length+.05,.06,.08);k.box(teal,s*skip.length/2,mid,0,.05,skip.height,skip.width)}
-  k.finish();const heap=new T.Mesh(new T.SphereGeometry(1,18,8,0,2*PI,0,PI/2),new T.MeshStandardMaterial({color:sandy,roughness:1}));heap.scale.set(skip.length/2-.08,.32,skip.width/2-.06);heap.position.y=mid+skip.height*.36;heap.name='Sand';cargo.add(heap);scene.add(car);return {car,heap}
+  k.finish();const heap=new T.Mesh(new T.SphereGeometry(1,18,8,0,2*PI,0,PI/2),new T.MeshStandardMaterial({color:sandy,roughness:1}));heap.scale.set(skip.length/2-.08,.5,skip.width/2-.06);heap.position.y=mid+skip.height*.36;heap.name='Sand';cargo.add(heap);scene.add(car);return {car,heap}
  }))
  const dots=trains.map(()=>{const m=new T.Mesh(new T.SphereGeometry(4.4,14,10),seen(0xfff3cf,1));m.renderOrder=9;ghost.add(m);return m}),pumps3=live.map(()=>pumpCar())
  // Where each pump goes next: the closest closed cap on its western side.

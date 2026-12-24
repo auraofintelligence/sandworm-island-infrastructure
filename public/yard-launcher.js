@@ -1,7 +1,8 @@
 import {heading,offset,relative,distance} from './yard-geometry.js'
+import {r} from './amity-size.js'
 
-// The working machine is 13.12 wall radii long. At Amity a wall radius is 1 m.
-const machine=13.12
+// The working machine is 13.12 wall radii long, about 28 m at Amity.
+export const machine=13.12*r
 
 export const wrap=a=>(a%360+360)%360
 export const turn=(a,b)=>wrap(b-a+180)-180

@@ -50,7 +50,7 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
   - scene-controls 1 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - stations-3d 0 → 1: Shared rail and platform parts, doors that line up, full names, boarding people can play.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
-  - tunnels-and-pods 0 → 2: 1.5 m rings of six segments, a cutter wider than the wall, and a tail skin.
+  - tunnels-and-pods 0 → 3: The 4.5 m machine digs every tunnel. One place for sand sums, and a size slider.
 - [ ] **Any Straddie or Bay Islands station**
   - scene-controls 1 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - stations-3d 0 → 1: Shared rail and platform parts, doors that line up, full names, boarding people can play.
@@ -69,7 +69,7 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
 - [ ] **Amity reef loading terminal**
   - Round one spot only. Luke means the old boat ramps, which are not found yet. Get the exact place from him, then move the terminal there.
   - Heights come from a laser map. Survey the gravel, the rocks and the seabed before drawing it any finer.
-  - coast-works 3 → 4: Check the photo's date, measure today's shore from a satellite and show what has gone.
+  - coast-works 3 → 5: The 4.5 m tunnel everywhere, whole reef blocks, and a bigger lift.
 - [ ] **Amity shore line with caps and pumps**
   - Measure the shore again from a new satellite pass every few months. docs/shore-measure.md says how.
   - Luke wants a lot more reef and sand. Model the row of reef with whole blocks once the reef shapes are done.
@@ -78,7 +78,7 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
   - Both scenes show the beach from 2022. Redraw them on today's shore, the way the shore line does. At Amity Point the lid is now at the edge of the beach, so move it back along its tunnel to where the shore line crosses.
   - Find a steady source of clean sand. Show it on the map.
   - Heights are estimated from the photo. Replace them with a survey.
-  - coast-works 3 → 4: Check the photo's date, measure today's shore from a satellite and show what has gone.
+  - coast-works 3 → 5: The 4.5 m tunnel everywhere, whole reef blocks, and a bigger lift.
 - [ ] **Tunnel lining factory**
   - scene-controls 1 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
@@ -88,7 +88,7 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
 - [ ] **Bay Islands service tunnel**
   - scene-controls 1 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
-  - tunnels-and-pods 0 → 2: 1.5 m rings of six segments, a cutter wider than the wall, and a tail skin.
+  - tunnels-and-pods 0 → 3: The 4.5 m machine digs every tunnel. One place for sand sums, and a size slider.
 - [ ] **Bay Islands subway map**
   - scene-controls 0 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
@@ -97,7 +97,7 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
   - It has its own orbit code. It already zooms to the pointer, but share the common one.
   - scene-controls 0 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
-  - tunnels-and-pods 0 → 2: 1.5 m rings of six segments, a cutter wider than the wall, and a tail skin.
+  - tunnels-and-pods 0 → 3: The 4.5 m machine digs every tunnel. One place for sand sums, and a size slider.
 - [ ] **Tunnel machine cameras**
   - scene-controls 0 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
@@ -112,7 +112,7 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
   - Main lines are 4.5 m but use wall pods. Build the large container and passenger pods.
   - scene-controls 1 → 2: Labels sit beside their part with a thin line, and never cover a machine.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
-  - tunnels-and-pods 0 → 2: 1.5 m rings of six segments, a cutter wider than the wall, and a tail skin.
+  - tunnels-and-pods 0 → 3: The 4.5 m machine digs every tunnel. One place for sand sums, and a size slider.
 
 ## Old parts still in use
 
@@ -128,14 +128,14 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
 | Skill | Version | Use it when |
 | --- | --- | --- |
 | [add-or-change-a-part](.agents/skills/add-or-change-a-part/SKILL.md) | 1 | What to do when you make a better part, design or process. Use when adding a machine, replacing an older version, or learning something the next yard, station or animation should have. |
-| [coast-works](.agents/skills/coast-works/SKILL.md) | 4 | Build a small station on the shore. Use for a reef terminal, sand pump, ferry lift, outlet or any other work beside a beach or boat ramp. |
+| [coast-works](.agents/skills/coast-works/SKILL.md) | 5 | Build a small station on the shore. Use for a reef terminal, sand pump, ferry lift, outlet or any other work beside a beach or boat ramp. |
 | [island-maps](.agents/skills/island-maps/SKILL.md) | 2 | Draw routes, yards or stations on any island map. Use for the home map, journey map, Tunnel Studio, command centre and coverage maps. |
 | [launch-lift](.agents/skills/launch-lift/SKILL.md) | 3 | Launch several tunnels from one yard. Use for any yard with two or more tunnels, turntables, launch shafts or the future self-sinking deck. |
 | [scene-controls](.agents/skills/scene-controls/SKILL.md) | 2 | Let people move around a 3D scene. Use for any canvas a visitor can turn, zoom or slide, and for any new viewer. |
 | [sites-and-coast](.agents/skills/sites-and-coast/SKILL.md) | 2 | Check the land and the coast before designing on them. Use for lots, access, ground heights, waterways, neighbours, pump sites, sand movement and evidence. |
 | [stations-3d](.agents/skills/stations-3d/SKILL.md) | 1 | Build or change a station. Use for platforms, boarding, pods at a platform, station roofs and station names. |
 | [tours-and-simulations](.agents/skills/tours-and-simulations/SKILL.md) | 2 | Make or change a guided tour, animation or simulation. Use for anything that plays, scrubs or moves. |
-| [tunnels-and-pods](.agents/skills/tunnels-and-pods/SKILL.md) | 2 | Choose a tunnel size, track or pod. Use for bores, wall pods, large pods, freight, containers and passenger vehicles. |
+| [tunnels-and-pods](.agents/skills/tunnels-and-pods/SKILL.md) | 3 | Choose a tunnel size, track or pod. Use for bores, wall pods, large pods, freight, containers and passenger vehicles. |
 | [yards-3d](.agents/skills/yards-3d/SKILL.md) | 3 | Build or change a construction yard. Use for any yard, plant layout or yard animation. Every yard is a real 3D scene, never only a drawing. |
 
 ## Parts
@@ -167,10 +167,13 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
 | Player for any 3D scene with a story | `public/scene-player.js` | `scenePlayer` |
 | Amity shore sites: pins, photos, heights, tides and tree line | `public/coast-sites.js` | `coastSites, groundHeight, seabed, tides, setback` |
 | Shore with photo, sea, rocks and cutaway | `public/coast-ground.js` | `coastGround` |
-| Hidden 5 m lift, sealed lid, small tunnel and long carrier | `public/shaft-kit.js` | `createShaft, createHoist, tunnelRun, longCarrier` |
+| Hidden lift, sealed lid, 4.5 m tunnel and flat carrier | `public/shaft-kit.js` | `createShaft, createHoist, tunnelRun, flatCarrier` |
 | Folding crane that loads by camera | `public/reef-terminal-3d.js` | `foldingCrane` |
 | Electric reef barge with a deck slot | `public/reef-terminal-3d.js` | `reefBarge` |
-| Reef block in twelve pieces | `public/reef-terminal-3d.js` | `blockPieces` |
+| One whole reef block, any size that fits | `public/reef-terminal-3d.js` | `wholeBlock` |
+| One tunnel size for every Amity scene | `public/amity-size.js` | `cut` |
+| Sand dug, cast and left for the beach, for any tunnel size | `public/sand-budget.js` | `budget, perMetre` |
+| Tunnel size slider with its sand sums | `public/bore-control.js` | `boreControl` |
 | Green shore line, lost beach and reef row for flat maps | `public/shore-route.js` | `drawShore, shoreMarkup` |
 | Long real shore with a tunnel, caps and pumps | `public/shore-line-3d.js` | `createShore` |
 | Underground sand pump | `public/sand-pump-3d.js` | `createPump` |

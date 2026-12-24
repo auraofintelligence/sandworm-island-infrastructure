@@ -1,3 +1,4 @@
+import {cut} from './amity-size.js'
 import {layouts} from './amity-layout.js'
 import {islandMap} from './mallon-route.js'
 import {trace,local,lonLat,nearest,inStudy} from './tunnel-plan.js'
@@ -57,7 +58,7 @@ export function amityStudy(T,yard='claytons',tie='separate'){
  project.lines.push(...arms)
  project.title='Amity · '+yardNames[yard]+' · '+tieNames[tie]
  // A trial for the active material arm only. Passenger bores are outside this estimate.
- project.dig={...project.dig,diameter:2,all:false}
+ project.dig={...project.dig,diameter:cut,all:false}
  const routes=arms.map(a=>({...a,...trace(T,a)}))
  const metres=routes.reduce((sum,t)=>sum+t.length,0)
  return {yard,tie,project:concept(project),routes,metres,loop:trace(T,loop)}

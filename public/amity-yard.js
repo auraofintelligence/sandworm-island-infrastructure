@@ -14,7 +14,7 @@ export const firstDrives=['point','toompany','reef']
 // it from the machine it carries: the working TBM is 13.12 wall radii long, so it
 // needs a 30 m bed centred on the lift. Wash plants keep the Mallon footprint,
 // 22 x 14 m.
-export const cut=4.5,bore=4.34
+export {cut,bore} from './amity-size.js'
 const sites={
  claytons:{lot:'23SL3665',pit:30,width:8,wash:[22,14],creek:75,belt:6,turn:[58,-18],radius:10,gate:[14.2,-46.5],via:[],
   rack:[58,2],rackSize:[12,10],bays:2,lines:1,banks:1},

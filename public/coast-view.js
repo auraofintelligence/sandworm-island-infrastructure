@@ -7,18 +7,18 @@ import {yardNames} from './amity-network.js'
 
 const {PI,cos,sin,round}=Math
 // Points down a shaft, so no label sits on it in a cutaway.
-const shaftParts=({x,z},top,low)=>{const out=[];for(let y=top-1.5;y>low-1;y-=3)out.push([[x,y,z],2.3]);return out}
-export async function terminalViewer(T,host,{yard='claytons',online=true,berth='point'}={}){
- const [{createTerminal},{steps,seconds,pieces,barge,crane}]=await Promise.all([import('./reef-terminal-3d.js'),import('./reef-terminal.js')])
+const shaftParts=({x,z},top,low)=>{const out=[];for(let y=top-1.5;y>low-1;y-=3)out.push([[x,y,z],3.1]);return out}
+export async function terminalViewer(T,host,{yard='claytons',online=true,berth='point',size}={}){
+ const [{createTerminal},{steps,seconds,barge,crane,blockSizes}]=await Promise.all([import('./reef-terminal-3d.js'),import('./reef-terminal.js')])
  const small=Math.min(innerWidth,innerHeight)<700
- let world,place=berth
+ let world,place=berth,wide=size||blockSizes.start
  const viewer=scenePlayer(T,host,{about:'3D idea for a small reef terminal beside the Amity boat ramp',steps,seconds,online,credit:photoCredit,play:'Play loading',
   views:{site:'Whole site',lift:'The lift',crane:'Crane',barge:'Barge',reef:'On the reef',top:'From above'},cuts:['lift'],
   choices:[{key:'berth',label:'Where the barge waits',options:{point:'Off the point',ramp:'At the ramp'},value:berth,look:'site',pick(key){place=key;world?.setBerth(key)}}]})
  function open(from){
-  world=createTerminal(T,{yard:from,detail:small?.5:1,berth:place})
+  world=createTerminal(T,{yard:from,detail:small?.5:1,berth:place,size:wide})
   const {plan,ground,at,drop,parts}=world,{shaft,top}=plan,land=plan.tunnel.angle+PI,along=(s,y)=>[shaft.x+cos(land)*s,y,shaft.z+sin(land)*s]
-  const names={lower:'lower arc',rib:'rib',upper:'upper arc'},held=()=>world.state?.carry,boat=(s,y,across=0)=>()=>{const v=parts.boat.group.localToWorld(new T.Vector3(s,y,across));return v.toArray()}
+  const held=()=>world.state?.carry,boat=(s,y,across=0)=>()=>{const v=parts.boat.group.localToWorld(new T.Vector3(s,y,across));return v.toArray()}
   Object.assign(world,{
    sun:{target:[-20,0,4],size:66},leafy:/^(Gum|Bush|Trunks|Sea|Water face|Fish)/,
    tour:[[0,'lift'],[.15,'crane'],[.44,'barge'],[.74,'site'],[.87,'reef']],start:{reef:[.87,1]},
@@ -41,21 +41,21 @@ export async function terminalViewer(T,host,{yard='claytons',online=true,berth='
     {text:'Lift lid',at:[shaft.x,top+2.9,shaft.z],views:['site','crane','top'],look:[shaft.x,top,shaft.z],close:17},
     {text:'Folding crane',at:[crane.x,5.6,crane.z],views:['site','top'],look:[crane.x,4,crane.z],close:24},
     {text:'Electric barge',at:boat(6,5.4),views:['site','crane','top'],look:boat(0,1.5),close:34},
-    {label:()=>{const c=held();return c?'Piece '+(c.n+1)+' of 12 · '+names[pieces[c.piece].kind]:''},at:()=>{const p=at.piece();return p&&[p[0],p[1]+2.4,p[2]]},views:['crane','barge','site'],when:()=>!!held(),look:()=>at.piece()||at.barge(),close:12},
-    {text:'Sealed lid',at:()=>[shaft.x,top+2.6*world.state.lid+.5,shaft.z],views:['lift'],look:()=>[shaft.x,top+2.4*world.state.lid,shaft.z],close:15},
+    {label:()=>{const c=held();return c?'Block '+(c.n+1)+' of '+barge.nests+' · '+world.block.tonnes.toFixed(1)+' t':''},at:()=>{const p=at.block();return p&&[p[0],p[1]+5,p[2]]},views:['crane','barge','site','lift'],when:()=>!!held(),look:()=>{const p=at.block();return p?[p[0],p[1]+1.3,p[2]]:at.barge()},close:14},
+    {label:()=>world.state.lid>.05?'Lid open':'Sealed lid',at:()=>[shaft.x,top+2.6*world.state.lid+.5,shaft.z],views:['lift'],look:()=>[shaft.x,top+2.4*world.state.lid,shaft.z],close:15},
     {label:()=>'Lift · '+round(plan.travel)+' m',at:[shaft.x-3.4,-6,shaft.z-1],views:['lift'],look:[shaft.x,(top+plan.level)/2,shaft.z],close:26,size:3,from:'side'},
     {text:'Tunnel from '+yardNames[from],at:along(15,plan.level+2.6),views:['lift'],look:along(6,plan.level),close:16},
-    {text:'Electric carrier',at:()=>{const p=at.carrier();return [p[0],p[1]-2.2,p[2]]},views:['lift'],look:()=>at.carrier(),close:9,size:2.4,when:()=>world.state.lift<.6},
+    {text:'Electric carrier',at:()=>{const p=at.carrier();return [p[0],p[1]-3.4,p[2]]},views:['lift'],look:()=>at.carrier(),close:12,size:3,when:()=>world.state.lift<.6},
     {text:'Highest tide',at:[-28,2.4,-3],views:['lift'],look:[-28,1.22,-3],close:20},
-    {text:'Four nests',at:boat(-4.6,5.6),views:['barge'],look:boat(-1,2),close:20},{text:'Deck gantry',at:boat(-barge.length/2+2,6.3),views:['barge'],look:boat(-barge.length/2+2.4,3),close:16},
+    {text:'Four stands',at:boat(-4.6,5.6),views:['barge'],look:boat(-1,2),close:20},{text:'Deck gantry',at:boat(-barge.length/2+2,6.3),views:['barge'],look:boat(-barge.length/2+2.4,3),close:16},
     {text:'Slot',at:boat(-barge.length/2-1,1.6),views:['barge'],look:boat(-barge.length/2+2.4,.5),close:14},{text:'Batteries and solar',at:boat(barge.length/2-2.4,3),views:['barge'],close:12},
-    {text:'Lowered through the deck',at:()=>{const b=parts.boat.group.getObjectByName('Finished block 1').getWorldPosition(new T.Vector3());return [b.x,b.y+3.6,b.z]},views:['reef'],when:()=>world.state.step===4&&world.state.lower<.97,close:16},
+    {text:'Lowered through the deck',at:()=>{const b=parts.blocks[0].group.position;return [b.x,b.y+3.6,b.z]},views:['reef'],when:()=>world.state.step===4&&world.state.lower<.97,close:16},
     {text:'Example reef site',at:[drop[0]+7,drop[1]+3.4,drop[2]+3],views:['reef'],look:[drop[0]+7,drop[1]+.4,drop[2]+3],close:22}
    ]})
   viewer.show(world,{look:'site'})
  }
  open(yard)
- return Object.assign(viewer,{open(from){viewer.busy();requestAnimationFrame(()=>setTimeout(()=>open(from)))}})
+ return Object.assign(viewer,{open(from){viewer.busy();requestAnimationFrame(()=>setTimeout(()=>open(from)))},setBlock(next){wide=next;world?.setBlock(next);viewer.refresh?.()}})
 }
 
 // `site` is toompany or point. The buttons swap between them.
@@ -158,7 +158,7 @@ export async function shoreViewer(T,host,{online=true,gap=100,pumps=6,cap=0,onCa
     {text:'Survey drone',at:()=>world.parts.drone.position.toArray(),views:all,when:()=>world.state.step===4,close:90},
     {label:()=>{const c=pick();return 'Cap '+c.n+(c.pump?' · pump '+c.pump:' · shut')},at:()=>{const c=pick();return [c.x,c.y+4.2,c.z]},views:['cap'],look:()=>{const c=pick();return [c.x,c.y+.6,c.z]},close:14},
     {text:'The lid stays shut while it pumps',at:()=>{const c=pick();return [c.x-c.dx*1.6,c.y+.6,c.z-c.dz*1.6]},views:['cap'],close:12,size:.5},
-    {text:'Tunnel · 2 m across',at:()=>{const c=pick(),p=lineAt(c.s-13);return [p.x,level,p.z]},views:['cap'],close:14,size:1.1},
+    {text:'Tunnel · 4.5 m across',at:()=>{const c=pick(),p=lineAt(c.s-13);return [p.x,level,p.z]},views:['cap'],close:14,size:1.1},
     {text:'Pump on a carrier',at:()=>{const c=pick(),p=lineAt(c.s);return [p.x,level,p.z]},views:['cap'],size:2.4,from:'side',when:()=>world.parts.pumps.some(m=>Math.hypot(m.position.x-pick().x,m.position.z-pick().z)<3),close:9},
     {text:'Pipe to the beach',at:()=>world.parts.pipes[pick().pump-1]?.at(.42)||[pick().x,pick().y-3,pick().z],views:['cap'],when:()=>!!pick().pump&&world.state.step<3,close:12}
    ]})

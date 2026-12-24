@@ -3,7 +3,8 @@ import {amityStudy,armLabels,yardNames} from './amity-network.js'
 import {hubNotes,caution} from './amity-hubs.js'
 import {castingRate} from './segment-plant.js'
 import {layouts,sportsLegend,clubSize} from './amity-layout.js'
-import {planYard,firstDrives} from './amity-yard.js'
+import {planYard,firstDrives,bore} from './amity-yard.js'
+import {boreControl} from './bore-control.js'
 import {launcher,degrees,indexes} from './yard-launcher.js'
 import {local} from './tunnel-plan.js'
 import {reefCast,attachCast} from './reef-cast.js'
@@ -15,7 +16,7 @@ const coastTabs=['terminal','pumps','shore']
 const metres=n=>Math.round(n).toLocaleString('en-AU')+' m'
 const size=reefCast.diameter.toFixed(2)+' m'
 const notes={
- reef:'A small lift beside the boat ramp could bring reef blocks up in twelve pieces and load them onto a barge. A finished block is '+size+' wide, so it cannot pass whole through a 2 m tunnel.',
+ reef:'A small lift beside the boat ramp could bring whole reef blocks up and load them onto a barge.',
  toompany:'A pump could bring sand up from the tunnel and send it to the beach beside the rock wall. Check local sand size and whether the next beach would lose sand.',
  point:'A pump could feed the beach that carries sand west towards town. Compare surveys before and after storms to see where the sand went.',
  shore:'One tunnel behind the houses, from Toompany round Amity Point to the ocean side. Covered caps sit along it, and a pump parks under any cap where the beach needs sand. Red marks beach that has gone since August 2022. The blue dots are a row of reef, drawn as an idea.',
@@ -48,6 +49,7 @@ export function attachAmity(T,online,yard,tie){
  const works=attachCoastWorks(T,{box:$('acWorks3d'),notes:$('acWorks'),story,online,site:params.get('site')||'toompany',berth:params.get('berth')||'point',
   onCoast(key){mode=key;phase='coast';render();coastPick(key)},onShore(){phase='shore';render()}})
  const coastPick=key=>$('acBypass').querySelector('[data-drift="'+key+'"]')?.click()
+ let sand,lengths=[]
  const compare=()=>both&&phase==='routes'?amityStudy(T,yard==='claytons'?'reserve':'claytons',tie):null
  function editLink(){
   $('acEdit').href='tunnel-studio.html?'+new URLSearchParams({view:'amity-line',yard,tie,arm:chosen==='shore'?first:chosen})
@@ -75,7 +77,8 @@ export function attachAmity(T,online,yard,tie){
   press('tie',tie)
   const transfer=study.routes.find(t=>t.amity==='transfer')
   set('acTie',transfer?'Allow about '+metres(transfer.length)+' for a transfer at the '+(tie==='bend'?'bend':'campground')+'. The dashed orange Flinders loop stays in place.':'The dashed orange Flinders loop stays separate. A crossing on the map does not connect the tunnels.')
-  set('acTotal',[study,other].filter(Boolean).map(s=>(s.metres/1000).toFixed(2)).join(' or ')+' km')
+  const both=[study,other].filter(Boolean);lengths=both.map(s=>s.metres);set('acTotal',both.map(s=>(s.metres/1000).toFixed(2)).join(' or ')+' km')
+  sand??=boreControl($('acRouteBore'),()=>({metres:lengths}));sand.draw()
   $('acArms').replaceChildren(...study.routes.map(t=>{
    const b=document.createElement('button'),n=document.createElement('span')
    b.dataset.acArm=t.amity
@@ -163,7 +166,7 @@ export function attachAmity(T,online,yard,tie){
     $('acCheck').toggleAttribute('data-blocked',!!issues.length)
     set('acFitNote','Changing the first dig redesigns the plant. Turning the launcher above only changes its aim.')
     const {access,evidence,reliefSource}=site
-    const {rings,metres:day,sets,cure}=castingRate(2,layout.banks)
+    const {rings,metres:day,sets,cure}=castingRate(bore,layout.banks)
     const castingText='Wall segments would be cast here from washed sand. '+sets+' sets of moulds curing for '+cure+' hours could make about '+rings+' rings a day, enough for roughly '+Math.round(day)+' m of tunnel. Stacks of three go by trolley to the crane, down the lift, then in to the machine on an electric carrier.'
     const text=(x,n=1)=>Number.isFinite(x)?x.toFixed(n):'unknown'
     const link=(url,title)=>'<a target="_blank" rel="noopener" href="'+url+'">'+title+' ↗</a>'
@@ -174,7 +177,7 @@ export function attachAmity(T,online,yard,tie){
      '<p>'+access.road+' · '+metres(layout.roadMetres)+' to the turn centre. '+access.note+' Test a '+2*parts.turn.radius+' m turning circle with the actual vehicles.</p>'+
      '<p>'+evidence.water+' The plant stays about '+metres(layout.plantCreek)+' from the mapped creek line. '+(reserve?'Everything sits inside the planning area Luke marked, outlined in green on the Site view. ':'')+'That is a design aim, not an approved setback. Check the '+link('https://www.redland.qld.gov.au/download/downloads/id/3032/fact_sheet_-_waterway_corridors_and_wetlands_overlay.pdf','council waterway and wetland overlay')+' and the vegetation rules before going further.</p>'+
      '<h4>How would the yard run?</h4><p>A lift '+2*parts.table.radius+' m across lowers the machine about '+Math.round(layout.elevation-axis.level)+' m on a turning deck. It points at a station, locks and drives straight in. The same lift then serves the next tunnel. Shaft walls, groundwater and the lift itself all need engineering.</p>'+
-     '<p>'+castingText+'</p><p>Sand would leave along the tunnel roof, drop past the deck and ride up a bucket elevator. A fixed '+layout.reach+' m belt would feed '+layout.lines+(reserve?' wash lines':' wash line')+'. Sort it into '+layout.bays+' bays and return water to the washer. Whole reef blocks are too wide for this tunnel, so they would travel in twelve pieces.</p>'+
+     '<p>'+castingText+'</p><p>Sand would leave along the tunnel roof, drop past the deck and ride up a bucket elevator. A fixed '+layout.reach+' m belt would feed '+layout.lines+(reserve?' wash lines':' wash line')+'. Sort it into '+layout.bays+' bays and return water to the washer. Whole reef blocks would ride out through the tunnel on the same carriers.</p>'+
      '<p class="acFine">We test both sides of the bed and two belt lengths. Clear layouts with a shorter belt come first, then those with less height variation. The tunnel starts at '+axis.level+' m relative to mean sea level. Survey the ground datum, water table, road turns and clearances. The lifting system and rotation still need engineering tests. No site approval is assumed.</p>'+
      '<p class="acFine">'+link(reliefSource.url,'Geoscience Australia · 5 m terrain')+' · '+link(reliefSource.licence,'CC BY 4.0')+' · '+link(evidence.url,evidence.source)+' · '+link(evidence.report,'Creek study')+' · © State of Queensland cadastre</p>':
      '<p>Choose an attached tunnel with a measurable first metre.</p>'
@@ -193,7 +196,7 @@ export function attachAmity(T,online,yard,tie){
   $('acMould').hidden=!cast;$('acDutch').hidden=cast!==3;$('acDubai').hidden=cast!==1&&cast!==2
   if(!cast){
    story('Could the Mallon reef block also act as an anchor?','Turn the original two rings and six ribs. A tidal power anchor would need separate tests for pull, fatigue and sand washing out beneath it.')
-   set('acSize','About '+size+' across the base. This block is wider than the 2 m trial tunnel, so it would travel in twelve pieces. Open Reef terminal to see how.')
+   set('acSize','About '+size+' across the base. A copy up to 3.4 m across rides whole through the 4.5 m tunnel. Open Reef terminal to try the sizes.')
    disposeReef??=attachCast($('acReef'),T)
    return
   }

@@ -192,3 +192,14 @@
 #acWorks .acCap .acData{margin-top:8px}
 #acShore[aria-pressed=true]{background:#1b414d;color:white}
 #acNotes .acHub .acLink{display:block;margin-top:8px}
+
+/* The tunnel size slider, with its cross-section drawn to scale. */
+.acBore{margin-top:16px;padding:12px 14px;border:1px solid #bdfa4544;border-radius:12px;background:#bdfa450a}
+.acBore output{font-weight:750;color:var(--mint);font-variant-numeric:tabular-nums}
+.acBoreRow{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;align-items:center;margin-top:8px}
+.acBorePic svg{display:block;width:100%;height:auto}
+.acBore input{width:100%;min-height:32px;accent-color:#bdfa45}
+#amityStudy .acBore p{margin:6px 0 0;font-size:13.5px;line-height:1.45}
+#amityStudy .acBore .acFine{font-size:12px}
+.acBore .acFour{margin-top:10px}
+.acFour[data-block-facts]{margin-bottom:8px}

@@ -1,18 +1,19 @@
 // A small lined shaft with a sealed lid, used by every Amity coast station.
-// Also the long carrier that runs in a 2 m tunnel. Metres, y up, heights from
-// mean sea level. The groups sit on the shaft's centre line.
+// Also the flat electric carrier that runs in the 4.5 m tunnel. Metres, y up,
+// heights from mean sea level. The groups sit on the shaft's centre line.
 import {createEV,roadTop} from './section-ev.js'
+import {r,bedLevel,roadDown} from './amity-size.js'
 import {ringWall} from './lining-stacks.js'
 import {trackWay} from './live-tbm.js'
 import {kit,ease,clamp} from './launch-lift.js'
 
 const {PI,cos,sin,abs,hypot,ceil,max}=Math
 const steel=0x36505d,dark=0x182a34,yellow=0xffb122,teal=0x12858a,silver=0xb9c9cb,concrete=0xb8bcb1,grey=0x8d9b9b
-export {roadTop}
+export {roadTop,roadDown,r}
 
 // `mouths` are tunnel openings: {angle,y,r}. `rim` is how far the seat-high
 // edge stands above the ground. setLid(1) stands both leaves up as walls.
-export function createShaft(T,{inner=2.3,outer=2.5,ground=2,rim=.5,bottom=-18,mouths=[],hinge=0,cutting={},leaf=true}={}){
+export function createShaft(T,{inner=3.1,outer=3.35,ground=2,rim=.5,bottom=-18,mouths=[],hinge=0,cutting={},leaf=true}={}){
  const group=new T.Group(),top=ground+rim,mid=(inner+outer)/2;group.name='Lined shaft'
  const mat=(color,more={})=>new T.MeshStandardMaterial({color,roughness:.85,...cutting,...more})
  const tall=1.5,rings=ceil((ground-bottom)/tall),count=16,pose=new T.Object3D(),places=[]
@@ -44,7 +45,7 @@ export function createShaft(T,{inner=2.3,outer=2.5,ground=2,rim=.5,bottom=-18,mo
  for(const m of mouths){
   const holder=new T.Group();holder.position.y=m.y;holder.rotation.y=-m.angle;group.add(holder)
   // Cast concrete fills the gap between the wall segments and the round mouth.
-  const g=new T.BufferGeometry(),p=[],index=[],cols=48,rows=38,wide=1.3,reach=2.55
+  const g=new T.BufferGeometry(),p=[],index=[],cols=56,rows=44,wide=Math.min(1.35,Math.asin(Math.min(.98,(m.r+.6)/mid))),reach=m.r+.75
   for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){const f=(i/cols*2-1)*wide;p.push(mid*cos(f),(j/rows*2-1)*reach,mid*sin(f))}
   for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const f=((i+.5)/cols*2-1)*wide,y=((j+.5)/rows*2-1)*reach;if(hypot(mid*sin(f),y)<m.r)continue;const k=j*(cols+1)+i;index.push(k,k+1,k+cols+1,k+1,k+cols+2,k+cols+1)}
   g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(index);g.computeVertexNormals()
@@ -72,26 +73,27 @@ export function createShaft(T,{inner=2.3,outer=2.5,ground=2,rim=.5,bottom=-18,mo
 
 // The finished tunnel behind a shaft: wall rings and the carriers' slab.
 // It runs out along +X from `from`. Turn the group to the tunnel's heading.
-export function tunnelRun(T,{from=2.5,length=46,cutting={}}={}){
- const group=new T.Group(),wall=ringWall(T,length-from,{r:1,clip:cutting.clippingPlanes||[]});group.name='Finished tunnel'
+export function tunnelRun(T,{from=3.35,length=46,cutting={}}={}){
+ const group=new T.Group(),wall=ringWall(T,length-from,{r,clip:cutting.clippingPlanes||[]});group.name='Finished tunnel'
  wall.group.position.x=from;wall.show(wall.count);group.add(wall.group)
  wall.group.traverse(o=>{if(o.isMesh)Object.assign(o.material,cutting)})
- const way=trackWay(T,{r:1,from:from-.3,to:length});way.lay(length);group.add(way.group)
+ const way=trackWay(T,{r,from:from-.3,to:length});way.lay(length);group.add(way.group)
  return group
 }
 
-// Two electric carriers under one long bed, for loads up to 3.4 m.
-export const bed=-.49
-export function longCarrier(T,id=1){
- const group=new T.Group(),cargo=new T.Group();group.name='Long carrier';cargo.name='Load'
- for(const [i,x] of [-.9,.9].entries()){const {group:car}=createEV(T,id*2-1+i);car.position.x=x;group.add(car)}
+// One electric carrier with a flat bed, about the footprint of a small container.
+// It takes a whole reef block or a skip of sand. Middle of the tunnel at y = 0.
+export const bed=bedLevel,carrierBed={length:3.9,width:2.3}
+export function flatCarrier(T,id=1){
+ const group=new T.Group(),cargo=new T.Group(),{group:car}=createEV(T,id),{length:l,width:w}=carrierBed;group.name='Flat carrier';cargo.name='Load'
+ car.scale.setScalar(r);group.add(car)
  const k=kit(T,group,new T.MeshStandardMaterial({roughness:.6,metalness:.25}))
- k.box(dark,0,bed-.03,0,3.52,.05,.86);for(const z of [-1,1])k.box(yellow,0,bed-.02,z*.44,3.52,.07,.035)
- for(const x of [-1.3,-.45,.45,1.3])k.box(0x26343d,x,bed-.002,0,.14,.012,.8)
+ k.box(dark,0,bed-.06,0,l,.1,w-.1);for(const z of [-1,1])k.box(yellow,0,bed-.05,z*(w/2-.03),l,.13,.07);for(const x of [-1,1])k.box(yellow,x*(l/2-.03),bed-.05,0,.07,.13,w)
+ for(const x of [-1.45,-.5,.5,1.45])k.box(0x26343d,x,bed-.004,0,.2,.02,w-.3)
  k.finish();group.add(cargo);return {group,cargo}
 }
 // The lift: a round deck on two masts. Its road lines up with the tunnel.
-export function createHoist(T,{inner=2.3,top=2,road=-14.8,across=PI/2,cutting={}}={}){
+export function createHoist(T,{inner=3.1,top=2,road=-15.7,across=PI/2,cutting={}}={}){
  const group=new T.Group(),deck=new T.Group();group.name='Lift';deck.name='Lift deck';group.add(deck);group.rotation.y=-(across-PI/2)
  const fixed=kit(T,group,new T.MeshStandardMaterial({roughness:.6,metalness:.3,...cutting})),long=top-road
  for(const s of [-1,1]){
@@ -99,12 +101,12 @@ export function createHoist(T,{inner=2.3,top=2,road=-14.8,across=PI/2,cutting={}
   for(let y=road;y<top-.4;y+=.6)fixed.box(silver,0,y,s*(inner-.29),.2,.22,.08)
  }
  fixed.finish()
- const k=kit(T,deck,new T.MeshStandardMaterial({roughness:.6,metalness:.25})),r=inner-.12
- k.tube(0x4d6773,0,-.07,0,r-.18,.12);k.tube(dark,0,-.2,0,r-.3,.16)
- for(let i=0;i<4;i++)k.box(steel,0,-.36,0,2*r-.7,.2,.16,[0,i*PI/4,0])
- for(const z of [-.32,.32])k.box(0xa6a49c,0,.005,z,2*r-.5,.03,.24)
- for(const s of [-1,1]){k.box(teal,0,.15,s*(r-.28),.62,.75,.26);k.box(yellow,0,.55,s*(r-.28),.66,.08,.3);k.tube(silver,.0,.2,s*(r-.12),.1,.5,[0,0,PI/2])}
- for(let i=0;i<40;i++){const a=i*PI/20;if(abs(sin(a))>.38)k.box(i%2?yellow:dark,cos(a)*(r-.24),.0,sin(a)*(r-.24),.2,.03,.3,[0,-a,0])}
+ const k=kit(T,deck,new T.MeshStandardMaterial({roughness:.6,metalness:.25})),R=inner-.12
+ k.tube(0x4d6773,0,-.07,0,R-.18,.12);k.tube(dark,0,-.22,0,R-.3,.2)
+ for(let i=0;i<4;i++)k.box(steel,0,-.44,0,2*R-.7,.26,.2,[0,i*PI/4,0])
+ for(const z of [-.32,.32])k.box(0xa6a49c,0,.005,z*r,2*R-.5,.03,.24*r)
+ for(const s of [-1,1]){k.box(teal,0,.15,s*(R-.24),.62,.75,.2);k.box(yellow,0,.55,s*(R-.24),.66,.08,.24);k.tube(silver,.0,.2,s*(R-.12),.1,.5,[0,0,PI/2])}
+ for(let i=0;i<48;i++){const a=i*PI/24;if(abs(sin(a))>.45)k.box(i%2?yellow:dark,cos(a)*(R-.24),.0,sin(a)*(R-.24),.2,.03,.36,[0,-a,0])}
  k.finish()
  return {group,deck,set:u=>{deck.position.y=road+(top-road)*u;return deck.position.y},long}
 }
