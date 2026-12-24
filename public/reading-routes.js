@@ -26,7 +26,7 @@ const walks=[
  ['ferry','A trip across town','studio station-design pods junctions flow water'],
  ['build','One circuit','stages yard entry shed launch face lining cameras belt recovery'],
  ['build','Making the rings','factory batch moulds stacks loading ride-north portal liner ring'],
- ['build','Choosing a site','island-yards yard-south entry-south ride-south'],
+ ['build','Choosing a site','flat-ground island-yards yard-south entry-south ride-south'],
  ['build','Inside the machine','fleet cutterheads trailer equipment cutaway cradle modules test garden dig'],
  ['bay','From street to island','mains services trolley robot subway bay-station'],
  ['sand','From the wash plant','wash flinders-wash minerals reuse allocation ledger club-site'],

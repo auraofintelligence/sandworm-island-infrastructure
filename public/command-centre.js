@@ -38,6 +38,7 @@ const areas={
  ['water','Amity Erosion Control V0.1','New build · sand drift, pumps, reef blocks and trial yards','tunnel-studio.html?view=amity'],
  ...newBuild.parts.map(p=>['water',p.name,'New build · '+p.text,p.href]),
  ['map','Tunnel studio','Edit lines, stations and levels',studio],
+ ['map','Heights & flat ground','Find ground level enough for a yard',studio+'&layer=heights'],
  ['yard','Straddie station design','See the site and compare three entrances',studio+'&service=station3d'],
  ['link','Spaceport island','Point Lookout, seabed and future Hyperloop links','spaceport.html'],
  ['loop','Build order & sand','Dunwich first, then community priorities',trial],

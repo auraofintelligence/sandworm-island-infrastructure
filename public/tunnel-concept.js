@@ -1,7 +1,9 @@
 import {valid,example} from './tunnel-plan.js';
 
 export const colours=['#37e5c0','#ff805d','#68adff','#ffd856','#df8dff','#9bea62','#ff85bb','#e7ecff','#fa4357','#9088ff','#dec294','#6ae0ff'];
-export const maxLines=12,maxHandles=600,fileLimit=256*1024;
+// These only stop a broken file from locking up the page. The first version
+// stopped at 12 lines, which was a guess and got in Luke's way.
+export const maxLines=60,maxHandles=3000,fileLimit=1024*1024;
 // Each Amity arm is editable, but together they use one network slot.
 const amityArms=new Set(['reef','point','toompany','sports','transfer']);
 export const maxLineRows=maxLines+amityArms.size-1;

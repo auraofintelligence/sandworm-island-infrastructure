@@ -92,7 +92,10 @@ export const scenes=[
 
  scene(island,'studio','Tunnel studio','3D',studio,
    'Edit the island network, inspect the height profile or switch from the map to a 3D view.',
-   ['station-design','junctions','flow'],'straddie-qsat.webp'),
+   ['flat-ground','station-design','flow'],'straddie-qsat.webp'),
+ scene(island,'flat-ground','Heights and flat ground','Map',studio+'&layer=heights',
+   'See how high the ground is anywhere on the island. Slide the yard size to find where one could sit.',
+   ['island-yards','station-design','water'],'island-heights.webp'),
  scene(island,'station-design','Design a Straddie station','3D',studio+'&stop=junner&service=station3d',
    'Start at Junner Street and try different entrance layouts against the local ground levels.',
    ['pods','junner','bay-station'],'station-coastal.webp'),

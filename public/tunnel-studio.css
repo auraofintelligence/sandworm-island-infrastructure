@@ -194,3 +194,27 @@ dialog p{margin:10px 0}dialog p:last-child{margin-bottom:0}dialog label{margin:1
 .studio-subgroup h3{font-size:1rem;color:var(--aqua, #8ee4d3);margin:.45rem 0}
 
 #moretonBuilder{background:#11333b;font-size:13px;line-height:1.45}#moretonBuilder h2,#moretonStatus{color:var(--mint)}#moretonBuilder select{min-width:0;width:100%}#moretonBuilder .row>*{padding:5px}.places{max-width:calc(100% - 2 * var(--pad));overflow:auto;white-space:nowrap;scrollbar-width:thin}.places button{flex:none}.credits{max-width:100%;text-align:right}@media(max-width:535px){.places.group button{padding-inline:5px;font-size:11px}}
+
+/* Heights card. It sits over the map, above the tilt controls. */
+#heightsCard{position:absolute;z-index:3;left:var(--pad);bottom:88px;width:328px;max-width:calc(100% - 2*var(--pad));max-height:min(62%,530px);overflow:auto;display:grid;gap:9px;padding:13px 15px;border:1px solid #ffffff38;border-radius:15px;background:#081c27f2;box-shadow:0 5px 17px #020e1566;scrollbar-width:thin}
+#heightsCard p,#heightsCard small{font-size:12px;line-height:1.5;color:var(--dim)}
+#heightsCard .ramp{height:12px;border-radius:6px;border:1px solid #ffffff2e}
+#heightsCard .rampMarks{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);margin-top:-6px}
+#heightsCard .yardSize{display:grid;grid-template-columns:auto 1fr auto;gap:9px;font-size:13px;font-weight:600}
+#heightsCard .yardSize output{font-variant-numeric:tabular-nums;min-width:82px;text-align:right}
+#heightsCard .flatKey{display:flex;align-items:center;gap:7px}#heightsCard .flatKey i{width:13px;height:13px;border-radius:4px;flex:none}
+#heightsCard .chips{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+#heightsCard .chips>*{flex:none}
+#heightsCard .chips span{font-size:12px;color:var(--dim);margin-right:3px}
+#heightsCard .chips button{min-height:32px;min-width:32px;padding:3px 9px;font-size:12px}
+#heightsCard .reading{border:solid var(--border);border-width:1px 0;padding:9px 0;display:grid;gap:3px}
+#heightsCard .reading p{color:#f4fcfd;font-size:13px}
+#heightsCard .ck{font-size:12px}
+.digging #heightsCard,.heightsOn #amityHubs{display:none}
+.heightsOn #hint{bottom:auto;top:calc(var(--pad) + 112px)}
+@media(max-width:535px){
+ #heightsCard{bottom:80px;width:auto;right:calc(var(--pad) + 42px);max-height:40%;padding:10px 12px;gap:7px}
+ #heightsCard .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-12px}
+ .heightsOn #hint{top:calc(var(--pad) + 158px)}
+ .heightsOn #pointActions{bottom:auto;top:calc(var(--pad) + 158px)}
+}

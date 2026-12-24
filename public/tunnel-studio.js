@@ -711,6 +711,25 @@ $('scale').onclick=()=>{exag=exag===6?1:exag===1?3:6;controls();refresh(true)};
 $('surface').onchange=()=>refresh();
 $('sat').onclick=()=>{leaveSea();sat=true;angle(+$('turn').value,0)};
 $('geo').onclick=()=>{leaveSea();sat=false;controls();refresh()};
+// Heights and flat ground. The card, the sums and the 1 MB grid load on the first press.
+let heights,opening;
+async function showHeights(want){
+ leaveSea();panel(false);
+ opening??=import('./heights-panel.js').then(m=>{
+   heights=m.heightsLayer({view,refresh:()=>refresh(),hint,
+     frame(x,z,size,card){
+       frameArea(x,z,size,size);
+       // Centre it in the part of the map the card leaves free.
+       const wide=w-card.offsetWidth>420,m=project();
+       const [a,b]=m.ground(wide?(card.offsetLeft+card.offsetWidth+w-60)/2:w/2,wide?h/2:(card.offsetTop+110)/2);
+       focus(cx+x-a,cz+z-b)
+     },
+     lines:(x,z)=>traces.filter(t=>t.path.length>1).map(t=>({name:t.name,away:Math.min(...t.path.map(p=>Math.hypot(p.x-x,p.z-z)))})).sort((a,b)=>a.away-b.away)});
+   heights.onTurn(on=>{$('heights').setAttribute('aria-pressed',on);profile()})
+ }).catch(()=>{opening=null;hint('Heights did not load. Check your connection and try again.')});
+ await opening;return heights?.show(want)
+}
+$('heights').onclick=()=>showHeights();
 function project(){return projection(cx,cz,w/2,h/2,scale,yaw,pitch,exag)}
 function zoom(k,x=w/2,y=h/2){
  const [a,b]=project().ground(x,y);scale=clamp(scale*k,.002,16);
@@ -894,7 +913,8 @@ function finish(e){
      if(dist<best){best=dist;id=i}
      if(t.points.some(p=>{const [x,y]=m.screen(p.x,p.z,p.name?0:p.d);return Math.hypot(x-d.x,y-d.y)<11}))id=i
    });
-   if(id>=0&&id!==active)chooseLine(id)
+   if(id>=0&&id!==active)chooseLine(id);
+   else if(id<0)heights?.tap(...m.ground(d.x,d.y))
  }
 }
 pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=finish;
@@ -926,16 +946,30 @@ function dot(c,x,y,r,fill,stroke,width=2){
 const gold='#ffcf76',dark='#08202c';
 let vertical,chartX,profileDrag;
 const graph=chart.canvas;
+// The top and bottom of the profile. With Heights on, the ground over the
+// tunnel is part of the picture too. Levels count down from the sea.
+function levels(){
+ const over=heights?.ground?route.path.map(p=>-heights.ground.height(p.x,p.z)):null;
+ return {over,lo:Math.min(-3,...points.map(p=>p.d),...over||[]),hi:Math.max(3,...points.map(p=>p.d))}
+}
 function profile(){
  chart.clearRect(0,0,540,142);
+ $('cover').hidden=true;
  if(!route.length)return;
- const lo=profileDrag?.lo??Math.min(-3,...points.map(p=>p.d));
- const hi=profileDrag?.hi??Math.max(3,...points.map(p=>p.d));
+ const {over,...range}=levels(),lo=profileDrag?.lo??range.lo,hi=profileDrag?.hi??range.hi;
  chartX=at=>12+516*at/route.length;vertical=d=>12+114*(d-lo)/(hi-lo);
  const zero=vertical(0);
  const linePts=route.path.map(p=>[chartX(p.at),vertical(p.d)]);
  chart.beginPath();chart.moveTo(12,zero);for(const p of linePts)chart.lineTo(...p);
  chart.lineTo(528,zero);chart.closePath();chart.fillStyle='#123c46';chart.fill();
+ if(over){
+   const top=route.path.map((p,i)=>[chartX(p.at),vertical(over[i])]);
+   chart.beginPath();chart.moveTo(12,vertical(hi)+8);for(const p of top)chart.lineTo(...p);
+   chart.lineTo(528,vertical(hi)+8);chart.closePath();chart.fillStyle='#a07a4d80';chart.fill();line(chart,top,'#f2d7a0',3);
+   const deep=Math.max(...route.path.map((p,i)=>p.d-over[i])),shallow=Math.min(...route.path.map((p,i)=>p.d-over[i]));
+   $('cover').hidden=false;
+   $('cover').textContent='Sandy line · the ground. This tunnel runs '+(shallow<0?'above the ground in places, and up to ':Math.round(shallow)+' to ')+Math.round(deep)+' m under it.'
+ }
  line(chart,[[12,zero],[528,zero]],'#a4eaff',2,[7,6]);line(chart,linePts,mint,4);
  const handle=(p,i)=>dot(chart,chartX(p.at),vertical(p.d),i===selected?10:p.name?8:6,i===selected?gold:mint,dark);
  points.forEach(handle);
@@ -956,7 +990,8 @@ graph.onpointerdown=e=>{
  graph.setPointerCapture(e.pointerId);
  // Keep the graph in place until release, even when switching from a bend to a station.
  selected=i;
- profileDrag={id:e.pointerId,y:e.clientY,depth:points[i].d,lo:Math.min(-3,...points.map(p=>p.d)),hi:Math.max(3,...points.map(p=>p.d)),
+ const {lo,hi}=levels();
+ profileDrag={id:e.pointerId,y:e.clientY,depth:points[i].d,lo,hi,
    pixels:(vertical(1)-vertical(0))*sy,before:snapshot(),moved:false};
  refresh()
 };
@@ -978,6 +1013,7 @@ function finishProfile(e){
 graph.onpointerup=graph.onpointercancel=graph.onlostpointercapture=finishProfile;
 function backdrop(){
  cam=project();drawMap(map,w,h,scale,cam,sat&&!offshore,allPoints,onlineAerial);
+ if(!offshore)heights?.draw(map,cam);
  if(offshore&&seabedData){
    map.save();map.transform(...cam.matrix);seabedData.seabed(map);map.restore();
    drawOffshore(map,cam,w,h,seabedData)
@@ -1211,6 +1247,7 @@ function draw(time){
  }
  if(!regionalView())scene?.render(faces,fleet,+$('podLength').value);markers(fleet[0]?.[0],faces);
  amityOverlay();
+ if(!offshore)heights?.marks(ctx,cam);
  if(!digging)beach.draw(ctx,cam,dot);
  if(!scene)for(const [node] of fleet.slice(1))dot(ctx,...cam.screen(node.x,node.z,node.d),6,gold,dark);
  if(route.length){
@@ -1758,4 +1795,6 @@ $('moretonKind').onchange();
 if(params.get('view')==='moreton'&&!badLink)openMoreton(true)
 if(params.get('view')==='network'&&!badLink&&!shared)showNetwork()
 if(params.get('view')==='spaceport')openSea();
+// Links to the flat ground finder open on the shelf from the clearing to the airport.
+if(params.get('layer')==='heights'&&!badLink)showHeights(true).then(on=>{if(on&&!shared)heights.choose(params.get('spot')||'North of the airport')});
 new ResizeObserver(resize).observe(view);

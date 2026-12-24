@@ -17,6 +17,7 @@
  {"id":"yard-scene","name":"3D yard scene","file":"public/amity-yard-3d.js","make":"createYard","skill":"yards-3d"},
  {"id":"yard-viewer","name":"3D yard viewer","file":"public/amity-yard-view.js","make":"yardViewer","skill":"tours-and-simulations"},
  {"id":"island-map","name":"Current island map, Mallon centred","file":"public/mallon-route.js","make":"islandMap","skill":"island-maps"},
+ {"id":"island-heights","name":"Ground heights and flat ground finder","file":"public/island-heights.js","make":"readHeights","skill":"sites-and-coast"},
  {"id":"amity-hubs","name":"Amity yard choice and ownership note","file":"public/amity-hubs.js","make":"hubStudies, hubButtons","skill":"island-maps"},
  {"id":"wall-pod","name":"Small wall pod","file":"public/brisbane-3d.js","make":"","skill":"tunnels-and-pods"},
  {"id":"station-rail","name":"Station rail, lift and platform","file":"public/station-rail.js","make":"railway","skill":"stations-3d"},

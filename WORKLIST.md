@@ -6,37 +6,41 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
 ## Yards
 
 - [ ] **Amity · 82 Claytons Road**
+  - sites-and-coast 1 → 2: Check a yard against the island heights before drawing it.
   - tours-and-simulations 1 → 2: One shared player for every scene with a story, and slow first moves.
 - [ ] **Amity · Reserve South**
+  - sites-and-coast 1 → 2: Check a yard against the island heights before drawing it.
   - tours-and-simulations 1 → 2: One shared player for every scene with a story, and slow first moves.
 - [ ] **Mallon North yard**
   - Put the launch deck on a lift. Three lines meet here.
   - launch-lift 0 → 3: Whole sand route on show, elevator in a pre-drilled hole, crane that stands still, wedge cutaway.
   - scene-controls 1 → 2: Labels sit beside their part with a thin line, and never cover a machine.
+  - sites-and-coast 1 → 2: Check a yard against the island heights before drawing it.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
   - yards-3d 0 → 3: Real streets, site gate, neighbours and a sand-out view.
 - [ ] **Mallon South yard**
   - scene-controls 1 → 2: Labels sit beside their part with a thin line, and never cover a machine.
+  - sites-and-coast 1 → 2: Check a yard against the island heights before drawing it.
   - tours-and-simulations 0 → 2: One shared player for every scene with a story, and slow first moves.
   - yards-3d 0 → 3: Real streets, site gate, neighbours and a sand-out view.
 - [ ] **Flinders HQ yard**
   - Luke, 24 December 2026: this is the HQ for everything on the Flinders loop, and it needs everything, not only wash plants, sand and an assembly building. Plan it at full scale first, with a bigger, tighter sand sports complex.
   - The clearing has no road, so no trucks. Everything and everyone arrives by tunnel.
-  - He is also weighing up the airport and Reserve South as the site. The Main Beach line (54.7 km) is bigger than the Flinders loop (42.2 km) and needs a base too. Both meet the Airport line at Dunwich Airport, which has a road. Compare size, slope, road, creek and lines served before drawing it.
+  - The Main Beach line (54.7 km) is bigger than the Flinders loop (42.2 km) and needs a base too. Both meet the Airport line at Dunwich Airport. The heights layer shows one flat shelf of about 170 ha from the clearing to the airport, 54 to 69 m up, and Reserve South is too small and low for an HQ. Suggested to Luke: start on the clearing and grow towards the airport. Wait for his pick.
   - Flat plan only. Build it with the 3D yard scene once the site is settled.
   - launch-lift 0 → 3: Whole sand route on show, elevator in a pre-drilled hole, crane that stands still, wedge cutaway.
   - scene-controls 0 → 2: Labels sit beside their part with a thin line, and never cover a machine.
-  - sites-and-coast 0 → 1: Site and coast evidence, split from the old single skill.
+  - sites-and-coast 0 → 2: Check a yard against the island heights before drawing it.
   - yards-3d 0 → 3: Real streets, site gate, neighbours and a sand-out view.
 - [ ] **Industry Court yard**
   - Flat plan only. Build it with the 3D yard scene.
   - scene-controls 0 → 2: Labels sit beside their part with a thin line, and never cover a machine.
-  - sites-and-coast 0 → 1: Site and coast evidence, split from the old single skill.
+  - sites-and-coast 0 → 2: Check a yard against the island heights before drawing it.
   - yards-3d 0 → 3: Real streets, site gate, neighbours and a sand-out view.
 - [ ] **Bus depot yard**
   - Flat plan only. Build it with the 3D yard scene.
   - scene-controls 0 → 2: Labels sit beside their part with a thin line, and never cover a machine.
-  - sites-and-coast 0 → 1: Site and coast evidence, split from the old single skill.
+  - sites-and-coast 0 → 2: Check a yard against the island heights before drawing it.
   - yards-3d 0 → 3: Real streets, site gate, neighbours and a sand-out view.
 
 ## Stations
@@ -128,7 +132,7 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
 | [island-maps](.agents/skills/island-maps/SKILL.md) | 2 | Draw routes, yards or stations on any island map. Use for the home map, journey map, Tunnel Studio, command centre and coverage maps. |
 | [launch-lift](.agents/skills/launch-lift/SKILL.md) | 3 | Launch several tunnels from one yard. Use for any yard with two or more tunnels, turntables, launch shafts or the future self-sinking deck. |
 | [scene-controls](.agents/skills/scene-controls/SKILL.md) | 2 | Let people move around a 3D scene. Use for any canvas a visitor can turn, zoom or slide, and for any new viewer. |
-| [sites-and-coast](.agents/skills/sites-and-coast/SKILL.md) | 1 | Check the land and the coast before designing on them. Use for lots, access, ground heights, waterways, neighbours, pump sites, sand movement and evidence. |
+| [sites-and-coast](.agents/skills/sites-and-coast/SKILL.md) | 2 | Check the land and the coast before designing on them. Use for lots, access, ground heights, waterways, neighbours, pump sites, sand movement and evidence. |
 | [stations-3d](.agents/skills/stations-3d/SKILL.md) | 1 | Build or change a station. Use for platforms, boarding, pods at a platform, station roofs and station names. |
 | [tours-and-simulations](.agents/skills/tours-and-simulations/SKILL.md) | 2 | Make or change a guided tour, animation or simulation. Use for anything that plays, scrubs or moves. |
 | [tunnels-and-pods](.agents/skills/tunnels-and-pods/SKILL.md) | 2 | Choose a tunnel size, track or pod. Use for bores, wall pods, large pods, freight, containers and passenger vehicles. |
@@ -156,6 +160,7 @@ Pick one line, do one place, then follow [add-or-change-a-part](.agents/skills/a
 | 3D yard scene | `public/amity-yard-3d.js` | `createYard` |
 | 3D yard viewer | `public/amity-yard-view.js` | `yardViewer` |
 | Current island map, Mallon centred | `public/mallon-route.js` | `islandMap` |
+| Ground heights and flat ground finder | `public/island-heights.js` | `readHeights` |
 | Amity yard choice and ownership note | `public/amity-hubs.js` | `hubStudies, hubButtons` |
 | Small wall pod | `public/brisbane-3d.js` | – |
 | Station rail, lift and platform | `public/station-rail.js` | `railway` |

@@ -35,8 +35,10 @@ test('Five Amity arms share one slot and keep station edits, levels and the acti
  const {lines}=project
  assert.equal(lineCount(lines),10)
  assert.equal(moretonOptions(lines,0).canStart,true)
- lines.push(line('Mulgumpin'),line('Other line'))
- lines.at(-2).points.push({lon:153.37,lat:-27.079,depth:14,name:'Bulwer'})
+ // Fill every slot. The old limit of 12 was a guess, and Luke asked for more lines.
+ lines.push(line('Mulgumpin'))
+ lines.at(-1).points.push({lon:153.37,lat:-27.079,depth:14,name:'Bulwer'})
+ while(lineCount(lines)<maxLines)lines.push(line('Line '+lines.length))
  assert.equal(lineCount(lines),maxLines)
  assert.equal(moretonOptions(lines,0).canStart,false)
  const local='1234567890abcdef'
@@ -55,9 +57,11 @@ test('Only distinct, recognised Amity arms can share a slot',()=>{
    copy.lines.at(-1).amity=bad
    assert.throws(()=>concept(copy),/Invalid Tunnel Studio concept/)
  }
- project.lines.splice(9,4,line('A'),line('B'),line('C'))
+ // One line too many, with only one Amity arm left to share a slot.
+ project.lines.splice(9,4)
+ while(lineCount(project.lines)<=maxLines)project.lines.push(line('Line '+project.lines.length))
  project.active=0
- assert.equal(lineCount(project.lines),13)
+ assert.equal(lineCount(project.lines),maxLines+1)
  assert.throws(()=>concept(project))
  delete project.lines.at(-1).amity
  assert.throws(()=>concept(project))
@@ -70,8 +74,11 @@ test('The per-line and total point limits still apply to Amity',()=>{
  assert.throws(()=>concept(project))
  project.lines=project.lines.slice(-3)
  project.active=2
- for(const arm of project.lines)arm.points=Array(maxHandles/3).fill(arm.points[0])
+ // 250 points is the most one line may hold, so fill as many lines as it takes.
+ const stop=project.lines[0].points[0]
+ while(project.lines.length<maxHandles/250)project.lines.push({name:'Line '+project.lines.length,colour:'#9088ff',loop:false,points:[]})
+ for(const l of project.lines)l.points=Array(250).fill(stop)
  assert.doesNotThrow(()=>concept(project))
- line.points.push(line.points[0])
+ project.lines.push({name:'One more',colour:'#9088ff',loop:false,points:[stop]})
  assert.throws(()=>concept(project))
 })
